@@ -325,6 +325,7 @@ export { Pill, type PillProps, type PillSize } from './katana/pill.tsx'
 export { SystemStatus, type SystemStatusProps, type SystemStatusTone } from './katana/system-status.tsx'
 export { Link, type LinkProps } from './katana/link.tsx'
 export { Panel, type PanelProps } from './katana/panel.tsx'
+export { Code, type CodeProps, type CodeVariant } from './katana/code.tsx'
 export { Kbd } from './katana/kbd.tsx'
 export {
   countFlags,
@@ -1273,6 +1274,7 @@ export {
   useDataLink,
   type DataPoint,
   type DataFields,
+  type DataLinkConfig,
   type DataSelection,
 } from './lib/data-link.ts'
 export {

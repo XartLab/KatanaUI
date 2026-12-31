@@ -1,16 +1,38 @@
 // SPDX-License-Identifier: MIT
-import { useCallback, useId, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from 'react'
 import { cn } from '../../lib/cn.ts'
+import { useItemLink } from '../../lib/data-link.ts'
+import { useDataLinkConfig } from '../../lib/link-group.tsx'
 import { useEnterMarks } from '../../lib/live.ts'
+import { useOverlayInsets } from '../../lib/overlay-room.ts'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '../../primitives/dropdown-menu.tsx'
 import {
   EVENT_KINDS,
   clock,
   clusterMarkers,
   markerRows,
   timelineTicks,
+  timelineTipLayout,
   dayKey,
   dayMinuteToTime,
   reviewSession,
+  linkedRange,
+  reviewRange,
   brushSeconds,
   type ReviewRange,
   estimateLabelWidth,
@@ -64,11 +86,11 @@ export type EventTimelineProps = {
   labels: EventTimelineLabels
   /** 整条时间线的读屏名。 */
   label: string
-  /** 选中一个事件（点击；聚合标记给其中最早的一条）：调用方去定位回放与高亮对应面板。 */
+  /** 选中一个事件。独立模式点击聚合标记轮换，联动模式可从聚合标记中直接选一笔。 */
   onSelect?: (event: TimelineEvent) => void
   /** @deprecated Use `onSelect`; kept for one version. */
   onPick?: (event: TimelineEvent) => void
-  /** 拖选一段轴松手后给出起止时刻。 */
+  /** 拖选一段轴松手后给出起止毫秒，包含终点。 */
   onBrush?:
     | ((range: ReviewRange) => void)
     | {
@@ -115,6 +137,72 @@ function sideOf(events: readonly TimelineEvent[]): 'buy' | 'sell' | undefined {
   return sides.size === 1 ? [...sides][0] : undefined
 }
 
+// 手动顶层沿用当前面板的主题，也不会被滚动容器裁掉。只有正在看的标记需要监听布局。
+function TimelineTip({ anchor, children }: { anchor: HTMLButtonElement; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const insets = useOverlayInsets(anchor)
+  useLayoutEffect(() => {
+    const tip = ref.current
+    const view = anchor.ownerDocument.defaultView
+    if (!tip || !view || !anchor.isConnected) return
+    const root = anchor.ownerDocument.documentElement
+    let clipped = false
+    const place = () => {
+      const layout =
+        !clipped &&
+        anchor.isConnected &&
+        timelineTipLayout(
+          anchor.getBoundingClientRect(),
+          { width: root.clientWidth, height: root.clientHeight },
+          insets,
+        )
+      if (!layout) {
+        tip.style.display = 'none'
+        return
+      }
+      tip.style.display = ''
+      tip.style.maxWidth = layout.maxWidth + 'px'
+      tip.style.maxHeight = layout.maxHeight + 'px'
+      const { left, top } = layout.place({ width: tip.offsetWidth, height: tip.offsetHeight })
+      tip.style.left = left + 'px'
+      tip.style.top = top + 'px'
+    }
+    tip.showPopover()
+    place()
+    const resize = new ResizeObserver(place)
+    resize.observe(tip)
+    resize.observe(anchor)
+    if (anchor.parentElement) resize.observe(anchor.parentElement)
+    // 标记可能完全滚出了面板，但坐标仍在浏览器视口里。
+    const visibility = new IntersectionObserver((entries) => {
+      const box = entries.at(-1)?.intersectionRect
+      clipped = !box || !box.width || !box.height
+      place()
+    })
+    visibility.observe(anchor)
+    view.addEventListener('scroll', place, { capture: true, passive: true })
+    view.addEventListener('resize', place)
+    return () => {
+      view.removeEventListener('scroll', place, { capture: true })
+      view.removeEventListener('resize', place)
+      resize.disconnect()
+      visibility.disconnect()
+      if (tip.matches(':popover-open')) tip.hidePopover()
+    }
+  }, [anchor, insets])
+  return (
+    <div
+      ref={ref}
+      className="k-tl-tip"
+      role="tooltip"
+      popover="manual"
+      style={{ position: 'fixed', inset: 'auto', margin: 0, translate: 'none', minWidth: 0 }}
+    >
+      {children}
+    </div>
+  )
+}
+
 function Lane({
   day,
   onBrush,
@@ -128,28 +216,29 @@ function Lane({
   onBrush?: (range: ReviewRange) => void
   range?: ReviewRange
   events: readonly TimelineEvent[]
-  props: EventTimelineProps & { selectedId?: string | null }
+  props: EventTimelineProps & { selectedId?: string | null; linked: boolean }
   active: ReadonlySet<EventKind>
   /** 刚到的事件 id（高亮 1.2 秒）。 */
   fresh: ReadonlySet<string>
 }) {
   const { timeZone, now, labels } = props
   const review = typeof props.onBrush === 'object'
-  const session = review ? reviewSession(day, timeZone, props.session, range) : props.session
+  const elapsed = review || !!range
+  const session = elapsed ? reviewSession(day, timeZone, props.session, range) : props.session
   const onSelect = props.onSelect ?? props.onPick
   const clustered = clusterMarkers(
     events.filter((e) => active.has(e.kind)),
     timeZone,
     session,
     undefined,
-    Boolean(review),
+    elapsed,
   )
-  const [hover, setHover] = useState<string | null>(null)
+  const [hover, setHover] = useState<{ key: string; anchor: HTMLButtonElement } | null>(null)
   const [brush, setBrush] = useState<{ a: number; b: number } | null>(null)
   const trackRef = useRef<HTMLDivElement | null>(null)
   const [trackWidth, setTrackWidth] = useState(600)
   const markers = markerRows(clustered, trackWidth)
-  const ticks = timelineTicks(session, trackWidth, review, timeZone)
+  const ticks = timelineTicks(session, trackWidth, elapsed, timeZone)
   const observer = useRef<ResizeObserver | null>(null)
   const setTrack = useCallback((el: HTMLDivElement | null) => {
     trackRef.current = el
@@ -161,7 +250,7 @@ function Lane({
   }, [])
   const nowX =
     now !== undefined && dayKey(now, timeZone) === day && (!range || (now >= range.from && now <= range.to))
-      ? minuteToFraction(review ? now / 60000 : minuteOfDay(now, timeZone), session)
+      ? minuteToFraction(elapsed ? now / 60000 : minuteOfDay(now, timeZone), session)
       : null
   const frac = (e: PointerEvent) => {
     const box = trackRef.current!.getBoundingClientRect()
@@ -170,12 +259,17 @@ function Lane({
   const brushRange = (start: number, end: number) => {
     if (Math.abs(start - end) <= 0.01) return
     const at = (x: number) =>
-      review
+      elapsed
         ? Math.round(fractionToMinute(x, session) * 60000)
         : dayMinuteToTime(day, fractionToMinute(x, session), timeZone)
     const from = at(Math.min(start, end))
     const to = at(Math.max(start, end))
-    if (to > from) return review ? brushSeconds(from, to) : { from, to }
+    if (to <= from) return
+    const result = review ? brushSeconds(from, to) : { from, to }
+    // 外部传入的窗口可能窄于一秒。再次框选不能因秒对齐带入窗口外的成交。
+    return range && props.linked
+      ? { from: Math.max(range.from, result.from), to: Math.min(range.to, result.to) }
+      : result
   }
   const preview = brush && brushRange(brush.a, brush.b)
   const finishBrush = (event: PointerEvent) => {
@@ -184,7 +278,7 @@ function Lane({
     setBrush(null)
     if (result) onBrush?.(result)
   }
-  const open = markers.find((m) => m.key === hover)
+  const open = markers.find((m) => m.key === hover?.key)
   const nowPx = nowX === null ? null : nowX * trackWidth
   const reserved = (level: number, extra: number): [number, number][] => [
     ...(nowPx === null ? [] : [[nowPx - 4, nowPx + extra] as [number, number]]),
@@ -211,7 +305,14 @@ function Lane({
         ref={setTrack}
         className="k-tl-track"
         onPointerDown={(e) => {
-          if (!onBrush || e.button !== 0 || !e.isPrimary || (e.target as Element).closest('button,[role=tooltip]'))
+          // 聚合菜单通过 Portal 渲染，菜单内的指针事件仍会沿 React 树冒泡到轴。
+          if (
+            !onBrush ||
+            e.button !== 0 ||
+            !e.isPrimary ||
+            !e.currentTarget.contains(e.target as Node) ||
+            (e.target as Element).closest('button,[role=tooltip],[role=menu]')
+          )
             return
           e.currentTarget.setPointerCapture(e.pointerId)
           setBrush({ a: frac(e), b: frac(e) })
@@ -260,10 +361,11 @@ function Lane({
           const many = marker.events.length > 1
           const selected = marker.events.findIndex((e) => e.id === props.selectedId)
           const next = marker.events[(selected + 1) % marker.events.length]!
+          const choose = many && props.linked
           const name = many
             ? labels.cluster(marker.events.length)
             : `${clock(first.at, timeZone).slice(0, 5)} ${first.label}`
-          return (
+          const trigger = (
             <button
               key={marker.key}
               type="button"
@@ -273,16 +375,17 @@ function Lane({
                 marker.events.some((e) => fresh.has(e.id)) && 'k-live-enter',
               )}
               aria-current={selected >= 0 || undefined}
+              data-event-id={props.linked ? marker.events[selected]?.id : undefined}
               data-level={marker.level}
               data-kind={marker.kind}
               data-side={placement.get(marker.key) ?? undefined}
               style={{ left: `${marker.x * 100}%` }}
               aria-label={`${labels.kinds[marker.kind]} ${name}`}
-              onPointerEnter={() => setHover(marker.key)}
-              onPointerLeave={() => setHover((h) => (h === marker.key ? null : h))}
-              onFocus={() => setHover(marker.key)}
-              onBlur={() => setHover((h) => (h === marker.key ? null : h))}
-              onClick={() => onSelect?.(next)}
+              onPointerEnter={(e) => setHover({ key: marker.key, anchor: e.currentTarget })}
+              onPointerLeave={() => setHover((h) => (h?.key === marker.key ? null : h))}
+              onFocus={(e) => setHover({ key: marker.key, anchor: e.currentTarget })}
+              onBlur={() => setHover((h) => (h?.key === marker.key ? null : h))}
+              onClick={choose ? undefined : () => onSelect?.(next)}
             >
               <Glyph kind={marker.kind} side={sideOf(marker.events)} />
               {many ? (
@@ -294,13 +397,27 @@ function Lane({
               ) : null}
             </button>
           )
+          if (!choose) return trigger
+          return (
+            <DropdownMenu key={marker.key}>
+              <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+              <DropdownMenuContent aria-label={name}>
+                <DropdownMenuRadioGroup value={marker.events[selected]?.id ?? ''}>
+                  {marker.events.map((event) => (
+                    <DropdownMenuRadioItem key={event.id} value={event.id} onSelect={() => onSelect?.(event)}>
+                      <span className="k-tl-num">{clock(event.at, timeZone)}</span>
+                      <Glyph kind={event.kind} side={event.side} />
+                      {event.label}
+                      <span className="k-tl-num">{event.link?.fill ?? event.ref ?? event.id}</span>
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )
         })}
-        {open && (
-          <div
-            className="k-tl-tip"
-            role="tooltip"
-            style={{ left: `clamp(min(124px,50%), ${open.x * 100}%, max(50%,calc(100% - 124px)))` }}
-          >
+        {open && hover && (
+          <TimelineTip anchor={hover.anchor}>
             {open.events.slice(0, 6).map((e) => (
               <div key={e.id} className="k-tl-tip-row">
                 <span className="k-tl-tip-time">
@@ -317,7 +434,7 @@ function Lane({
               </div>
             ))}
             {open.events.length > 6 && <div className="k-tl-tip-more">+{open.events.length - 6}</div>}
-          </div>
+          </TimelineTip>
         )}
       </div>
     </div>
@@ -325,12 +442,14 @@ function Lane({
 }
 
 export function EventTimeline(props: EventTimelineProps) {
+  const config = useDataLinkConfig()
   return (
     <TimelineBody
       key={JSON.stringify([
         typeof props.onBrush === 'object' ? props.onBrush.scopeKey : null,
         props.timeZone,
         props.session,
+        config?.group,
       ])}
       {...props}
     />
@@ -340,18 +459,25 @@ export function EventTimeline(props: EventTimelineProps) {
 function TimelineBody(props: EventTimelineProps) {
   const { timeZone, labels, label, scope, className } = props
   const review = typeof props.onBrush === 'object' ? props.onBrush : undefined
-  const [range, setRange] = useState<ReviewRange>()
+  const linked = useItemLink(props.events)
+  const [localRange, setRange] = useState<ReviewRange>()
   const [picked, setCurrent] = useState<string>()
-  const current = review?.selectedId === undefined ? picked : review.selectedId
+  const range = linked.enabled ? reviewRange(linked.state.range) : localRange
+  const current = review?.selectedId !== undefined ? review.selectedId : linked.enabled ? linked.selected?.id : picked
   const events = range ? props.events.filter((e) => e.at >= range.from && e.at <= range.to) : props.events
   const pick = (e: TimelineEvent) => {
-    setCurrent(e.id)
+    if (linked.enabled) linked.pick(e)
+    else setCurrent(e.id)
     ;(props.onSelect ?? props.onPick)?.(e)
   }
-  const brush = (r: ReviewRange) => {
-    setRange(r)
-    setCurrent(undefined)
-    review?.onRangeChange?.(r)
+  const brush = (r: ReviewRange | null) => {
+    if (linked.enabled) linked.select({ range: r && linkedRange(r) })
+    else if (review) {
+      setRange(r ?? undefined)
+      setCurrent(undefined)
+    }
+    if (r && typeof props.onBrush === 'function') props.onBrush(r)
+    else review?.onRangeChange?.(r)
   }
 
   const [active, setActive] = useState<ReadonlySet<EventKind>>(() => new Set(EVENT_KINDS))
@@ -360,6 +486,15 @@ function TimelineBody(props: EventTimelineProps) {
   // 新事件高亮：事件 id 上一次没有、这一次有的算新（首次渲染的全算旧）；聚合标记里有新事件就整个标记高亮。
   const fresh = useEnterMarks(events.map((e) => e.id))
   const visible = events.filter((e) => active.has(e.kind))
+  const body = useRef<HTMLDivElement>(null)
+  const selectedAt = linked.enabled ? visible.find((e) => e.id === current)?.at : undefined
+  useEffect(() => {
+    if (selectedAt !== undefined) {
+      body.current
+        ?.querySelector<HTMLElement>('[aria-current="true"]')
+        ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    }
+  }, [current, selectedAt, table])
   const ordered = review ? visible.toSorted((a, b) => a.at - b.at) : []
   const index = ordered.findIndex((e) => e.id === current)
   const days = [
@@ -401,7 +536,7 @@ function TimelineBody(props: EventTimelineProps) {
           {table ? labels.showTimeline : labels.showTable}
         </button>
       </div>
-      <div id={id} className="k-tl-body">
+      <div id={id} ref={body} className="k-tl-body">
         {visible.length === 0 ? (
           <p className="k-tl-empty" role="status">
             {labels.empty}
@@ -424,6 +559,7 @@ function TimelineBody(props: EventTimelineProps) {
                   <tr
                     key={e.id}
                     aria-current={current === e.id || undefined}
+                    data-event-id={linked.enabled ? e.id : undefined}
                     className={fresh.has(e.id) ? 'k-live-enter' : undefined}
                   >
                     <td className="k-tl-num">
@@ -431,7 +567,7 @@ function TimelineBody(props: EventTimelineProps) {
                     </td>
                     <td>{labels.kinds[e.kind]}</td>
                     <td>
-                      {review || props.onSelect || props.onPick ? (
+                      {linked.enabled || review || props.onSelect || props.onPick ? (
                         <button type="button" className="k-tl-view k-press" onClick={() => pick(e)}>
                           {e.label}
                         </button>
@@ -456,8 +592,8 @@ function TimelineBody(props: EventTimelineProps) {
                 day={day}
                 events={events.filter((e) => dayKey(e.at, timeZone) === day)}
                 range={range}
-                onBrush={typeof props.onBrush === 'function' ? props.onBrush : review ? brush : undefined}
-                props={{ ...props, selectedId: current, onSelect: pick }}
+                onBrush={props.onBrush || linked.enabled ? brush : undefined}
+                props={{ ...props, selectedId: current, linked: linked.enabled, onSelect: pick }}
                 active={active}
                 fresh={fresh}
               />
@@ -465,51 +601,52 @@ function TimelineBody(props: EventTimelineProps) {
           ))
         )}
       </div>
-      {review && (
+      {(review || range) && (
         <div className="k-tl-top" data-slot="review-controls">
           {range && (
             <>
-              <output className="k-tl-scope" data-slot="review-window">
+              <output className="k-tl-scope" data-slot="review-window" data-from={range.from} data-to={range.to}>
                 {dayKey(range.from, timeZone)} {clock(range.from, timeZone)}–{clock(range.to, timeZone)}
               </output>
               <button
                 className="k-tl-view k-press"
                 type="button"
-                onClick={() => {
-                  setRange(undefined)
-                  setCurrent(undefined)
-                  review.onRangeChange?.(null)
-                }}
+                aria-label={review ? undefined : labels.time + ' ×'}
+                onClick={() => brush(null)}
               >
-                {review.reset}
+                {review?.reset ?? '×'}
               </button>
             </>
           )}
-          <button
-            className="k-tl-view k-press"
-            type="button"
-            disabled={index <= 0}
-            onClick={() => pick(ordered[index - 1]!)}
-          >
-            {review.previous}
-          </button>
-          {index >= 0 && (
-            <span className="k-tl-num">
-              {index + 1} / {ordered.length}
-            </span>
-          )}
-          <button
-            className="k-tl-view k-press"
-            type="button"
-            disabled={index + 1 >= ordered.length}
-            onClick={() => pick(ordered[index + 1]!)}
-          >
-            {review.next}
-          </button>
-          {index >= 0 && (
-            <output>
-              {clock(ordered[index]!.at, timeZone)} · {ordered[index]!.label}
-            </output>
+          {review && (
+            <>
+              <button
+                className="k-tl-view k-press"
+                type="button"
+                disabled={index <= 0}
+                onClick={() => pick(ordered[index - 1]!)}
+              >
+                {review.previous}
+              </button>
+              {index >= 0 && (
+                <span className="k-tl-num">
+                  {index + 1} / {ordered.length}
+                </span>
+              )}
+              <button
+                className="k-tl-view k-press"
+                type="button"
+                disabled={index + 1 >= ordered.length}
+                onClick={() => pick(ordered[index + 1]!)}
+              >
+                {review.next}
+              </button>
+              {index >= 0 && (
+                <output>
+                  {clock(ordered[index]!.at, timeZone)} · {ordered[index]!.label}
+                </output>
+              )}
+            </>
           )}
         </div>
       )}

@@ -9,12 +9,14 @@ export function InsightPlot({
   metric,
   drivers,
   active,
+  selectedPoint,
   empty,
   onPoint,
 }: {
   metric: InsightMetric
   drivers: readonly InsightDriver[]
   active: number | null
+  selectedPoint?: number
   empty: string
   onPoint: AiInsightCardProps['onPoint']
 }) {
@@ -27,7 +29,7 @@ export function InsightPlot({
   const x = (index: number) => (plot.xAt(index) * 100) / PLOT_W + '%'
   const y = (value: number) => (plot.yAt(value) * 100) / H + '%'
   const focused = cursor === null ? null : Math.min(cursor, points.length - 1)
-  const i = hover ?? focused ?? (active !== null ? drivers[active]?.point : null)
+  const i = hover ?? focused ?? (active !== null ? drivers[active]?.point : selectedPoint)
   const current = i == null ? undefined : points[i]
   const describe = (index: number) => {
     const p = points[index]!

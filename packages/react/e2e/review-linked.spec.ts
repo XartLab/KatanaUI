@@ -43,6 +43,34 @@ test('3157 反拖放大保留同一秒成交、切表定位、空段还原', asy
   await expect(tl.locator('.k-tl-total')).toHaveText('11 条')
 })
 
+test('3157 屏幕底部的事件提示能看到完整内容，缩小视口后重新避让', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 })
+  const area = await demo(page, 'event-timeline')
+  const marker = area.locator('.k-tl-marker[data-kind="run"]').last()
+  await marker.evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }))
+  await marker.focus()
+  const tip = area.locator('.k-tl-tip[role="tooltip"]')
+  await expect(tip).toBeVisible()
+  const inside = () =>
+    tip.evaluate((el) => {
+      const box = el.getBoundingClientRect()
+      return (
+        box.width > 0 &&
+        box.height > 0 &&
+        box.left >= 0 &&
+        box.top >= 0 &&
+        box.right <= document.documentElement.clientWidth + 1 &&
+        box.bottom <= window.innerHeight + 1
+      )
+    })
+  await expect.poll(inside).toBe(true)
+  await page.setViewportSize({ width: 680, height: 360 })
+  await marker.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await expect.poll(inside).toBe(true)
+  await marker.blur()
+  await expect(tip).toHaveCount(0)
+})
+
 test('表头半选、全选、清空不挪动表体', async ({ page }) => {
   const area = await demo(page, 'data-grid')
   const grid = area.getByTestId('grid-selection')

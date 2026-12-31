@@ -45,6 +45,24 @@ export function childRefs(value: unknown): ChildRef[] {
   })
 }
 
+const coordinate = z.string().min(1)
+export const linkSchema = z
+  .object({
+    account: coordinate.optional(),
+    strategy: coordinate.optional(),
+    venue: coordinate.optional(),
+    symbol: coordinate.optional(),
+    order: coordinate.optional(),
+    fill: coordinate.optional(),
+    executionMethod: coordinate.optional(),
+    sector: coordinate.optional(),
+    tradeDate: coordinate.optional(),
+    time: z.number().finite().optional(),
+  })
+  .strict()
+  .describe('Stable shared coordinates, including account, order and fill. Time is epoch milliseconds.')
+  .optional()
+
 /** 一个 Action 带的行信息：宿主从 metadata.extensions 里取，键名由各件自己定。 */
 export const withExtension = (key: string, value: Record<string, unknown>) => ({
   metadata: { extensions: { [key]: value } },

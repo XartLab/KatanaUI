@@ -9083,6 +9083,12 @@
       "source": "src/quant/beeswarm-model.ts",
       "props": [
         {
+          "name": "link",
+          "type": "DataPoint",
+          "required": false,
+          "description": "Shared identifiers for the observation."
+        },
+        {
           "name": "id",
           "type": "string",
           "required": true,
@@ -9962,7 +9968,7 @@
           "name": "selectedId",
           "type": "string | null",
           "required": false,
-          "description": "Omit for local selection."
+          "description": "Overrides linked and local selection."
         },
         {
           "name": "onSelect",
@@ -10006,6 +10012,12 @@
           "type": "string",
           "required": true,
           "description": "Stable across inserts, merges and moves."
+        },
+        {
+          "name": "link",
+          "type": "DataPoint",
+          "required": false,
+          "description": "Coordinates shared with linked views."
         },
         {
           "name": "parentIds",
@@ -10083,7 +10095,7 @@
           "name": "selectedId",
           "type": "string | null",
           "required": false,
-          "description": "Omit for local selection."
+          "description": "Overrides linked and local selection."
         },
         {
           "name": "onSelect",
@@ -13670,6 +13682,31 @@
       "source": "src/cn/value.ts",
       "props": []
     },
+    "Code": {
+      "kind": "component",
+      "source": "src/katana/code.tsx",
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "Literal inline code, including repeated spaces."
+        },
+        {
+          "name": "variant",
+          "type": "CodeVariant",
+          "required": false,
+          "default": "'muted'",
+          "description": "A subtle surface for commands, or unpadded text for identifiers."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes on the native code element."
+        }
+      ]
+    },
     "CodeBlock": {
       "kind": "component",
       "source": "src/katana/code-block.tsx",
@@ -13884,6 +13921,35 @@
           "description": ""
         }
       ]
+    },
+    "CodeProps": {
+      "kind": "type",
+      "source": "src/katana/code.tsx",
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "Literal inline code, including repeated spaces."
+        },
+        {
+          "name": "variant",
+          "type": "CodeVariant",
+          "required": false,
+          "description": "A subtle surface for commands, or unpadded text for identifiers."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes on the native code element."
+        }
+      ]
+    },
+    "CodeVariant": {
+      "kind": "type",
+      "source": "src/katana/code.tsx",
+      "props": []
     },
     "Collapsible": {
       "kind": "component",
@@ -18594,7 +18660,7 @@
     },
     "DataFields": {
       "kind": "type",
-      "source": "src/lib/data-link.ts",
+      "source": "src/lib/link-group.tsx",
       "props": []
     },
     "DataGrid": {
@@ -19699,9 +19765,14 @@
         }
       ]
     },
+    "DataLinkConfig": {
+      "kind": "type",
+      "source": "src/lib/link-group.tsx",
+      "props": []
+    },
     "DataPoint": {
       "kind": "type",
-      "source": "src/lib/data-link.ts",
+      "source": "src/lib/link-group.tsx",
       "props": [
         {
           "name": "symbol",
@@ -26657,7 +26728,7 @@
           "name": "onSelect",
           "type": "(event: TimelineEvent) => void",
           "required": false,
-          "description": "选中一个事件（点击；聚合标记给其中最早的一条）：调用方去定位回放与高亮对应面板。"
+          "description": "选中一个事件。独立模式点击聚合标记轮换，联动模式可从聚合标记中直接选一笔。"
         },
         {
           "name": "onPick",
@@ -26669,7 +26740,7 @@
           "name": "onBrush",
           "type": "| ((range: ReviewRange) => void) | { scopeKey: string /** 外部成交表与时间轴共用的定位。省略时保留上一次选择。 */ selectedId?: string | null reset: string previous: string next: string onRangeChange?: (range: ReviewRange | null) => void }",
           "required": false,
-          "description": "拖选一段轴松手后给出起止时刻。"
+          "description": "拖选一段轴松手后给出起止毫秒，包含终点。"
         },
         {
           "name": "className",
@@ -26819,7 +26890,7 @@
           "name": "onSelect",
           "type": "(event: TimelineEvent) => void",
           "required": false,
-          "description": "选中一个事件（点击；聚合标记给其中最早的一条）：调用方去定位回放与高亮对应面板。"
+          "description": "选中一个事件。独立模式点击聚合标记轮换，联动模式可从聚合标记中直接选一笔。"
         },
         {
           "name": "onPick",
@@ -26831,7 +26902,7 @@
           "name": "onBrush",
           "type": "| ((range: ReviewRange) => void) | { scopeKey: string /** 外部成交表与时间轴共用的定位。省略时保留上一次选择。 */ selectedId?: string | null reset: string previous: string next: string onRangeChange?: (range: ReviewRange | null) => void }",
           "required": false,
-          "description": "拖选一段轴松手后给出起止时刻。"
+          "description": "拖选一段轴松手后给出起止毫秒，包含终点。"
         },
         {
           "name": "className",
@@ -35654,6 +35725,12 @@
           "description": "Stable identity for retaining the step across updates to a live trace."
         },
         {
+          "name": "link",
+          "type": "DataPoint",
+          "required": false,
+          "description": "Coordinates shared with linked views."
+        },
+        {
           "name": "from",
           "type": "string",
           "required": true,
@@ -38610,6 +38687,12 @@
       "source": "src/ai/ai-insight-card.tsx",
       "props": [
         {
+          "name": "link",
+          "type": "DataPoint",
+          "required": false,
+          "description": ""
+        },
+        {
           "name": "id",
           "type": "string",
           "required": true,
@@ -38689,7 +38772,7 @@
         },
         {
           "name": "points",
-          "type": "readonly { label: string; value: number | null; reference?: number | null }[]",
+          "type": "readonly { link?: DataPoint; label: string; value: number | null; reference?: number | null }[]",
           "required": true,
           "description": ""
         },
@@ -42629,6 +42712,12 @@
           "type": "LinkHub",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "dataLink",
+          "type": "DataLinkConfig",
+          "required": false,
+          "description": "给子树中的成交通用视图声明同一组名和字段映射。未指定时组件仍各自独立。"
         },
         {
           "name": "children",
@@ -86134,6 +86223,12 @@
           "description": "稳定的 id（React key 与选中回调用）。"
         },
         {
+          "name": "link",
+          "type": "DataPoint",
+          "required": false,
+          "description": "与订单、成交等视图共享的坐标。未给 time 时使用 at。"
+        },
+        {
           "name": "at",
           "type": "number",
           "required": true,
@@ -90270,6 +90365,18 @@
           "type": "string",
           "required": true,
           "description": "整句，读屏与悬停读数都用它（日期 / 小时、状态、断流次数由调用方按界面语言写）。"
+        },
+        {
+          "name": "durationMs",
+          "type": "number",
+          "required": false,
+          "description": "时长（毫秒）。同一条中只要有格子提供时长，可用率和宽度就按时长计算。缺失、非正数或非有限时长不计。"
+        },
+        {
+          "name": "selected",
+          "type": "boolean",
+          "required": false,
+          "description": "可选择的时间段是否已选中。"
         }
       ]
     },

@@ -6,6 +6,7 @@ import { assignSeries } from '../lib/chart/chart-kit/series-colors.ts'
 import { chartTierOf, chartTierParts } from '../lib/chart/chart-kit/use-chart-tier.ts'
 import { useElementWidth } from '../lib/chart/chart-kit/use-element-width.ts'
 import { cn } from '../lib/cn.ts'
+import { useItemLink } from '../lib/data-link.ts'
 import { clamp } from '../lib/num.ts'
 import { useSwarmControls, type SwarmInteraction } from './beeswarm-controls.ts'
 import {
@@ -89,8 +90,31 @@ export function Beeswarm({
   categories,
   grouping,
   presentation = {},
-  interaction = {},
+  interaction: supplied = {},
 }: BeeswarmProps) {
+  const linked = useItemLink(data)
+  const sharedBrush = linked.state.brush
+  const interaction: SwarmInteraction = !linked.enabled
+    ? supplied
+    : {
+        ...supplied,
+        selectedId: supplied.selectedId === undefined ? linked.selected?.id : supplied.selectedId,
+        brush:
+          supplied.brush !== undefined
+            ? supplied.brush
+            : sharedBrush?.field === metric
+              ? [sharedBrush.from, sharedBrush.to]
+              : null,
+        onSelect(item) {
+          linked.pick(item)
+          supplied.onSelect?.(item)
+        },
+        onBrushChange(range, selected) {
+          if (range || sharedBrush?.field === metric)
+            linked.select({ brush: range ? { field: metric, from: range[0], to: range[1] } : null })
+          supplied.onBrushChange?.(range, selected)
+        },
+      }
   const plot = useRef<HTMLDivElement>(null)
   const layer = useRef<SVGGElement>(null)
   const width = useElementWidth(plot, 612) || 612
@@ -184,7 +208,8 @@ export function Beeswarm({
               const { item } = dot
               const dim =
                 (highlight !== null && !hidden.includes(highlight) && item.category !== highlight) ||
-                !inSwarmRange(dot.value, brush)
+                !inSwarmRange(dot.value, brush) ||
+                (linked.active && !linked.matches(item))
               const focused = active?.item.id === item.id || interaction.selectedId === item.id
               return (
                 <circle

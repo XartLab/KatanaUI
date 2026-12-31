@@ -19,12 +19,13 @@ import { Switch as Switch$1 } from "@ui-sdk/react/switch";
 import { Tabs as Tabs$1, TabsList as TabsList$1, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import { Toggle as Toggle$1, ToggleGroup as ToggleGroup$1 } from "@ui-sdk/react/toggle";
 import { Tooltip as Tooltip$1, TooltipContent as TooltipContent$1, TooltipTrigger as TooltipTrigger$1 } from "@ui-sdk/react/tooltip";
-import { LinkGroup, LinkGroupState, LinkHub } from "./ai-insight-card.js";
+import { LinkGroup } from "./ai-insight-card.js";
 import { CalendarEventProps } from "./calendar-events.js";
 import "./rating-text.js";
 import "./symbol-note.js";
 import "./watchlist.js";
 import { Tone } from "./tone.js";
+import { LinkGroupState, LinkHub } from "./data-link.js";
 import { Avatar as Avatar$1 } from "@ui-sdk/react/avatar";
 import { Token as Mention, TokenInputValue, TokenInputValue as MentionValue, fromText as mentionsFromText, toText as mentionsToText } from "@ui-sdk/react/token-input";
 import { DotAgentProps, DotAgentProps as DotAgentProps$1, DotAgentStep, DotCountdownProps, DotCountdownProps as DotCountdownProps$1, DotFieldProps, DotFieldProps as DotFieldProps$1, DotIdenticonProps, DotIdenticonProps as DotIdenticonProps$1, DotNumberProps, DotNumberProps as DotNumberProps$1, DotStep, formatTimeLeft, useDotSequence } from "@katana-ui/dots/react";
@@ -1750,6 +1751,17 @@ export type PanelProps = ComponentProps<'div'> & {
 };
 /** A full-height container with a container fill; its content scrolls inside it. */
 export declare function Panel({ variant, className, ...props }: PanelProps): import("react").JSX.Element;
+export type CodeVariant = 'muted' | 'plain';
+export type CodeProps = {
+  /** Literal inline code, including repeated spaces. */
+  text: string;
+  /** A subtle surface for commands, or unpadded text for identifiers. Defaults to muted. */
+  variant?: CodeVariant;
+  /** Extra classes on the native code element. */
+  className?: string;
+};
+/** A selectable single line of code. Overflow is clipped visually without shortening the source text. */
+export declare function Code({ text, variant, className }: CodeProps): import("react").JSX.Element;
 /** 一串快捷键方块：parts 是每一块上的字，label 是读屏读的整串。 */
 export declare function Kbd({ parts, label }: {
   /** The text on each key cap. */

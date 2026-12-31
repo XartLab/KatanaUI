@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { describe, expect, test } from 'vite-plus/test'
-import { page } from 'vite-plus/test/browser'
+import { page, userEvent } from 'vite-plus/test/browser'
+import { Code } from '../src/katana/code.tsx'
 import { FlagMarkDemo } from '../gallery/pages/watchlist-order.tsx'
 import { Button } from '../src/primitives/button.tsx'
 import { FRESHNESS_STATES, FreshnessBadge } from '../src/katana/freshness-badge.tsx'
@@ -12,6 +13,47 @@ import { mount } from './render.tsx'
 
 for (const theme of ['graphite', 'console'] as const) {
   describe(theme, () => {
+    test('code', async () => {
+      const command = 'git switch  main'
+      const branch = 'feature/' + 'portfolio-execution-ref'.repeat(5)
+      const frame = await mount(
+        <div style={{ width: '18ch' }}>
+          <Code text={command} />
+          <div style={{ display: 'flex' }}>
+            <span>id</span>
+            <Code text={branch} variant="plain" />
+          </div>
+        </div>,
+        theme,
+      )
+      const [muted, plain] = frame.querySelectorAll<HTMLElement>('code')
+      const style = getComputedStyle(plain!)
+      expect(style.textOverflow).toBe('ellipsis')
+      expect(style.whiteSpace).toBe('pre')
+      expect(style.paddingInlineStart).toBe('0px')
+      expect(getComputedStyle(muted!).backgroundColor).not.toBe(style.backgroundColor)
+      expect(plain!.scrollWidth).toBeGreaterThan(plain!.clientWidth)
+      const row = plain!.parentElement!
+      expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth)
+      // 捕获浏览器实际复制的选择区，避免自动化改写使用者剪贴板。
+      for (const code of [muted!, plain!]) {
+        let selection = ''
+        function copy(e: ClipboardEvent) {
+          e.preventDefault()
+          selection = window.getSelection()?.toString() ?? ''
+        }
+        document.addEventListener('copy', copy)
+        try {
+          await userEvent.click(code)
+          await userEvent.keyboard('{Control>}c{/Control}')
+          expect(selection).toBe(code === muted ? command : branch)
+        } finally {
+          document.removeEventListener('copy', copy)
+          window.getSelection()?.removeAllRanges()
+        }
+      }
+    })
+
     test('kbd', async () => {
       await mount(<Kbd parts={['⌘', 'Shift', 'K']} label="Command Shift K" />, theme)
       await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-kbd`)

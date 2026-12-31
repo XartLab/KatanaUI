@@ -5,8 +5,8 @@ import { Tone } from "./_shared/tone.js";
 import { RatingLevel, RatingText, RatingTextProps, RowAction } from "./_shared/rating-text.js";
 import { ChartErrorInfo, ChartStatusProps, Domain, GapMode, Severity } from "./_shared/series-geometry.js";
 import { AUTO_SIZE, CompactFormat, CompactNumber, PriceFallback, PriceFormat, QuantityUnits, SizeFormat, compactNumber, compactParts, decimalsOfTick, formatCompact, formatCompactNumber, formatCount, formatPercentChange, formatPrice, formatQuantity, formatVolume, stepDecimal, toneOf } from "./_shared/index2.js";
-import { BrushChart, BrushChartProps, BrushLabels, BrushStrip, BrushStripProps, BrushWindow, ChartLegendLabels, ChartLegendPosition, ChartThresholdSpec, ConsensusBlock, ConsensusBlockProps, ConsensusParty, ConsensusState, ConsensusVerdict, EquityCurve, EquityCurveInputPoint, EquityCurveLabels, EquityCurvePoint, EquityCurveProps, FlowCellState, FlowDivergenceGauge, FlowDomGauge, FlowGaugeData, FlowGauges, FlowGaugesProps, FlowSignedGauge, Meter, MeterDisplay, MeterProps, MeterTone, RegimeBand, RegimeBandProps, RegimeStrip, RegimeStripProps, TooltipMode, countConsensus } from "./_shared/consensus-block.js";
-import { ChartActionsLabels, ChartValueText, ChartViewProps, SeriesTableViewProps } from "./_shared/chart-table.js";
+import { Box, BrushChart, BrushChartProps, BrushLabels, BrushStrip, BrushStripProps, BrushWindow, ChartLegendLabels, ChartLegendPosition, ChartThresholdSpec, ConsensusBlock, ConsensusBlockProps, ConsensusParty, ConsensusState, ConsensusVerdict, EquityCurve, EquityCurveInputPoint, EquityCurveLabels, EquityCurvePoint, EquityCurveProps, FlowCellState, FlowDivergenceGauge, FlowDomGauge, FlowGaugeData, FlowGauges, FlowGaugesProps, FlowSignedGauge, Meter, MeterDisplay, MeterProps, MeterTone, OverlayInsets, RegimeBand, RegimeBandProps, RegimeStrip, RegimeStripProps, Side, TooltipMode, countConsensus } from "./_shared/overlay-room.js";
+import { ChartActionsLabels, ChartValueText, ChartViewProps, DataPoint, SeriesTableViewProps } from "./_shared/data-link.js";
 import { SparkTile, SparkTileProps, SparkTileState } from "./_shared/spark-tile.js";
 import { DistributionBars, DistributionBarsProps, DistributionBin, DistributionTone, DistributionTotals, distributionBarHeight, distributionTotals } from "./_shared/distribution-bars.js";
 import { RegimeColor, RegimeSegment, RegimeState } from "./_shared/regime-strip-model.js";
@@ -2508,6 +2508,8 @@ type StreamgraphProps = {
 /** 参考 https://uiarc.dev/components/streamgraph 。同一时间轴上各层的非负贡献。 */
 export declare function Streamgraph({ label, ticks, series, offset, format, empty }: StreamgraphProps): import("react").JSX.Element;
 type BeeswarmDatum = {
+  /** Shared identifiers for the observation. */
+  link?: DataPoint;
   /** Stable across metric, group and data changes. */
   id: string;
   label: string;
@@ -2569,10 +2571,12 @@ type BeeswarmProps = {
   interaction?: SwarmInteraction;
 };
 /** Packed distribution with one stable dot per observation, a shared value axis and an inclusive range brush. */
-export declare function Beeswarm({ label, data, metrics, metric, categories, grouping, presentation, interaction }: BeeswarmProps): import("react").JSX.Element;
+export declare function Beeswarm({ label, data, metrics, metric, categories, grouping, presentation, interaction: supplied }: BeeswarmProps): import("react").JSX.Element;
 type BranchGraphNode = {
   /** Stable across inserts, merges and moves. */
   id: string;
+  /** Coordinates shared with linked views. */
+  link?: DataPoint;
   /** Direct parents, not the preceding rows. Missing parents stay outside this view. */
   parentIds: readonly string[];
   /** Zero-based lane. Several events may share a lane. */
@@ -2590,7 +2594,7 @@ type BranchGraphProps = {
   label: string;
   /** In display order, normally newest first. Each node has a unique id. */
   nodes: readonly BranchGraphNode[];
-  /** Omit for local selection. Null explicitly clears controlled selection. */
+  /** Overrides linked and local selection. Null explicitly clears controlled selection. */
   selectedId?: string | null;
   /** Open a node by its stable id. */
   onSelect?: (id: string) => void;
@@ -2615,6 +2619,8 @@ type HandoffAgent = {
 type Handoff = {
   /** Stable identity for retaining the step across updates to a live trace. */
   id?: string;
+  /** Coordinates shared with linked views. */
+  link?: DataPoint;
   from: string;
   to: string;
   note: string;
@@ -2882,18 +2888,6 @@ type ContributionBarProps = {
   style?: CSSProperties;
 };
 export declare function ContributionBar({ parts, max, text: { label, labels, formatValue }, active, onActive, className, style }: ContributionBarProps): import("react").JSX.Element;
-/** 固定栏占去的高度：顶上多少、底下多少（px）。 */
-type OverlayInsets = {
-  readonly top: number;
-  readonly bottom: number;
-};
-type Side = 'top' | 'bottom' | 'left' | 'right';
-type Box = {
-  readonly top: number;
-  readonly left: number;
-  readonly right: number;
-  readonly bottom: number;
-};
 /** The four number columns, as text the caller has already formatted. */
 type BreakdownValues = {
   raw: string;

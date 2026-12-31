@@ -10,6 +10,7 @@
 //     本仓库里的路径写成 `packages/react/...` 或 `design/...`，照常核对。
 // 卡的分组取 preview.html 第 1 行的 `@dsCard group`。
 // 用法：pnpm ui:coverage            重新生成 coverage.md
+//       pnpm ui:coverage --ely      离线导出 ELY 主组件、变体、公开候选和测试文件线索（JSON）
 //       pnpm ui:coverage --check    只对账与比对已提交的 coverage.md（pnpm test 先跑它）
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -129,7 +130,66 @@ ${rows.join('\n')}
 `
 }
 
+// 只列复用线索。名称命中、测试里出现 JSX 都不能当成行为验收。
+// 原始页码与变体来自 NOTICE 第 22 项锁定版本的 gallery/pages.ts，离线读取，无需执行上游代码。
+export function elyCoverage(exported = packageExports()) {
+  const aliases = new Map(
+    Object.entries({
+      TextField: 'Input',
+      TextArea: 'Textarea',
+      PasswordField: 'PasswordInput',
+      OtpInput: 'OtpField',
+      InputAffix: 'InputGroup',
+      ChipSelect: 'ChipGroup',
+      NumberField: 'NumberInput',
+      Divider: 'Separator',
+      DataTable: 'DataGrid',
+      SideBar: 'Sidebar',
+      MenuBar: 'Menubar',
+      ProgressBar: 'Progress',
+      Spinner: 'Loading',
+      CandlestickChart: 'CandleChart',
+      SplitPane: 'Splitter',
+      KeyCap: 'Kbd',
+    }),
+  )
+  const pages = JSON.parse(readFileSync(join(pkg, 'docs/ely-pages.json'), 'utf8'))
+  const refs = new Map()
+  for (const dir of ['browser', 'src', 'gallery']) {
+    const root = join(pkg, dir)
+    for (const file of readdirSync(root, { recursive: true }).sort((a, b) => a.localeCompare(b, 'en'))) {
+      if (!file.endsWith('.test.tsx')) continue
+      const text = readFileSync(join(root, file), 'utf8')
+      for (const [, name] of text.matchAll(/<([A-Z]\w*)[\s/>]/g)) {
+        if (!exported.has(name)) continue
+        const tests = refs.get(name) ?? {}
+        tests[dir === 'browser' ? 'browser' : 'unit'] ??= dir + '/' + file.replaceAll('\\', '/')
+        refs.set(name, tests)
+      }
+    }
+  }
+  const rows = []
+  for (const [id, name, group, parent] of pages) {
+    if (parent) continue
+    const candidate = exported.has(name) ? name : aliases.get(name)
+    const local = exported.has(candidate) ? candidate : null
+    rows.push({
+      id,
+      name,
+      group,
+      local,
+      ...refs.get(local),
+      variants: pages.filter((p) => p[3] === id).map(([number, alias, , , value]) => ({ number, alias, value })),
+    })
+  }
+  return rows
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes('--ely')) {
+    console.log(JSON.stringify(elyCoverage(), null, 2))
+    process.exit(0)
+  }
   const map = JSON.parse(readFileSync(MAP, 'utf8'))
   const cards = readCards()
   const found = problems(map, cards, packageExports())

@@ -122,6 +122,18 @@ const readouts: GuidanceMap = {
       '截断时 title 带全名；读屏读的是 span 里的全文，不受截断影响。',
     ],
   },
+  code: {
+    aliases: ['Inline code', 'Command', 'Identifier', '行内代码'],
+    use: [
+      '命令放在句中用 muted，列表里的提交编号和分支名用 plain。',
+      '功能参考 ELY NSH #0063（MIT），字色、底色和间距使用 KatanaUI 令牌。',
+    ],
+    avoid: ['多行代码或需要独立复制按钮时用 CodeBlock。'],
+    a11y: [
+      '原生 code 保留完整文本和连续空格。选中后可用系统复制快捷键复制全文。',
+      '截尾只作用于显示，悬停可查看全文。',
+    ],
+  },
   kbd: {
     aliases: ['Keyboard key', 'Shortcut', 'Key cap', 'Hotkey'],
     use: ['菜单、命令面板、提示里标注快捷键。', '说明文字里指一个按键组合。'],

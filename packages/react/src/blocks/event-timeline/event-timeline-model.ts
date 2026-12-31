@@ -3,8 +3,34 @@
 // 轴按交易时段排，午休压成一小段（看的是顺序不是斜率）；同一分钟的事件聚成一个带计数的标记；可见标记 ≤ 60，更多先聚合；标签上下交错。
 // 时区由调用方传（应用的显示时区，IANA 名）：同一刻在上海与纽约可能落在不同的「天」，件里不猜、不读系统时区。
 
+import type { DataPoint, DataSelection } from '../../lib/data-link.ts'
 import { dayKeyIn } from '../../lib/date.ts'
+import {
+  anchorDetached,
+  availableRoom,
+  collisionPaddingOf,
+  placeInRoom,
+  roomHeight,
+  type Box,
+  type OverlayInsets,
+} from '../../lib/overlay-room.ts'
 import { fontFor, measureText } from '../../lib/text-measure.ts'
+
+// 先把长文本限制在去掉固定栏后的范围里，再用换行后的实测高度择边。
+// 判断锚点是否还看得见时不扣安全边距，贴着视窗边缘的事件也能读。
+export function timelineTipLayout(anchor: Box, viewport: { width: number; height: number }, insets: OverlayInsets) {
+  const visible = availableRoom(viewport, collisionPaddingOf(insets, 0))
+  if (anchor.right <= anchor.left || anchor.bottom <= anchor.top || anchorDetached(anchor, visible)) return null
+  const room = availableRoom(viewport, collisionPaddingOf(insets))
+  const maxWidth = room.right - room.left
+  const maxHeight = roomHeight(room)
+  if (maxWidth <= 0 || maxHeight <= 0) return null
+  return {
+    maxWidth,
+    maxHeight,
+    place: (size: { width: number; height: number }) => placeInRoom(anchor, size, room),
+  }
+}
 
 /** 类别：异动 / 公告 / 成交 / 警报 / run；形状与状态色见 event-timeline.css。 */
 export type EventKind = 'anomaly' | 'notice' | 'fill' | 'alert' | 'run'
@@ -14,6 +40,8 @@ export const EVENT_KINDS: readonly EventKind[] = ['anomaly', 'notice', 'fill', '
 export type TimelineEvent = {
   /** 稳定的 id（React key 与选中回调用）。 */
   id: string
+  /** 与订单、成交等视图共享的坐标。未给 time 时使用 at。 */
+  link?: DataPoint
   /** 事件发生的时刻（毫秒时间戳）。 */
   at: number
   kind: EventKind
@@ -81,13 +109,30 @@ export function dayMinuteToTime(
   return edge === 'start' ? Math.min(...valid) : Math.max(...valid)
 }
 
+/** 毫秒，起止均包含。 */
 export type ReviewRange = { from: number; to: number }
+
+/** 复盘包含末毫秒，共享数据的时间窗不含右端点。 */
+export function linkedRange(range: ReviewRange): NonNullable<DataSelection['range']> {
+  return { from: range.from, to: range.to + 1 }
+}
+
+export function reviewRange(range: DataSelection['range']): ReviewRange | undefined {
+  if (
+    !range ||
+    range.from >= range.to ||
+    !Number.isFinite(new Date(range.from).getTime()) ||
+    !Number.isFinite(new Date(range.to).getTime())
+  )
+    return
+  return { from: Math.ceil(range.from), to: Math.ceil(range.to) - 1 }
+}
 
 /** 使用实际经过的分钟数，避免秋季回拨把两个同名分钟的成交聚到一起。 */
 export function reviewSession(day: string, zone: string, session: SessionMinutes, range?: ReviewRange): SessionMinutes {
   const periods: SessionMinutes = session.map(([a, b]) => [
     Math.max(dayMinuteToTime(day, a, zone), range?.from ?? -Infinity) / 60000,
-    Math.min(dayMinuteToTime(day, b, zone, 'end'), range?.to ?? Infinity) / 60000,
+    Math.min(dayMinuteToTime(day, b, zone, 'end'), range ? Math.max(range.from + 1, range.to) : Infinity) / 60000,
   ])
   return periods.filter(([a, b]) => b > a)
 }
