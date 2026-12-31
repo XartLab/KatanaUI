@@ -555,8 +555,12 @@ export type UptimeCell = {
   status: UptimeStatus;
   /** 整句，读屏与悬停读数都用它（日期 / 小时、状态、断流次数由调用方按界面语言写）。 */
   label: string;
+  /** 时长（毫秒）。同一条中只要有格子提供时长，可用率和宽度就按时长计算。缺失、非正数或非有限时长不计。 */
+  durationMs?: number;
+  /** 可选择的时间段是否已选中。 */
+  selected?: boolean;
 };
-/** 可用格（up）占有数据的格的比例（0 到 1）；degraded 与 down 都不算可用，不另给权重；没有数据的格（none）不进分母；全是 none 返回 null。 */
+/** 可用（up）占有数据的时长或格数的比例（0 到 1）；degraded 与 down 都不算可用，不另给权重；没有数据的格（none）不进分母；全是 none 返回 null。 */
 export declare function uptimeShare(cells: readonly UptimeCell[]): number | null;
 export type UptimeBarsProps = ChartViewProps & ChartStatusProps & {
   /** 从旧到新，一格一项。 */
