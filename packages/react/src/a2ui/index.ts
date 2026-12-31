@@ -10,6 +10,16 @@ export {
   KATANA_INSTRUCTIONS,
   katanaCatalog,
 } from './catalog.ts'
+export {
+  KatanaBeeswarm,
+  KatanaBeeswarmApi,
+  KatanaBranchGraph,
+  KatanaBranchGraphApi,
+  KatanaAgentHandoffs,
+  KatanaAgentHandoffsApi,
+  KatanaAiInsightCard,
+  KatanaAiInsightCardApi,
+} from './components/katana-linked.tsx'
 export { KatanaAiStatus, KatanaAiStatusApi } from './components/katana-ai-status.tsx'
 export { KatanaAlert, KatanaAlertApi } from './components/katana-alert.tsx'
 export { KatanaCheckbox, KatanaCheckboxApi } from './components/katana-checkbox.tsx'

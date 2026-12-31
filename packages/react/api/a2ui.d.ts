@@ -20,6 +20,1625 @@ export declare const KATANA_INSTRUCTIONS: string;
 export declare const katanaCatalog: Catalog<ReactCatalogComponent, import("@a2ui/web_core").FunctionImplementation>;
 /** 我们登记的组件的 API（名字加 schema），文档站与测试读它。 */
 export declare const KATANA_APIS: readonly ComponentApi[];
+export declare const KatanaBeeswarmApi: {
+  name: string;
+  schema: z.ZodObject<{
+    label: z.ZodString;
+    onSelect: z.ZodOptional<z.ZodUnion<[z.ZodObject<{
+      event: z.ZodObject<{
+        name: z.ZodString;
+        userMessage: z.ZodOptional<z.ZodUnion<[z.ZodString, z.ZodEffects<z.ZodObject<{
+          '@path': z.ZodOptional<z.ZodString>;
+          path: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+          '@call': z.ZodOptional<z.ZodString>;
+          call: z.ZodOptional<z.ZodString>;
+          catalogId: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, z.ZodAny>>]>>;
+        context: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<[z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodArray<z.ZodAny, "many">, z.ZodEffects<z.ZodRecord<z.ZodString, z.ZodUnknown>, Record<string, unknown>, Record<string, unknown>>, z.ZodEffects<z.ZodObject<{
+          '@path': z.ZodOptional<z.ZodString>;
+          path: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+          '@call': z.ZodOptional<z.ZodString>;
+          call: z.ZodOptional<z.ZodString>;
+          catalogId: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, z.ZodAny>>]>>>;
+      }, "strict", z.ZodTypeAny, {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      }, {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      }>;
+    }, "strict", z.ZodTypeAny, {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    }, {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    }>, z.ZodObject<{
+      functionCall: z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+        '@call': z.ZodOptional<z.ZodString>;
+        call: z.ZodOptional<z.ZodString>;
+        catalogId: z.ZodOptional<z.ZodString>;
+      }, "strip", z.ZodTypeAny, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }>, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }>, z.ZodAny>>;
+    }, "strict", z.ZodTypeAny, {
+      functionCall?: any;
+    }, {
+      functionCall?: any;
+    }>]>>;
+    weight: z.ZodOptional<z.ZodNumber>;
+    data: z.ZodUnion<[z.ZodArray<z.ZodObject<{
+      id: z.ZodString;
+      link: z.ZodOptional<z.ZodObject<{
+        account: z.ZodOptional<z.ZodString>;
+        strategy: z.ZodOptional<z.ZodString>;
+        venue: z.ZodOptional<z.ZodString>;
+        symbol: z.ZodOptional<z.ZodString>;
+        order: z.ZodOptional<z.ZodString>;
+        fill: z.ZodOptional<z.ZodString>;
+        executionMethod: z.ZodOptional<z.ZodString>;
+        sector: z.ZodOptional<z.ZodString>;
+        tradeDate: z.ZodOptional<z.ZodString>;
+        time: z.ZodOptional<z.ZodNumber>;
+      }, "strict", z.ZodTypeAny, {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      }, {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      }>>;
+      label: z.ZodString;
+    } & {
+      category: z.ZodString;
+      values: z.ZodRecord<z.ZodString, z.ZodNumber>;
+    }, "strict", z.ZodTypeAny, {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      label: string;
+      category: string;
+      values: Record<string, number>;
+    }, {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      label: string;
+      category: string;
+      values: Record<string, number>;
+    }>, "many">, z.ZodEffects<z.ZodObject<{
+      '@path': z.ZodOptional<z.ZodString>;
+      path: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>]>;
+    categories: z.ZodArray<z.ZodObject<{
+      key: z.ZodString;
+      label: z.ZodString;
+    }, "strict", z.ZodTypeAny, {
+      key: string;
+      label: string;
+    }, {
+      key: string;
+      label: string;
+    }>, "many">;
+    metric: z.ZodString;
+    metricLabel: z.ZodString;
+    empty: z.ZodString;
+    onBrush: z.ZodOptional<z.ZodUnion<[z.ZodObject<{
+      event: z.ZodObject<{
+        name: z.ZodString;
+        userMessage: z.ZodOptional<z.ZodUnion<[z.ZodString, z.ZodEffects<z.ZodObject<{
+          '@path': z.ZodOptional<z.ZodString>;
+          path: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+          '@call': z.ZodOptional<z.ZodString>;
+          call: z.ZodOptional<z.ZodString>;
+          catalogId: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, z.ZodAny>>]>>;
+        context: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<[z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodArray<z.ZodAny, "many">, z.ZodEffects<z.ZodRecord<z.ZodString, z.ZodUnknown>, Record<string, unknown>, Record<string, unknown>>, z.ZodEffects<z.ZodObject<{
+          '@path': z.ZodOptional<z.ZodString>;
+          path: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+          '@call': z.ZodOptional<z.ZodString>;
+          call: z.ZodOptional<z.ZodString>;
+          catalogId: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, z.ZodAny>>]>>>;
+      }, "strict", z.ZodTypeAny, {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      }, {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      }>;
+    }, "strict", z.ZodTypeAny, {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    }, {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    }>, z.ZodObject<{
+      functionCall: z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+        '@call': z.ZodOptional<z.ZodString>;
+        call: z.ZodOptional<z.ZodString>;
+        catalogId: z.ZodOptional<z.ZodString>;
+      }, "strip", z.ZodTypeAny, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }>, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }>, z.ZodAny>>;
+    }, "strict", z.ZodTypeAny, {
+      functionCall?: any;
+    }, {
+      functionCall?: any;
+    }>]>>;
+  }, "strict", z.ZodTypeAny, {
+    label: string;
+    onSelect?: {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    } | {
+      functionCall?: any;
+    } | undefined;
+    weight?: number | undefined;
+    data: {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      label: string;
+      category: string;
+      values: Record<string, number>;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    categories: {
+      key: string;
+      label: string;
+    }[];
+    metric: string;
+    metricLabel: string;
+    empty: string;
+    onBrush?: {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    } | {
+      functionCall?: any;
+    } | undefined;
+  }, {
+    label: string;
+    onSelect?: {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    } | {
+      functionCall?: any;
+    } | undefined;
+    weight?: number | undefined;
+    data: {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      label: string;
+      category: string;
+      values: Record<string, number>;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    categories: {
+      key: string;
+      label: string;
+    }[];
+    metric: string;
+    metricLabel: string;
+    empty: string;
+    onBrush?: {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    } | {
+      functionCall?: any;
+    } | undefined;
+  }>;
+};
+export declare const KatanaBeeswarm: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>;
+export declare const KatanaBranchGraphApi: {
+  name: string;
+  schema: z.ZodObject<{
+    label: z.ZodString;
+    onSelect: z.ZodOptional<z.ZodUnion<[z.ZodObject<{
+      event: z.ZodObject<{
+        name: z.ZodString;
+        userMessage: z.ZodOptional<z.ZodUnion<[z.ZodString, z.ZodEffects<z.ZodObject<{
+          '@path': z.ZodOptional<z.ZodString>;
+          path: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+          '@call': z.ZodOptional<z.ZodString>;
+          call: z.ZodOptional<z.ZodString>;
+          catalogId: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, z.ZodAny>>]>>;
+        context: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<[z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodArray<z.ZodAny, "many">, z.ZodEffects<z.ZodRecord<z.ZodString, z.ZodUnknown>, Record<string, unknown>, Record<string, unknown>>, z.ZodEffects<z.ZodObject<{
+          '@path': z.ZodOptional<z.ZodString>;
+          path: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+          '@call': z.ZodOptional<z.ZodString>;
+          call: z.ZodOptional<z.ZodString>;
+          catalogId: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, z.ZodAny>>]>>>;
+      }, "strict", z.ZodTypeAny, {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      }, {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      }>;
+    }, "strict", z.ZodTypeAny, {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    }, {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    }>, z.ZodObject<{
+      functionCall: z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+        '@call': z.ZodOptional<z.ZodString>;
+        call: z.ZodOptional<z.ZodString>;
+        catalogId: z.ZodOptional<z.ZodString>;
+      }, "strip", z.ZodTypeAny, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }>, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }>, z.ZodAny>>;
+    }, "strict", z.ZodTypeAny, {
+      functionCall?: any;
+    }, {
+      functionCall?: any;
+    }>]>>;
+    weight: z.ZodOptional<z.ZodNumber>;
+    nodes: z.ZodUnion<[z.ZodArray<z.ZodObject<{
+      id: z.ZodString;
+      link: z.ZodOptional<z.ZodObject<{
+        account: z.ZodOptional<z.ZodString>;
+        strategy: z.ZodOptional<z.ZodString>;
+        venue: z.ZodOptional<z.ZodString>;
+        symbol: z.ZodOptional<z.ZodString>;
+        order: z.ZodOptional<z.ZodString>;
+        fill: z.ZodOptional<z.ZodString>;
+        executionMethod: z.ZodOptional<z.ZodString>;
+        sector: z.ZodOptional<z.ZodString>;
+        tradeDate: z.ZodOptional<z.ZodString>;
+        time: z.ZodOptional<z.ZodNumber>;
+      }, "strict", z.ZodTypeAny, {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      }, {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      }>>;
+      label: z.ZodString;
+    } & {
+      parentIds: z.ZodArray<z.ZodString, "many">;
+      lane: z.ZodNumber;
+      tag: z.ZodOptional<z.ZodString>;
+      detail: z.ZodOptional<z.ZodString>;
+      value: z.ZodOptional<z.ZodString>;
+      time: z.ZodOptional<z.ZodString>;
+      description: z.ZodOptional<z.ZodString>;
+    }, "strict", z.ZodTypeAny, {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      label: string;
+      parentIds: string[];
+      lane: number;
+      tag?: string | undefined;
+      detail?: string | undefined;
+      value?: string | undefined;
+      time?: string | undefined;
+      description?: string | undefined;
+    }, {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      label: string;
+      parentIds: string[];
+      lane: number;
+      tag?: string | undefined;
+      detail?: string | undefined;
+      value?: string | undefined;
+      time?: string | undefined;
+      description?: string | undefined;
+    }>, "many">, z.ZodEffects<z.ZodObject<{
+      '@path': z.ZodOptional<z.ZodString>;
+      path: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>]>;
+    empty: z.ZodString;
+  }, "strict", z.ZodTypeAny, {
+    label: string;
+    onSelect?: {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    } | {
+      functionCall?: any;
+    } | undefined;
+    weight?: number | undefined;
+    nodes: {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      label: string;
+      parentIds: string[];
+      lane: number;
+      tag?: string | undefined;
+      detail?: string | undefined;
+      value?: string | undefined;
+      time?: string | undefined;
+      description?: string | undefined;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    empty: string;
+  }, {
+    label: string;
+    onSelect?: {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    } | {
+      functionCall?: any;
+    } | undefined;
+    weight?: number | undefined;
+    nodes: {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      label: string;
+      parentIds: string[];
+      lane: number;
+      tag?: string | undefined;
+      detail?: string | undefined;
+      value?: string | undefined;
+      time?: string | undefined;
+      description?: string | undefined;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    empty: string;
+  }>;
+};
+export declare const KatanaBranchGraph: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>;
+export declare const KatanaAgentHandoffsApi: {
+  name: string;
+  schema: z.ZodObject<{
+    label: z.ZodString;
+    onSelect: z.ZodOptional<z.ZodUnion<[z.ZodObject<{
+      event: z.ZodObject<{
+        name: z.ZodString;
+        userMessage: z.ZodOptional<z.ZodUnion<[z.ZodString, z.ZodEffects<z.ZodObject<{
+          '@path': z.ZodOptional<z.ZodString>;
+          path: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+          '@call': z.ZodOptional<z.ZodString>;
+          call: z.ZodOptional<z.ZodString>;
+          catalogId: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, z.ZodAny>>]>>;
+        context: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<[z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodArray<z.ZodAny, "many">, z.ZodEffects<z.ZodRecord<z.ZodString, z.ZodUnknown>, Record<string, unknown>, Record<string, unknown>>, z.ZodEffects<z.ZodObject<{
+          '@path': z.ZodOptional<z.ZodString>;
+          path: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+          '@call': z.ZodOptional<z.ZodString>;
+          call: z.ZodOptional<z.ZodString>;
+          catalogId: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, z.ZodAny>>]>>>;
+      }, "strict", z.ZodTypeAny, {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      }, {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      }>;
+    }, "strict", z.ZodTypeAny, {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    }, {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    }>, z.ZodObject<{
+      functionCall: z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+        '@call': z.ZodOptional<z.ZodString>;
+        call: z.ZodOptional<z.ZodString>;
+        catalogId: z.ZodOptional<z.ZodString>;
+      }, "strip", z.ZodTypeAny, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }>, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }>, z.ZodAny>>;
+    }, "strict", z.ZodTypeAny, {
+      functionCall?: any;
+    }, {
+      functionCall?: any;
+    }>]>>;
+    weight: z.ZodOptional<z.ZodNumber>;
+    agents: z.ZodUnion<[z.ZodArray<z.ZodObject<{
+      id: z.ZodString;
+      name: z.ZodString;
+      glyph: z.ZodOptional<z.ZodEnum<["merge", "orbit", "grid", "pulse"]>>;
+    }, "strict", z.ZodTypeAny, {
+      id: string;
+      name: string;
+      glyph?: "grid" | "merge" | "orbit" | "pulse" | undefined;
+    }, {
+      id: string;
+      name: string;
+      glyph?: "grid" | "merge" | "orbit" | "pulse" | undefined;
+    }>, "many">, z.ZodEffects<z.ZodObject<{
+      '@path': z.ZodOptional<z.ZodString>;
+      path: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>]>;
+    handoffs: z.ZodUnion<[z.ZodArray<z.ZodObject<{
+      id: z.ZodString;
+      link: z.ZodOptional<z.ZodObject<{
+        account: z.ZodOptional<z.ZodString>;
+        strategy: z.ZodOptional<z.ZodString>;
+        venue: z.ZodOptional<z.ZodString>;
+        symbol: z.ZodOptional<z.ZodString>;
+        order: z.ZodOptional<z.ZodString>;
+        fill: z.ZodOptional<z.ZodString>;
+        executionMethod: z.ZodOptional<z.ZodString>;
+        sector: z.ZodOptional<z.ZodString>;
+        tradeDate: z.ZodOptional<z.ZodString>;
+        time: z.ZodOptional<z.ZodNumber>;
+      }, "strict", z.ZodTypeAny, {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      }, {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      }>>;
+      from: z.ZodString;
+      to: z.ZodString;
+      note: z.ZodString;
+      seconds: z.ZodNumber;
+      value: z.ZodNumber;
+      unit: z.ZodOptional<z.ZodString>;
+    }, "strict", z.ZodTypeAny, {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      from: string;
+      to: string;
+      note: string;
+      seconds: number;
+      value: number;
+      unit?: string | undefined;
+    }, {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      from: string;
+      to: string;
+      note: string;
+      seconds: number;
+      value: number;
+      unit?: string | undefined;
+    }>, "many">, z.ZodEffects<z.ZodObject<{
+      '@path': z.ZodOptional<z.ZodString>;
+      path: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>]>;
+    labels: z.ZodObject<{
+      play: z.ZodString;
+      pause: z.ZodString;
+      replay: z.ZodString;
+      seek: z.ZodString;
+      empty: z.ZodString;
+    }, "strict", z.ZodTypeAny, {
+      play: string;
+      pause: string;
+      replay: string;
+      seek: string;
+      empty: string;
+    }, {
+      play: string;
+      pause: string;
+      replay: string;
+      seek: string;
+      empty: string;
+    }>;
+  }, "strict", z.ZodTypeAny, {
+    label: string;
+    onSelect?: {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    } | {
+      functionCall?: any;
+    } | undefined;
+    weight?: number | undefined;
+    agents: {
+      id: string;
+      name: string;
+      glyph?: "grid" | "merge" | "orbit" | "pulse" | undefined;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    handoffs: {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      from: string;
+      to: string;
+      note: string;
+      seconds: number;
+      value: number;
+      unit?: string | undefined;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    labels: {
+      play: string;
+      pause: string;
+      replay: string;
+      seek: string;
+      empty: string;
+    };
+  }, {
+    label: string;
+    onSelect?: {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    } | {
+      functionCall?: any;
+    } | undefined;
+    weight?: number | undefined;
+    agents: {
+      id: string;
+      name: string;
+      glyph?: "grid" | "merge" | "orbit" | "pulse" | undefined;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    handoffs: {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      from: string;
+      to: string;
+      note: string;
+      seconds: number;
+      value: number;
+      unit?: string | undefined;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    labels: {
+      play: string;
+      pause: string;
+      replay: string;
+      seek: string;
+      empty: string;
+    };
+  }>;
+};
+export declare const KatanaAgentHandoffs: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>;
+export declare const KatanaAiInsightCardApi: {
+  name: string;
+  schema: z.ZodObject<{
+    label: z.ZodString;
+    onSelect: z.ZodOptional<z.ZodUnion<[z.ZodObject<{
+      event: z.ZodObject<{
+        name: z.ZodString;
+        userMessage: z.ZodOptional<z.ZodUnion<[z.ZodString, z.ZodEffects<z.ZodObject<{
+          '@path': z.ZodOptional<z.ZodString>;
+          path: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+          '@call': z.ZodOptional<z.ZodString>;
+          call: z.ZodOptional<z.ZodString>;
+          catalogId: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, z.ZodAny>>]>>;
+        context: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<[z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodArray<z.ZodAny, "many">, z.ZodEffects<z.ZodRecord<z.ZodString, z.ZodUnknown>, Record<string, unknown>, Record<string, unknown>>, z.ZodEffects<z.ZodObject<{
+          '@path': z.ZodOptional<z.ZodString>;
+          path: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+          '@call': z.ZodOptional<z.ZodString>;
+          call: z.ZodOptional<z.ZodString>;
+          catalogId: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, z.ZodAny>>]>>>;
+      }, "strict", z.ZodTypeAny, {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      }, {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      }>;
+    }, "strict", z.ZodTypeAny, {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    }, {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    }>, z.ZodObject<{
+      functionCall: z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+        '@call': z.ZodOptional<z.ZodString>;
+        call: z.ZodOptional<z.ZodString>;
+        catalogId: z.ZodOptional<z.ZodString>;
+      }, "strip", z.ZodTypeAny, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }>, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }>, z.ZodAny>>;
+    }, "strict", z.ZodTypeAny, {
+      functionCall?: any;
+    }, {
+      functionCall?: any;
+    }>]>>;
+    weight: z.ZodOptional<z.ZodNumber>;
+    series: z.ZodString;
+    points: z.ZodUnion<[z.ZodArray<z.ZodObject<{
+      id: z.ZodString;
+      link: z.ZodOptional<z.ZodObject<{
+        account: z.ZodOptional<z.ZodString>;
+        strategy: z.ZodOptional<z.ZodString>;
+        venue: z.ZodOptional<z.ZodString>;
+        symbol: z.ZodOptional<z.ZodString>;
+        order: z.ZodOptional<z.ZodString>;
+        fill: z.ZodOptional<z.ZodString>;
+        executionMethod: z.ZodOptional<z.ZodString>;
+        sector: z.ZodOptional<z.ZodString>;
+        tradeDate: z.ZodOptional<z.ZodString>;
+        time: z.ZodOptional<z.ZodNumber>;
+      }, "strict", z.ZodTypeAny, {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      }, {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      }>>;
+      label: z.ZodString;
+    } & {
+      value: z.ZodNullable<z.ZodNumber>;
+      reference: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+    }, "strict", z.ZodTypeAny, {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      label: string;
+      value: number | null;
+      reference?: number | null | undefined;
+    }, {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      label: string;
+      value: number | null;
+      reference?: number | null | undefined;
+    }>, "many">, z.ZodEffects<z.ZodObject<{
+      '@path': z.ZodOptional<z.ZodString>;
+      path: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>]>;
+    drivers: z.ZodUnion<[z.ZodArray<z.ZodObject<{
+      id: z.ZodString;
+      link: z.ZodOptional<z.ZodObject<{
+        account: z.ZodOptional<z.ZodString>;
+        strategy: z.ZodOptional<z.ZodString>;
+        venue: z.ZodOptional<z.ZodString>;
+        symbol: z.ZodOptional<z.ZodString>;
+        order: z.ZodOptional<z.ZodString>;
+        fill: z.ZodOptional<z.ZodString>;
+        executionMethod: z.ZodOptional<z.ZodString>;
+        sector: z.ZodOptional<z.ZodString>;
+        tradeDate: z.ZodOptional<z.ZodString>;
+        time: z.ZodOptional<z.ZodNumber>;
+      }, "strict", z.ZodTypeAny, {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      }, {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      }>>;
+      label: z.ZodString;
+    } & {
+      amount: z.ZodNumber;
+      value: z.ZodString;
+      point: z.ZodOptional<z.ZodNumber>;
+    }, "strict", z.ZodTypeAny, {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      label: string;
+      amount: number;
+      value: string;
+      point?: number | undefined;
+    }, {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      label: string;
+      amount: number;
+      value: string;
+      point?: number | undefined;
+    }>, "many">, z.ZodEffects<z.ZodObject<{
+      '@path': z.ZodOptional<z.ZodString>;
+      path: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>]>;
+    summary: z.ZodString;
+    source: z.ZodString;
+    labels: z.ZodObject<{
+      explain: z.ZodString;
+      stop: z.ZodString;
+      retry: z.ZodString;
+      error: z.ZodString;
+      loading: z.ZodString;
+      empty: z.ZodString;
+    }, "strict", z.ZodTypeAny, {
+      explain: string;
+      stop: string;
+      retry: string;
+      error: string;
+      loading: string;
+      empty: string;
+    }, {
+      explain: string;
+      stop: string;
+      retry: string;
+      error: string;
+      loading: string;
+      empty: string;
+    }>;
+  }, "strict", z.ZodTypeAny, {
+    label: string;
+    onSelect?: {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    } | {
+      functionCall?: any;
+    } | undefined;
+    weight?: number | undefined;
+    series: string;
+    points: {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      label: string;
+      value: number | null;
+      reference?: number | null | undefined;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    drivers: {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      label: string;
+      amount: number;
+      value: string;
+      point?: number | undefined;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    summary: string;
+    source: string;
+    labels: {
+      explain: string;
+      stop: string;
+      retry: string;
+      error: string;
+      loading: string;
+      empty: string;
+    };
+  }, {
+    label: string;
+    onSelect?: {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    } | {
+      functionCall?: any;
+    } | undefined;
+    weight?: number | undefined;
+    series: string;
+    points: {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      label: string;
+      value: number | null;
+      reference?: number | null | undefined;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    drivers: {
+      id: string;
+      link?: {
+        account?: string | undefined;
+        strategy?: string | undefined;
+        venue?: string | undefined;
+        symbol?: string | undefined;
+        order?: string | undefined;
+        fill?: string | undefined;
+        executionMethod?: string | undefined;
+        sector?: string | undefined;
+        tradeDate?: string | undefined;
+        time?: number | undefined;
+      } | undefined;
+      label: string;
+      amount: number;
+      value: string;
+      point?: number | undefined;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    summary: string;
+    source: string;
+    labels: {
+      explain: string;
+      stop: string;
+      retry: string;
+      error: string;
+      loading: string;
+      empty: string;
+    };
+  }>;
+};
+export declare const KatanaAiInsightCard: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>;
 export declare const KatanaAiStatusApi: {
   name: string;
   schema: z.ZodObject<{
