@@ -2836,8 +2836,8 @@ for (const theme of THEMES) {
       const ladder = section(page, 'limit-ladder')
       const log = ladder.getByTestId('row-action-log')
       // 页上还有一张紧凑版示例：只对着标准那张。
-      const standard = ladder.locator('.k-ladder:not([data-emphasis])')
-      const row = mainOf(standard, '[data-slot="ladder-row"]').first()
+      const standard = '.k-ladder:not([data-emphasis]) [data-slot="ladder-row"]'
+      const row = mainOf(ladder, standard).first()
       const strip = row.locator('[data-slot="row-actions"]')
       const opacity = (locator: Locator) => locator.evaluate((el) => Number(getComputedStyle(el).opacity))
       await page.mouse.move(0, 0)
@@ -2851,7 +2851,7 @@ for (const theme of THEMES) {
       await expect(log).toContainText('Copy code · ')
       // 焦点在行上：按钮可见；菜单键开菜单。
       await page.mouse.move(0, 0)
-      const tabbable = mainOf(standard, '[data-slot="ladder-row"][tabindex="0"]')
+      const tabbable = mainOf(ladder, `${standard}[tabindex="0"]`)
       await tabbable.focus()
       await page.keyboard.press('Shift+Tab')
       await page.keyboard.press('Tab')
@@ -7397,7 +7397,7 @@ for (const theme of THEMES) {
     await open(page, theme, 'limit-ladder')
     const area = section(page, 'limit-ladder')
     await expect(area.getByRole('button', { name: '暂停' })).toHaveAttribute('aria-pressed', 'true')
-    await expect(mainOf(area.locator('.k-ladder:not([data-emphasis])'), '[data-slot="ladder-row"]')).toHaveCount(10)
+    await expect(mainOf(area, '.k-ladder:not([data-emphasis]) [data-slot="ladder-row"]')).toHaveCount(10)
     const seen = await page.evaluate(async () => {
       const root = document.querySelector('[data-gallery="limit-ladder"] [data-slot="limit-ladder"]')!
       const rows = () => [...root.querySelectorAll<HTMLElement>('[data-slot="ladder-row"]')]
