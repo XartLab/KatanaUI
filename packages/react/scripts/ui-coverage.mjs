@@ -157,7 +157,7 @@ export function elyCoverage(exported = packageExports()) {
   const refs = new Map()
   for (const dir of ['browser', 'src', 'gallery']) {
     const root = join(pkg, dir)
-    for (const file of readdirSync(root, { recursive: true }).sort()) {
+    for (const file of readdirSync(root, { recursive: true }).sort((a, b) => a.localeCompare(b, 'en'))) {
       if (!file.endsWith('.test.tsx')) continue
       const text = readFileSync(join(root, file), 'utf8')
       for (const [, name] of text.matchAll(/<([A-Z]\w*)[\s/>]/g)) {

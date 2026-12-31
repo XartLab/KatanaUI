@@ -35,6 +35,8 @@ export const GROUP_ROW_HEIGHT = 24
 export type RowFonts = {
   /** 文字行高（px）：取自 --text-data 的行高，随 --k-text-scale 变。 */
   lineHeight: number
+  /** 浏览器给中西文交界处加的间距。Canvas 没有 text-autospace。 */
+  autoSpace?: number
   /** 标题（600 字重）、来源（600）、时间与阅读分钟（--text-data 的字重）、品种代码（--font-num）。 */
   title: string
   source: string
@@ -52,6 +54,7 @@ export function readRowFonts(element: Element): RowFonts {
   const weight = Number.parseInt(style.fontWeight, 10) || 500
   return {
     lineHeight,
+    autoSpace: style.getPropertyValue('text-autospace') === 'normal' ? size / 8 : 0,
     title: fontFor(600, size, '--font-sans', element),
     source: fontFor(600, size, '--font-sans', element),
     meta: fontFor(weight, size, '--font-sans', element),
@@ -138,6 +141,10 @@ function extrasWidth(input: RowInput, fonts: RowFonts, bodyWidth: number): numbe
   return Math.min(natural, Math.max(0, bodyWidth) * EXTRAS_MAX_SHARE)
 }
 
+// shortcut: Chromium 的 normal 在常用中西文边界加 1/8 em。其他排版引擎采用不同间距时按字体校准。
+const titleBoundaries =
+  /(?<=[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}])(?=[A-Za-z0-9.,:;!?%&‰])|(?<=[A-Za-z0-9.,:;!?%&‰])(?=[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}])/gu
+
 /** 一行（含下边框）的高度，宽度是 .k-news-items 的宽（滚动区去掉滚动条）。 */
 export function listRowHeight(input: RowInput, fonts: RowFonts, width: number): number {
   if (width <= 0) return ROW_MIN_HEIGHT
@@ -146,7 +153,8 @@ export function listRowHeight(input: RowInput, fonts: RowFonts, width: number): 
   const symbols = symbolsBox(input, fonts, track)
   const bodyWidth = track - symbols.width
   const extras = extrasWidth(input, fonts, bodyWidth)
-  const titleWidth = bodyWidth - (extras > 0 ? extras + BODY_GAP : 0)
+  const spacing = fonts.autoSpace ? (input.title.match(titleBoundaries)?.length ?? 0) * fonts.autoSpace : 0
+  const titleWidth = bodyWidth - (extras > 0 ? extras + BODY_GAP : 0) - spacing
   // Chromium 用 1/64 CSS 像素排版。预排和行内框相差一个布局单位时按同一行计。
   const titleLines = Math.min(
     TITLE_MAX_LINES,
