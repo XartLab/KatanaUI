@@ -13,6 +13,7 @@ export {
 } from './normalize.ts'
 export {
   type DomainMap,
+  type DrawnOptions,
   type LogoCandidate,
   type LogoContext,
   type LogoProvider,
@@ -25,6 +26,7 @@ export {
   SELF_HOSTED_DEFAULT_PATTERN,
   SELF_HOSTED_VENUE_PATTERN,
   domainFor,
+  drawn,
   fillTemplate,
   logoContext,
   resolveLogo,

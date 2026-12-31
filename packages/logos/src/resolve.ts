@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // 徽标解析：按调用方配置的来源（provider）顺序，给一个品种列出候选（地址，或按需载入的函数）。
 // 包里不写死任何 key、不带企业商标图片：股票走应用自托管（selfHosted）或调用方给的地址模板（urlTemplate，key 由应用传）。
+import { svgDataUrl } from './cache.ts'
 import { type AssetClass, normalizeSymbol, normalizeVenue, type SymbolRef } from './normalize.ts'
 
 /** 要徽标的东西：一个品种（symbol），或一个交易所 / 场所（kind: 'venue'，用 venue）。 */
@@ -13,6 +14,8 @@ export type LogoQuery = {
   /** 公司域名（apple.com）：模板里的 {domain}，徽标服务按域名取时用。 */
   domain?: string
   kind?: 'symbol' | 'venue'
+  /** 行业（证监会或 GICS 的中文名）：自己画标记时用它挑图形。 */
+  industry?: string
 }
 
 /** 一个候选：现成的地址，或返回地址的载入函数（按需 import 的 SVG 走这条）。 */
@@ -188,6 +191,27 @@ export function selfHosted(options: SelfHostedOptions): LogoProvider {
             : options.pattern
       const values = { ...templateValues(ctx), base }
       return patterns.map((p) => fillTemplate(`{base}/${p}`, values)).filter((u): u is string => u !== undefined)
+    },
+  }
+}
+
+export type DrawnOptions = {
+  /** 画一枚，返回 SVG 字符串；同样的输入要画出同一枚。`@xartlab/company-marks` 的 `companyMark` 可以直接传。 */
+  draw: (company: { code: string; venue: string; name: string; industry: string }) => string
+  id?: string
+}
+
+/**
+ * 自己画：没有 logo 的股票当场画一枚，不联网。放在来源的最后，前面的都没有才轮到它。
+ * 只认确定是股票的（带场所，或能推出场所），不给加密币和认不出的代码画。
+ */
+export function drawn(options: DrawnOptions): LogoProvider {
+  return {
+    id: options.id ?? 'drawn',
+    candidates({ query, ref, kind }) {
+      if (kind !== 'symbol' || ref.assetClass !== 'stock') return []
+      const { name = '', industry = '' } = query
+      return [svgDataUrl(options.draw({ code: ref.code, venue: ref.venue ?? '', name, industry }))]
     },
   }
 }
