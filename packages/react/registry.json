@@ -1430,7 +1430,7 @@
       "name": "data-link",
       "type": "registry:lib",
       "title": "Data Link",
-      "description": "把同一业务范围内的图和表放进同组。bind 自动辨认账户、策略、场所、品种、订单、成交、板块、交易日和时间。异名列只需在数据源声明一次。",
+      "description": "给图表、时序、分支、回放和洞察传同一个 dataLink 组名。表格自动识别业务列，图上只需保留每个点的原始坐标。",
       "registryDependencies": [
         "@katana/link-group"
       ],
@@ -7914,6 +7914,7 @@
       ],
       "registryDependencies": [
         "@katana/button",
+        "@katana/data-link",
         "@katana/insight-plot",
         "@katana/motion",
         "@katana/motion-preference"
@@ -9714,6 +9715,7 @@
         "@katana/agent-handoffs-field",
         "@katana/agent-handoffs-model",
         "@katana/aria-number",
+        "@katana/data-link",
         "@katana/motion-preference",
         "@katana/motion-shared",
         "@katana/use-motion-frames"
@@ -9768,6 +9770,7 @@
       "registryDependencies": [
         "@katana/chart-kit",
         "@katana/chart-scale",
+        "@katana/data-link",
         "@katana/num"
       ],
       "files": [
@@ -9807,6 +9810,7 @@
         "@katana/beeswarm-motion",
         "@katana/chart-kit",
         "@katana/cn",
+        "@katana/data-link",
         "@katana/num"
       ],
       "files": [
@@ -9824,6 +9828,7 @@
       "description": "解析父节点、分支轨道与连接曲线。",
       "registryDependencies": [
         "@katana/chart-kit",
+        "@katana/data-link",
         "@katana/motion-driver"
       ],
       "files": [
@@ -9864,6 +9869,7 @@
         "@katana/branch-graph-model",
         "@katana/branch-graph-motion",
         "@katana/cn",
+        "@katana/data-link",
         "@katana/overlay-room"
       ],
       "files": [
@@ -13057,7 +13063,9 @@
       "description": "发现区的统一事件流（公告、告警、成交、数据源事件）：按显示时区的自然日分组，新的在前，每条一个钟点、一个按类型上色的圆点、标题加来源标签与说明。对设计稿的 EventTimeline 卡。功能参照 Arc，实现原创。",
       "registryDependencies": [
         "@katana/cn",
+        "@katana/data-link",
         "@katana/date",
+        "@katana/dropdown-menu",
         "@katana/live",
         "@katana/text-measure"
       ],
@@ -13345,6 +13353,7 @@
         "@katana/checkbox",
         "@katana/cn",
         "@katana/data-grid",
+        "@katana/data-link",
         "@katana/live",
         "@katana/motion-preference",
         "@katana/rolling-text"
