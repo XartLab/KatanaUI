@@ -83,7 +83,7 @@ export function TwoWayRank({ label, left, right, formatValue, selected, onSelect
                       {onSelect && !item.rest ? (
                         <button
                           type="button"
-                          className="k-twr-row"
+                          className="k-twr-row k-press-flat"
                           title={item.name}
                           aria-pressed={item.id === selected}
                           onClick={() => onSelect(item, key)}
