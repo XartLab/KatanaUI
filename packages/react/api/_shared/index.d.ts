@@ -1751,6 +1751,17 @@ export type PanelProps = ComponentProps<'div'> & {
 };
 /** A full-height container with a container fill; its content scrolls inside it. */
 export declare function Panel({ variant, className, ...props }: PanelProps): import("react").JSX.Element;
+export type CodeVariant = 'muted' | 'plain';
+export type CodeProps = {
+  /** Literal inline code, including repeated spaces. */
+  text: string;
+  /** A subtle surface for commands, or unpadded text for identifiers. Defaults to muted. */
+  variant?: CodeVariant;
+  /** Extra classes on the native code element. */
+  className?: string;
+};
+/** A selectable single line of code. Overflow is clipped visually without shortening the source text. */
+export declare function Code({ text, variant, className }: CodeProps): import("react").JSX.Element;
 /** 一串快捷键方块：parts 是每一块上的字，label 是读屏读的整串。 */
 export declare function Kbd({ parts, label }: {
   /** The text on each key cap. */

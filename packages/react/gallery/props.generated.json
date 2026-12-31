@@ -13682,6 +13682,31 @@
       "source": "src/cn/value.ts",
       "props": []
     },
+    "Code": {
+      "kind": "component",
+      "source": "src/katana/code.tsx",
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "Literal inline code, including repeated spaces."
+        },
+        {
+          "name": "variant",
+          "type": "CodeVariant",
+          "required": false,
+          "default": "'muted'",
+          "description": "A subtle surface for commands, or unpadded text for identifiers."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes on the native code element."
+        }
+      ]
+    },
     "CodeBlock": {
       "kind": "component",
       "source": "src/katana/code-block.tsx",
@@ -13896,6 +13921,35 @@
           "description": ""
         }
       ]
+    },
+    "CodeProps": {
+      "kind": "type",
+      "source": "src/katana/code.tsx",
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "Literal inline code, including repeated spaces."
+        },
+        {
+          "name": "variant",
+          "type": "CodeVariant",
+          "required": false,
+          "description": "A subtle surface for commands, or unpadded text for identifiers."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes on the native code element."
+        }
+      ]
+    },
+    "CodeVariant": {
+      "kind": "type",
+      "source": "src/katana/code.tsx",
+      "props": []
     },
     "Collapsible": {
       "kind": "component",

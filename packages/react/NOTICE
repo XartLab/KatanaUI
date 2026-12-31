@@ -208,3 +208,31 @@ This package is licensed under the MIT License (see LICENSE).
    `src/patterns/op-status.tsx`、`inline-confirm.tsx`、`batch-progress.tsx` 与 `src/theme/` 同名的三份 css 搬自它们，照 #316 的先例以 MIT 收进本包；
    收进来时改写成不认应用的通用件：颜色读 characteristics，状态行固定行高、确认块用 Collapsible 的测量高度并还焦点、批量计数按位数占位。
    OpStatus, InlineConfirm and BatchProgress come from KATANAview commit 1083262 by the same authors, relicensed to MIT for this package (#485).
+
+22. ELY NSH #0063 Code（MIT）
+   https://github.com/ELY-Open-Source/ELY-NSH-Shadcn-Components/tree/8a171aba9978750a5a6f7ba8229e38d617dc9515
+   `src/katana/code.tsx` 与 `src/theme/code.css` 参考 gallery/demos/Code.tsx 和 crates/ely-shadcn/src/styled/code.rs 的两种行内代码显示方式与窄行行为，使用 React 和 KatanaUI 令牌独立实现。
+   The inline code variants and truncation behavior follow ELY NSH #0063. The implementation is original.
+   docs/ely-pages.json 仅收录该版本的页号、名称、分组与变体引用。
+
+MIT License
+
+Copyright (c) 2026 ELY Open Source
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,23 @@
+/* SPDX-License-Identifier: MIT */
+.k-inline-code {
+  display: inline-block;
+  box-sizing: border-box;
+  flex-shrink: 1;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  max-block-size: 1lh;
+  overflow: clip;
+  text-overflow: ellipsis;
+  white-space: pre;
+  font-family: var(--font-mono);
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--k-content-primary-foreground);
+  user-select: all;
+}
+
+.k-inline-code[data-variant='muted']:not(:empty) {
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--k-container-subtle-background);
+}

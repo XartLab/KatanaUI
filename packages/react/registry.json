@@ -299,6 +299,11 @@
           "target": "~/src/katana/ui/theme/cn.css"
         },
         {
+          "path": "src/theme/code.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/code.css"
+        },
+        {
           "path": "src/theme/color-picker.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/color-picker.css"
@@ -3981,6 +3986,22 @@
           "path": "src/katana/code-highlight.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/katana/code-highlight.ts"
+        }
+      ]
+    },
+    {
+      "name": "code",
+      "type": "registry:component",
+      "title": "Code",
+      "description": "在句子中标出一条命令，在列表中显示分支名或提交编号。宽度不足时单行省略，复制得到全文。",
+      "registryDependencies": [
+        "@katana/cn"
+      ],
+      "files": [
+        {
+          "path": "src/katana/code.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/code.tsx"
         }
       ]
     },

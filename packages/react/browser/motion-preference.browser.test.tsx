@@ -53,13 +53,16 @@ const centre = (el: Element) => {
 
 const style = (el: Element) => getComputedStyle(el)
 /** 在元素中心按住鼠标，读按住时的样式，再松开。 */
-async function pressed<T>(el: HTMLElement, read: () => T): Promise<T> {
+async function pressed<T>(el: HTMLElement, read: () => T | Promise<T>): Promise<T> {
   const [x, y] = centre(el)
   await mouse('mousePressed', x, y)
-  await new Promise((resolve) => setTimeout(resolve, 200))
-  const value = read()
-  await mouse('mouseReleased', x, y)
-  return value
+  try {
+    // 忙时按下到首帧有延迟。等过渡实际结束，Pill 和 SplitButton 的位移在父元素上。
+    await settled()
+    return await read()
+  } finally {
+    await mouse('mouseReleased', x, y)
+  }
 }
 const sinkOf = (el: HTMLElement) => style(el).translate
 
@@ -113,7 +116,7 @@ describe('按下：下沉 2px、顶边高光消失（默认 full）', () => {
     const during = await pressed(btn, () => ({ sink: sinkOf(btn), shadow: style(btn).boxShadow }))
     expect(during.sink).toBe('0px 2px')
     expect(during.shadow).toBe('none')
-    await new Promise((resolve) => setTimeout(resolve, 500))
+    await settled()
     expect(sinkOf(btn)).toMatch(/^(none|0px)$/)
   })
 
@@ -147,7 +150,7 @@ describe('按下：下沉 2px、顶边高光消失（默认 full）', () => {
     expect(both.group).toBe('0px 2px')
     expect(both.self).toMatch(/^(none|0px)$/)
     // 等主动作松开后的回弹走完（snappy 约 333ms），再按箭头那半。
-    await new Promise((resolve) => setTimeout(resolve, 600))
+    await settled()
     const menu = q('[data-split-menu]')
     expect(await pressed(menu, () => sinkOf(split))).toMatch(/^(none|0px)$/)
   })
@@ -387,10 +390,8 @@ describe('graphite', () => {
     )
     await settled()
     // 按住 Full 那颗截：下沉 2px、无高光；Reduce 与 Rest 是静止态（顶边高光在）。
-    const [x, y] = centre(q('[data-testid="shot-full"]'))
-    await mouse('mousePressed', x, y)
-    await new Promise((resolve) => setTimeout(resolve, 300))
-    await expect(page.getByTestId('frame')).toMatchScreenshot('graphite-motion-preference')
-    await mouse('mouseReleased', x, y)
+    await pressed(q('[data-testid="shot-full"]'), async () => {
+      await expect(page.getByTestId('frame')).toMatchScreenshot('graphite-motion-preference')
+    })
   })
 })
