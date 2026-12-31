@@ -3,7 +3,7 @@ import { ArrowDownIcon } from 'lucide-react'
 import { memo, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import { RollingText } from '../../katana/rolling-text.tsx'
 import { cn } from '../../lib/cn.ts'
-import { useItemLink, type DataLinkConfig } from '../../lib/data-link.ts'
+import { useItemLink } from '../../lib/data-link.ts'
 import { useFlipList } from '../../lib/live.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
 import { Checkbox } from '../../primitives/checkbox.tsx'
@@ -20,8 +20,6 @@ import {
 export type { SortableTableColumn, SortableTableSort } from './model.ts'
 
 export type SortableTableProps<Row extends object> = {
-  /** Link single selection and show rows inside the shared filters. Multiple selection stays local. */
-  dataLink?: DataLinkConfig
   /** Source records in their original order. */
   rows: readonly Row[]
   /** Columns, value accessors and display formats. */
@@ -92,7 +90,6 @@ const nativeControl = 'a, button, input, select, textarea, [contenteditable], [r
 /** Native sortable table with stable row motion and optional controlled single or multiple selection. */
 export function SortableTable<Row extends object>({
   rows: allRows,
-  dataLink,
   columns,
   rowKey,
   caption,
@@ -100,7 +97,7 @@ export function SortableTable<Row extends object>({
   selection: supplied,
   presentation = {},
 }: SortableTableProps<Row>) {
-  const linked = useItemLink(dataLink, allRows)
+  const linked = useItemLink(allRows)
   const rows = linked.siblings()
   const selection: SortableTableProps<Row>['selection'] = supplied ?? (linked.enabled ? { mode: 'single' } : undefined)
   const scroller = useRef<HTMLDivElement>(null)

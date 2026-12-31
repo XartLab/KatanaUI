@@ -167,21 +167,24 @@ describe('useLinkGroup', () => {
   })
   it('同毫秒的成交在两个账户和场所重号时仍可逐笔定位，换账户清空下钻', () => {
     const fills = [
-      { account_id: 'SIM1', exchange: 'XSHG', trade_id: 'F1', ts_event: 500 },
-      { account_id: 'SIM1', exchange: 'XSHE', trade_id: 'F1', ts_event: 500 },
-      { account_id: 'SIM2', exchange: 'XSHE', trade_id: 'F1', ts_event: 500 },
-      { account_id: 'SIM2', exchange: 'XSHE', trade_id: 'F2', ts_event: 500 },
+      { account_id: 'SIM1', exchange: 'XSHG', receiptNo: 'F1', ts_event: 500 },
+      { account_id: 'SIM1', exchange: 'XSHE', receiptNo: 'F1', ts_event: 500 },
+      { account_id: 'SIM2', exchange: 'XSHE', receiptNo: 'F1', ts_event: 500 },
+      { account_id: 'SIM2', exchange: 'XSHE', receiptNo: 'F2', ts_event: 500 },
     ]
     const root = testRoot()
     const hub = createLinkHub()
-    const dataset = bindData(fills)
+    const dataset = bindData(fills, { fill: 'receiptNo' })
     const marks = fills.map((row, index) => ({ id: String(index), link: dataset.point(row) }))
+    let raw!: ReturnType<typeof useDataLink>
     let chart!: ReturnType<typeof useItemLink<(typeof marks)[number]>>
     let table!: ReturnType<typeof useItemLink<(typeof fills)[number]>>
     function Probe() {
-      const a = useItemLink('paper', marks)
-      const b = useItemLink('paper', fills)
+      const current = useDataLink()
+      const a = useItemLink(marks)
+      const b = useItemLink(fills)
       useEffect(() => {
+        raw = current
         chart = a
         table = b
       })
@@ -189,7 +192,7 @@ describe('useLinkGroup', () => {
     }
     act(() =>
       root.render(
-        <LinkGroupProvider hub={hub}>
+        <LinkGroupProvider hub={hub} dataLink={{ group: 'paper', fields: { fill: 'receiptNo' } }}>
           <Probe />
         </LinkGroupProvider>,
       ),
@@ -203,6 +206,8 @@ describe('useLinkGroup', () => {
     }
     act(() => table.pick(fills[2]!))
     expect(chart.selected).toBe(marks[2])
+    expect(raw.rows(fills)).toEqual([fills[2]])
+    expect(raw.bind(fills).visible()).toEqual([fills[2]])
     act(() => chart.select({ account: 'SIM1' }))
     expect(table.selected).toBeUndefined()
     expect(table.siblings()).toEqual(fills.slice(0, 2))

@@ -1430,7 +1430,7 @@
       "name": "data-link",
       "type": "registry:lib",
       "title": "Data Link",
-      "description": "给图表、时序、分支、回放和洞察传同一个 dataLink 组名。表格自动识别业务列，图上只需保留每个点的原始坐标。",
+      "description": "在 LinkGroupProvider 声明一次 dataLink，图表、时序、分支、回放和洞察自动联动。表格识别业务列，图上的点保留交易坐标。",
       "registryDependencies": [
         "@katana/link-group"
       ],
@@ -13066,6 +13066,7 @@
         "@katana/data-link",
         "@katana/date",
         "@katana/dropdown-menu",
+        "@katana/link-group",
         "@katana/live",
         "@katana/text-measure"
       ],

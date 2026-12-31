@@ -17,7 +17,7 @@ const instruments = [
 ]
 
 function Instruments() {
-  const link = useDataLink('trading')
+  const link = useDataLink()
   const list = link.bind(instruments)
   return (
     <div className="gal-row">
@@ -33,7 +33,7 @@ function Instruments() {
   )
 }
 function Overview() {
-  const link = useDataLink('trading')
+  const link = useDataLink()
   const data = link.bind(fills)
   const rows = data.visible()
   const quantities = new Map<string, number>()
@@ -73,19 +73,17 @@ function Overview() {
         points,
       }}
       insight={{ summary: rows.length + ' 笔成交，涉及 ' + quantities.size + ' 个品种。', drivers }}
-      dataLink="trading"
     />
   )
 }
 
 function Trades() {
-  const link = useDataLink('trading')
+  const link = useDataLink()
   const dataset = link.bind(fills)
   const shown = dataset.visible(['fill'])
   return (
     <SortableTable
       rows={fills}
-      dataLink="trading"
       rowKey="trade_id"
       caption="模拟成交"
       selection={{ mode: 'single', clearLabel: '清除单笔' }}
@@ -121,12 +119,10 @@ function ExecutionViews() {
         labels={TIMELINE_LABELS}
         timeZone="Asia/Shanghai"
         session={[[570, 690]]}
-        dataLink="trading"
         onBrush={{ scopeKey: 'SIM1', previous: '上一笔', next: '下一笔', reset: '全部时段' }}
       />
       <Beeswarm
         label="成交量分布"
-        dataLink="trading"
         metric="qty"
         metrics={[{ key: 'qty', label: '股数' }]}
         categories={[{ key: 'fill', label: '模拟成交' }]}
@@ -140,7 +136,6 @@ function ExecutionViews() {
         presentation={{ height: 120, legend: 'hidden' }}
       />
       <BranchGraph
-        dataLink="trading"
         label="策略成交分支"
         rowHeight={32}
         nodes={[
@@ -151,7 +146,6 @@ function ExecutionViews() {
         ]}
       />
       <AgentHandoffs
-        dataLink="trading"
         title="成交回报"
         agents={[
           { id: 'market', name: '场所' },
@@ -177,7 +171,7 @@ function ExecutionViews() {
 export function DataLinkUsage({ execution = false }: { execution?: boolean } = {}) {
   const [hub] = useState(() => createLinkHub())
   return (
-    <LinkGroupProvider hub={hub}>
+    <LinkGroupProvider hub={hub} dataLink="trading">
       <div className="gal-stack" style={{ width: '100%', marginInline: 'auto', maxWidth: 640 }}>
         <Instruments />
         <Overview />

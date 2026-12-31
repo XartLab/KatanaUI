@@ -6,7 +6,7 @@ import { RatingLevel, RatingText, RatingTextProps, RowAction } from "./_shared/r
 import { ChartErrorInfo, ChartStatusProps, Domain, GapMode, Severity } from "./_shared/series-geometry.js";
 import { AUTO_SIZE, CompactFormat, CompactNumber, PriceFallback, PriceFormat, QuantityUnits, SizeFormat, compactNumber, compactParts, decimalsOfTick, formatCompact, formatCompactNumber, formatCount, formatPercentChange, formatPrice, formatQuantity, formatVolume, stepDecimal, toneOf } from "./_shared/index2.js";
 import { BrushChart, BrushChartProps, BrushLabels, BrushStrip, BrushStripProps, BrushWindow, ChartLegendLabels, ChartLegendPosition, ChartThresholdSpec, ConsensusBlock, ConsensusBlockProps, ConsensusParty, ConsensusState, ConsensusVerdict, EquityCurve, EquityCurveInputPoint, EquityCurveLabels, EquityCurvePoint, EquityCurveProps, FlowCellState, FlowDivergenceGauge, FlowDomGauge, FlowGaugeData, FlowGauges, FlowGaugesProps, FlowSignedGauge, Meter, MeterDisplay, MeterProps, MeterTone, RegimeBand, RegimeBandProps, RegimeStrip, RegimeStripProps, TooltipMode, countConsensus } from "./_shared/consensus-block.js";
-import { ChartActionsLabels, ChartValueText, ChartViewProps, DataLinkConfig, DataPoint, SeriesTableViewProps } from "./_shared/data-link.js";
+import { ChartActionsLabels, ChartValueText, ChartViewProps, DataPoint, SeriesTableViewProps } from "./_shared/data-link.js";
 import { SparkTile, SparkTileProps, SparkTileState } from "./_shared/spark-tile.js";
 import { DistributionBars, DistributionBarsProps, DistributionBin, DistributionTone, DistributionTotals, distributionBarHeight, distributionTotals } from "./_shared/distribution-bars.js";
 import { RegimeColor, RegimeSegment, RegimeState } from "./_shared/regime-strip-model.js";
@@ -2545,8 +2545,6 @@ type SwarmInteraction = {
   onSelect?: (item: BeeswarmDatum) => void;
 };
 type BeeswarmProps = {
-  /** Share dot selection and numeric brushes with this group. */
-  dataLink?: DataLinkConfig;
   /** Accessible name for the plot and data table. */
   label: string;
   /** Each observation needs a stable, unique id. */
@@ -2573,7 +2571,7 @@ type BeeswarmProps = {
   interaction?: SwarmInteraction;
 };
 /** Packed distribution with one stable dot per observation, a shared value axis and an inclusive range brush. */
-export declare function Beeswarm({ label, data, metrics, metric, categories, grouping, presentation, interaction: supplied, dataLink }: BeeswarmProps): import("react").JSX.Element;
+export declare function Beeswarm({ label, data, metrics, metric, categories, grouping, presentation, interaction: supplied }: BeeswarmProps): import("react").JSX.Element;
 type BranchGraphNode = {
   /** Stable across inserts, merges and moves. */
   id: string;
@@ -2596,8 +2594,6 @@ type BranchGraphProps = {
   label: string;
   /** In display order, normally newest first. Each node has a unique id. */
   nodes: readonly BranchGraphNode[];
-  /** Link node selections to other views in the same group. */
-  dataLink?: DataLinkConfig;
   /** Overrides linked and local selection. Null explicitly clears controlled selection. */
   selectedId?: string | null;
   /** Open a node by its stable id. */
@@ -2612,7 +2608,7 @@ type BranchGraphProps = {
   className?: string;
 };
 /** A compact graph of related events. Edges follow parent ids, even when rows move. */
-export declare function BranchGraph({ label, nodes, dataLink, selectedId, onSelect, empty, rowHeight, enableAnimation, className }: BranchGraphProps): import("react").JSX.Element;
+export declare function BranchGraph({ label, nodes, selectedId, onSelect, empty, rowHeight, enableAnimation, className }: BranchGraphProps): import("react").JSX.Element;
 type HandoffAgent = {
   id: string;
   name: string;
@@ -2641,8 +2637,6 @@ type AgentHandoffsProps = {
   agents: readonly HandoffAgent[];
   /** Ordered transfers between distinct nodes. */
   handoffs: readonly Handoff[];
-  /** Link manually selected steps. An explicit playback time takes precedence. */
-  dataLink?: DataLinkConfig;
   /** Accessible control names and optional empty-state text. */
   labels: {
     play: string;
@@ -2669,7 +2663,7 @@ type AgentHandoffsProps = {
   style?: CSSProperties;
 };
 /** Scrubbable, user-initiated playback of a sequence of handoffs. */
-export declare function AgentHandoffs({ agents, handoffs, dataLink, labels, title, playback, onSelect, className, style }: AgentHandoffsProps): import("react").JSX.Element;
+export declare function AgentHandoffs({ agents, handoffs, labels, title, playback, onSelect, className, style }: AgentHandoffsProps): import("react").JSX.Element;
 /** One line of LineChart. */
 type LineSeries = KpiSeries & {
   /** solid (default), dashed (a target or a previous period) or area (dot texture down to zero, or to the bottom when zero is off the axis). */

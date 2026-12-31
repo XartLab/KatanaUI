@@ -24,13 +24,8 @@ describe('AgentHandoffs', () => {
     const handoffs = [steps[0], { ...steps[1], seconds: 0 }, steps[2]]
     const render = (time?: number) =>
       renderToStaticMarkup(
-        <LinkGroupProvider hub={hub}>
-          <AgentHandoffs
-            {...basic}
-            handoffs={handoffs}
-            dataLink={{ group: 'orders', fields: { fill: 'id' } }}
-            playback={{ time, defaultTime: 5 }}
-          />
+        <LinkGroupProvider hub={hub} dataLink={{ group: 'orders', fields: { fill: 'id' } }}>
+          <AgentHandoffs {...basic} handoffs={handoffs} playback={{ time, defaultTime: 5 }} />
         </LinkGroupProvider>,
       )
     expect(render()).toContain('beta → gamma · review')

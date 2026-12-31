@@ -2,7 +2,7 @@
 // UIArc AI insight card 的公开交互。给定说明可直接读，需要再解释时由宿主决定是否请求模型。
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { SparklesIcon, SquareIcon, RotateCcwIcon } from 'lucide-react'
-import { type DataLinkConfig, type DataPoint, useItemLink } from '../lib/data-link.ts'
+import { type DataPoint, useItemLink } from '../lib/data-link.ts'
 import { Button } from '../primitives/button.tsx'
 import { staggerDelay } from '../lib/motion.ts'
 import { useMotionReduced } from '../lib/motion-preference.tsx'
@@ -30,8 +30,6 @@ export type InsightDriver = {
 }
 export type MetricInsight = { summary: string; drivers: readonly InsightDriver[]; source?: string }
 export type AiInsightCardProps = {
-  /** Share metric points and driver selections without triggering a new explanation. */
-  dataLink?: DataLinkConfig
   /** Current metric with a stable data revision and optional comparison series. */
   metric: InsightMetric
   /** Localized action, progress, error and empty labels. */
@@ -58,7 +56,6 @@ export function AiInsightCard(props: AiInsightCardProps) {
   return <InsightSession key={props.metric.id} {...props} />
 }
 function InsightSession({
-  dataLink,
   metric,
   labels,
   insight,
@@ -79,8 +76,8 @@ function InsightSession({
   const failed = status === 'failed'
   const result = running ? partial : (answer ?? insight)
   const drivers = result?.drivers.filter((d) => Number.isFinite(d.amount)) ?? []
-  const pointLink = useItemLink(dataLink, metric.points)
-  const driverLink = useItemLink(dataLink, drivers)
+  const pointLink = useItemLink(metric.points)
+  const driverLink = useItemLink(drivers)
   const linkedPoint = pointLink.selected ? metric.points.indexOf(pointLink.selected) : null
   const max = drivers.reduce((peak, d) => Math.max(peak, Math.abs(d.amount)), 0)
   useEffect(() => () => pending.current?.abort(), [])

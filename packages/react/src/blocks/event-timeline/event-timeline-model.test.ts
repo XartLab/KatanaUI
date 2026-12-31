@@ -198,10 +198,9 @@ it('外部成交定位到聚合点内对应成员，受控编号（包括清空�
     renderToStaticMarkup(
       createElement(
         LinkGroupProvider,
-        { hub },
+        { hub, dataLink: 'orders' },
         createElement(EventTimeline, {
           events,
-          dataLink: 'orders',
           timeZone: 'Asia/Shanghai',
           session: CN,
           labels,

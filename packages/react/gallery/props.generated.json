@@ -1617,12 +1617,6 @@
           "description": "Ordered transfers between distinct nodes."
         },
         {
-          "name": "dataLink",
-          "type": "DataLinkConfig",
-          "required": false,
-          "description": "Link manually selected steps."
-        },
-        {
           "name": "labels",
           "type": "{ play: string; pause: string; replay: string; seek: string; empty?: string }",
           "required": true,
@@ -1675,12 +1669,6 @@
           "type": "readonly Handoff[]",
           "required": true,
           "description": "Ordered transfers between distinct nodes."
-        },
-        {
-          "name": "dataLink",
-          "type": "DataLinkConfig",
-          "required": false,
-          "description": "Link manually selected steps."
         },
         {
           "name": "labels",
@@ -4416,12 +4404,6 @@
       "source": "src/ai/ai-insight-card.tsx",
       "props": [
         {
-          "name": "dataLink",
-          "type": "DataLinkConfig",
-          "required": false,
-          "description": "Share metric points and driver selections without triggering a new explanation."
-        },
-        {
           "name": "metric",
           "type": "InsightMetric",
           "required": true,
@@ -4475,12 +4457,6 @@
       "kind": "type",
       "source": "src/ai/ai-insight-card.tsx",
       "props": [
-        {
-          "name": "dataLink",
-          "type": "DataLinkConfig",
-          "required": false,
-          "description": "Share metric points and driver selections without triggering a new explanation."
-        },
         {
           "name": "metric",
           "type": "InsightMetric",
@@ -9027,12 +9003,6 @@
       "source": "src/quant/beeswarm.tsx",
       "props": [
         {
-          "name": "dataLink",
-          "type": "DataLinkConfig",
-          "required": false,
-          "description": "Share dot selection and numeric brushes with this group."
-        },
-        {
           "name": "label",
           "type": "string",
           "required": true,
@@ -9190,12 +9160,6 @@
       "kind": "type",
       "source": "src/quant/beeswarm.tsx",
       "props": [
-        {
-          "name": "dataLink",
-          "type": "DataLinkConfig",
-          "required": false,
-          "description": "Share dot selection and numeric brushes with this group."
-        },
         {
           "name": "label",
           "type": "string",
@@ -10001,12 +9965,6 @@
           "description": "In display order, normally newest first."
         },
         {
-          "name": "dataLink",
-          "type": "DataLinkConfig",
-          "required": false,
-          "description": "Link node selections to other views in the same group."
-        },
-        {
           "name": "selectedId",
           "type": "string | null",
           "required": false,
@@ -10132,12 +10090,6 @@
           "type": "readonly BranchGraphNode[]",
           "required": true,
           "description": "In display order, normally newest first."
-        },
-        {
-          "name": "dataLink",
-          "type": "DataLinkConfig",
-          "required": false,
-          "description": "Link node selections to other views in the same group."
         },
         {
           "name": "selectedId",
@@ -18654,7 +18606,7 @@
     },
     "DataFields": {
       "kind": "type",
-      "source": "src/lib/data-link.ts",
+      "source": "src/lib/link-group.tsx",
       "props": []
     },
     "DataGrid": {
@@ -19761,12 +19713,12 @@
     },
     "DataLinkConfig": {
       "kind": "type",
-      "source": "src/lib/data-link.ts",
+      "source": "src/lib/link-group.tsx",
       "props": []
     },
     "DataPoint": {
       "kind": "type",
-      "source": "src/lib/data-link.ts",
+      "source": "src/lib/link-group.tsx",
       "props": [
         {
           "name": "symbol",
@@ -26683,12 +26635,6 @@
           "description": ""
         },
         {
-          "name": "dataLink",
-          "type": "DataLinkConfig",
-          "required": false,
-          "description": "与其他数据视图共用选择和时间窗。未传时保持独立。"
-        },
-        {
           "name": "timeZone",
           "type": "string",
           "required": true,
@@ -26849,12 +26795,6 @@
           "type": "readonly TimelineEvent[]",
           "required": true,
           "description": ""
-        },
-        {
-          "name": "dataLink",
-          "type": "DataLinkConfig",
-          "required": false,
-          "description": "与其他数据视图共用选择和时间窗。未传时保持独立。"
         },
         {
           "name": "timeZone",
@@ -42712,6 +42652,12 @@
           "type": "LinkHub",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "dataLink",
+          "type": "DataLinkConfig",
+          "required": false,
+          "description": "给子树中的成交通用视图声明同一组名和字段映射。未指定时组件仍各自独立。"
         },
         {
           "name": "children",
@@ -75541,12 +75487,6 @@
       "source": "src/blocks/sortable-table/sortable-table.tsx",
       "props": [
         {
-          "name": "dataLink",
-          "type": "DataLinkConfig",
-          "required": false,
-          "description": "Link single selection and show rows inside the shared filters."
-        },
-        {
           "name": "rows",
           "type": "readonly Row[]",
           "required": true,
@@ -75650,12 +75590,6 @@
       "kind": "type",
       "source": "src/blocks/sortable-table/sortable-table.tsx",
       "props": [
-        {
-          "name": "dataLink",
-          "type": "DataLinkConfig",
-          "required": false,
-          "description": "Link single selection and show rows inside the shared filters."
-        },
         {
           "name": "rows",
           "type": "readonly Row[]",

@@ -3,7 +3,7 @@ import { GitMergeIcon } from 'lucide-react'
 import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '../lib/cn.ts'
-import { useItemLink, type DataLinkConfig } from '../lib/data-link.ts'
+import { useItemLink } from '../lib/data-link.ts'
 import { availableRoom, collisionPaddingOf, OVERLAY_OFFSET, useOverlayInsets } from '../lib/overlay-room.ts'
 import { branchColor, branchLayout, branchPath, type BranchGraphNode } from './branch-graph-model.ts'
 import { useBranchMotion } from './branch-graph-motion.ts'
@@ -15,8 +15,6 @@ export type BranchGraphProps = {
   label: string
   /** In display order, normally newest first. Each node has a unique id. */
   nodes: readonly BranchGraphNode[]
-  /** Link node selections to other views in the same group. */
-  dataLink?: DataLinkConfig
   /** Overrides linked and local selection. Null explicitly clears controlled selection. */
   selectedId?: string | null
   /** Open a node by its stable id. */
@@ -88,7 +86,6 @@ function BranchCard({ node, anchor }: { node: BranchGraphNode; anchor: HTMLEleme
 export function BranchGraph({
   label,
   nodes,
-  dataLink,
   selectedId,
   onSelect,
   empty,
@@ -97,7 +94,7 @@ export function BranchGraph({
   className,
 }: BranchGraphProps) {
   const layout = useMemo(() => branchLayout(nodes, rowHeight), [nodes, rowHeight])
-  const linked = useItemLink(dataLink, layout.nodes)
+  const linked = useItemLink(layout.nodes)
   const root = useRef<HTMLDivElement>(null)
   const uid = useId()
   const [chosen, setChosen] = useState<string | null>(null)

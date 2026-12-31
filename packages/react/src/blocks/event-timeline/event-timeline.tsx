@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 import { useCallback, useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
-import { useItemLink, type DataLinkConfig } from '../../lib/data-link.ts'
+import { useItemLink } from '../../lib/data-link.ts'
+import { useDataLinkConfig } from '../../lib/link-group.tsx'
 import { useEnterMarks } from '../../lib/live.ts'
 import {
   DropdownMenu,
@@ -63,8 +64,6 @@ export type EventTimelineLabels = {
 
 export type EventTimelineProps = {
   events: readonly TimelineEvent[]
-  /** 与其他数据视图共用选择和时间窗。未传时保持独立。 */
-  dataLink?: DataLinkConfig
   /** 显示时区（IANA 名，如 Asia/Shanghai）：决定每个事件落在哪一天、钟点写几点。 */
   timeZone: string
   /** 交易时段（当天零点起的分钟）：段与段之间的空档压成一小段。 */
@@ -370,13 +369,14 @@ function Lane({
 }
 
 export function EventTimeline(props: EventTimelineProps) {
+  const config = useDataLinkConfig()
   return (
     <TimelineBody
       key={JSON.stringify([
         typeof props.onBrush === 'object' ? props.onBrush.scopeKey : null,
         props.timeZone,
         props.session,
-        typeof props.dataLink === 'string' ? props.dataLink : props.dataLink?.group,
+        config?.group,
       ])}
       {...props}
     />
@@ -386,7 +386,7 @@ export function EventTimeline(props: EventTimelineProps) {
 function TimelineBody(props: EventTimelineProps) {
   const { timeZone, labels, label, scope, className } = props
   const review = typeof props.onBrush === 'object' ? props.onBrush : undefined
-  const linked = useItemLink(props.dataLink, props.events)
+  const linked = useItemLink(props.events)
   const [localRange, setRange] = useState<ReviewRange>()
   const [picked, setCurrent] = useState<string>()
   const range = linked.enabled ? reviewRange(linked.state.range) : localRange

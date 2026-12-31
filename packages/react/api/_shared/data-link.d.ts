@@ -27,6 +27,16 @@ export type LinkGroupState = {
     to: number;
   } | null;
 };
+export type DataPoint = Omit<LinkGroupState, 'interval' | 'crosshairTime' | 'range' | 'brush'> & {
+  time?: number | null;
+};
+/** 声明一次数据列与语义字段的对应关系，可随数据集以 JSON 传递。 */
+export type DataFields = Partial<Record<keyof DataPoint, string>>;
+/** 在联动组声明一次即可。列名不一致时指定映射，不猜测 id 是委托号还是成交号。 */
+export type DataLinkConfig = string | {
+  group: string;
+  fields?: DataFields;
+};
 export type LinkField = keyof LinkGroupState;
 /** 全部字段（订阅的默认值）。 */
 export declare const LINK_FIELDS: readonly LinkField[];
@@ -43,8 +53,10 @@ export type LinkHub = {
 /** 建一张联动表（测试、多窗口、要隔开两套联动时用）。 */
 export declare function createLinkHub(initial?: Readonly<Record<string, LinkGroupState>>): LinkHub;
 /** 给子树一张联动表；不包也行，用默认的（整个应用一张）。 */
-export declare function LinkGroupProvider({ hub, children }: {
+export declare function LinkGroupProvider({ hub, dataLink, children }: {
   hub: LinkHub;
+  /** 给子树中的成交通用视图声明同一组名和字段映射。未指定时组件仍各自独立。 */
+  dataLink?: DataLinkConfig;
   children?: ReactNode;
 }): import("react").JSX.Element;
 /** 当前的联动表（没有 Provider 时是默认的那张）。 */
@@ -92,20 +104,8 @@ export type SeriesTableViewProps = Omit<ChartViewProps, 'tableHead'> & {
   /** 表格视图第一列（横轴位置）的列头；其余列头是各序列的名字。 */
   tableXHead: string;
 };
-declare const dimensions: readonly ["account", "strategy", "venue", "symbol", "order", "fill", "executionMethod", "sector", "tradeDate"];
 declare const fields: readonly ["account", "strategy", "venue", "symbol", "order", "fill", "executionMethod", "sector", "tradeDate", "range", "brush"];
-type Dimension = (typeof dimensions)[number];
 export type DataSelection = Pick<LinkGroupState, (typeof fields)[number]>;
-export type DataPoint = Pick<DataSelection, Dimension> & {
-  time?: number | null;
-};
-/** 声明一次数据列与语义字段的对应关系，可随数据集以 JSON 传递。 */
-export type DataFields = Partial<Record<keyof DataPoint, string>>;
-/** 组件传同一组名即可联动。列名不一致时指定映射，不猜测 id 是委托号还是成交号。 */
-export type DataLinkConfig = string | {
-  group: string;
-  fields?: DataFields;
-};
 export declare function dataField(rows: readonly object[], dimension: keyof DataPoint): string | undefined;
 /** 一张表只解析一次列名。冲突列不按行猜；数据源可声明异名列，传空字符串关闭该维度。 */
 export declare function bindData<T extends object>(rows: readonly T[], schema?: DataFields): {
@@ -121,7 +121,7 @@ type Projection<T> = (row: T) => DataPoint & {
 export declare function linkedRows<T extends object>(rows: readonly T[], selection: DataSelection, source?: DataFields | Projection<T>, except?: readonly (keyof DataSelection)[]): T[];
 export declare function nextDataSelection(current: DataSelection, patch: DataSelection): DataSelection;
 /** 任意数量的视图只要给同一组名即共享筛选。没有组名时保留本地状态。 */
-export declare function useDataLink(group: string | null): {
+export declare function useDataLink(group?: string | null): {
   state: LinkGroupState;
   select: (patch: DataSelection) => void;
   bind<T extends object>(rows: readonly T[], schema?: DataFields): {

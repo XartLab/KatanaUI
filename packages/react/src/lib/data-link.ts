@@ -1,18 +1,13 @@
 // SPDX-License-Identifier: MIT
 import { useMemo } from 'react'
-import { useLinkGroup, type LinkGroupState } from './link-group.tsx'
+import { useDataLinkConfig, useLinkGroup, type DataFields, type DataPoint, type LinkGroupState } from './link-group.tsx'
+export type { DataLinkConfig, DataFields, DataPoint } from './link-group.tsx'
 
 // 组件只声明数据的坐标，不相互持有引用。层级从左向右收窄，改父项时一次性清掉旧下钻。
 const hierarchy = ['account', 'strategy', 'venue', 'symbol', 'order', 'fill'] as const
 const dimensions = [...hierarchy, 'executionMethod', 'sector', 'tradeDate'] as const
 const fields = [...dimensions, 'range', 'brush'] as const
-type Dimension = (typeof dimensions)[number]
 export type DataSelection = Pick<LinkGroupState, (typeof fields)[number]>
-export type DataPoint = Pick<DataSelection, Dimension> & { time?: number | null }
-/** 声明一次数据列与语义字段的对应关系，可随数据集以 JSON 传递。 */
-export type DataFields = Partial<Record<keyof DataPoint, string>>
-/** 组件传同一组名即可联动。列名不一致时指定映射，不猜测 id 是委托号还是成交号。 */
-export type DataLinkConfig = string | { group: string; fields?: DataFields }
 
 const names: Record<keyof DataPoint, readonly string[]> = {
   account: ['account', 'accountId', 'account_id'],
@@ -139,15 +134,17 @@ function itemSelection({ time: _, ...ids }: DataPoint): DataSelection {
 }
 
 /** 任意数量的视图只要给同一组名即共享筛选。没有组名时保留本地状态。 */
-export function useDataLink(group: string | null) {
-  const [state, set] = useLinkGroup(group, { fields })
+export function useDataLink(group?: string | null) {
+  const config = useDataLinkConfig()
+  const defaults = group === undefined ? config?.fields : undefined
+  const [state, set] = useLinkGroup(group === undefined ? config?.group || null : group, { fields })
   const select = (patch: DataSelection) => set((current) => nextDataSelection(current, patch))
   const choose = (point: DataPoint) => select(itemSelection(point))
   return {
     state,
     select,
     bind<T extends object>(rows: readonly T[], schema?: DataFields) {
-      const dataset = bindData(rows, schema)
+      const dataset = bindData(rows, schema ?? defaults)
       return {
         ...dataset,
         visible: (except?: readonly (keyof DataSelection)[]) => dataset.rows(state, except),
@@ -155,14 +152,14 @@ export function useDataLink(group: string | null) {
       }
     },
     pick(row: object, schema?: DataFields) {
-      choose(dataPoint(row, schema))
+      choose(dataPoint(row, schema ?? defaults))
     },
     rows<T extends object>(
       rows: readonly T[],
       source?: DataFields | Projection<T>,
       except?: readonly (keyof DataSelection)[],
     ) {
-      return linkedRows(rows, state, source, except)
+      return linkedRows(rows, state, source ?? defaults, except)
     },
     clear() {
       set(Object.fromEntries(fields.map((k) => [k, undefined])))
@@ -171,11 +168,11 @@ export function useDataLink(group: string | null) {
 }
 
 /** 只在用户确认时发布坐标。外部选择只读，同组组件不会互相回写。 */
-export function useItemLink<T extends object>(config: DataLinkConfig | undefined, items: readonly T[]) {
-  const group = typeof config === 'string' ? config : config?.group
-  const schema = typeof config === 'object' ? config.fields : undefined
-  const enabled = !!group
-  const { state, select, clear } = useDataLink(group || null)
+export function useItemLink<T extends object>(items: readonly T[]) {
+  const config = useDataLinkConfig()
+  const schema = config?.fields
+  const enabled = !!config?.group
+  const { state, select, clear } = useDataLink()
   const binding = useMemo(() => {
     if (!enabled) return null
     const dataset = bindData(items, schema)

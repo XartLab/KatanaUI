@@ -11,7 +11,7 @@ import {
 } from 'react'
 import { PauseIcon, PlayIcon, RotateCcwIcon } from 'lucide-react'
 import { ariaNumber, setAriaNumber } from '../lib/aria-number.ts'
-import { useItemLink, type DataLinkConfig, type DataPoint } from '../lib/data-link.ts'
+import { useItemLink, type DataPoint } from '../lib/data-link.ts'
 import { useMotionReduced } from '../lib/motion-preference.tsx'
 import { useMotionFrames } from '../lib/use-motion-frames.ts'
 import { useOnScreen } from '../motion/shared.ts'
@@ -56,8 +56,6 @@ export type AgentHandoffsProps = {
   agents: readonly HandoffAgent[]
   /** Ordered transfers between distinct nodes. */
   handoffs: readonly Handoff[]
-  /** Link manually selected steps. An explicit playback time takes precedence. */
-  dataLink?: DataLinkConfig
   /** Accessible control names and optional empty-state text. */
   labels: { play: string; pause: string; replay: string; seek: string; empty?: string }
   /** Time values use original seconds. Set duration to fit the trace to a presentation in wall-clock seconds, or speed for original seconds per second (default 14). */
@@ -108,7 +106,6 @@ function Glyph({ shape }: { shape: keyof typeof patterns }) {
 export function AgentHandoffs({
   agents,
   handoffs,
-  dataLink,
   labels,
   title,
   playback,
@@ -130,7 +127,7 @@ export function AgentHandoffs({
     [agents, handoffs, duration, speed],
   )
   const items = useMemo(() => timeline.legs.map((step) => step.item), [timeline])
-  const linked = useItemLink(dataLink, items)
+  const linked = useItemLink(items)
   // 直接定位步骤，不能用秒数反查：多个回报可能在同一个时刻。
   const selected =
     time === undefined && linked.selected ? timeline.legs.find((leg) => leg.item === linked.selected) : undefined

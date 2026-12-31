@@ -3,7 +3,7 @@ import { ChartStatusProps, SeverityExt } from "./series-geometry.js";
 import { RatingLevel } from "./rating-text.js";
 import { PriceFallback, QuantityUnits, SizeFormat } from "./index2.js";
 import { Tone } from "./tone.js";
-import { ChartValueText, ChartViewProps, DataLinkConfig, DataPoint } from "./data-link.js";
+import { ChartValueText, ChartViewProps, DataPoint } from "./data-link.js";
 import { AuctionPoint, BoardKind, BoardMarkLabels, CnAmountSize, CnAmountUnits, LimitStatusLabels, LimitStatusValue, StreakLabels, StreakValue } from "./format.js";
 import { ReactNode } from "react";
 /** One saved view: key identifies it (and is the value of the switcher), label is its name. */
@@ -611,8 +611,6 @@ export type MetricInsight = {
   source?: string;
 };
 export type AiInsightCardProps = {
-  /** Share metric points and driver selections without triggering a new explanation. */
-  dataLink?: DataLinkConfig;
   /** Current metric with a stable data revision and optional comparison series. */
   metric: InsightMetric;
   /** Localized action, progress, error and empty labels. */

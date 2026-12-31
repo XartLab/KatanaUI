@@ -21,8 +21,8 @@ describe('BranchGraph', () => {
     const nodes = events.map((node) => ({ ...node, link: { account: 'sim', fill: node.id } }))
     const render = (selectedId?: string | null) =>
       renderToStaticMarkup(
-        <LinkGroupProvider hub={hub}>
-          <BranchGraph nodes={nodes} label="route" dataLink="orders" selectedId={selectedId} />
+        <LinkGroupProvider hub={hub} dataLink="orders">
+          <BranchGraph nodes={nodes} label="route" selectedId={selectedId} />
         </LinkGroupProvider>,
       )
     const selected = (html: string) => html.match(/aria-selected="true" aria-label="([^"]*)"/)?.[1]

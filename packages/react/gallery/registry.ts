@@ -14627,7 +14627,8 @@ export const PAGES: readonly DocPage[] = [
     group: 'blocks',
     cardHeight: 768,
     title: 'useDataLink 数据联动',
-    summary: '给图表、时序、分支、回放和洞察传同一个 dataLink 组名。表格自动识别业务列，图上只需保留每个点的原始坐标。',
+    summary:
+      '在 LinkGroupProvider 声明一次 dataLink，图表、时序、分支、回放和洞察自动联动。表格识别业务列，图上的点保留交易坐标。',
     exports: ['useDataLink', 'bindData', 'dataField', 'dataPoint', 'linkedRows', 'nextDataSelection'],
     propParts: [
       {

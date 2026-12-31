@@ -6,7 +6,7 @@ import { assignSeries } from '../lib/chart/chart-kit/series-colors.ts'
 import { chartTierOf, chartTierParts } from '../lib/chart/chart-kit/use-chart-tier.ts'
 import { useElementWidth } from '../lib/chart/chart-kit/use-element-width.ts'
 import { cn } from '../lib/cn.ts'
-import { useItemLink, type DataLinkConfig } from '../lib/data-link.ts'
+import { useItemLink } from '../lib/data-link.ts'
 import { clamp } from '../lib/num.ts'
 import { useSwarmControls, type SwarmInteraction } from './beeswarm-controls.ts'
 import {
@@ -24,8 +24,6 @@ import { useSwarmMotion } from './beeswarm-motion.ts'
 export type { BeeswarmCategory, BeeswarmDatum, BeeswarmMetric } from './beeswarm-model.ts'
 
 export type BeeswarmProps = {
-  /** Share dot selection and numeric brushes with this group. */
-  dataLink?: DataLinkConfig
   /** Accessible name for the plot and data table. */
   label: string
   /** Each observation needs a stable, unique id. */
@@ -93,9 +91,8 @@ export function Beeswarm({
   grouping,
   presentation = {},
   interaction: supplied = {},
-  dataLink,
 }: BeeswarmProps) {
-  const linked = useItemLink(dataLink, data)
+  const linked = useItemLink(data)
   const sharedBrush = linked.state.brush
   const interaction: SwarmInteraction = !linked.enabled
     ? supplied
