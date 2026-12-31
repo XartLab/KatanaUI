@@ -19,7 +19,6 @@
 | `amountShare` | `number` | — | Length of the amount bar, 0 to 1: this card's amount over the largest in the row. |
 | `onOpen` | `(key: string) => void` | — | Called by the footer button with the theme key; without it the footer is plain text. |
 | `onSelectMember` | `(member: ThemeMember, theme: ThemeCardData) => void` | — | Called when a member row is picked; without it the rows are plain. |
-| `memberMark` | `(member: ThemeMember) => ReactNode` | — | Decorative mark before a member's name, for example the company logo. |
 | `labels` | `ThemeCardLabels` | `cnLabelsZh.themeCard` | Text pack; the Simplified Chinese default is used when omitted. |
 | `className` | `string` | — | Extra class names. |
 
@@ -34,7 +33,6 @@
 | `onSelect` | `(key: string) => void` | — | Called with the theme key when a card head is picked; with it every card head is a button. |
 | `onOpen` | `(key: string) => void` | — | Called by each card's footer button with the theme key. |
 | `onSelectMember` | `(member: ThemeMember, theme: ThemeCardData) => void` | — | Called when a member row is picked. |
-| `memberMark` | `(member: ThemeMember) => ReactNode` | — | Decorative mark before a member's name, for example the company logo. |
 | `labels` | `ThemeCardLabels` | `cnLabelsZh.themeCard` | Text pack shared by the cards; the Simplified Chinese default is used when omitted. |
 | `className` | `string` | — | Extra class names. |
 
@@ -63,6 +61,7 @@
 | --- | --- | --- | --- |
 | `code` * | `string` | — | Unique stock code. |
 | `name` * | `string` | — | Stock display name. |
+| `mark` | `ReactNode` | — | Decorative mark before the name, for example the company logo. |
 | `time` | `string \| null` | — | First seal time in HH:mm or HH:mm:ss; pass null when unknown and the row shows a dash. |
 | `lastSeal` | `string \| null` | — | Last seal time, if known. |
 | `openCount` | `number \| null` | — | Number of breaks. |

@@ -41850,6 +41850,12 @@
           "description": "Unique stock code."
         },
         {
+          "name": "mark",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Decorative mark before the name, for example the company logo."
+        },
+        {
           "name": "name",
           "type": "string",
           "required": true,
@@ -84359,12 +84365,6 @@
           "description": "Called when a member row is picked; without it the rows are plain."
         },
         {
-          "name": "memberMark",
-          "type": "(member: ThemeMember) => ReactNode",
-          "required": false,
-          "description": "Decorative mark before a member's name, for example the company logo."
-        },
-        {
           "name": "labels",
           "type": "ThemeCardLabels",
           "required": false,
@@ -84588,12 +84588,6 @@
           "description": "Called when a member row is picked; without it the rows are plain."
         },
         {
-          "name": "memberMark",
-          "type": "(member: ThemeMember) => ReactNode",
-          "required": false,
-          "description": "Decorative mark before a member's name, for example the company logo."
-        },
-        {
           "name": "labels",
           "type": "ThemeCardLabels",
           "required": false,
@@ -84640,12 +84634,6 @@
           "type": "(member: ThemeMember, theme: ThemeCardData) => void",
           "required": false,
           "description": "Called when a member row is picked."
-        },
-        {
-          "name": "memberMark",
-          "type": "(member: ThemeMember) => ReactNode",
-          "required": false,
-          "description": "Decorative mark before a member's name, for example the company logo."
         },
         {
           "name": "labels",
@@ -84695,12 +84683,6 @@
           "type": "(member: ThemeMember, theme: ThemeCardData) => void",
           "required": false,
           "description": "Called when a member row is picked."
-        },
-        {
-          "name": "memberMark",
-          "type": "(member: ThemeMember) => ReactNode",
-          "required": false,
-          "description": "Decorative mark before a member's name, for example the company logo."
         },
         {
           "name": "labels",
@@ -84997,6 +84979,12 @@
           "type": "string",
           "required": true,
           "description": "Stock display name."
+        },
+        {
+          "name": "mark",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Decorative mark before the name, for example the company logo."
         },
         {
           "name": "time",

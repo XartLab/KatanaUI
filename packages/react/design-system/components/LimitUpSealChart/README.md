@@ -28,6 +28,7 @@ code 唯一，name 为简称，status 取 sealed、broken 或 null。time 是首
 | --- | --- | --- | --- |
 | `time` | `string \| null` | — | First seal time in HH:mm or HH:mm:ss; pass null when unknown and the row shows a dash. |
 | `code` * | `string` | — | Unique stock code. |
+| `mark` | `ReactNode` | — | Decorative mark before the name, for example the company logo. |
 | `name` * | `string` | — | Stock display name. |
 | `lastSeal` | `string \| null` | — | Last seal time, if known. |
 | `openCount` | `number \| null` | — | Number of breaks. |

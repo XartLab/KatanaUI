@@ -22,6 +22,8 @@ export type ThemeMember = {
   code: string
   /** Stock display name. */
   name: string
+  /** Decorative mark before the name, for example the company logo. */
+  mark?: ReactNode
   /**
    * First seal time in HH:mm or HH:mm:ss; pass null when unknown and the row shows a dash.
    * 涨停（首次封板）时刻，「09:36」；取不到传 null，行上写「—」。
@@ -135,8 +137,6 @@ export type ThemeCardProps = {
    * 点成员行的回调；不给成员行就是普通行。
    */
   onSelectMember?: (member: ThemeMember, theme: ThemeCardData) => void
-  /** Decorative mark before a member's name, for example the company logo. Return null for none. */
-  memberMark?: (member: ThemeMember) => ReactNode
   /**
    * Text pack; the Simplified Chinese default is used when omitted.
    * 文案；不传用简体中文默认。
@@ -185,7 +185,6 @@ export function ThemeCard({
   amountShare,
   onOpen,
   onSelectMember,
-  memberMark,
   labels = cnLabelsZh.themeCard,
   className,
 }: ThemeCardProps) {
@@ -319,7 +318,7 @@ export function ThemeCard({
               <>
                 <span className="k-theme-time">{clockText(member.time)}</span>
                 <span className="k-theme-member-name">
-                  {memberMark?.(member)}
+                  {member.mark}
                   {member.name}
                 </span>
                 {hasSpark && (
@@ -420,8 +419,6 @@ export type ThemeCardsProps = {
    * 点成员行的回调。
    */
   onSelectMember?: (member: ThemeMember, theme: ThemeCardData) => void
-  /** Decorative mark before a member's name, for example the company logo. Return null for none. */
-  memberMark?: (member: ThemeMember) => ReactNode
   /**
    * Text pack shared by the cards; the Simplified Chinese default is used when omitted.
    * 每张卡共用的文案；不传用简体中文默认。
@@ -438,7 +435,6 @@ export function ThemeCards({
   onSelect,
   onOpen,
   onSelectMember,
-  memberMark,
   labels = cnLabelsZh.themeCard,
   className,
 }: ThemeCardsProps) {
@@ -456,7 +452,6 @@ export function ThemeCards({
             amountShare={largest > 0 && typeof theme.amount === 'number' ? theme.amount / largest : undefined}
             onOpen={onOpen}
             onSelectMember={onSelectMember}
-            memberMark={memberMark}
             labels={labels}
           />
         </div>

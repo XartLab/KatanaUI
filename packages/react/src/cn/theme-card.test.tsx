@@ -17,12 +17,10 @@ const PCB: ThemeCardData = {
 }
 
 describe('ThemeCard', () => {
-  it('memberMark：成员名前画图；给 null 的那只不画', () => {
+  it('成员的 mark 画在名字前；没给的不画', () => {
+    const [first, ...rest] = PCB.members
     const html = renderToStaticMarkup(
-      <ThemeCard
-        theme={PCB}
-        memberMark={(member) => (member.code === '000001' ? <img src="/a.svg" alt="" /> : null)}
-      />,
+      <ThemeCard theme={{ ...PCB, members: [{ ...first, mark: <img src="/a.svg" alt="" /> }, ...rest] }} />,
     )
     expect(html.match(/<img/g)).toHaveLength(1)
     expect(html).toContain('<img src="/a.svg" alt=""/>示例甲')
