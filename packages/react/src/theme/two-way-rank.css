@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* TwoWayRank 两边对着排的名次表。条垫在字下面，左边那份贴右、右边那份贴左，从中间往两边长；行高 22px，字用实色、条用 22% 混透明，所以数字对比度不受条长影响。
+/* TwoWayRank 两边对着排的名次表。条垫在字下面，左边那份贴右、右边那份贴左，从中间往两边长；行高 22px，字用实色、条用 12% 混透明，涨跌色的字压在条上也过 4.5:1（axe 查）。
    颜色只读 --k-tone-*（跟 data-updown）。窄于 400px 收起第二个读数。高度由外面给：放不下就自己滚，标题粘住。 */
 .k-twr {
   display: grid;
@@ -72,7 +72,7 @@ button.k-twr-row:focus-visible {
   position: absolute;
   inset: 2px 0;
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--twr-tone) 22%, transparent);
+  background: color-mix(in srgb, var(--twr-tone) 12%, transparent);
   transform-origin: left;
   scale: var(--fill, 0) 1;
 }
@@ -108,6 +108,10 @@ button.k-twr-row:focus-visible {
 }
 .k-twr-note[data-tone='down'] {
   color: var(--k-tone-down-foreground);
+}
+/* 选中行的底更亮，涨跌色的字压上去不到 4.5:1，改用主字色；正负号还在。 */
+button.k-twr-row[aria-pressed='true'] .k-twr-note[data-tone] {
+  color: var(--k-content-primary-foreground);
 }
 .k-twr-value {
   font-weight: 600;

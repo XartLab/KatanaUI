@@ -30822,7 +30822,7 @@ button.k-twr-row:focus-visible {
 
 @supports (color: color-mix(in lab, red, red)) {
   .k-twr-bar {
-    background: var(--ds-c-nsyxr0);
+    background: var(--ds-c-1i387yz);
   }
 }
 
@@ -30869,6 +30869,10 @@ button.k-twr-row:focus-visible {
 
 .k-twr-note[data-tone="down"] {
   color: var(--k-tone-down-foreground);
+}
+
+button.k-twr-row[aria-pressed="true"] .k-twr-note[data-tone] {
+  color: var(--k-content-primary-foreground);
 }
 
 .k-twr-value {
@@ -49006,7 +49010,7 @@ button.k-rb-status:focus-visible {
   --ds-c-jwmebu: color-mix(in srgb, var(--pnl-down) 12%, transparent);
   --ds-c-fh4wdq: color-mix(in srgb, var(--pnl-up) 75%, var(--k-content-primary-foreground));
   --ds-c-85cmap: color-mix(in srgb, var(--pnl-down) 75%, var(--k-content-primary-foreground));
-  --ds-c-nsyxr0: color-mix(in srgb, var(--twr-tone) 22%, transparent);
+  --ds-c-1i387yz: color-mix(in srgb, var(--twr-tone) 12%, transparent);
   --ds-c-9fr0e1: color-mix(in srgb, var(--k-tone-up-foreground) 65%, var(--k-content-primary-foreground));
   --ds-c-1r413gs: color-mix(in srgb, var(--k-tone-down-foreground) 65%, var(--k-content-primary-foreground));
   --ds-c-1g4q2hy: color-mix(in srgb, var(--k-tone-up-foreground) 60%, transparent);
