@@ -2785,18 +2785,31 @@ export const PAGES: readonly DocPage[] = [
     cardHeight: 120,
     title: 'SearchField 搜索框',
     summary:
-      '统一的搜索框：放大镜在前，清除钮在后且位置常驻，Esc 先清空再放行。外框就是 InputGroup，高 30 或 26。改自 Arc 免费仓库的 search-field。',
+      '统一的搜索框：支持独立框（outline）与列表首行（ghost）两种样子、sm/md/lg 三档高度（26/30/36px），带常驻占位清除钮、Esc 清空、Enter 提交与 ↑↓ 进入下方列表。改自 Arc search-field 与 ELY 0016 SearchField。',
     exports: ['SearchField'],
     propParts: [
       {
         part: 'SearchField',
-        note: 'value 受控或 defaultValue 非受控；labels.clear 不传就不画清除钮；trailing 放条数。其余 input 属性（placeholder、disabled、onKeyDown、ref）透传给输入框，className 在外框上。',
+        note: 'value 受控或继承 input 的 defaultValue 非受控；variant 选 outline（默认）或 ghost（列表首行）；size 选 sm 26 / md 30 / lg 36；onSubmit 接回车提交；labels.clear 不传或空白时不画清除钮；trailing 放条数。其余 input 属性（aria-controls、placeholder、disabled、onKeyDown、ref）透传给输入框，className 在外框上。',
       },
     ],
-    states: ['空：占位写 label，清除钮透明但占着位。', '有字：清除钮淡入。', '禁用、只读：清除钮点不动。'],
-    donts: ['不要再手拼放大镜加 Input type=search：用这一件。', '不要把提交按钮放进来：过滤是边打边生效的。'],
-    composition: 'SearchField\n  InputGroup\n    svg（放大镜）\n    input type=search\n    trailing · button（清除）',
-    keys: [['Esc', '有字时清空；空着时交给外层（关弹层）']],
+    states: [
+      '空：占位写 label，清除钮透明但占着位。',
+      '有字：清除钮淡入。',
+      '列表首行（ghost）：无外框与圆角，只画底部分隔线，聚焦时底线提亮。',
+      '禁用、只读：整框统一变淡，清除钮点不动。',
+    ],
+    donts: [
+      '不要再手拼放大镜加 Input type=search：用这一件。',
+      '不要把提交按钮塞进框内：需要提交时用 onSubmit 接回车。',
+    ],
+    composition:
+      'SearchField\n  InputGroup（outline | ghost）\n    svg（放大镜）\n    input type=search\n    trailing · button（清除）',
+    keys: [
+      ['Esc', '有字时清空；空着时交给外层（关弹层）'],
+      ['Enter', '传了 onSubmit 时提交当前词（输入法组字与禁用态跳过）'],
+      ['↓ / ↑', '进入下方列表的第一项 / 最后一项（经 aria-controls 或 ghost 紧邻兄弟）'],
+    ],
   },
   {
     id: 'time-picker',

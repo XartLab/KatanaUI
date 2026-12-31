@@ -44,6 +44,98 @@ describe('SearchField', () => {
     await userEvent.keyboard('{Escape}')
     expect(outer).toHaveBeenCalledWith('Escape')
   })
+
+  test('ghost 列表首行无上边框与圆角；三种高度为 26 / 30 / 36px；回车提交且禁用整块统一变淡', async () => {
+    const onSubmit = vi.fn()
+    await mount(
+      <div style={{ width: 240, display: 'grid', gap: 8 }}>
+        <SearchField label="小号" size="sm" />
+        <SearchField label="中号" size="md" onSubmit={onSubmit} labels={{ clear: '清空中号' }} />
+        <SearchField label="大号" size="lg" variant="ghost" />
+        <SearchField label="禁用" defaultValue="MACD" disabled labels={{ clear: '清空禁用' }} />
+      </div>,
+    )
+    const groups = [...document.querySelectorAll<HTMLElement>('[data-slot=input-group]')]
+    expect(Math.round(groups[0].getBoundingClientRect().height)).toBe(26)
+    expect(Math.round(groups[1].getBoundingClientRect().height)).toBe(30)
+    expect(Math.round(groups[2].getBoundingClientRect().height)).toBe(36)
+
+    const ghostStyle = getComputedStyle(groups[2])
+    expect(ghostStyle.borderTopWidth).toBe('0px')
+    expect(ghostStyle.borderBottomWidth).toBe('1px')
+    expect(ghostStyle.borderRadius).toBe('0px')
+
+    const midInput = page.getByRole('searchbox', { name: '中号' })
+    await midInput.fill('600519')
+    await userEvent.keyboard('{Enter}')
+    expect(onSubmit).toHaveBeenCalledWith('600519')
+
+    const disabledGroupStyle = getComputedStyle(groups[3])
+    const disabledInputStyle = getComputedStyle(groups[3].querySelector<HTMLElement>('[data-slot=input]')!)
+    expect(Number(disabledGroupStyle.opacity)).toBeCloseTo(0.45, 2)
+    expect(Number(disabledInputStyle.opacity)).toBe(1)
+  })
+
+  test('上下键进入下方列表（aria-controls 与 ghost 紧邻兄弟），跳过禁用项并尊重 onKeyDown 接管', async () => {
+    await mount(
+      <div style={{ width: 240 }}>
+        <SearchField variant="ghost" label="列表搜索" labels={{ clear: '清空' }} />
+        <div role="listbox" aria-label="候选">
+          <div style={{ display: 'none' }}>
+            <div role="option" tabIndex={-1}>
+              祖先隐藏项
+            </div>
+          </div>
+          <div role="option" tabIndex={-1} aria-disabled="true">
+            停牌项
+          </div>
+          <div role="option" tabIndex={-1}>
+            第一项
+          </div>
+          <div role="option" tabIndex={-1}>
+            最后项
+          </div>
+          <div role="option" tabIndex={-1} style={{ visibility: 'hidden' }}>
+            不可见尾项
+          </div>
+        </div>
+      </div>,
+    )
+    const input = page.getByRole('searchbox', { name: '列表搜索' })
+    await input.click()
+    await userEvent.keyboard('{ArrowDown}')
+    expect(document.activeElement?.textContent).toBe('第一项')
+    await input.click()
+    await userEvent.keyboard('{ArrowUp}')
+    expect(document.activeElement?.textContent).toBe('最后项')
+
+    const customDown = vi.fn()
+    await mount(
+      <div style={{ width: 240 }}>
+        <SearchField
+          label="自定义接管"
+          aria-controls="controlled-list"
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowDown') {
+              event.preventDefault()
+              customDown()
+            }
+          }}
+        />
+        <div id="controlled-list">
+          <button type="button">列表按钮一</button>
+          <button type="button">列表按钮二</button>
+        </div>
+      </div>,
+    )
+    const input2 = page.getByRole('searchbox', { name: '自定义接管' })
+    await input2.click()
+    await userEvent.keyboard('{ArrowDown}')
+    expect(customDown).toHaveBeenCalledTimes(1)
+    expect(document.activeElement).toBe(document.querySelector('[aria-label="自定义接管"]'))
+    await userEvent.keyboard('{ArrowUp}')
+    expect(document.activeElement?.textContent).toBe('列表按钮二')
+  })
 })
 
 describe('TimePicker', () => {

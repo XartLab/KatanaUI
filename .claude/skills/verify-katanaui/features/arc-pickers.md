@@ -5,6 +5,8 @@
 ## Sub-features
 
 - `search-clear` 有字时按 Esc 或点清除钮：字清空，焦点在框里，框宽不变；空着按 Esc 不拦。
+- `search-submit` 有 `onSubmit` 时按 Enter 提交当前词；输入法组字与禁用态不触发。
+- `search-list` `variant="ghost"` 作列表首行，↓ 进第一项、↑ 进最后一项（或按 `aria-controls`）；三档高度 26 / 30 / 36px。
 - `time-type` 在时、分两段里直接打：能打不在格上的 09:31；范围外框边变危险色，值照样回调。
 - `time-list` 点时钟钮或在框里按 Alt + ↓：列表开，当前值居中有焦点；↑ ↓ 首尾相接，Enter 或点一格后收起，焦点回时钟钮。
 - `color-panel` 点色块按钮：焦点在取色面；方向键与拖动改色，按钮上的 hex 跟着变；换写法不改值；读不懂的字回车后退回。

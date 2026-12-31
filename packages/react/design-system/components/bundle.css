@@ -1960,6 +1960,10 @@
   height: 30px;
 }
 
+.h-\[36px\] {
+  height: 36px;
+}
+
 .h-\[50px\] {
   height: 50px;
 }
@@ -3051,6 +3055,10 @@
 
 .border-\(color\:--k-separable-bold-borderColor\) {
   border-color: var(--k-separable-bold-borderColor);
+}
+
+.border-\(color\:--k-separable-primary-borderColor\) {
+  border-color: var(--k-separable-primary-borderColor);
 }
 
 .border-\(color\:--k-separable-secondary-borderColor\) {
@@ -5171,6 +5179,10 @@
 
 .disabled\:opacity-45:disabled {
   opacity: .45;
+}
+
+.disabled\:opacity-100:disabled {
+  opacity: 1;
 }
 
 .disabled\:opacity-\[0\.28\]:disabled {

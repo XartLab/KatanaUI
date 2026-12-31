@@ -6,15 +6,17 @@ const arcPickers: GuidanceMap = {
   'search-field': {
     aliases: ['Search box', 'Search input', 'Filter field', '搜索框', '过滤框'],
     use: [
-      '过滤眼前这份列表、表格或树；边打边过滤，不等回车。',
-      '高 30（md）或 26（sm），放大镜在左、清除钮在右；清除钮的位置常驻，有字没字框宽不变。',
-      '条数、快捷键提示放 trailing，在清除钮左边。',
+      '过滤眼前这份列表、表格或树；边打边过滤，给 onSubmit 时回车提交当前词。',
+      '两种样子：outline 是独立框（默认）；ghost 无圆角、只画底部分隔线，直接放在列表或浮层的第一行（取自 ELY 0016 SearchField）。',
+      '三档高度：sm 26px、md 30px（默认）、lg 36px；放大镜在左、清除钮在右且位置常驻，有字没字框宽不变。',
+      '条数、快捷键提示放 trailing，在清除钮左边；禁用时整框按统一透明度变淡，不双重叠加。',
     ],
     avoid: ['跨类别找东西（品种、命令、页面）用 Omnibox 或 CommandPalette。', '从固定候选里挑一个用 Combobox。'],
     a11y: [
       '输入框是 searchbox，读屏名取 label；没给 placeholder 时占位也写 label。',
-      '清除钮的读屏名取 labels.clear，不传就不画；框空着或禁用时它是 inert，不进 Tab 序列。',
-      'Esc 有字时只清字并拦下来，弹层里要再按一次才关；输入法组字时的 Esc 归输入法。',
+      '清除钮的读屏名取 labels.clear，不传或空白时不画；框空着或禁用时它是 inert，不进 Tab 序列。',
+      'Esc 有字时只清字并拦下来，弹层里要再按一次才关；Enter 与 Esc 在输入法组字时都归输入法。',
+      '↓ 进入下方列表第一项，↑ 进入最后一项：优先按 aria-controls 找列表，ghost 未传 aria-controls 时找紧邻下一个兄弟容器；调用方在 onKeyDown 里 preventDefault 可自行接管。',
     ],
   },
   'time-picker': {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import {
   AiPromptInput,
   ColorPicker,
@@ -19,27 +19,86 @@ const NAMES = ['贵州茅台 600519', '宁德时代 300750', '比亚迪 002594',
 
 export function SearchFieldDemo() {
   const [query, setQuery] = useState('6')
+  const [submitted, setSubmitted] = useState('')
+  const [listQuery, setListQuery] = useState('')
+  const [picked, setPicked] = useState('')
+  const listId = useId()
   const hits = NAMES.filter((name) => name.includes(query.trim()))
+  const listHits = NAMES.filter((name) => name.includes(listQuery.trim()))
   return (
     <>
-      <Row name="带清除与计数">
+      <Row name="独立框 · 带清除、计数与回车提交">
         <div style={{ width: 260 }}>
           <SearchField
             label="搜索自选"
             value={query}
             onValueChange={setQuery}
+            onSubmit={setSubmitted}
             labels={{ clear: '清空搜索' }}
             trailing={query ? <span className="k-text-caption tabular-nums">{hits.length} 条</span> : null}
           />
         </div>
         <output data-testid="search-field-hits">{hits.join('、') || '没有匹配'}</output>
+        {submitted ? <output data-testid="search-field-submitted">已提交：{submitted}</output> : null}
       </Row>
-      <Row name="小号 · 不带清除 · 禁用">
+      <Row name="列表首行（ghost）· 上下键进入列表">
+        <div
+          style={{ width: 260 }}
+          className="overflow-hidden rounded-[var(--radius-overlay)] border border-(color:--k-separable-primary-borderColor) bg-(--k-container-primary-background)"
+        >
+          <SearchField
+            variant="ghost"
+            label="筛选列表品种"
+            value={listQuery}
+            onValueChange={setListQuery}
+            aria-controls={listId}
+            labels={{ clear: '清空列表搜索' }}
+          />
+          <ul id={listId} aria-label="匹配品种" className="m-0 list-none p-1">
+            {listHits.map((name) => (
+              <li key={name}>
+                <button
+                  type="button"
+                  onClick={() => setPicked(name)}
+                  className="k-press-flat k-text-data flex h-7 w-full cursor-pointer items-center rounded-[var(--radius-inner)] border-0 bg-transparent px-2 text-left text-(color:--k-content-primary-foreground) hover:bg-(--k-actionable-subtle-background-hover)"
+                >
+                  {name}
+                </button>
+              </li>
+            ))}
+            {listHits.length === 0 ? (
+              <li className="k-text-caption px-2 py-1.5 text-(color:--k-content-secondary-foreground)">没有匹配</li>
+            ) : null}
+          </ul>
+        </div>
+        {picked ? <output data-testid="search-field-picked">已选：{picked}</output> : null}
+      </Row>
+      <Row name="三种高度（sm 26 · md 30 · lg 36）">
+        <div style={{ width: 160 }}>
+          <SearchField label="小号搜索" size="sm" labels={{ clear: '清空小号' }} />
+        </div>
+        <div style={{ width: 160 }}>
+          <SearchField label="中号搜索" size="md" labels={{ clear: '清空中号' }} />
+        </div>
+        <div style={{ width: 160 }}>
+          <SearchField label="大号搜索" size="lg" labels={{ clear: '清空大号' }} />
+        </div>
+      </Row>
+      <Row name="不带清除 · 禁用">
         <div style={{ width: 180 }}>
           <SearchField label="搜索指标" size="sm" />
         </div>
         <div style={{ width: 180 }}>
           <SearchField label="搜索指标（禁用）" defaultValue="MACD" disabled labels={{ clear: '清空' }} />
+        </div>
+        <div style={{ width: 180 }}>
+          <SearchField
+            variant="ghost"
+            label="列表首行（禁用）"
+            defaultValue="沪深300"
+            disabled
+            labels={{ clear: '清空' }}
+          />
         </div>
       </Row>
       <Row name="最坏情况：窄格里的长词">

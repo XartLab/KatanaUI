@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // 使用方类型测试（#398，照 lightweight-charts 的 type-tests）：站在 KATANAview 的位置，只引 api/ 里的公开接口快照。
 // 只编译不执行；@ts-expect-error 那几行是错误用法，哪天不报错了（接口变松）这里就红。
-import { Button, useLinkGroup, type QuoteRow } from '@katana-ui/react'
+import { Button, SearchField, useLinkGroup, type QuoteRow } from '@katana-ui/react'
 import { snappy } from '@katana-ui/react/motion'
 import { freezeMotion, resumeMotion, stepMotion, toGsap, type MotionTokenName } from '@katana-ui/react/motion-driver'
 import { formatPrice } from '@katana-ui/react/quant/format'
@@ -61,3 +61,13 @@ const token: MotionTokenName = 'settle'
 export const gsapSeconds: number = toGsap(token).duration
 // @ts-expect-error 令牌名只能是已定义的几条
 toGsap('bouncy')
+
+export const search = (
+  <>
+    <SearchField label="搜索" variant="ghost" size="lg" onSubmit={(_q: string) => {}} labels={{ clear: '清空' }} />
+    {/* @ts-expect-error SearchField 只有 outline 和 ghost 两种变体 */}
+    <SearchField label="搜索" variant="filled" />
+    {/* @ts-expect-error SearchField 只有 sm / md / lg 三档高度 */}
+    <SearchField label="搜索" size="xl" />
+  </>
+)

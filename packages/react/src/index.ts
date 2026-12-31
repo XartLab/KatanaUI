@@ -492,7 +492,13 @@ export {
   type UserMenuUser,
 } from './patterns/user-menu.tsx'
 export { InlineEdit, type InlineEditLabels, type InlineEditProps } from './patterns/inline-edit.tsx'
-export { SearchField, type SearchFieldLabels, type SearchFieldProps } from './primitives/search-field.tsx'
+export {
+  SearchField,
+  type SearchFieldLabels,
+  type SearchFieldProps,
+  type SearchFieldSize,
+  type SearchFieldVariant,
+} from './primitives/search-field.tsx'
 export { TimePicker, type TimePickerLabels, type TimePickerProps } from './patterns/time-picker.tsx'
 export type { TimeRange } from './patterns/time-picker-model.ts'
 export { ColorPicker, type ColorPickerLabels, type ColorPickerProps } from './patterns/color-picker.tsx'
