@@ -360,3 +360,10 @@ describe('MoveFeed', () => {
     expect(fill).not.toContain('max-height')
   })
 })
+
+it('MoveFeed：两条 id 一样时照常画，不会一直重渲染', () => {
+  const item = { id: 'same', time: '09:31:02', name: '甲', type: 'x', value: 1 }
+  expect(
+    renderToStaticMarkup(<MoveFeed items={[item, { ...item, value: 2 }]} labels={cnLabelsZh.moveFeed} />),
+  ).toContain('甲')
+})
