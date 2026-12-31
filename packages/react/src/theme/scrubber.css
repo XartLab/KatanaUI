@@ -126,7 +126,7 @@
 }
 .k-scrubber[data-emphasis='compact'] .k-scrubber-fill {
   inset: 11px 0;
-  background: var(--ink-300);
+  background: var(--k-content-secondary-foreground);
 }
 .k-scrubber[data-emphasis='compact'] .k-scrubber-thumb {
   width: 16px;
