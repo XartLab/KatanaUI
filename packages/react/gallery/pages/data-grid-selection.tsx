@@ -53,7 +53,7 @@ export function DataGridSelectionDemo() {
   return (
     <>
       <p className="gal-note">
-        多选与批量操作（#355，示例数据）：点一行选中，Shift / Ctrl 点选多行，表获得焦点时 Ctrl+A 全选；表头原地换成「N
+        多选与批量操作（#355，示例数据）：点一行选中，Shift / Ctrl 点选多行，表头勾选或 Ctrl+A 全选；表头原地换成「N
         已选」、红色的撤单与清除，表体不下移。Esc 清空选择、选中栏退回表头。撤掉的行从表里删掉，删光了点「复原」。
       </p>
       <div data-testid="grid-selection" style={{ display: 'flex', height: 260, width: '100%', maxWidth: 460 }}>
@@ -64,6 +64,7 @@ export function DataGridSelectionDemo() {
             rows={rows}
             rowId={(row) => row.id}
             label="委托"
+            selectable={{ selectAllLabel: '全选当前委托' }}
             selectionActions={(selected) => (
               <Button
                 variant="danger"
@@ -110,7 +111,7 @@ function usePressOnMount(press: 'all' | 'first') {
 function WorstGrid({ rows, width, press }: { rows: readonly Order[]; width: number; press: 'all' | 'first' }) {
   const box = usePressOnMount(press)
   return (
-    <div ref={box} style={{ display: 'flex', height: 150, width }}>
+    <div ref={box} style={{ display: 'flex', height: 150, width, maxWidth: '100%' }}>
       <DataGrid
         columns={COLUMNS}
         layout={LAYOUT}
@@ -120,8 +121,8 @@ function WorstGrid({ rows, width, press }: { rows: readonly Order[]; width: numb
         sort={null}
         onSortChange={() => {}}
         selectionActions={() => (
-          <Button variant="danger" size="sm" className="h-5 px-2">
-            {LONG_ACTION}
+          <Button variant="danger" size="sm" title={LONG_ACTION} className="h-5 min-w-0 px-2">
+            <span className="truncate">{LONG_ACTION}</span>
           </Button>
         )}
       />
@@ -133,7 +134,11 @@ function WorstGrid({ rows, width, press }: { rows: readonly Order[]; width: numb
 export function DataGridSelectionWorstCase() {
   return (
     <DataGridHostProvider value={HOST}>
-      <div className="gal-stack" data-testid="grid-selection-worst" style={{ gap: 12 }}>
+      <div
+        className="gal-stack"
+        data-testid="grid-selection-worst"
+        style={{ gap: 12, minWidth: 0, width: '100%', maxWidth: 460 }}
+      >
         <p className="gal-note">最坏情况（演示数据）：一万行全选、超长批量操作名放进 320px 宽的表、只有 1 行。</p>
         <WorstGrid rows={MANY} width={460} press="all" />
         <WorstGrid rows={MANY.slice(0, 40)} width={320} press="first" />

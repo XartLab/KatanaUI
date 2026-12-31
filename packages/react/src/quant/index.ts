@@ -397,6 +397,16 @@ export { SeasonalChart, type SeasonalChartLabels, type SeasonalChartProps } from
 export { seasonalSeries, type SeasonalPoint, type SeasonalYear } from './seasonal-model.ts'
 // 投研三件之一（KATANAview #2395）：估值带，复用 QuantileLayers 的坐标与读数。财务报表表、同业对比表是 DataGrid 的预设，从 blocks 出（不把表格引擎拖进 quant）。
 export { ValuationBand, type ValuationBandLabels, type ValuationBandProps } from './valuation-band.tsx'
+export { Streamgraph, type StreamgraphProps } from './streamgraph.tsx'
+export {
+  Beeswarm,
+  type BeeswarmProps,
+  type BeeswarmDatum,
+  type BeeswarmCategory,
+  type BeeswarmMetric,
+} from './beeswarm.tsx'
+export { BranchGraph, type BranchGraphProps, type BranchGraphNode } from './branch-graph.tsx'
+export { AgentHandoffs, type AgentHandoffsProps, type HandoffAgent, type Handoff } from './agent-handoffs.tsx'
 // 通用折线、柱状、环形图（#543）：功能照 Arc，绘图区与 KpiChart 共用。
 export { LineChart, type LineChartProps } from './line-chart.tsx'
 export { BarChart, type BarChartProps } from './bar-chart.tsx'

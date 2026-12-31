@@ -16,13 +16,17 @@
 | `error` | `ChartErrorInfo` | — | Error: wins over loading and empty. |
 | `loadingText` | `string` | — | Text next to the loading marker. |
 | `emptyDescription` | `string` | — | Second line of the empty state. |
-| `bins` * | `readonly DistributionBin[]` | — | The bins in display order (9 or 11 are typical); edges and names are the caller's. |
+| `bins` * | `\| readonly DistributionBin[] \| { items: readonly DistributionBin[] /** Show counts above each bar or use a shared axis and inspect on hover or focus. */ countPosition?: 'top' \| 'axis' /** Bind useDistributionBrush for pointer and keyboard range selection. */ brush?: (index: number) => HTMLAttributes<HTMLDivElement> }` | — | The bins in display order (9 or 11 are typical); edges and names are the caller's. |
 | `label` * | `string` | — | Screen-reader name of the whole chart (a full sentence). |
 | `totals` | `DistributionTotals` | — | Names for the totals line (up / muted / down); the numbers are the counts summed by tone. |
 | `formatCount` | `(count: number) => string` | `defaultFormat` | How a count is written; thousands separators by default. |
 | `empty` | `ReactNode` | `'—'` | Text shown when there is no data; a dash by default. |
 | `height` | `number \| 'fill'` | `96` | Height of the bar area in px, including the count row; 96 by default. |
 | `className` | `string` | — | Extra class names on the root. |
+
+### useDistributionBrush(bins, range, onChange)
+
+以左闭右开的下标区间联动画面，空选区传 null。拖选、Shift 加方向键扩选，Esc 清除。
 
 ### distributionTotals
 
@@ -36,17 +40,23 @@
 
 ```tsx
 // SPDX-License-Identifier: MIT
-import { DistributionBars } from '@katana-ui/react/quant'
+import { useState } from 'react'
+import { useDistributionBrush } from '@katana-ui/react/blocks'
+import { DistributionBars, type BrushWindow, type DistributionBin } from '@katana-ui/react/quant'
+
+const bins: DistributionBin[] = [
+  { key: 'a', label: '-5%', count: 320, tone: 'down' },
+  { key: 'b', label: '0', count: 90, tone: 'muted' },
+  { key: 'c', label: '+5%', count: 540, tone: 'up' },
+]
 
 export function DistributionBarsUsage() {
+  const [range, setRange] = useState<BrushWindow | null>(null)
+  const brush = useDistributionBrush(bins, range, setRange)
   return (
     <DistributionBars
       label="Change distribution"
-      bins={[
-        { key: 'a', label: '-5%', count: 320, tone: 'down' },
-        { key: 'b', label: '0', count: 90, tone: 'muted' },
-        { key: 'c', label: '+5%', count: 540, tone: 'up' },
-      ]}
+      bins={{ items: bins, brush, countPosition: 'axis' }}
       totals={{ up: 'Up', muted: 'Flat', down: 'Down' }}
     />
   )

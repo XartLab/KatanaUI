@@ -12,6 +12,7 @@ import { KatanaMultiSelect } from './components/katana-multi-select.tsx'
 import { KatanaChipGroup } from './components/katana-chip-group.tsx'
 import { KatanaNumberInput } from './components/katana-number-input.tsx'
 import { KatanaDecimalField } from './components/katana-decimal-field.tsx'
+import { KatanaPeriodPicker } from './components/katana-period-picker.tsx'
 import { KatanaDateRangePicker } from './components/katana-date-range-picker.tsx'
 import { KatanaDurationPicker } from './components/katana-duration-picker.tsx'
 import { KatanaCombobox } from './components/katana-combobox.tsx'
@@ -173,6 +174,7 @@ export const KATANA_COMPONENTS: readonly ReactCatalogComponent[] = [
   KatanaChipGroup,
   KatanaNumberInput,
   KatanaDecimalField,
+  KatanaPeriodPicker,
   KatanaDateRangePicker,
   KatanaDurationPicker,
   KatanaCombobox,

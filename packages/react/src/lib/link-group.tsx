@@ -10,6 +10,14 @@ import { createContext, useCallback, useContext, useState, useSyncExternalStore,
 
 /** 一组共用的状态；没设过的字段是 undefined。 */
 export type LinkGroupState = {
+  account?: string
+  strategy?: string
+  venue?: string
+  order?: string
+  fill?: string
+  executionMethod?: string
+  sector?: string
+  tradeDate?: string
   symbol?: string
   /** 周期（调用方的写法：1、5、60、1D……）。 */
   interval?: string
@@ -17,16 +25,34 @@ export type LinkGroupState = {
   crosshairTime?: number | null
   /** 可见的时间区间（毫秒）。 */
   range?: { from: number; to: number } | null
+  /** 数值框选含两端；同一组一次只选一个指标。 */
+  brush?: { field: string; from: number; to: number } | null
 }
 
 export type LinkField = keyof LinkGroupState
 
 /** 全部字段（订阅的默认值）。 */
-export const LINK_FIELDS: readonly LinkField[] = ['symbol', 'interval', 'crosshairTime', 'range']
+export const LINK_FIELDS: readonly LinkField[] = [
+  'symbol',
+  'interval',
+  'crosshairTime',
+  'range',
+  'brush',
+  'account',
+  'strategy',
+  'venue',
+  'order',
+  'fill',
+  'executionMethod',
+  'sector',
+  'tradeDate',
+]
 
 const sameValue = (field: LinkField, a: LinkGroupState[LinkField], b: LinkGroupState[LinkField]): boolean => {
-  if (field !== 'range' || !a || !b || typeof a !== 'object' || typeof b !== 'object') return Object.is(a, b)
-  return a.from === b.from && a.to === b.to
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return Object.is(a, b)
+  return (
+    a.from === b.from && a.to === b.to && (field !== 'brush' || ('field' in a && 'field' in b && a.field === b.field))
+  )
 }
 
 export type LinkHub = {
@@ -105,7 +131,7 @@ export const useLinkHub = (): LinkHub => useContext(Context) ?? defaultHub()
 export function useLinkGroup(
   group: string | null,
   { fields = LINK_FIELDS, initial = {} }: { fields?: readonly LinkField[]; initial?: LinkGroupState } = {},
-): [LinkGroupState, (patch: Partial<LinkGroupState>) => void] {
+): [LinkGroupState, (patch: Partial<LinkGroupState> | ((current: LinkGroupState) => Partial<LinkGroupState>)) => void] {
   const hub = useLinkHub()
   const [own, setOwn] = useState<LinkGroupState>(initial)
   const key = fields.join(',')
@@ -123,7 +149,12 @@ export function useLinkGroup(
     () => (group === null ? null : hub.select(group, fields)),
     () => (group === null ? null : hub.select(group, fields)),
   )
-  if (group === null || shared === null) return [own, (patch) => setOwn((state) => ({ ...state, ...patch }))]
+  if (group === null || shared === null)
+    return [own, (patch) => setOwn((state) => ({ ...state, ...(typeof patch === 'function' ? patch(state) : patch) }))]
   const merged: LinkGroupState = { ...initial, ...shared }
-  return [merged, (patch) => hub.set(group, patch)]
+  return [
+    merged,
+    (patch) =>
+      hub.set(group, typeof patch === 'function' ? patch({ ...initial, ...hub.select(group, fields) }) : patch),
+  ]
 }

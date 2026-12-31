@@ -193,6 +193,10 @@ export type GridColumn<Row> = {
    * 1 最高；没写的按声明顺序递增（第一列 1、第二列 2……），所以名称与主数默认最先保留。收起只影响显示：复制与导出仍是全部可见列。
    */
   priority?: number
+  /** Keep this visible column when space runs out, without pinning it to the left. */
+  keepVisible?: boolean
+  /** Keep the last visible column at the right edge when scrolling. Combine with keepVisible for row actions. */
+  stickyEnd?: boolean
   /** 这一列是行的标题（指标表的第一列）：这一格读作 rowheader，屏幕阅读器念「指标名：值」。 */
   rowHeader?: boolean
 }

@@ -4,7 +4,7 @@
 import type { CSSProperties, FocusEvent, KeyboardEvent } from 'react'
 import { cn } from '../lib/cn.ts'
 import { formatVolume } from '../lib/chart/format/index.ts'
-import { fontFor, measureText } from '../lib/text-measure.ts'
+import { fitsWidth, fontFor } from '../lib/text-measure.ts'
 import { SymbolMark } from '../quotes/symbol-mark.tsx'
 import type { TreemapCell } from '../quotes/treemap-model.ts'
 import { formatMetric } from './market-heatmap-model.ts'
@@ -33,11 +33,9 @@ const MIN_SMALL_H = 20
 const NAME_W = 120
 const NAME_H = 110
 
-/** 格内代码 / 名字的真实宽度（像素，12px 半粗体数据字）：用 pretext 量，不再按每字 7.4 估（2026-11-17）。 */
-const textWidth = (text: string) => measureText(text, fontFor(600, 12, '--font-num'))
-
 export type HeatmapCellProps = {
   cell: TreemapCell<HeatmapEntry>
+  textScale: number
   size: HeatmapSizeBy
   color: HeatmapColorBy
   /** 着色指标落在哪一档；没有数是 null。 */
@@ -62,6 +60,7 @@ export type HeatmapCellProps = {
 
 export function HeatmapCell({
   cell,
+  textScale,
   size,
   color,
   step,
@@ -82,10 +81,14 @@ export function HeatmapCell({
   const item = cell.data
   const w = cell.x1 - cell.x0
   const h = cell.y1 - cell.y0
+  const title = titleMode === 'name' ? item.name : item.symbol
+  const tier = showLogo ? LOGO_TIERS.find((tier) => w >= tier.w && h >= tier.h) : undefined
+  // 对应 k-mheat-code 的 data / body / title 三档，换字号后重新判断。
+  const sizePx = Math.round((tier?.size === 32 ? 15 : tier ? 13 : 12) * textScale)
   const showCode =
-    w >= Math.max(MIN_CODE_W, textWidth(titleMode === 'name' ? item.name : item.symbol) + CODE_PAD_W) && h >= MIN_CODE_H
-  const showValue = showCode && h >= MIN_VALUE_H
-  const logo = showCode && showLogo ? LOGO_TIERS.find((tier) => w >= tier.w && h >= tier.h) : undefined
+    w >= MIN_CODE_W && h >= Math.max(MIN_CODE_H, sizePx + 8) && fitsWidth(title, fontFor(600, sizePx), w - CODE_PAD_W)
+  const showValue = showCode && h >= Math.max(MIN_VALUE_H, sizePx * 2 + 10)
+  const logo = showCode ? tier : undefined
   const logoOnly = !showCode && showLogo && w >= MIN_SMALL_W && h >= MIN_SMALL_H
   const showName = titleMode === 'code' && logo !== undefined && logo.size >= 24 && w >= NAME_W && h >= NAME_H
   const text = formatMetric(item.value[color.key], color)
@@ -132,9 +135,7 @@ export function HeatmapCell({
               size={logo.size}
             />
           ) : null}
-          {titleMode === 'none' ? null : (
-            <span className="k-mheat-code">{titleMode === 'name' ? item.name : item.symbol}</span>
-          )}
+          {titleMode === 'none' ? null : <span className="k-mheat-code">{title}</span>}
           {showName ? <span className="k-mheat-name">{item.name}</span> : null}
           {showValue && valueMode !== 'none' ? <span className="k-mheat-value">{cellValue}</span> : null}
         </>

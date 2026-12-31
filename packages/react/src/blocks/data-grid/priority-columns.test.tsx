@@ -91,6 +91,28 @@ const heads = (html: string) => [...html.matchAll(/role="columnheader" data-col=
 const cells = (html: string) => [...new Set([...html.matchAll(/role="gridcell" data-col="([^"]+)"/g)].map((m) => m[1]))]
 
 describe('DataGrid 的列优先级', () => {
+  it('窄格保留最后的操作列，不把它固定在左侧', () => {
+    const columns = specs({}).map((column) => ({ ...column, keepVisible: column.id === 'c7' }))
+    const html = render({ columns, containerWidth: 140 + COLUMNS_TOGGLE_RESERVE })
+    expect(heads(html)).toEqual(['c0', 'c7'])
+    expect(cells(html)).toEqual(['c0', 'c7'])
+    expect(html).not.toContain('is-fixed')
+  })
+  it('固定的末列避开收列开关和左侧固定列。手动藏起、移走或太窄时不覆盖数据', () => {
+    const columns = specs().map((c) => ({ ...c, keepVisible: c.id !== 'c6', stickyEnd: c.id === 'c7' }))
+    const pinned = layout.map((c) => ({ ...c, fixed: c.id === 'c0' }))
+    const html = render({ columns, layout: pinned, containerWidth: FOUR })
+    expect(html.match(/is-fixed-end/g)).toHaveLength(4)
+    expect(html).toContain('right:' + COLUMNS_TOGGLE_RESERVE + 'px')
+    expect(heads(html)).toEqual(ids.filter((id) => id !== 'c6'))
+    expect(render({ columns, layout: pinned, containerWidth: 140 + COLUMNS_TOGGLE_RESERVE })).not.toContain(
+      'is-fixed-end',
+    )
+    expect(render({ columns, layout: pinned.slice(0, -1), containerWidth: FOUR })).not.toContain('is-fixed-end')
+    expect(
+      render({ columns, layout: [pinned[0], pinned[7], ...pinned.slice(1, 7)], containerWidth: FOUR }),
+    ).not.toContain('is-fixed-end')
+  })
   it('8 列、容器只够 4 列：出 4 列加「+4 cols」，表上记着收了几列', () => {
     const html = render({ containerWidth: FOUR })
     expect(heads(html)).toEqual(['c0', 'c1', 'c2', 'c3'])

@@ -79,12 +79,12 @@ export async function generate() {
   const files = new Map()
   files.set('tokens.json', json(buildDesignSystemTokens(source)))
 
-  const guidelines = readFileSync(join(pkg, 'ds/guidelines.md'), 'utf8').replace(/^<!--[\s\S]*?-->\n/, '')
+  const guidelines = readFileSync(join(pkg, 'ds/guidelines.md'), 'utf8').replace(/^<!--[\s\S]*?-->\r?\n/, '')
   files.set('README.md', guidelines)
 
   const tokensCss = readFileSync(resolveToken('@katana-ui/tokens/tokens.css'), 'utf8')
   // 预览里摆件用的版面类（gallery/preview.css，文档站也引它）并在 ui.css 后面，一起提色值。
-  const previewCss = readFileSync(join(pkg, 'gallery/preview.css'), 'utf8').replace(/^\/\*[\s\S]*?\*\/\n/, '')
+  const previewCss = readFileSync(join(pkg, 'gallery/preview.css'), 'utf8').replace(/^\/\*[\s\S]*?\*\/\r?\n/, '')
   const { css: uiCss, hoisted } = hoistRawColours(`${await compileUiCss()}\n${previewCss}`)
   const hoistedBlock = `:root {\n${[...hoisted].map(([name, raw]) => `  ${name}: ${raw};`).join('\n')}\n}\n`
 

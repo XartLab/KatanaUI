@@ -1,0 +1,233 @@
+/* SPDX-License-Identifier: MIT */
+/* AgentHandoffs. The canvas uses the same palette and agent grid as the controls. */
+.k-ah {
+  --k-ah-out: var(--series-2);
+  --k-ah-back: var(--series-1);
+  --k-ah-beat: 0;
+  container: k-ah / inline-size;
+  box-sizing: border-box;
+  min-width: 0;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-sans);
+  background: var(--k-container-primary-background);
+  border: var(--hairline);
+  border-radius: var(--radius-dialog);
+}
+.k-ah-head,
+.k-ah-note {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.k-ah-head {
+  padding: 13px 13px 10px 16px;
+}
+.k-ah-head strong,
+.k-ah-name,
+.k-ah-note > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-ah-head strong {
+  flex: 1;
+  font: 600 var(--text-body-size) var(--font-sans);
+}
+.k-ah-time,
+.k-ah-note > span:last-child {
+  color: var(--k-content-secondary-foreground);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-ah-play {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--k-separable-bold-borderColor);
+  border-radius: var(--radius-control);
+  background: var(--k-actionable-background);
+  color: inherit;
+  cursor: pointer;
+}
+.k-ah-play:hover {
+  background: var(--k-actionable-background-hover);
+}
+.k-ah-play:focus-visible,
+.k-ah-rail:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.k-ah-stage,
+.k-ah-empty {
+  position: relative;
+  height: 236px;
+  margin-inline: 5px;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--k-container-secondary-background);
+  box-shadow: inset 0 0 0 1px var(--k-separable-tertiary-borderColor);
+  border-radius: var(--radius-overlay);
+}
+.k-ah-empty {
+  display: grid;
+  place-items: center;
+  color: var(--k-content-secondary-foreground);
+  margin-bottom: 5px;
+}
+.k-ah-stage canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+  color: var(--k-content-primary-foreground);
+}
+.k-ah-agents {
+  position: absolute;
+  inset-inline: 1%;
+  top: 56.8%;
+  transform: translateY(-50%);
+  display: grid;
+  justify-items: center;
+}
+.k-ah-agent {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: calc(100% - 6px);
+  min-width: 0;
+  height: 36px;
+  padding-inline: 8px;
+  gap: 6px;
+  position: relative;
+  font: 600 var(--text-caption-size) var(--font-sans-small);
+  color: var(--k-content-body-foreground);
+  background: var(--k-surface-raised-background);
+  border: 1px solid var(--k-separable-bold-borderColor);
+  border-radius: var(--radius-overlay);
+}
+.k-ah-agents[data-return='true'] {
+  --k-ah-out: var(--k-ah-back);
+}
+.k-ah-agent[data-current='true'] {
+  color: var(--k-content-primary-foreground);
+  background: color-mix(in srgb, var(--k-ah-out) 12%, var(--k-surface-raised-background));
+  border-color: color-mix(in srgb, var(--k-ah-out) 76%, var(--k-separable-bold-borderColor));
+}
+.k-ah-agent[data-current='true']::after {
+  content: '';
+  position: absolute;
+  inset-inline: 8px;
+  bottom: var(--space-1);
+  border-bottom: 3px dotted var(--k-ah-out);
+}
+.k-ah-glyph,
+.k-ah-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.k-ah-mark > :is(svg, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.k-ah-glyph {
+  color: var(--k-ah-out);
+}
+.k-ah-head .k-ah-glyph {
+  width: 20px;
+  height: 20px;
+}
+.k-ah[data-playing='true'] :is(.k-ah-head, .k-ah-agent[data-current='true']) .k-ah-glyph circle[style] {
+  opacity: calc(0.72 + 0.28 * cos(var(--k-ah-beat) - var(--k-ah-offset)));
+}
+.k-ah-rail {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 30px;
+  margin: 6px 16px 0;
+  overflow: clip;
+  overflow-clip-margin: 5px;
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+  border-radius: var(--radius-inner);
+}
+.k-ah-rail:active {
+  cursor: grabbing;
+}
+.k-ah-slice {
+  --k-ah-path: var(--k-ah-out);
+  position: absolute;
+  height: 6px;
+}
+.k-ah-slice[data-return='true'] {
+  --k-ah-path: var(--k-ah-back);
+}
+.k-ah-slice::before {
+  content: '';
+  display: block;
+  height: 100%;
+  margin-inline: min(1.5px, 12%);
+  border-radius: var(--radius-pill);
+  background: var(--k-ah-path);
+}
+.k-ah-slice[data-phase='past'] {
+  opacity: 0.4;
+}
+.k-ah-slice[data-phase='future'] {
+  --k-ah-path: var(--k-content-secondary-foreground);
+  opacity: 0.23;
+}
+.k-ah-marker {
+  position: absolute;
+  inset-inline: 0;
+  height: 16px;
+  pointer-events: none;
+}
+.k-ah-marker::before {
+  content: '';
+  display: block;
+  width: 3px;
+  height: 100%;
+  transform: translateX(-50%);
+  border-radius: var(--radius-pill);
+  background: var(--k-content-primary-foreground);
+  outline: 2px solid var(--k-surface-base-background);
+}
+.k-ah-note {
+  justify-content: space-between;
+  min-height: 39px;
+  padding: 3px 16px 14px;
+}
+.k-ah-note > span:first-child {
+  font-weight: 500;
+}
+.k-ah-note > span:last-child {
+  flex: none;
+  max-width: 45%;
+}
+@container k-ah (width < 480px) {
+  .k-ah-name {
+    display: none;
+  }
+  .k-ah-agent {
+    padding-inline: 7px;
+  }
+  .k-ah-head {
+    gap: 6px;
+  }
+}

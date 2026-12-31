@@ -6,8 +6,13 @@ import {
   EVENT_KINDS,
   clock,
   clusterMarkers,
+  markerRows,
+  timelineTicks,
   dayKey,
   dayMinuteToTime,
+  reviewSession,
+  brushSeconds,
+  type ReviewRange,
   estimateLabelWidth,
   fractionToMinute,
   gapBands,
@@ -64,12 +69,22 @@ export type EventTimelineProps = {
   /** @deprecated Use `onSelect`; kept for one version. */
   onPick?: (event: TimelineEvent) => void
   /** 拖选一段轴松手后给出起止时刻。 */
-  onBrush?: (range: { from: number; to: number }) => void
+  onBrush?:
+    | ((range: ReviewRange) => void)
+    | {
+        scopeKey: string
+        /** 外部成交表与时间轴共用的定位。省略时保留上一次选择。 */
+        selectedId?: string | null
+        reset: string
+        previous: string
+        next: string
+        onRangeChange?: (range: ReviewRange | null) => void
+      }
   className?: string
 }
 
 /** 轴左右两侧留给边缘标签的空白（px），与 css 的 .k-tl-track 的 margin 一致。 */
-const TRACK_MARGIN = 40
+const TRACK_MARGIN = 28
 
 const SHAPES: Record<EventKind, ReactNode> = {
   anomaly: <circle cx="5" cy="5" r="4" />,
@@ -102,29 +117,39 @@ function sideOf(events: readonly TimelineEvent[]): 'buy' | 'sell' | undefined {
 
 function Lane({
   day,
+  onBrush,
+  range,
   events,
   props,
   active,
   fresh,
 }: {
   day: string
+  onBrush?: (range: ReviewRange) => void
+  range?: ReviewRange
   events: readonly TimelineEvent[]
-  props: EventTimelineProps
+  props: EventTimelineProps & { selectedId?: string | null }
   active: ReadonlySet<EventKind>
   /** 刚到的事件 id（高亮 1.2 秒）。 */
   fresh: ReadonlySet<string>
 }) {
-  const { timeZone, session, now, labels, onBrush } = props
+  const { timeZone, now, labels } = props
+  const review = typeof props.onBrush === 'object'
+  const session = review ? reviewSession(day, timeZone, props.session, range) : props.session
   const onSelect = props.onSelect ?? props.onPick
-  const markers = clusterMarkers(
+  const clustered = clusterMarkers(
     events.filter((e) => active.has(e.kind)),
     timeZone,
     session,
+    undefined,
+    Boolean(review),
   )
   const [hover, setHover] = useState<string | null>(null)
   const [brush, setBrush] = useState<{ a: number; b: number } | null>(null)
   const trackRef = useRef<HTMLDivElement | null>(null)
   const [trackWidth, setTrackWidth] = useState(600)
+  const markers = markerRows(clustered, trackWidth)
+  const ticks = timelineTicks(session, trackWidth, review, timeZone)
   const observer = useRef<ResizeObserver | null>(null)
   const setTrack = useCallback((el: HTMLDivElement | null) => {
     trackRef.current = el
@@ -135,33 +160,48 @@ function Lane({
     observer.current.observe(el)
   }, [])
   const nowX =
-    now !== undefined && dayKey(now, timeZone) === day ? minuteToFraction(minuteOfDay(now, timeZone), session) : null
+    now !== undefined && dayKey(now, timeZone) === day && (!range || (now >= range.from && now <= range.to))
+      ? minuteToFraction(review ? now / 60000 : minuteOfDay(now, timeZone), session)
+      : null
   const frac = (e: PointerEvent) => {
     const box = trackRef.current!.getBoundingClientRect()
     return Math.min(1, Math.max(0, (e.clientX - box.left) / box.width))
   }
-  const finishBrush = () => {
-    if (brush && onBrush && Math.abs(brush.a - brush.b) > 0.01) {
-      const [lo, hi] = brush.a < brush.b ? [brush.a, brush.b] : [brush.b, brush.a]
-      onBrush({
-        from: dayMinuteToTime(day, fractionToMinute(lo, session), timeZone),
-        to: dayMinuteToTime(day, fractionToMinute(hi, session), timeZone),
-      })
-    }
+  const brushRange = (start: number, end: number) => {
+    if (Math.abs(start - end) <= 0.01) return
+    const at = (x: number) =>
+      review
+        ? Math.round(fractionToMinute(x, session) * 60000)
+        : dayMinuteToTime(day, fractionToMinute(x, session), timeZone)
+    const from = at(Math.min(start, end))
+    const to = at(Math.max(start, end))
+    if (to > from) return review ? brushSeconds(from, to) : { from, to }
+  }
+  const preview = brush && brushRange(brush.a, brush.b)
+  const finishBrush = (event: PointerEvent) => {
+    if (!event.isPrimary || !brush) return
+    const result = brushRange(brush.a, frac(event))
     setBrush(null)
+    if (result) onBrush?.(result)
   }
   const open = markers.find((m) => m.key === hover)
   const nowPx = nowX === null ? null : nowX * trackWidth
+  const reserved = (level: number, extra: number): [number, number][] => [
+    ...(nowPx === null ? [] : [[nowPx - 4, nowPx + extra] as [number, number]]),
+    ...markers
+      .filter((m) => m.level === level)
+      .map((m): [number, number] => [m.x * trackWidth - 12, m.x * trackWidth + 12]),
+  ]
   const placement = placeLabels(
     markers.map((m) => ({
       key: m.key,
       center: m.x * trackWidth,
-      width: m.events.length > 1 ? 0 : estimateLabelWidth(m.events[0]!.label),
+      width: m.level || m.events.length > 1 ? 0 : estimateLabelWidth(m.events[0]!.label),
       badge: m.events.length > 1 ? 16 : undefined,
     })),
     {
-      up: nowPx === null ? [] : [[nowPx - 2, nowPx + 6 + estimateLabelWidth(labels.now)]],
-      down: nowPx === null ? [] : [[nowPx - 2, nowPx + 2]],
+      up: reserved(-1, 6 + estimateLabelWidth(labels.now)),
+      down: reserved(1, 3),
     },
     [-TRACK_MARGIN, trackWidth + TRACK_MARGIN],
   )
@@ -171,14 +211,21 @@ function Lane({
         ref={setTrack}
         className="k-tl-track"
         onPointerDown={(e) => {
-          if (!onBrush || e.target !== e.currentTarget) return
+          if (!onBrush || e.button !== 0 || !e.isPrimary || (e.target as Element).closest('button,[role=tooltip]'))
+            return
           e.currentTarget.setPointerCapture(e.pointerId)
           setBrush({ a: frac(e), b: frac(e) })
         }}
-        onPointerMove={(e) => brush && setBrush({ a: brush.a, b: frac(e) })}
+        onPointerMove={(e) => e.isPrimary && brush && setBrush({ a: brush.a, b: frac(e) })}
         onPointerUp={finishBrush}
-        onPointerCancel={() => setBrush(null)}
+        onLostPointerCapture={(e) => e.isPrimary && setBrush(null)}
+        onPointerCancel={(e) => e.isPrimary && setBrush(null)}
       >
+        {ticks.map((tick) => (
+          <span className="k-tl-tick" key={tick.x} style={{ left: tick.x * 100 + '%' }} aria-hidden="true">
+            {tick.label}
+          </span>
+        ))}
         <div className="k-tl-axis" aria-hidden="true" />
         {gapBands(session).map((band) => (
           <div
@@ -193,6 +240,14 @@ function Lane({
             <span>{labels.now}</span>
           </div>
         )}
+        {preview && (
+          <span className="k-tl-preview k-tl-scope" data-slot="brush-preview">
+            {clock(preview.from, timeZone)}–{clock(preview.to, timeZone)} ·{' '}
+            {labels.count(
+              events.filter((e) => active.has(e.kind) && e.at >= preview.from && e.at <= preview.to).length,
+            )}
+          </span>
+        )}
         {brush && (
           <div
             className="k-tl-brush"
@@ -203,6 +258,8 @@ function Lane({
         {markers.map((marker) => {
           const first = marker.events[0]!
           const many = marker.events.length > 1
+          const selected = marker.events.findIndex((e) => e.id === props.selectedId)
+          const next = marker.events[(selected + 1) % marker.events.length]!
           const name = many
             ? labels.cluster(marker.events.length)
             : `${clock(first.at, timeZone).slice(0, 5)} ${first.label}`
@@ -215,6 +272,8 @@ function Lane({
                 'k-tl-marker',
                 marker.events.some((e) => fresh.has(e.id)) && 'k-live-enter',
               )}
+              aria-current={selected >= 0 || undefined}
+              data-level={marker.level}
               data-kind={marker.kind}
               data-side={placement.get(marker.key) ?? undefined}
               style={{ left: `${marker.x * 100}%` }}
@@ -223,7 +282,7 @@ function Lane({
               onPointerLeave={() => setHover((h) => (h === marker.key ? null : h))}
               onFocus={() => setHover(marker.key)}
               onBlur={() => setHover((h) => (h === marker.key ? null : h))}
-              onClick={() => onSelect?.(first)}
+              onClick={() => onSelect?.(next)}
             >
               <Glyph kind={marker.kind} side={sideOf(marker.events)} />
               {many ? (
@@ -237,7 +296,11 @@ function Lane({
           )
         })}
         {open && (
-          <div className="k-tl-tip" role="tooltip" style={{ left: `clamp(88px, ${open.x * 100}%, calc(100% - 88px))` }}>
+          <div
+            className="k-tl-tip"
+            role="tooltip"
+            style={{ left: `clamp(min(124px,50%), ${open.x * 100}%, max(50%,calc(100% - 124px)))` }}
+          >
             {open.events.slice(0, 6).map((e) => (
               <div key={e.id} className="k-tl-tip-row">
                 <span className="k-tl-tip-time">
@@ -262,15 +325,48 @@ function Lane({
 }
 
 export function EventTimeline(props: EventTimelineProps) {
-  const { events, timeZone, labels, label, scope, className } = props
+  return (
+    <TimelineBody
+      key={JSON.stringify([
+        typeof props.onBrush === 'object' ? props.onBrush.scopeKey : null,
+        props.timeZone,
+        props.session,
+      ])}
+      {...props}
+    />
+  )
+}
+
+function TimelineBody(props: EventTimelineProps) {
+  const { timeZone, labels, label, scope, className } = props
+  const review = typeof props.onBrush === 'object' ? props.onBrush : undefined
+  const [range, setRange] = useState<ReviewRange>()
+  const [picked, setCurrent] = useState<string>()
+  const current = review?.selectedId === undefined ? picked : review.selectedId
+  const events = range ? props.events.filter((e) => e.at >= range.from && e.at <= range.to) : props.events
+  const pick = (e: TimelineEvent) => {
+    setCurrent(e.id)
+    ;(props.onSelect ?? props.onPick)?.(e)
+  }
+  const brush = (r: ReviewRange) => {
+    setRange(r)
+    setCurrent(undefined)
+    review?.onRangeChange?.(r)
+  }
+
   const [active, setActive] = useState<ReadonlySet<EventKind>>(() => new Set(EVENT_KINDS))
   const [table, setTable] = useState(false)
   const id = useId()
   // 新事件高亮：事件 id 上一次没有、这一次有的算新（首次渲染的全算旧）；聚合标记里有新事件就整个标记高亮。
   const fresh = useEnterMarks(events.map((e) => e.id))
   const visible = events.filter((e) => active.has(e.kind))
+  const ordered = review ? visible.toSorted((a, b) => a.at - b.at) : []
+  const index = ordered.findIndex((e) => e.id === current)
   const days = [
-    ...new Set([...events.map((e) => dayKey(e.at, timeZone)), ...(props.now ? [dayKey(props.now, timeZone)] : [])]),
+    ...new Set([
+      ...events.map((e) => dayKey(e.at, timeZone)),
+      ...(!range && props.now ? [dayKey(props.now, timeZone)] : []),
+    ]),
   ].sort()
   const toggle = (kind: EventKind) =>
     setActive((prev) => {
@@ -306,7 +402,7 @@ export function EventTimeline(props: EventTimelineProps) {
         </button>
       </div>
       <div id={id} className="k-tl-body">
-        {events.length === 0 ? (
+        {visible.length === 0 ? (
           <p className="k-tl-empty" role="status">
             {labels.empty}
           </p>
@@ -325,12 +421,24 @@ export function EventTimeline(props: EventTimelineProps) {
               {visible
                 .toSorted((a, b) => a.at - b.at)
                 .map((e) => (
-                  <tr key={e.id} className={fresh.has(e.id) ? 'k-live-enter' : undefined}>
+                  <tr
+                    key={e.id}
+                    aria-current={current === e.id || undefined}
+                    className={fresh.has(e.id) ? 'k-live-enter' : undefined}
+                  >
                     <td className="k-tl-num">
                       {dayKey(e.at, timeZone)} {clock(e.at, timeZone)}
                     </td>
                     <td>{labels.kinds[e.kind]}</td>
-                    <td>{e.label}</td>
+                    <td>
+                      {review || props.onSelect || props.onPick ? (
+                        <button type="button" className="k-tl-view k-press" onClick={() => pick(e)}>
+                          {e.label}
+                        </button>
+                      ) : (
+                        e.label
+                      )}
+                    </td>
                     <td className="k-tl-num">{[e.symbol, e.account, e.ref].filter(Boolean).join(' · ')}</td>
                   </tr>
                 ))}
@@ -341,13 +449,15 @@ export function EventTimeline(props: EventTimelineProps) {
             <div key={day} className="k-tl-day">
               {days.length > 1 && (
                 <h3 className="k-tl-head">
-                  {labels.day(day, events.filter((e) => dayKey(e.at, timeZone) === day).length)}
+                  {labels.day(day, visible.filter((e) => dayKey(e.at, timeZone) === day).length)}
                 </h3>
               )}
               <Lane
                 day={day}
                 events={events.filter((e) => dayKey(e.at, timeZone) === day)}
-                props={props}
+                range={range}
+                onBrush={typeof props.onBrush === 'function' ? props.onBrush : review ? brush : undefined}
+                props={{ ...props, selectedId: current, onSelect: pick }}
                 active={active}
                 fresh={fresh}
               />
@@ -355,6 +465,54 @@ export function EventTimeline(props: EventTimelineProps) {
           ))
         )}
       </div>
+      {review && (
+        <div className="k-tl-top" data-slot="review-controls">
+          {range && (
+            <>
+              <output className="k-tl-scope" data-slot="review-window">
+                {dayKey(range.from, timeZone)} {clock(range.from, timeZone)}–{clock(range.to, timeZone)}
+              </output>
+              <button
+                className="k-tl-view k-press"
+                type="button"
+                onClick={() => {
+                  setRange(undefined)
+                  setCurrent(undefined)
+                  review.onRangeChange?.(null)
+                }}
+              >
+                {review.reset}
+              </button>
+            </>
+          )}
+          <button
+            className="k-tl-view k-press"
+            type="button"
+            disabled={index <= 0}
+            onClick={() => pick(ordered[index - 1]!)}
+          >
+            {review.previous}
+          </button>
+          {index >= 0 && (
+            <span className="k-tl-num">
+              {index + 1} / {ordered.length}
+            </span>
+          )}
+          <button
+            className="k-tl-view k-press"
+            type="button"
+            disabled={index + 1 >= ordered.length}
+            onClick={() => pick(ordered[index + 1]!)}
+          >
+            {review.next}
+          </button>
+          {index >= 0 && (
+            <output>
+              {clock(ordered[index]!.at, timeZone)} · {ordered[index]!.label}
+            </output>
+          )}
+        </div>
+      )}
     </div>
   )
 }

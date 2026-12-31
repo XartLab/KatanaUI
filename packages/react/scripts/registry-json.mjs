@@ -20,6 +20,15 @@ const TARGET_ROOT = '~/src/katana/ui'
  * 有页的件，说明读页数据（gallery/registry.ts 的 PAGES.summary），这里不写第二份。
  */
 const INTERNAL = {
+  'insight-plot': '指标洞察的双序列走势、焦点读数与编号标注。',
+  'agent-handoffs-field': '按时间轨道绘制前向和返回路径，遵守减少动态效果设置。',
+  'agent-handoffs-model': '换算交接时间、进度、节点和键盘步进位置。',
+  'beeswarm-controls': '蜂群图的点选、区间选择、键盘移动和图例开关。',
+  'beeswarm-model': '蜂群图的数轴、分组、防碰撞定位和相邻点查找。',
+  'beeswarm-motion': '蜂群图在不同指标和分组之间按记录编号过渡。',
+  'branch-graph-model': '解析父节点、分支轨道与连接曲线。',
+  'branch-graph-motion': '按节点编号连接前后两帧的分支与轨道。',
+
   'heat-terrain-model': 'HeatTerrain 的几何：镜头、装框、遮挡次序与命中，纯函数。',
   'aria-number':
     'aria-valuenow / min / max 写十进制（#506）：浮点残差写 0、大数展开、最多 10 位小数与 15 位有效数字，NaN 与 ±Infinity 不写属性；滑条、数字框、刷选条、量表等件共用，源码扫描测试守着只经它输出。',
@@ -34,6 +43,7 @@ const INTERNAL = {
     '动效驱动层（#409）：全库一个可注入的时钟（raf / manual，step / seek），anime.js 5、GSAP、dotLottie、motion 都由它推；动效令牌导出成各引擎的缓动与时长；同一属性只归一家引擎的运行时检查；减少动态效果统一落终态；轨迹测试工具。',
   'lottie-animation':
     'LottieAnimation（实验出口 labs）：设计师交付的 Lottie / dotLottie 矢量动画，由动效驱动层的时钟推，减少动态效果时停在最后一帧；运行时选型待定（#405）。',
+  'use-distribution-brush': '给 DistributionBars 提供拖选、方向键扩选与清空操作，松开时返回左闭右开的列区间。',
   'use-motion-frames':
     '订统一时钟的每一帧（elapsed、dt、now）：按帧画的 fx（等高线、流体、冲击波、锁定框）不再自开 requestAnimationFrame，定格、单步、审核时间轴与减少动态效果都生效（#417）。',
   'continuous-corners-model':
@@ -457,6 +467,12 @@ function collectItems() {
       // 面板页签组与添加组件的目录（2026-11-19）。
       'panel-tabs',
       'component-catalog',
+      'workspace-library',
+      'latency-distribution',
+      'sunburst',
+      'sortable-table',
+      'comparison-matrix',
+      'notification-center',
       // #11 A 股面板：情绪周期、涨停原因分组、板块强度、龙虎榜净买，各一个子目录（组件与它的纯函数一起装）。
       'sentiment-cycle',
       'reason-group-list',
@@ -470,6 +486,7 @@ function collectItems() {
       // #245 交易数据看板：六张卡、画法与纯函数在一个子目录里。
       'derivatives',
       'options-chain',
+      'options-surface',
       // #104 盘口三件：订单簿、深度图、成交明细，各一个子目录（组件与它的纯函数一起装；深度图用订单簿的档位合并）。
       'order-book',
       'depth-chart',

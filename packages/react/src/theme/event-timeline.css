@@ -1,56 +1,64 @@
 /* SPDX-License-Identifier: MIT */
-/* G6 token 迁移：color-mix 里的 ink-100 底色没有对应的 characteristics，先留着。 */
-/* EventTimeline：照设计稿 EventTimeline 卡。2px --line-200 轴，8px 形状标记（圆 = 异动 --ink-100，方 = 公告 --signal-blue，
-   三角 = 成交 --bid / --ask，方 = 警报 --signal-amber，菱形 = run --signal-green）；发光只给异动；盈亏色不用在标记上。
-   标签 9px --ink-300 上下交错；tooltip 是 LCD 风（--bg-000 + --recess）；类别开关照 Segmented：选中 --bg-000 凹陷 + 底 2px 橙。 */
 .k-tl {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  container-type: inline-size;
+  gap: var(--space-2);
   color: var(--k-content-body-foreground);
   font: var(--text-data) var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
-.k-tl-top {
+.k-tl-top,
+.k-tl-kinds {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
 }
 .k-tl-scope {
-  color: var(--k-content-body-foreground);
-  font-family: var(--font-num-small);
-  font-size: var(--text-caption-size);
+  font-weight: 500;
+  overflow-wrap: anywhere;
 }
-.k-tl-kinds {
-  display: inline-flex;
-  border: 1px solid var(--k-separable-bold-borderColor);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-}
-.k-tl-kind {
+.k-tl-kind,
+.k-tl-view {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 26px;
-  padding: 0 10px;
-  background: transparent;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 28px;
+  padding-inline: var(--space-2);
   border: 0;
-  border-right: 1px solid var(--k-separable-bold-borderColor);
+  border-radius: var(--radius-sm);
   color: var(--k-content-secondary-foreground);
-  font: 600 12px var(--font-sans);
-  letter-spacing: 0.04em;
+  background: transparent;
+  font: 500 12px var(--font-sans);
   cursor: pointer;
+  transition:
+    color var(--dur-hover) var(--ease-hover),
+    background-color var(--dur-hover) var(--ease-hover);
 }
-.k-tl-kind:last-child {
-  border-right: 0;
+.k-tl-kinds {
+  gap: var(--space-1);
 }
-.k-tl-kind:hover {
-  background: var(--k-surface-overlay-background);
+.k-tl-kind {
+  padding-inline: var(--space-1);
 }
 .k-tl-kind[aria-pressed='true'] {
-  background: var(--k-surface-sunken-background);
-  color: var(--k-content-primary-foreground);
-  box-shadow: inset 0 -2px 0 var(--k-content-primary-foreground);
+  color: var(--k-content-body-foreground);
+}
+.k-tl-kind[aria-pressed='false'] .k-tl-glyph {
+  opacity: 0.35;
+}
+.k-tl-view {
+  background: var(--k-container-secondary-background);
+  color: var(--k-content-body-foreground);
+}
+@media (hover: hover) and (pointer: fine) {
+  .k-tl-kind:hover,
+  .k-tl-view:enabled:hover,
+  .k-tl-marker:hover {
+    background: var(--k-surface-overlay-background);
+  }
 }
 .k-tl-kind:focus-visible,
 .k-tl-view:focus-visible,
@@ -59,41 +67,32 @@
   outline-offset: 1px;
 }
 .k-tl-total {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--k-content-secondary-foreground);
-  font-family: var(--font-num-small);
-  font-size: var(--text-caption-size);
-  font-variant-numeric: tabular-nums;
+  font: var(--text-data) var(--font-num-small);
 }
-.k-tl-view {
-  height: 24px;
-  padding: 0 8px;
-  background: var(--k-container-secondary-background);
-  border: 1px solid var(--k-separable-bold-borderColor);
-  border-radius: var(--radius-sm);
-  color: var(--k-content-body-foreground);
-  font: 600 12px var(--font-sans);
-  cursor: pointer;
-}
-.k-tl-view:hover {
-  background: var(--k-surface-overlay-background);
+@container (max-width: 580px) {
+  .k-tl-kinds {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+  }
 }
 .k-tl-body {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 8px 4px;
+  gap: var(--space-2);
   background: var(--k-surface-base-background);
-  border: 1px solid var(--k-separable-tertiary-borderColor);
-  border-radius: var(--radius-sm);
+  border-block: 1px solid var(--k-separable-tertiary-borderColor);
+}
+.k-tl-day + .k-tl-day {
+  border-top: 1px solid var(--k-separable-tertiary-borderColor);
 }
 .k-tl-head {
-  margin: 0;
+  margin: var(--space-2) 0 0;
   color: var(--k-content-secondary-foreground);
-  font: 600 11px var(--font-num);
-  font-variant-numeric: tabular-nums;
+  font: 500 12px var(--font-num);
 }
-
 /* 形状与状态色 */
 .k-tl-glyph {
   flex: none;
@@ -125,16 +124,33 @@
   filter: drop-shadow(0 0 3px var(--k-content-primary-foreground));
 }
 
-/* 轴 */
 .k-tl-track {
   position: relative;
-  height: 76px;
-  margin: 0 40px;
+  height: 114px;
+  margin-inline: 28px;
   touch-action: none;
+  user-select: none;
+}
+.k-tl-tick {
+  position: absolute;
+  top: 91px;
+  translate: -50% 0;
+  white-space: nowrap;
+  color: var(--k-content-secondary-foreground);
+  font: 11px/16px var(--font-num-small);
+  pointer-events: none;
+}
+.k-tl-tick::before {
+  content: '';
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  height: 72px;
+  border-left: 1px dashed var(--k-separable-tertiary-borderColor);
 }
 .k-tl-axis {
   position: absolute;
-  top: 37px;
+  top: 50px;
   left: 0;
   right: 0;
   height: 2px;
@@ -142,92 +158,141 @@
 }
 .k-tl-gap {
   position: absolute;
-  top: 28px;
-  height: 20px;
+  top: 45px;
+  height: 12px;
   background: var(--k-surface-base-background);
-  border-inline: 1px solid var(--k-separable-tertiary-borderColor);
+  border-inline: 1px solid var(--k-separable-bold-borderColor);
+  transform: skew(-15deg);
 }
 .k-tl-now {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
+  top: 10px;
+  bottom: 27px;
   width: 1px;
-  background: var(--k-actionable-bold-background);
+  background: var(--k-status-info-foreground);
+  pointer-events: none;
 }
 .k-tl-now span {
   position: absolute;
-  top: -2px;
+  top: -8px;
   left: 4px;
-  color: var(--k-content-primary-foreground);
-  font: 600 9px var(--font-num);
+  color: var(--k-status-info-foreground);
+  font: 500 11px var(--font-sans);
   white-space: nowrap;
+}
+.k-tl-preview {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 3;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--k-surface-overlay-background);
+  box-shadow: var(--shadow-overlay);
 }
 .k-tl-brush {
   position: absolute;
-  top: 8px;
-  bottom: 8px;
-  background: color-mix(in srgb, var(--ink-100) 16%, transparent);
-  border-inline: 1px solid var(--k-content-secondary-foreground);
+  inset-block: 12px 26px;
+  background: color-mix(in srgb, var(--k-status-info-foreground) 12%, transparent);
+  border-inline: 1px solid var(--k-status-info-foreground);
 }
 .k-tl-marker {
   position: absolute;
-  top: 29px;
-  width: 16px;
-  height: 18px;
-  margin-left: -8px;
+  top: 39px;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  background: transparent;
   border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--k-content-body-foreground);
+  background: transparent;
   cursor: pointer;
 }
-.k-tl-marker:hover .k-tl-glyph {
-  transform: scale(1.25);
+.k-tl-marker[data-level='-1'] {
+  top: 13px;
 }
-.k-tl-marker:hover .k-tl-glyph[data-side='sell'] {
-  transform: scale(1.25) scaleY(-1);
+.k-tl-marker[data-level='1'] {
+  top: 65px;
 }
-.k-tl-label,
-.k-tl-count {
+.k-tl-marker:not([data-level='0'])::before {
+  content: '';
+  position: absolute;
+  top: 19px;
+  width: 1px;
+  height: 19px;
+  background: var(--k-separable-bold-borderColor);
+  pointer-events: none;
+}
+.k-tl-marker[data-level='1']::before {
+  top: -14px;
+}
+.k-tl-marker[aria-current] {
+  background: var(--k-surface-overlay-background);
+  box-shadow: inset 0 0 0 1px var(--k-content-primary-foreground);
+}
+.k-tl-marker .k-tl-glyph {
+  height: 11px;
+  width: 11px;
+  transition: scale var(--dur-hover) var(--ease-hover);
+}
+.k-tl-marker:focus-visible .k-tl-glyph {
+  scale: calc(1 + 0.2 * var(--k-motion, 1));
+}
+@media (hover: hover) and (pointer: fine) {
+  .k-tl-marker:hover .k-tl-glyph {
+    scale: calc(1 + 0.2 * var(--k-motion, 1));
+  }
+}
+.k-tl-label {
   position: absolute;
   left: 50%;
   color: var(--k-content-secondary-foreground);
-  font: 9px var(--font-sans);
+  font: 400 12px/16px var(--font-sans);
   white-space: nowrap;
   translate: round(nearest, -50%, 1px) 0;
   pointer-events: none;
 }
 .k-tl-marker[data-side='up'] .k-tl-label {
-  bottom: 22px;
+  bottom: 29px;
 }
 .k-tl-marker[data-side='down'] .k-tl-label {
-  top: 22px;
+  top: 29px;
+}
+.k-tl-marker:has(.k-tl-count) {
+  gap: 1px;
+  background: var(--k-surface-sunken-background);
+  box-shadow: inset 0 0 0 1px var(--k-separable-bold-borderColor);
+}
+.k-tl-marker[aria-current]:has(.k-tl-count) {
+  box-shadow: inset 0 0 0 1px var(--k-content-primary-foreground);
 }
 .k-tl-count {
-  top: -9px;
-  min-width: 12px;
-  padding: 0 3px;
-  background: var(--k-surface-sunken-background);
-  border: 1px solid var(--k-separable-bold-borderColor);
-  border-radius: var(--radius-pill);
   color: var(--k-content-primary-foreground);
-  font: 600 9px var(--font-num);
-  line-height: 12px;
-  text-align: center;
+  font: 600 11px/16px var(--font-num);
+  pointer-events: none;
 }
-
+.k-tl-marker:has(.k-tl-count) .k-tl-glyph {
+  width: 8px;
+}
 /* LCD 风 tooltip */
 .k-tl-tip {
   position: absolute;
-  top: 56px;
+  top: 87px;
   z-index: 2;
   display: flex;
   flex-direction: column;
   gap: 3px;
   min-width: 150px;
-  max-width: 260px;
+  width: min(248px, 100%);
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
   padding: 6px 8px;
   background: var(--k-surface-sunken-background);
   border: 1px solid var(--k-separable-tertiary-borderColor);
@@ -285,4 +350,35 @@
   padding: 16px 0;
   color: var(--k-content-secondary-foreground);
   text-align: center;
+}
+
+.k-tl [data-slot='review-controls'] {
+  font-size: var(--text-caption-size);
+  gap: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+.k-tl-view:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.k-tl-table tr[aria-current='true'] {
+  background: var(--k-heat-1);
+}
+.k-tl-table .k-tl-view {
+  height: auto;
+  max-width: 100%;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.k-tl .k-tl-body:has(.k-tl-table) {
+  overflow-x: auto;
+}
+.k-tl [data-slot='review-controls'] output:last-child {
+  flex: 1 1 140px;
+  min-width: 0;
+  text-align: end;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }

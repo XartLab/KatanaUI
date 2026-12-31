@@ -14,6 +14,7 @@
   --status-neutral: var(--ink-300);
   --status-ok: #22ab94;
   --status-warn: var(--signal-amber);
+  --action-danger: var(--signal-red);
   --status-danger: #fa6772;
   --status-info: var(--signal-blue);
   --signal-orange: #d97757;
@@ -240,7 +241,7 @@
   --k-actionable-negative-borderColor: color-mix(in srgb, var(--signal-red) 30%, transparent);
   --k-actionable-negative-background-hover: color-mix(in srgb, var(--signal-red) 8%, transparent);
   --k-actionable-negative-background-active: color-mix(in srgb, var(--signal-red) 14%, transparent);
-  --k-actionable-negative-foreground: var(--signal-red);
+  --k-actionable-negative-foreground: var(--action-danger);
   --k-content-primary-foreground: var(--ink-100);
   --k-content-secondary-foreground: var(--ink-300);
   --k-separable-primary-borderColor: var(--alpha-white-13);
@@ -445,6 +446,7 @@
   --ink-400: #9c9c9c;
   --status-ok: #176122;
   --status-warn: #6f4f00;
+  --action-danger: var(--status-danger);
   --status-danger: #9f241c;
   --status-info: #16509f;
   --signal-orange: #d14e0a;
@@ -452,8 +454,6 @@
   --accent-ink: var(--bg-100);
   --signal-amber: #9a6e00;
   --signal-blue: #2962ff;
-  --pnl-up: var(--signal-green);
-  --pnl-down: var(--signal-red);
   --series-1: #c24a0c;
   --series-2: #2a6fc0;
   --series-3: #2f8a3e;
@@ -823,8 +823,8 @@
 }
 :root[data-theme='paper'][data-updown='cn'],
 :root[data-theme='paper'] [data-updown='cn'] {
-  --pnl-up: var(--signal-red);
-  --pnl-down: var(--signal-green);
+  --pnl-up: var(--status-danger);
+  --pnl-down: var(--status-ok);
   --pnl-up-area: #f23645;
   --pnl-down-area: #089981;
   --div-neg-100: #cfe6d2;
@@ -841,8 +841,8 @@
   --k-tone-down-background: var(--pnl-down-area);
 }
 :root[data-theme='paper'] [data-updown='intl'] {
-  --pnl-up: var(--signal-green);
-  --pnl-down: var(--signal-red);
+  --pnl-up: var(--status-ok);
+  --pnl-down: var(--status-danger);
   --pnl-up-area: #089981;
   --pnl-down-area: #f23645;
   --div-neg-100: #f1d0cd;

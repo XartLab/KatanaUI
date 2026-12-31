@@ -4,6 +4,9 @@
 
 ## Sub-features
 
+- `grid-select-visible` 在多选示例点一行，表头半选；Shift 配合方向键扩选或缩选，表头勾选后全选，再点清空。
+- `grid-zoom-resize` 在列宽示例把 CSS zoom 设成 1.5，拖动分隔线 45px，边界跟随 45px，取消拖动不写回。
+
 - `grid-sort` 点列头的排序钮：升序 → 降序 → 不排序，列头的 `aria-sort` 跟着变，行序跟着变。
 - `grid-priority` 窄容器里按列的优先级收起放不下的列，不出横向滚动。
 - `grid-priority-expand` 点「+N cols」显示全部列、改成横向滚动，胶囊写 `Collapse`；再点收回。

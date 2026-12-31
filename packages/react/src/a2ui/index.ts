@@ -18,6 +18,7 @@ export { KatanaMultiSelect, KatanaMultiSelectApi } from './components/katana-mul
 export { KatanaChipGroup, KatanaChipGroupApi } from './components/katana-chip-group.tsx'
 export { KatanaNumberInput, KatanaNumberInputApi } from './components/katana-number-input.tsx'
 export { KatanaDecimalField, KatanaDecimalFieldApi } from './components/katana-decimal-field.tsx'
+export { KatanaPeriodPicker, KatanaPeriodPickerApi } from './components/katana-period-picker.tsx'
 export { KatanaDateRangePicker, KatanaDateRangePickerApi } from './components/katana-date-range-picker.tsx'
 export { KatanaDurationPicker, KatanaDurationPickerApi } from './components/katana-duration-picker.tsx'
 export { KatanaCombobox, KatanaComboboxApi } from './components/katana-combobox.tsx'

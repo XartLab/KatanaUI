@@ -9,6 +9,9 @@ import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import { describe, expect, test } from 'vite-plus/test'
 import { cdp } from 'vite-plus/test/browser'
+import { NotificationCenterUsage } from '../gallery/usage/NotificationCenterUsage.tsx'
+import { WorkspaceLibraryUsage } from '../gallery/usage/WorkspaceLibraryUsage.tsx'
+import { OptionsSurfaceUsage } from '../gallery/usage/OptionsSurfaceUsage.tsx'
 import { CandleChartUsage } from '../gallery/usage/CandleChartUsage.tsx'
 import { DataGridUsage } from '../gallery/usage/DataGridUsage.tsx'
 import { EquityCurveUsage } from '../gallery/usage/EquityCurveUsage.tsx'
@@ -106,6 +109,9 @@ describe('内存泄漏', () => {
     })
 
   const cases: [string, () => ReactNode][] = [
+    ['notification-center', () => <NotificationCenterUsage />],
+    ['workspace-library', () => <WorkspaceLibraryUsage />],
+    ['options-surface', () => <OptionsSurfaceUsage />],
     ['data-grid', () => <DataGridUsage />],
     ['equity-curve', () => <EquityCurveUsage />],
     ['formula-panel', () => <FormulaPanelUsage />],

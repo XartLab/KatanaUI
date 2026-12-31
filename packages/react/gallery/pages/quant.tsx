@@ -1876,6 +1876,13 @@ export function DistributionBarsDemo() {
         档同理），柱顶是家数，底部一行汇总；档的边界与文字都由调用方传。窄容器（300px）里档名放不下并排就在区间符后换成上下两行，悬停某档看完整名；
         第二张用 lines 把区间上下叠（总是两行）：
       </p>
+      <div data-testid="dist-board" style={{ width: '100%', maxWidth: 390, height: 126 }}>
+        <DistributionBars
+          height="fill"
+          label="看板涨跌分布"
+          bins={DIST_BINS.map((bin, i) => ({ ...bin, count: [1, 0, 3, 19, 1042, 4, 1876, 7, 3, 1, 0][i] ?? null }))}
+        />
+      </div>
       <div className="gal-wide" data-testid="dist-narrow" style={{ maxWidth: 300 }}>
         <DistributionBars bins={DIST_BINS} label="示例涨跌幅分布（窄）" />
       </div>

@@ -786,3 +786,49 @@ export {
   type AgentTone,
   type AgentTrigger,
 } from './agent-drawer/agent-drawer-model.ts'
+export { OptionsSurface, type OptionsSurfaceProps, type SurfaceSelection } from './options-surface/options-surface.tsx'
+
+export { WorkspaceLibrary, type WorkspaceLibraryProps } from './workspace-library/workspace-library.tsx'
+export type { WorkspaceEntry, WorkspaceOrder } from './workspace-library/workspace-library-model.ts'
+
+export {
+  NotificationCenter,
+  type NotificationItem,
+  type NotificationCenterProps,
+} from './notification-center/notification-center.tsx'
+export { useDistributionBrush } from './use-distribution-brush.ts'
+export { Sunburst, type SunburstNode, type SunburstProps } from './sunburst/sunburst.tsx'
+export { LatencyDistribution, type LatencyDistributionProps } from './latency-distribution/latency-distribution.tsx'
+export {
+  bindData,
+  dataField,
+  dataPoint,
+  linkedRows,
+  nextDataSelection,
+  useDataLink,
+  type DataPoint,
+  type DataFields,
+  type DataSelection,
+} from '../lib/data-link.ts'
+export { LinkGroupProvider, createLinkHub } from '../lib/link-group.tsx'
+export {
+  AiInsightCard,
+  type AiInsightCardProps,
+  type InsightMetric,
+  type InsightDriver,
+  type MetricInsight,
+} from '../ai/ai-insight-card.tsx'
+export {
+  ComparisonMatrix,
+  type ComparisonMatrixProps,
+  type ComparisonColumn,
+  type ComparisonGroup,
+  type ComparisonRow,
+  type ComparisonValue,
+} from './comparison-matrix/index.ts'
+export {
+  SortableTable,
+  type SortableTableProps,
+  type SortableTableColumn,
+  type SortableTableSort,
+} from './sortable-table/sortable-table.tsx'

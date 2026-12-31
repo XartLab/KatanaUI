@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { useDataLink } from './data-link.ts'
 import { act, createElement, useEffect, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
@@ -33,7 +34,7 @@ describe('createLinkHub', () => {
 })
 
 /** 在一个什么都不画的组件上挂几个钩子（单测在 node 里跑，没有 DOM）。 */
-function mount(hub: ReturnType<typeof createLinkHub>, probes: { group: string | null; fields?: LinkField[] }[]) {
+function testRoot() {
   const container = {
     nodeType: 1,
     nodeName: 'DIV',
@@ -43,7 +44,10 @@ function mount(hub: ReturnType<typeof createLinkHub>, probes: { group: string | 
     removeEventListener() {},
     ownerDocument: { nodeType: 9, addEventListener() {}, removeEventListener() {} },
   } as unknown as Element
-  const root = createRoot(container)
+  return createRoot(container)
+}
+function mount(hub: ReturnType<typeof createLinkHub>, probes: { group: string | null; fields?: LinkField[] }[]) {
+  const root = testRoot()
   // 每个钩子的最新读数放在 { current } 里。
   const slots = probes.map(() => ({
     current: { state: {} as LinkGroupState, set: (() => {}) as (patch: Partial<LinkGroupState>) => void, renders: 0 },
@@ -113,6 +117,54 @@ describe('useLinkGroup', () => {
     unmount()
   })
 
+  it('数据源声明一次，图点选、表筛选、快捷键清除，连续更新和其它面板隔离', () => {
+    const records = [
+      { instrument_id: 'A', client_order_id: '1', trade_id: '11', ts_event: 10 },
+      { instrument_id: 'A', client_order_id: '1', trade_id: '12', ts_event: 20 },
+      { instrument_id: 'B', client_order_id: '1', trade_id: '11', ts_event: 15 },
+    ]
+    const hub = createLinkHub()
+    const root = testRoot()
+    const views: Record<string, ReturnType<typeof useDataLink>> = {}
+    function Consumer({ id, group }: { id: string; group: string | null }) {
+      const link = useDataLink(group)
+      useEffect(() => {
+        views[id] = link
+      })
+      return null
+    }
+    act(() =>
+      root.render(
+        <LinkGroupProvider hub={hub}>
+          <Consumer id="chart" group="A" />
+          <Consumer id="table" group="A" />
+          <Consumer id="other" group="B" />
+          <Consumer id="local" group={null} />
+        </LinkGroupProvider>,
+      ),
+    )
+    act(() => views.chart!.bind(records).onSelect(records[1]!))
+    expect(views.table!.bind(records).visible()).toEqual([records[1]])
+    expect(views.table!.rows(records, {}, ['fill'])).toHaveLength(2)
+    expect(views.other!.bind(records).visible()).toHaveLength(3)
+    act(() => views.chart!.bind([{ symbol: 'A' }]).onSelect({ symbol: 'A' }))
+    expect(views.table!.bind(records).visible()).toEqual(records.slice(0, 2))
+    act(() => views.table!.pick(records[1]!))
+    act(() => views.chart!.pick({ instrument_id: 'A', client_order_id: '1' }))
+    expect(views.table!.state).toMatchObject({ symbol: 'A', order: '1', fill: undefined })
+    expect(views.table!.bind(records).visible()).toEqual(records.slice(0, 2))
+    for (const name of ['local', 'chart']) {
+      act(() => {
+        views[name]!.pick({ symbol: 'B' })
+        views[name]!.select({ range: { from: 12, to: 17 } })
+      })
+      expect(views[name]!.bind(records).visible()).toEqual([records[2]])
+    }
+    act(() => views.table!.clear())
+    expect(views.chart!.bind(records).visible()).toHaveLength(3)
+    expect(views.local!.bind(records).visible()).toHaveLength(1)
+    act(() => root.unmount())
+  })
   it('group 为 null 不联动：改的只是自己', () => {
     const hub = createLinkHub()
     const { out, unmount } = mount(hub, [{ group: null }, { group: 'A' }])

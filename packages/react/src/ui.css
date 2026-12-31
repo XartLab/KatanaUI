@@ -246,6 +246,17 @@
 /* #224 万能框：面板、页签、作用域标签、接近度高亮、预览卡（加在最后，只追加）。 */
 @import './theme/proximity-highlight.css';
 @import './theme/omnibox.css';
+@import './theme/options-surface.css';
+@import './theme/sunburst.css';
+@import './theme/branch-graph.css';
+@import './theme/agent-handoffs.css';
+@import './theme/beeswarm.css';
+@import './theme/ai-insight-card.css';
+@import './theme/comparison-matrix.css';
+@import './theme/sortable-table.css';
+@import './theme/latency-distribution.css';
+
+@import './theme/workspace-library.css';
 /* #545 Arc 第 3 批：状态点、复制按钮、用户菜单（只追加）。 */
 @import './theme/status-dot.css';
 @import './theme/copy-button.css';

@@ -1,11 +1,11 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { CSSProperties, ComponentProps, KeyboardEvent, ReactElement, ReactNode, Ref, RefObject } from "react";
+import { CSSProperties, ComponentProps, HTMLAttributes, KeyboardEvent, ReactElement, ReactNode, Ref, RefObject } from "react";
 import { RowAction } from "./_shared/rating-text.js";
-import { CellEnv, ColumnFormat, ColumnType, GridColumn, GridHeat, GridPillTone, GridSide, GridTone, LedState, LinkGroup, PillValue, PortfolioRunFormat, PortfolioRunGrid, PortfolioRunGridProps, PortfolioRunLabels, PortfolioRunRow, PortfolioRunSummary, ProgressValue, RangeValue, ReplayTransport, ReplayTransportLabels, ReplayTransportProps, ResolvedCell, RunMode, RunModeBadge, RunModeBadgeProps, RunStatus, SymbolPart, SymbolValue, UptimeBars, UptimeBarsProps, UptimeCell, UptimeStatus, ViewOption, uptimeShare } from "./_shared/uptime-bars.js";
+import { AiInsightCard, AiInsightCardProps, CellEnv, ColumnFormat, ColumnType, DataFields, DataPoint, DataSelection, GridColumn, GridHeat, GridPillTone, GridSide, GridTone, InsightDriver, InsightMetric, LedState, LinkGroup, LinkGroupProvider, MetricInsight, PillValue, PortfolioRunFormat, PortfolioRunGrid, PortfolioRunGridProps, PortfolioRunLabels, PortfolioRunRow, PortfolioRunSummary, ProgressValue, RangeValue, ReplayTransport, ReplayTransportLabels, ReplayTransportProps, ResolvedCell, RunMode, RunModeBadge, RunModeBadgeProps, RunStatus, SymbolPart, SymbolValue, UptimeBars, UptimeBarsProps, UptimeCell, UptimeStatus, ViewOption, bindData, createLinkHub, dataField, dataPoint, linkedRows, nextDataSelection, uptimeShare, useDataLink } from "./_shared/ai-insight-card.js";
 import { ChartErrorInfo, ChartStatusProps, Domain, GapMode, Severity, SeverityExt } from "./_shared/series-geometry.js";
 import { SparkTileProps } from "./_shared/spark-tile.js";
 import { ChartActionsLabels, ChartViewProps, SeriesTableViewProps } from "./_shared/chart-table.js";
-import { AnnotationTrackProps, BrushLabels, ChartLegendLabels, ChartThresholdSpec, ConsensusBlock, ConsensusBlockProps, ConsensusParty, ConsensusState, ConsensusVerdict, EquityCurveLabels, FlowCellState, FlowDivergenceGauge, FlowDomGauge, FlowGaugeData, FlowGauges, FlowGaugesLabels, FlowGaugesProps, FlowSignedGauge, LcdTooltipRow, Meter, MeterDisplay, MeterProps, MeterTone, RegimeBand, RegimeBandProps, RegimeStrip, RegimeStripLabels, RegimeStripProps, countConsensus } from "./_shared/consensus-block.js";
+import { AnnotationTrackProps, BrushLabels, BrushWindow, ChartLegendLabels, ChartThresholdSpec, ConsensusBlock, ConsensusBlockProps, ConsensusParty, ConsensusState, ConsensusVerdict, EquityCurveLabels, FlowCellState, FlowDivergenceGauge, FlowDomGauge, FlowGaugeData, FlowGauges, FlowGaugesLabels, FlowGaugesProps, FlowSignedGauge, LcdTooltipRow, Meter, MeterDisplay, MeterProps, MeterTone, RegimeBand, RegimeBandProps, RegimeStrip, RegimeStripLabels, RegimeStripProps, countConsensus } from "./_shared/consensus-block.js";
 import { Tone } from "./_shared/tone.js";
 import { StorageLike } from "./_shared/use-persisted-state.js";
 import { RegimeColor, RegimeSegment, RegimeState } from "./_shared/regime-strip-model.js";
@@ -340,6 +340,8 @@ type DataGridProps<Row extends object> = {
   rowState?: {
     isOpened?: (row: Row) => boolean;
     isVoided?: (row: Row) => boolean;
+    /** Bring a linked row into view without moving keyboard focus, selection or cursor. */
+    revealRow?: string | null;
   };
   /** Extra class name for a row. */
   rowClass?: (row: Row) => string | undefined;
@@ -500,7 +502,9 @@ type DataGridProps<Row extends object> = {
    * When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons). Default true.
    * false：点行不选、不打开，没有悬停底色，只留键盘移动与展开（行里主要是按钮的表）。默认 true。
    */
-  selectable?: boolean;
+  selectable?: boolean | {
+    selectAllLabel: string;
+  };
   /**
    * Bulk actions for the selected rows (#355): when given and the user makes a deliberate multi-selection (2+ rows, or Ctrl/⌘-click, Shift-range, Ctrl+A; a plain click or ↑↓ is navigation and does not show it), a selection bar ("N selected", these actions, Clear) cross-fades in over the header, same height, without moving the body. Receives the selected row ids (the same ids rowId returns). Needs a header and selectable rows.
    * 选中行的批量操作（#355）：给了它、且用户有意多选时（选 2 行以上，或 Ctrl / ⌘ 点、Shift 连选、Ctrl+A；普通点一行与 ↑↓ 是导航，不出栏），表头原地换成选中栏（「N 已选」+ 这里返回的操作 + 清除），与表头同高、叠放交叉淡入，表体不下移、列宽不变。
@@ -592,7 +596,7 @@ type DataGridProps<Row extends object> = {
   /** Extra class names per part. */
   classNames?: Partial<Record<GridSlot, string>>;
 };
-export declare function DataGrid<Row extends object>({ columns, layout, rows, rowId, label, sort, onSortChange, sortRemovable, onLayoutChange, onResize, onResetColumns, onOpen, restoreRow, rowState, rowClass, rowProps, renderSubRow, expanded, onExpandedChange, defaultExpanded, menu, rowActions, extrasFirst, menuTail, panelMenu, rowInfo, askText, exportName, onExport, foot, summary, presorted, rowTree, timeZone, sortLocale, collapseColumns, containerWidth, density, locale, hideHeader, headExtra, headEnd, autoRowHeight, ruled, selectable, selectionActions, interactive, fit, stretch, maxHeight, live, rowOrder, onRowOrderChange, rowSection, collapsedSections, defaultCollapsedSections, onSectionCollapsedChange, sectionSummary, sectionAggregates, onCursorChange, renderCards, view: viewProp, defaultView, onViewChange, viewLabels, classNames }: DataGridProps<Row>): import("react").JSX.Element;
+export declare function DataGrid<Row extends object>({ columns, layout, rows, rowId, label, sort, onSortChange, sortRemovable, onLayoutChange, onResize, onResetColumns, onOpen, restoreRow, rowState, rowClass, rowProps, renderSubRow, expanded, onExpandedChange, defaultExpanded, menu, rowActions, extrasFirst, menuTail, panelMenu, rowInfo, askText, exportName, onExport, foot, summary, presorted, rowTree, timeZone, sortLocale, collapseColumns, containerWidth, density, locale, hideHeader, headExtra, headEnd, autoRowHeight, ruled, selectable: selectionMode, selectionActions, interactive, fit, stretch, maxHeight, live, rowOrder, onRowOrderChange, rowSection, collapsedSections, defaultCollapsedSections, onSectionCollapsedChange, sectionSummary, sectionAggregates, onCursorChange, renderCards, view: viewProp, defaultView, onViewChange, viewLabels, classNames }: DataGridProps<Row>): import("react").JSX.Element;
 /**
  * Pure model of GroupedTable: split rows into groups, order the groups by a summary number, put the ungrouped rows in a trailing "other" group,
  * and flatten to the header-plus-rows list DataGrid's sections understand.
@@ -878,6 +882,10 @@ type TimelineEvent = {
 };
 /** 交易时段：一天里的若干段，单位是该天零点起的分钟数（时区内），如 A 股 [[570, 690], [780, 900]]。 */
 type SessionMinutes = readonly (readonly [number, number])[];
+type ReviewRange = {
+  from: number;
+  to: number;
+};
 type EventTimelineLabels = {
   kinds: Record<EventKind, string>;
   now: string;
@@ -917,10 +925,15 @@ type EventTimelineProps = {
   /** @deprecated Use `onSelect`; kept for one version. */
   onPick?: (event: TimelineEvent) => void;
   /** 拖选一段轴松手后给出起止时刻。 */
-  onBrush?: (range: {
-    from: number;
-    to: number;
-  }) => void;
+  onBrush?: ((range: ReviewRange) => void) | {
+    scopeKey: string;
+    /** 外部成交表与时间轴共用的定位。省略时保留上一次选择。 */
+    selectedId?: string | null;
+    reset: string;
+    previous: string;
+    next: string;
+    onRangeChange?: (range: ReviewRange | null) => void;
+  };
   className?: string;
 };
 export declare function EventTimeline(props: EventTimelineProps): import("react").JSX.Element;
@@ -6846,4 +6859,262 @@ type AgentDrawerProps = {
 /** 名字缩写：多个词取前两个词的首字母，单个词（含中文名）取前两个字。 */
 export declare function initialsOf(name: string): string;
 export declare function AgentDrawer({ name, description, status, tags, trigger, owner, created, metrics, activity, runs, onOpenRun, formatTime, formatDuration, configure, history, tab, defaultTab, onTabChange, footer, renderTitle, renderDescription, labels, className }: AgentDrawerProps): import("react").JSX.Element;
-export { type AccountEquityLabels, type AccountEquityProps, type ActivityCell, type ActivityGridModel, type AgentActivityDay, type AgentActivityProps, type AgentBarLabels, type AgentCrewLabels, type AgentCrewProps, type AgentDrawerLabels, type AgentDrawerProps, type AgentDrawerTab, type AgentFleetLabels, type AgentFleetProps, type AgentMetric, type AgentQueueLabels, type AgentQueueProps, type AgentRecentRun, type AgentResolution, type AgentRow, type AgentRunDetailLabels, type AgentRunDetailProps, type AgentRunLabels, type AgentRunListLabels, type AgentRunListProps, type AgentRunResult, type AgentRunStatus, type AgentRunStep, type AgentStatus, type AgentTone, type AgentTotals, type AgentTreeLabels, type AgentTreeProps, type AgentTrigger, type AttributionBarsLabels, type AttributionBarsProps, type AttributionChoice, type AttributionItem, type AttributionSwitch, type AxisSpec, type BasisPoint, type BoardStrength, type BoardStrengthRankLabels, type BoardStrengthRankProps, type BookLevel, type BookRow, type BookSide, type CatalogCategory, type CatalogGroup, type CatalogItem, type CatalogKind, type Cause, type CauseEvidence, type CauseFailure, type CauseGate, type CauseRow, type CauseStatus, type ChainDirection, type ChainEdge, type ChainNode, type ChainSelection, type ChainStatus, type ColumnFormat, type ColumnPickerLabels, type ColumnPickerProps, type ColumnSet, type ColumnSetTabsProps, type ColumnType, type ComponentCatalogLabels, type CompsBetter, type CompsMetric, type CompsRow, type CompsTableLabels, type CompsTableProps, ConsensusBlock, type ConsensusBlockProps, type ConsensusParty, type ConsensusState, type ConsensusVerdict, type CostMode, type CostRow, type CostStep, type CostStepKind, type CostStepStatus, type CostTotals, type CostWaterfallLabels, type CostWaterfallProps, type CrewAgent, type CrewHandoff, type CrewProject, type CrewStatus, type CrewSteer, type DataGridHost, type DataGridLabels, type DataGridProps, type DataGridTexts, type DecisionFilter, type DecisionItem, type DecisionQueueLabels, type DecisionQueueProps, type DecisionSource, type DecisionStatus, type DepthChartLabels, type DepthChartProps, type DepthMarker, type DerivativesBoardProps, type DerivativesCardCommon, type DerivativesCardProps, type DerivativesData, type DerivativesKind, type DerivativesLabels, type DocBlock, type DocOutlineItem, type DocReaderLabels, type DocReaderProps, type DragonSeat, type DragonTigerItem, type EmptyStateSlot, type EventKind, type EventSeverity, type EventTimelineLabels, type EventTimelineProps, type EvidenceKind, type ExitEstimate, type ExitTemplate, type FallbackAttempt, type FallbackChainLabels, type FallbackChainProps, type FallbackOutcome, type FallbackStatus, type FeeRates, type FitItem, type FloatingWindowLabels, type FloatingWindowMode, type FloatingWindowProps, type FlowBuilderLabels, type FlowBuilderProps, type FlowCellState, type FlowDivergenceGauge, type FlowDomGauge, type FlowGaugeData, FlowGauges, type FlowGaugesLabels, type FlowGaugesProps, type FlowPath, type FlowRun, type FlowSignedGauge, type FlowSlot, type FlowStep, type FlowStepKind, type FlowStepStatus, type FlowTemplate, type FundingBar, type FundingPoint, type FundingRateLabels, type FundingRatePoint, type FundingRateProps, type GalaxyGroup, type GalaxyGrouping, type GalaxyLayout, type GalaxyNode, type GalaxyPlace, type GridAction, type GridCardsContext, type GridColumn, type GridColumnLayout, type GridDensity, type GridHeat, type GridMenuEntry, type GridPillTone, type GridRowProps, type GridSide, type GridSlot, type GridSummary, type GridSummaryRowProps, type GridTone, type GridView, type GridViewLabels, type Group, type GroupInfo, type GroupOptions, type GroupedItem, type GroupedTableProps, type HeldPosition, type Histogram, type Hypothesis, type HypothesisAsset, type HypothesisEvidence, type HypothesisLayer, type HypothesisLedgerLabels, type HypothesisLedgerProps, type HypothesisStatus, type InstrumentSpec, type IsSection, type KpiDef, type LinkState, type LiquidationRisk, type LongShortPoint, type MarginLevel, type MarginMode, type MarginThresholds, Meter, type MeterDisplay, type MeterProps, type MeterTone, type MetricKey, type MonitorEvent, type MonitorLink, type MonitorStrategy, type NetBuyBarLabels, type NetBuyBarProps, type NewsEndLabels, type NewsEndState, type NewsFacet, type NewsFeedLabels, type NewsFeedProps, type NewsFilter, type NewsGroup, type NewsItem, type NewsReaderLabels, type NewsReaderProps, type NewsReaderSymbol, type NewsSymbol, type NewsTag, type NewsTagTone, type OpenInterestVolumePoint, type OrderSide as OpenOrderSide, type OrderType as OpenOrderType, type OptionExpiry, type OptionField, type OptionQuote, type OptionRow, type OptionSide, type OptionsChainLabels, type OptionsChainProps, type Order, type OrderAction, type OrderBookLabels, type OrderBookMode, type OrderBookProps, type OrderDraft, type OrderSide$1 as OrderSide, type OrderStatus, type OrderTicketAccount, type OrderTicketInstrument, type OrderTicketLabels, type OrderTicketMarket, type OrderType$1 as OrderType, type OrdersTableLabels, type OrdersTableProps, type PanelFrameBodyLabels, type PanelFrameBodyProps, type PanelFrameHeaderLabels, type PanelFrameHeaderProps, type PanelFrameProps, type PanelFrameSlot, type PanelFrameState, type PanelTab, type PanelTabsLabels, type PanelTabsProps, type PieceKind, type PillValue, type PlanStatus, type PlannedRun, type PortfolioRunFormat, PortfolioRunGrid, type PortfolioRunGridProps, type PortfolioRunLabels, type PortfolioRunRow, type PortfolioRunSummary, type Position, type PositionCalculatorLabels, type PositionCalculatorProps, type PositionSide, type PositionTotals, type PositionsOrdersTab, type PositionsOrdersTabsLabels, type PositionsOrdersTabsProps, type PositionsTableLabels, type PositionsTableProps, type ProgressValue, type QueueJob, type QueueJobStatus, type RangeDef, type RangeValue, type RankedBoard, type RateLimitPlannerLabels, type RateLimitPlannerProps, type ReasonGroup, type ReasonGroupListLabels, type ReasonGroupListProps, type ReasonStock, RegimeBand, type RegimeBandProps, type RegimeColor, type RegimeSegment, type RegimeState, RegimeStrip, type RegimeStripLabels, type RegimeStripProps, ReplayTransport, type ReplayTransportLabels, type ReplayTransportProps, type ReportOptions, type ReportSide, type ReportStats, type ReportTrade, type RootCauseAction, type RootCauseTreeLabels, type RootCauseTreeProps, type RowMoveTo, type RowOrder, type Rule, type RuleAction, type RuleActionDef, type RuleActionParam, type RuleBuilderLabels, type RuleBuilderProps, type RuleCondition, type RuleField, type RuleFieldType, type RuleGroup, type RuleInput, type RuleIssue, type RuleIssueCode, type RuleIssuePart, type RuleMode, type RuleNode, type RuleOperator, type RuleOption, type RuleSchema, type RuleTextTemplates, type RuleValue, type RunAgent, type RunDetailAction, type RunDetailRow, type RunDetailSection, type RunDetailStatus, type RunDetailStep, type RunDetailStepStatus, type RunHeadingLevel, type RunListGroup, type RunListItem, type RunMode, RunModeBadge, type RunModeBadgeProps, type RunNextAction, type RunQuestion, type RunSegments, type RunStatus, type RunTimeLine, type RunTone, type ScheduleMove, type SchedulePiece, type SchedulePin, type Slot as ScheduleSlot, type ScheduledRunsLabels, type ScheduledRunsProps, type ScheduledTask, type SentimentCycleLabels, type SentimentCycleProps, type SentimentDay, type SentimentMetric, type SentimentStage, type SeriesDef, type SeriesExplorerColumn, type SeriesExplorerLabels, type SeriesExplorerProps, type SeriesPoint, type SessionMinutes, type SideFilter, type SizingInput, type SizingIssue, type SizingMode, type SizingResult, type SmallMultiple, type SmallMultiplesProps, type SortSpec, type SpanMove, type SpanRow, type SpanStatus, type StageStats, type StatementItem, type StatementItemKind, type StatementMode, type StatementPeriod, type StatementTableLabels, type StatementTableProps, type StatementValue, type StatementValues, type StatusBarLabels, type StatusBarProps, type StatusItem, type StopCustody, type StrategyAction, type StrategyEntry, type StrategyLauncherLabels, type StrategyLauncherProps, type StrategyReportFormat, type StrategyReportLabels, type StrategyReportProperty, type StrategyReportPropertyGroup, type StrategyReportProps, type StrategyReportTab, type StrategyStatus, type SummaryAggregate, type SummaryColumn, type SwapAsset, type SwapPanelLabels, type SwapQuote, type SwapStatus, type SymbolGalaxyProps, type SymbolPart, type SymbolSearchDialogProps, type SymbolSearchItem, type SymbolSearchLabels, type SymbolSearchProps, type SymbolSearchQuery, type SymbolSearchSegment, type SymbolValue, type SystemMonitorLabels, type SystemMonitorMetric, type SystemMonitorProps, type TakerVolumePoint, type TimelineEvent, type TraceSpan, type TraceWaterfallLabels, type TraceWaterfallProps, type Trade, type TradeSide, type TradeTapeLabels, type TradeTapeProps, type TransmissionChainLabels, type TransmissionChainProps, UptimeBars, type UptimeBarsProps, type UptimeCell, type UptimeStatus, type UseRowOrderOptions, type WatchRow, type WhiteboardCardNode, type WhiteboardDirection, type WhiteboardDoc, type WhiteboardEdge, type WhiteboardGroupNode, type WhiteboardHypothesisNode, type WhiteboardLabels, type WhiteboardMetricNode, type WhiteboardNode, type WhiteboardNodeType, type WhiteboardNoteNode, type WhiteboardProps, type WorkspaceTab, type WorkspaceTabsLabels, type WorkspaceTabsProps, countConsensus, uptimeShare };
+type SurfaceSelection = {
+  row: number;
+  start: number;
+  end: number;
+};
+type OptionsSurfaceProps = {
+  /** Instrument and spot quote. */
+  heading: ReactNode;
+  /** Unique expiry labels in row order. */
+  expiries: readonly string[];
+  /** Unique strike labels in column order. */
+  strikes: readonly string[];
+  /** Named metrics with expiry-by-strike values and a formatter. Null marks a missing quote. */
+  modes: readonly {
+    label: string;
+    values: readonly (readonly (number | null)[])[];
+    format: (value: number) => string;
+  }[];
+  /** Localized grid, mode, payoff and empty labels. */
+  labels: {
+    grid: string;
+    mode: string;
+    payoff: string;
+    empty: string;
+  };
+  /** Returns one payoff per strike and a summary for the previewed legs. */
+  inspect: (selection: SurfaceSelection) => {
+    payoff: readonly number[];
+    summary: ReactNode;
+  };
+  /** Confirms a valid selection on release, Enter or Space. */
+  onSelect?: (selection: SurfaceSelection) => void;
+};
+/** 行为参考 https://x.com/eliakuratli/status/2137938723455345096 。行列按调用方传入顺序，起点为买腿。 */
+export declare function OptionsSurface({ heading, expiries, strikes, modes, labels, inspect, onSelect }: OptionsSurfaceProps): import("react").JSX.Element;
+type WorkspaceEntry = CatalogItem & {
+  code?: string;
+  description?: string;
+  market?: string;
+  tools?: readonly string[];
+  cells?: readonly {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    label: string;
+  }[];
+  favorite?: boolean;
+  lastUsed?: number;
+  updated?: number;
+  created?: number;
+};
+type WorkspaceOrder = 'recommended' | 'recent' | 'name' | 'shuffle' | 'category' | 'tools' | 'created' | 'updated' | 'match';
+type Labels = Record<'search' | 'all' | 'favorites' | 'sort' | 'view' | 'cards' | 'list' | 'empty' | 'clear' | 'apply' | 'offline' | 'featured' | 'shuffle' | 'inUse', string> & {
+  orders: Record<WorkspaceOrder, string>;
+  toolCount: (n: number) => string;
+};
+type WorkspaceLibraryProps = {
+  /** Templates or panels in recommended order, keyed by stable IDs. */
+  items: readonly WorkspaceEntry[];
+  /** Filter labels in display order. */
+  categories: readonly CatalogCategory[];
+  /** All visible labels and accessible control names. */
+  labels: Labels;
+  /** Called only on explicit activation. */
+  onApply: (item: WorkspaceEntry) => void;
+  /** Toggle a saved template in the host store. Omit to hide favorites. */
+  onFavorite?: (id: string, favorite: boolean) => void;
+  /** Render the selected panel before adding it. Return null for disconnected data. Without this, entries open directly. */
+  preview?: (item: WorkspaceEntry) => ReactNode;
+  /** Format the host timestamp for list rows. */
+  formatTime?: (time: number) => string;
+  /** Close the containing dialog on Escape. */
+  onDismiss?: () => void;
+};
+export declare function WorkspaceLibrary({ items, categories, labels, onApply, onFavorite, preview, formatTime, onDismiss }: WorkspaceLibraryProps): import("react").JSX.Element;
+type NotificationItem = {
+  id: string;
+  title: string;
+  time: string;
+  read: boolean;
+  detail: ReactNode;
+};
+type NotificationCenterProps = {
+  /** Ordered groups with stable, globally unique notification IDs. */
+  groups: readonly {
+    id: string;
+    label: string;
+    items: readonly NotificationItem[];
+  }[];
+  /** Localized filter labels, actions and empty states. */
+  labels: Record<'filter' | 'all' | 'unread' | 'readAll' | 'markRead' | 'markUnread' | 'empty' | 'caughtUp', string>;
+  /** Persist one or more explicit changes. Expanding never acknowledges a notification. */
+  onReadChange: (ids: readonly string[], read: boolean) => void;
+};
+/** 只展示和标记已读，不改告警的确认、静音或处置状态。 */
+export declare function NotificationCenter({ groups, labels, onReadChange }: NotificationCenterProps): import("react").JSX.Element;
+/** 与 DistributionBars 的 bins.brush 配套，返回每一档的事件和选中状态。下标左闭右开，null 表示不限制。 */
+export declare function useDistributionBrush(bins: readonly {
+  key: string;
+}[], value: BrushWindow | null, onValueChange: (value: BrushWindow | null) => void): (index: number) => HTMLAttributes<HTMLDivElement>;
+type SunburstNode = {
+  /** Unique across the tree. */
+  id: string;
+  label: string;
+  /** Non-negative leaf weight. Branches sum their children. */
+  value?: number;
+  children?: readonly SunburstNode[];
+  /** Secondary reading, e.g. a signed execution deviation. */
+  detail?: string;
+  color?: string;
+};
+type SunburstProps = {
+  /** Accessible name and identifier for the root total. */
+  label: string;
+  /** Message shown when the series has no positive weight. */
+  empty: string;
+  /** Compact legend for a dashboard with adjacent charts. */
+  variant?: 'standard' | 'compact';
+  /** Fit labels to the available arc. Compact charts omit them unless explicitly enabled. */
+  labels?: 'auto' | 'none';
+  /** Non-negative values grouped by stable parent and child ids. */
+  nodes: readonly SunburstNode[];
+  /** Active node, or null for the full series. */
+  selected: string | null;
+  /** Choose a node or return to its parent. */
+  onSelect: (id: string | null) => void;
+  /** Format chart values and the compact center total. */
+  format?: (value: number) => string;
+};
+/** Hierarchy navigation inspired by https://uiarc.dev/components/sunburst. */
+export declare function Sunburst({ nodes, selected, onSelect, label, empty, variant, labels, format }: SunburstProps): import("react").JSX.Element;
+type LatencyDistributionProps = {
+  /** Accessible heading for the shared scale. */
+  label: string;
+  /** Per-source samples in milliseconds. Negative or non-finite values are ignored. */
+  rows: readonly {
+    id: string;
+    label: string;
+    samples: readonly number[];
+  }[];
+  /** Explanation for a row without valid samples. */
+  empty: string;
+  /** Format the five-number summary and the median. */
+  format?: (value: number) => string;
+  /** Select the source by id. */
+  onSelect?: (id: string) => void;
+};
+/** Min, quartiles, median and max. All rows share the same millisecond scale. */
+export declare function LatencyDistribution({ label, rows, empty, format, onSelect }: LatencyDistributionProps): import("react").JSX.Element;
+type ComparisonValue = number | string | boolean | null | undefined;
+type ComparisonColumn = {
+  id: string;
+  label: string;
+  /** Optional supporting line and header action. */
+  hint?: ReactNode;
+  action?: ReactNode;
+  /** Initial selection when no explicit column is supplied. */
+  featured?: boolean;
+};
+type ComparisonRow = {
+  id: string;
+  label: string;
+  hint?: ReactNode;
+  /** Unformatted values keyed by column id. Missing values never become zero. */
+  values: Readonly<Record<string, ComparisonValue>>;
+};
+type ComparisonGroup = {
+  id: string;
+  label: string;
+  rows: readonly ComparisonRow[];
+  defaultOpen?: boolean;
+};
+type ComparisonMatrixProps = {
+  /** Accessible name of the comparison table and narrow column picker. */
+  label: string;
+  /** Row-heading column, differences switch, empty state and optional Boolean readouts. */
+  labels: {
+    feature: string;
+    differences: string;
+    empty: string;
+    included?: string;
+    excluded?: string;
+  };
+  /** Two to five alternatives in reading order. */
+  columns: readonly ComparisonColumn[];
+  /** Collapsible row groups. Row ids should be unique within each group. */
+  groups: readonly ComparisonGroup[];
+  /** Format a raw value without changing how differences are calculated. When onSelect is set, return non-interactive content. */
+  format?: (value: ComparisonValue, columnId: string, row: ComparisonRow, group: ComparisonGroup) => ReactNode;
+  /** Pin a column or highlight an external row. Omit column and row for local state. */
+  selection?: {
+    column?: string;
+    defaultColumn?: string;
+    row?: string | null;
+    group?: string;
+    onColumnChange?: (id: string) => void;
+  };
+  /** A cell supplies its column. A row heading supplies the selected column. */
+  onSelect?: (rowId: string, columnId: string, groupId: string) => void;
+  /** Additional class for the root element. */
+  className?: string;
+};
+/** A grouped comparison with a sticky header, column focus and an all-column differences filter. */
+export declare function ComparisonMatrix({ label, labels, columns, groups, selection, onSelect, format, className }: ComparisonMatrixProps): import("react").JSX.Element;
+type SortableTableSort = {
+  key: string;
+  direction: 'asc' | 'desc';
+};
+type SortableTableColumn<Row> = {
+  key: string;
+  label: string;
+  /** Raw sortable value. Defaults to row[key]. */
+  value?: (row: Row) => unknown;
+  /** Custom display only, never used to infer order. */
+  render?: (row: Row) => ReactNode;
+  numeric?: boolean;
+  sortable?: boolean;
+  width?: string | number;
+  className?: string;
+};
+type SortableTableProps<Row extends object> = {
+  /** Source records in their original order. */
+  rows: readonly Row[];
+  /** Columns, value accessors and display formats. */
+  columns: readonly SortableTableColumn<Row>[];
+  /** Stable key independent of the displayed row index. */
+  rowKey: keyof Row | ((row: Row) => string);
+  /** Accessible table title. */
+  caption: string;
+  /** Initial or controlled ordering, locale and accessible sort descriptions. */
+  sorting?: {
+    sort?: SortableTableSort | null;
+    defaultSort?: SortableTableSort | null;
+    onSortChange?: (sort: SortableTableSort) => void;
+    locale?: string;
+    sortLabel?: (label: string, direction?: 'asc' | 'desc') => string;
+  };
+  /** Single or multiple selection by stable keys. */
+  selection?: {
+    mode: 'single' | 'multiple';
+    selectedKeys?: readonly string[];
+    defaultSelectedKeys?: readonly string[];
+    onSelectionChange?: (keys: string[]) => void;
+    rowLabel?: (row: Row) => string;
+    selectAllLabel?: string;
+    clearLabel?: string;
+  };
+  /** Table density, summary and empty state. */
+  presentation?: {
+    variant?: 'compact' | 'full';
+    className?: string;
+    emptyMessage?: string;
+    summarize?: (selected: number, total: number) => string;
+  };
+};
+/** Native sortable table with stable row motion and optional controlled single or multiple selection. */
+export declare function SortableTable<Row extends object>({ rows, columns, rowKey, caption, sorting, selection, presentation }: SortableTableProps<Row>): import("react").JSX.Element;
+export { type AccountEquityLabels, type AccountEquityProps, type ActivityCell, type ActivityGridModel, type AgentActivityDay, type AgentActivityProps, type AgentBarLabels, type AgentCrewLabels, type AgentCrewProps, type AgentDrawerLabels, type AgentDrawerProps, type AgentDrawerTab, type AgentFleetLabels, type AgentFleetProps, type AgentMetric, type AgentQueueLabels, type AgentQueueProps, type AgentRecentRun, type AgentResolution, type AgentRow, type AgentRunDetailLabels, type AgentRunDetailProps, type AgentRunLabels, type AgentRunListLabels, type AgentRunListProps, type AgentRunResult, type AgentRunStatus, type AgentRunStep, type AgentStatus, type AgentTone, type AgentTotals, type AgentTreeLabels, type AgentTreeProps, type AgentTrigger, AiInsightCard, type AiInsightCardProps, type AttributionBarsLabels, type AttributionBarsProps, type AttributionChoice, type AttributionItem, type AttributionSwitch, type AxisSpec, type BasisPoint, type BoardStrength, type BoardStrengthRankLabels, type BoardStrengthRankProps, type BookLevel, type BookRow, type BookSide, type CatalogCategory, type CatalogGroup, type CatalogItem, type CatalogKind, type Cause, type CauseEvidence, type CauseFailure, type CauseGate, type CauseRow, type CauseStatus, type ChainDirection, type ChainEdge, type ChainNode, type ChainSelection, type ChainStatus, type ColumnFormat, type ColumnPickerLabels, type ColumnPickerProps, type ColumnSet, type ColumnSetTabsProps, type ColumnType, type ComparisonColumn, type ComparisonGroup, type ComparisonMatrixProps, type ComparisonRow, type ComparisonValue, type ComponentCatalogLabels, type CompsBetter, type CompsMetric, type CompsRow, type CompsTableLabels, type CompsTableProps, ConsensusBlock, type ConsensusBlockProps, type ConsensusParty, type ConsensusState, type ConsensusVerdict, type CostMode, type CostRow, type CostStep, type CostStepKind, type CostStepStatus, type CostTotals, type CostWaterfallLabels, type CostWaterfallProps, type CrewAgent, type CrewHandoff, type CrewProject, type CrewStatus, type CrewSteer, type DataFields, type DataGridHost, type DataGridLabels, type DataGridProps, type DataGridTexts, type DataPoint, type DataSelection, type DecisionFilter, type DecisionItem, type DecisionQueueLabels, type DecisionQueueProps, type DecisionSource, type DecisionStatus, type DepthChartLabels, type DepthChartProps, type DepthMarker, type DerivativesBoardProps, type DerivativesCardCommon, type DerivativesCardProps, type DerivativesData, type DerivativesKind, type DerivativesLabels, type DocBlock, type DocOutlineItem, type DocReaderLabels, type DocReaderProps, type DragonSeat, type DragonTigerItem, type EmptyStateSlot, type EventKind, type EventSeverity, type EventTimelineLabels, type EventTimelineProps, type EvidenceKind, type ExitEstimate, type ExitTemplate, type FallbackAttempt, type FallbackChainLabels, type FallbackChainProps, type FallbackOutcome, type FallbackStatus, type FeeRates, type FitItem, type FloatingWindowLabels, type FloatingWindowMode, type FloatingWindowProps, type FlowBuilderLabels, type FlowBuilderProps, type FlowCellState, type FlowDivergenceGauge, type FlowDomGauge, type FlowGaugeData, FlowGauges, type FlowGaugesLabels, type FlowGaugesProps, type FlowPath, type FlowRun, type FlowSignedGauge, type FlowSlot, type FlowStep, type FlowStepKind, type FlowStepStatus, type FlowTemplate, type FundingBar, type FundingPoint, type FundingRateLabels, type FundingRatePoint, type FundingRateProps, type GalaxyGroup, type GalaxyGrouping, type GalaxyLayout, type GalaxyNode, type GalaxyPlace, type GridAction, type GridCardsContext, type GridColumn, type GridColumnLayout, type GridDensity, type GridHeat, type GridMenuEntry, type GridPillTone, type GridRowProps, type GridSide, type GridSlot, type GridSummary, type GridSummaryRowProps, type GridTone, type GridView, type GridViewLabels, type Group, type GroupInfo, type GroupOptions, type GroupedItem, type GroupedTableProps, type HeldPosition, type Histogram, type Hypothesis, type HypothesisAsset, type HypothesisEvidence, type HypothesisLayer, type HypothesisLedgerLabels, type HypothesisLedgerProps, type HypothesisStatus, type InsightDriver, type InsightMetric, type InstrumentSpec, type IsSection, type KpiDef, type LatencyDistributionProps, LinkGroupProvider, type LinkState, type LiquidationRisk, type LongShortPoint, type MarginLevel, type MarginMode, type MarginThresholds, Meter, type MeterDisplay, type MeterProps, type MeterTone, type MetricInsight, type MetricKey, type MonitorEvent, type MonitorLink, type MonitorStrategy, type NetBuyBarLabels, type NetBuyBarProps, type NewsEndLabels, type NewsEndState, type NewsFacet, type NewsFeedLabels, type NewsFeedProps, type NewsFilter, type NewsGroup, type NewsItem, type NewsReaderLabels, type NewsReaderProps, type NewsReaderSymbol, type NewsSymbol, type NewsTag, type NewsTagTone, type NotificationCenterProps, type NotificationItem, type OpenInterestVolumePoint, type OrderSide as OpenOrderSide, type OrderType as OpenOrderType, type OptionExpiry, type OptionField, type OptionQuote, type OptionRow, type OptionSide, type OptionsChainLabels, type OptionsChainProps, type OptionsSurfaceProps, type Order, type OrderAction, type OrderBookLabels, type OrderBookMode, type OrderBookProps, type OrderDraft, type OrderSide$1 as OrderSide, type OrderStatus, type OrderTicketAccount, type OrderTicketInstrument, type OrderTicketLabels, type OrderTicketMarket, type OrderType$1 as OrderType, type OrdersTableLabels, type OrdersTableProps, type PanelFrameBodyLabels, type PanelFrameBodyProps, type PanelFrameHeaderLabels, type PanelFrameHeaderProps, type PanelFrameProps, type PanelFrameSlot, type PanelFrameState, type PanelTab, type PanelTabsLabels, type PanelTabsProps, type PieceKind, type PillValue, type PlanStatus, type PlannedRun, type PortfolioRunFormat, PortfolioRunGrid, type PortfolioRunGridProps, type PortfolioRunLabels, type PortfolioRunRow, type PortfolioRunSummary, type Position, type PositionCalculatorLabels, type PositionCalculatorProps, type PositionSide, type PositionTotals, type PositionsOrdersTab, type PositionsOrdersTabsLabels, type PositionsOrdersTabsProps, type PositionsTableLabels, type PositionsTableProps, type ProgressValue, type QueueJob, type QueueJobStatus, type RangeDef, type RangeValue, type RankedBoard, type RateLimitPlannerLabels, type RateLimitPlannerProps, type ReasonGroup, type ReasonGroupListLabels, type ReasonGroupListProps, type ReasonStock, RegimeBand, type RegimeBandProps, type RegimeColor, type RegimeSegment, type RegimeState, RegimeStrip, type RegimeStripLabels, type RegimeStripProps, ReplayTransport, type ReplayTransportLabels, type ReplayTransportProps, type ReportOptions, type ReportSide, type ReportStats, type ReportTrade, type RootCauseAction, type RootCauseTreeLabels, type RootCauseTreeProps, type RowMoveTo, type RowOrder, type Rule, type RuleAction, type RuleActionDef, type RuleActionParam, type RuleBuilderLabels, type RuleBuilderProps, type RuleCondition, type RuleField, type RuleFieldType, type RuleGroup, type RuleInput, type RuleIssue, type RuleIssueCode, type RuleIssuePart, type RuleMode, type RuleNode, type RuleOperator, type RuleOption, type RuleSchema, type RuleTextTemplates, type RuleValue, type RunAgent, type RunDetailAction, type RunDetailRow, type RunDetailSection, type RunDetailStatus, type RunDetailStep, type RunDetailStepStatus, type RunHeadingLevel, type RunListGroup, type RunListItem, type RunMode, RunModeBadge, type RunModeBadgeProps, type RunNextAction, type RunQuestion, type RunSegments, type RunStatus, type RunTimeLine, type RunTone, type ScheduleMove, type SchedulePiece, type SchedulePin, type Slot as ScheduleSlot, type ScheduledRunsLabels, type ScheduledRunsProps, type ScheduledTask, type SentimentCycleLabels, type SentimentCycleProps, type SentimentDay, type SentimentMetric, type SentimentStage, type SeriesDef, type SeriesExplorerColumn, type SeriesExplorerLabels, type SeriesExplorerProps, type SeriesPoint, type SessionMinutes, type SideFilter, type SizingInput, type SizingIssue, type SizingMode, type SizingResult, type SmallMultiple, type SmallMultiplesProps, type SortSpec, type SortableTableColumn, type SortableTableProps, type SortableTableSort, type SpanMove, type SpanRow, type SpanStatus, type StageStats, type StatementItem, type StatementItemKind, type StatementMode, type StatementPeriod, type StatementTableLabels, type StatementTableProps, type StatementValue, type StatementValues, type StatusBarLabels, type StatusBarProps, type StatusItem, type StopCustody, type StrategyAction, type StrategyEntry, type StrategyLauncherLabels, type StrategyLauncherProps, type StrategyReportFormat, type StrategyReportLabels, type StrategyReportProperty, type StrategyReportPropertyGroup, type StrategyReportProps, type StrategyReportTab, type StrategyStatus, type SummaryAggregate, type SummaryColumn, type SunburstNode, type SunburstProps, type SurfaceSelection, type SwapAsset, type SwapPanelLabels, type SwapQuote, type SwapStatus, type SymbolGalaxyProps, type SymbolPart, type SymbolSearchDialogProps, type SymbolSearchItem, type SymbolSearchLabels, type SymbolSearchProps, type SymbolSearchQuery, type SymbolSearchSegment, type SymbolValue, type SystemMonitorLabels, type SystemMonitorMetric, type SystemMonitorProps, type TakerVolumePoint, type TimelineEvent, type TraceSpan, type TraceWaterfallLabels, type TraceWaterfallProps, type Trade, type TradeSide, type TradeTapeLabels, type TradeTapeProps, type TransmissionChainLabels, type TransmissionChainProps, UptimeBars, type UptimeBarsProps, type UptimeCell, type UptimeStatus, type UseRowOrderOptions, type WatchRow, type WhiteboardCardNode, type WhiteboardDirection, type WhiteboardDoc, type WhiteboardEdge, type WhiteboardGroupNode, type WhiteboardHypothesisNode, type WhiteboardLabels, type WhiteboardMetricNode, type WhiteboardNode, type WhiteboardNodeType, type WhiteboardNoteNode, type WhiteboardProps, type WorkspaceEntry, type WorkspaceLibraryProps, type WorkspaceOrder, type WorkspaceTab, type WorkspaceTabsLabels, type WorkspaceTabsProps, bindData, countConsensus, createLinkHub, dataField, dataPoint, linkedRows, nextDataSelection, uptimeShare, useDataLink };

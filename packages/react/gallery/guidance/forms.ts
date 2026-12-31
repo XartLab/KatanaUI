@@ -294,6 +294,15 @@ const forms: GuidanceMap = {
       '有事件的格子经 aria-describedby 读到当天的事（按语言的列表写法连起来）；格子下的点与读数行对读屏隐藏，免得念两遍；读数行写出文字，不只靠点的颜色。',
     ],
   },
+  'period-picker': {
+    aliases: ['财期', '财报期间', 'FY', 'TTM'],
+    use: [
+      '财报、同业对比和估值带共用一个频率和起止范围。',
+      'A2UI 用 KatanaPeriodPicker，三个值分别绑定 /params/period 下的 frequency、start 和 end。',
+    ],
+    avoid: ['自然日范围用 DateRangePicker。财期由数据源提供，不补造缺季。'],
+    a11y: ['起始和结束选择框分别命名，缺数据的频率禁用。'],
+  },
   'date-range-picker': {
     aliases: ['Date range', 'DateRangePicker (Salt / MUI)', 'Range calendar', '日期区间'],
     use: [

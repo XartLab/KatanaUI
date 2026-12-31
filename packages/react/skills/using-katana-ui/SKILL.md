@@ -100,6 +100,21 @@ Column `type` decides alignment, sorting and formatting (`price`, `quantity`, `p
 
 ## Linked widgets
 
+Use a separate `LinkGroupProvider` with `createLinkHub()` per workbench. In each view bind the dataset once to the same group.
+Pass `visible` to the view and `choose` to its row selection callback. Do not publish from a render or a subscription.
+
+```tsx
+const link = useDataLink('review')
+const fills = link.bind([{ account_id: 'SIM1', instrument_id: '600000.XSHG', trade_id: 'F1', latency: 12 }])
+const visible = fills.visible()
+const choose = fills.onSelect
+const reset = link.clear
+```
+
+An unambiguous column like `instrument_id` or `symbol` supplies the symbol automatically. Supply `{ symbol: 'ticker' }` as the second argument of `bind` to resolve aliases, or `{ symbol: '' }` to disable that field. Missing identifiers never match an active filter. Both `choose(row)` and `link.pick({ symbol: '600000.XSHG' })` return to the selected row’s level, even if the symbol is unchanged. A symbol selection clears an individual order or fill.
+Use `link.select({ brush: { field: 'latency', from: 10, to: 20 } })` to include both endpoints. Render the source chart with `fills.visible(['brush'])` so the user can resize the selection. A time `range` excludes its end.
+
+
 Widgets in the same link group share symbol, interval, crosshair time and visible range:
 
 ```tsx

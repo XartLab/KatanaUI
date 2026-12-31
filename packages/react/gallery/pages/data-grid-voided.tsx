@@ -44,7 +44,7 @@ export function VoidedGridExample() {
   const [opened, setOpened] = useState<string | null>('p2')
   return (
     <DataGridHostProvider value={HOST}>
-      <div data-testid="grid-voided" style={{ width: 420 }}>
+      <div data-testid="grid-voided" style={{ width: 420, maxWidth: '100%' }}>
         <DataGrid
           columns={COLUMNS}
           layout={LAYOUT}

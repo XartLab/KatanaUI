@@ -40,7 +40,7 @@ DataGrid 加上分组（#260），不另造表：按 groupBy 把行分进组，�
 | `headEnd` | `ReactNode` | — | Content at the far right of the header (the "+ add column" button, wired to ColumnPicker); floats over the header end and takes no column. |
 | `autoRowHeight` | `boolean` | — | Row height follows the content (multi-line cells, buttons in rows): the density height is a minimum and the measured height wins; cell text may wrap. |
 | `ruled` | `boolean` | — | Draw a thin rule between rows; on by default for density comfortable. |
-| `selectable` | `boolean` | — | When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons). |
+| `selectable` | `boolean \| { selectAllLabel: string }` | — | When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons). |
 | `selectionActions` | `(selected: ReadonlySet<string>) => ReactNode` | — | Bulk actions for the selected rows (#355): when given and the user makes a deliberate multi-selection (2+ rows, or Ctrl/⌘-click, Shift-range, Ctrl+A; a plain click or ↑↓ is navigation and does not show it), a selection bar ("N selected", these actions, Clear) cross-fades in over the header, same height, without moving the body. |
 | `stretch` | `boolean` | — | Treat column widths as proportions: when the container is wider than the sum, the extra space is shared by width ratio; by default widths are fixed pixels. |
 | `fit` | `boolean` | — | Height follows the content (a small table in a dialog): no scrollbar up to maxHeight px. |
@@ -119,7 +119,7 @@ const LAYOUT: GridColumnLayout[] = [
 
 export function GroupedTableUsage() {
   return (
-    <div style={{ width: 460 }}>
+    <div style={{ width: 460, maxWidth: '100%' }}>
       <GroupedTable
         label="Limit-up ladder (example data)"
         columns={COLUMNS}

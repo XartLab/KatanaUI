@@ -1258,6 +1258,30 @@ export {
   type TemplateLibraryLabels,
   type TemplateLibraryProps,
 } from './patterns/template-library.tsx'
+export {
+  PeriodPicker,
+  type PeriodPickerProps,
+  type FiscalFrequency,
+  type FiscalRange,
+} from './patterns/period-picker.tsx'
+export {
+  bindData,
+  dataField,
+  dataPoint,
+  linkedRows,
+  nextDataSelection,
+  useDataLink,
+  type DataPoint,
+  type DataFields,
+  type DataSelection,
+} from './lib/data-link.ts'
+export {
+  AiInsightCard,
+  type AiInsightCardProps,
+  type InsightMetric,
+  type InsightDriver,
+  type MetricInsight,
+} from './ai/ai-insight-card.tsx'
 // #485 操作反馈三件（来自 KATANAview 1083262，同一作者）：就地状态行、就地二次确认、带进度的批量操作条。
 export { OpStatus, type OpStatusProps, type OpStatusTone } from './patterns/op-status.tsx'
 export { InlineConfirm, type InlineConfirmProps } from './patterns/inline-confirm.tsx'

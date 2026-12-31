@@ -102,7 +102,7 @@ const MULTI_DAY: readonly TimelineEvent[] = [
 ]
 
 const TIMELINE_LABELS: EventTimelineLabels = {
-  kinds: { anomaly: '异动', notice: '公告', fill: '成交', alert: '警报', run: 'run' },
+  kinds: { anomaly: '异动', notice: '公告', fill: '成交', alert: '警报', run: '运行' },
   now: '现在',
   count: (n) => `${n} 条`,
   cluster: (n) => `${n} 个事件`,
@@ -120,11 +120,10 @@ const TIMELINE_LABELS: EventTimelineLabels = {
 
 export function EventTimelineUsage() {
   const [picked, setPicked] = useState<string | null>(null)
-  const [brushed, setBrushed] = useState<string | null>(null)
   return (
     <>
       <span className="gal-cap" style={{ width: '100%' }}>
-        单日 · 现在 · 可点可拖选
+        单日事件
       </span>
       <div style={{ width: 640 }}>
         <EventTimeline
@@ -136,16 +135,19 @@ export function EventTimelineUsage() {
           scope="300750 · 账户 A、B"
           labels={TIMELINE_LABELS}
           onSelect={(event) => setPicked(event.id)}
-          onBrush={({ from, to }) =>
-            setBrushed(`${new Date(from).toISOString().slice(11, 16)}–${new Date(to).toISOString().slice(11, 16)}`)
-          }
+          onBrush={{
+            scopeKey: D1,
+            onRangeChange: () => setPicked(null),
+            reset: '还原时段',
+            previous: '上一条',
+            next: '下一条',
+          }}
         />
       </div>
       {picked && <output data-gallery-timeline>{picked}</output>}
-      {brushed && <output data-gallery-brush>{brushed}</output>}
 
       <span className="gal-cap" style={{ width: '100%' }}>
-        跨日 · 一天一行
+        跨日回顾
       </span>
       <div style={{ width: 640 }}>
         <EventTimeline

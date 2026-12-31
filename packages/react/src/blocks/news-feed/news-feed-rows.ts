@@ -147,11 +147,14 @@ export function listRowHeight(input: RowInput, fonts: RowFonts, width: number): 
   const bodyWidth = track - symbols.width
   const extras = extrasWidth(input, fonts, bodyWidth)
   const titleWidth = bodyWidth - (extras > 0 ? extras + BODY_GAP : 0)
+  // Chromium 用 1/64 CSS 像素排版。预排和行内框相差一个布局单位时按同一行计。
   const titleLines = Math.min(
     TITLE_MAX_LINES,
     Math.max(
       1,
-      Math.round(textHeight(input.title, fonts.title, Math.max(1, titleWidth), fonts.lineHeight) / fonts.lineHeight),
+      Math.round(
+        textHeight(input.title, fonts.title, Math.max(1, titleWidth + 1 / 64), fonts.lineHeight) / fonts.lineHeight,
+      ),
     ),
   )
   const content = Math.max(

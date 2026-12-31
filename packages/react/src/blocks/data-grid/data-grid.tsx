@@ -39,6 +39,7 @@ import { barExtent, defaultAlign, exportTable, resolveCell, resolveHeat, sortCom
 import { HEAD_HEIGHTS, HEAD_SUB_EXTRA, ROW_HEIGHTS, type DataGridProps } from './data-grid-props.ts'
 import { CellBody, FLASH_TYPES, FlashCell, keepActionsInView } from './grid-cells.tsx'
 import { GridHead } from './grid-head.tsx'
+import { Checkbox } from '../../primitives/checkbox.tsx'
 import { GridSelectionBar } from './grid-selection-bar.tsx'
 import { GridSummaryRow, summaryCells } from './grid-summary-row.tsx'
 import { ToneText } from '../../quotes/tone-text.tsx'
@@ -136,7 +137,7 @@ export function DataGrid<Row extends object>({
   headEnd,
   autoRowHeight,
   ruled = density === 'comfortable',
-  selectable = true,
+  selectable: selectionMode = true,
   selectionActions,
   interactive = true,
   fit,
@@ -159,7 +160,7 @@ export function DataGrid<Row extends object>({
   viewLabels,
   classNames = {},
 }: DataGridProps<Row>) {
-  const { isOpened, isVoided } = rowState ?? {}
+  const { isOpened, isVoided, revealRow } = rowState ?? {}
   const [ownView, setOwnView] = useState<GridView>(defaultView)
   const view: GridView = renderCards ? (viewProp ?? ownView) : 'table'
   const setView = (next: GridView) => {
@@ -178,6 +179,8 @@ export function DataGrid<Row extends object>({
       (viewToggle ?? headEnd)
     )
   const host = useDataGridHost()
+  const selectable = selectionMode !== false
+  const selectAllLabel = typeof selectionMode === 'object' ? selectionMode.selectAllLabel : undefined
   const texts = resolveLabels(host)
   // 分量（#115）：compact 不出表头、只留排好序之后的前几行；hero 字上一档（样子在 data-grid.css）；密度（行高）仍由 density 管。
   const emphasis = useEmphasis()
@@ -249,7 +252,7 @@ export function DataGrid<Row extends object>({
               id: column.id,
               width: column.width,
               priority: priorityOf(byId.get(column.id)?.priority, declared),
-              fixed: column.fixed,
+              fixed: column.fixed || byId.get(column.id)?.keepVisible,
             }
           }),
         viewportWidth,
@@ -427,7 +430,8 @@ export function DataGrid<Row extends object>({
     .join(' ')
   // 标了 fixed 的列横向滚动时粘在左边：靠前的固定列挨着排，每列的 left 是它前面固定列的宽度之和。
   const stuck = new Map<string, number>()
-  for (let at = 0, left = 0; at < visibleColumns.length; at++) {
+  let left = 0
+  for (let at = 0; at < visibleColumns.length; at++) {
     const column = visibleColumns[at]
     if (!layoutOf.get(column.id)?.fixed) continue
     stuck.set(column.id, left)
@@ -465,12 +469,26 @@ export function DataGrid<Row extends object>({
       }
     })
   }
+  // 操作列在最右边时随视口移动。给固定首列和收列按钮留位，手动移到中间或隐藏时尊重原布局。
+  const lastColumn = visibleColumns.at(-1)
+  const stickyEnd =
+    lastColumn &&
+    !compact &&
+    byId.get(lastColumn.id)?.stickyEnd &&
+    !stuck.has(lastColumn.id) &&
+    totalWidth + toggleReserve > viewportWidth &&
+    viewportWidth > left + lastColumn.getSize() + toggleReserve
+      ? lastColumn.id
+      : undefined
   const stuckIds = visibleColumns.filter((column) => stuck.has(column.id)).map((column) => column.id)
   const stickClass = (columnId: string) =>
-    stuck.has(columnId)
-      ? ` is-fixed${columnId === stuckIds[0] ? ' is-fixed-first' : ''}${columnId === stuckIds.at(-1) ? ' is-fixed-last' : ''}`
-      : ''
-  const stickStyle = (columnId: string) => (stuck.has(columnId) ? { left: stuck.get(columnId) } : undefined)
+    stickyEnd === columnId
+      ? ' is-fixed is-fixed-end'
+      : stuck.has(columnId)
+        ? ` is-fixed${columnId === stuckIds[0] ? ' is-fixed-first' : ''}${columnId === stuckIds.at(-1) ? ' is-fixed-last' : ''}`
+        : ''
+  const stickStyle = (columnId: string) =>
+    stickyEnd === columnId ? { right: toggleReserve } : stuck.has(columnId) ? { left: stuck.get(columnId) } : undefined
 
   const targetRows = (): Row[] => {
     const picked = modelRows.filter((row) => selection.selected.has(row.id))
@@ -522,6 +540,16 @@ export function DataGrid<Row extends object>({
   const open = (row: Row) => onOpen?.(row)
   const ask = (target: Row[]) => host?.askAgent?.(askText?.(target) ?? null)
   const canAsk = askText !== undefined && host?.askAgent !== undefined
+  const dataKeys = selectAllLabel && sectionIds.size ? order.filter((id) => !isSection(id)) : order
+  function selectVisible() {
+    if (!dataKeys.length) return
+    setPicked(true)
+    setSelection({
+      selected: new Set(dataKeys),
+      anchor: dataKeys[0]!,
+      cursor: cursor && dataKeys.includes(cursor) ? cursor : dataKeys[0]!,
+    })
+  }
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (!interactive || event.target !== event.currentTarget) return
     setSelectedByKey(true)
@@ -565,8 +593,7 @@ export function DataGrid<Row extends object>({
       order.length > 0
     ) {
       event.preventDefault()
-      setPicked(true)
-      setSelection({ selected: new Set(order), anchor: order[0]!, cursor: cursor ?? order[0]! })
+      selectVisible()
       return
     }
     // 其余的键是选行与导航：带 Alt、Ctrl、⌘ 的不是。
@@ -578,8 +605,16 @@ export function DataGrid<Row extends object>({
       event.preventDefault()
       const next = moveCursor(order, cursor, step)
       if (next === null) return
-      setPicked(false)
-      setSelection({ selected: new Set(selectable ? [next] : []), anchor: next, cursor: next })
+      const extend = selectable && event.shiftKey
+      setPicked(extend)
+      if (extend) {
+        const span = clickSelection(order, selection, next, { range: true, toggle: false })
+        setSelection(
+          sectionIds.size ? { ...span, selected: new Set([...span.selected].filter((id) => !isSection(id))) } : span,
+        )
+      } else {
+        setSelection({ selected: new Set(selectable ? [next] : []), anchor: next, cursor: next })
+      }
       virtualizer.scrollToIndex(itemIndexOf(next), { align: 'auto' })
       return
     }
@@ -732,6 +767,22 @@ export function DataGrid<Row extends object>({
     const bar = selectionBox.current
     if (bar && bar.contains(document.activeElement)) scroller.current?.parentElement?.focus({ preventScroll: true })
   }, [selecting])
+  const checkedCount = selectAllLabel ? dataKeys.reduce((n, id) => n + Number(selection.selected.has(id)), 0) : 0
+  const allBox =
+    selectAllLabel && interactive && selectable ? (
+      <Checkbox
+        className="k-grid-all"
+        aria-label={selectAllLabel}
+        indicator="check"
+        disabled={!dataKeys.length}
+        checked={checkedCount === 0 ? false : checkedCount === dataKeys.length ? true : 'indeterminate'}
+        onCheckedChange={(next) => {
+          if (next === true) selectVisible()
+          else clearSelection()
+          scroller.current?.parentElement?.focus({ preventScroll: true })
+        }}
+      />
+    ) : null
   const onSelectionKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'Escape') return
     event.preventDefault()
@@ -817,6 +868,12 @@ export function DataGrid<Row extends object>({
     // oxlint-disable-next-line react/exhaustive-deps
   }, [cursor])
 
+  // 外部图表只请求滚动。选中仍由调用方的 isOpened 表达，不把键盘焦点从图表抢走。
+  const revealIndex = revealRow == null ? -1 : itemIndexOf(revealRow)
+  useEffect(() => {
+    if (revealIndex >= 0) virtualizer.scrollToIndex(revealIndex, { align: 'auto' })
+  }, [revealIndex, virtualizer])
+
   const menuEntries = interactive
     ? gridMenuEntries<Row>({
         labels: texts,
@@ -874,7 +931,7 @@ export function DataGrid<Row extends object>({
       <div
         ref={scroller}
         className={cn('k-grid-scroll', classNames.scroll)}
-        style={fit && maxHeight !== undefined ? { maxHeight } : undefined}
+        style={fit ? (maxHeight === undefined ? { scrollbarGutter: 'auto' } : { maxHeight }) : undefined}
         // 横向滚开了才给固定列不透明的底和右边的分隔线（样式在 data-grid.css）；直接改属性，不为它重画整张表。
         onScroll={(event) => {
           event.currentTarget.toggleAttribute('data-scrolled', event.currentTarget.scrollLeft > 0)
@@ -904,7 +961,16 @@ export function DataGrid<Row extends object>({
               stickClass={stickClass}
               stickStyle={stickStyle}
               resizing={resizing}
-              headExtra={headExtra}
+              headExtra={
+                allBox
+                  ? (id) => (
+                      <>
+                        {id === visibleColumns[0]?.id && !selecting ? allBox : null}
+                        {headExtra?.(id)}
+                      </>
+                    )
+                  : headExtra
+              }
               headEnd={toggling ? undefined : headTail}
               onLayoutChange={onLayoutChange}
               onResize={onResize}
@@ -1163,7 +1229,12 @@ export function DataGrid<Row extends object>({
             ref={selectionBox}
             open={selecting}
             countText={texts.selectedCount(heldSelection.size)}
-            actions={heldSelection.size > 0 ? selectionActions(heldSelection) : null}
+            actions={
+              <>
+                {selecting ? allBox : null}
+                {heldSelection.size > 0 ? selectionActions(heldSelection) : null}
+              </>
+            }
             clearLabel={texts.clearSelection}
             height={headHeight}
             width={scrollWidth}

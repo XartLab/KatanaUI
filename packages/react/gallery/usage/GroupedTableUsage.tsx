@@ -27,7 +27,7 @@ const LAYOUT: GridColumnLayout[] = [
 
 export function GroupedTableUsage() {
   return (
-    <div style={{ width: 460 }}>
+    <div style={{ width: 460, maxWidth: '100%' }}>
       <GroupedTable
         label="Limit-up ladder (example data)"
         columns={COLUMNS}

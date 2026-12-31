@@ -44,6 +44,11 @@
           "target": "~/src/katana/ui/theme/agent-drawer.css"
         },
         {
+          "path": "src/theme/agent-handoffs.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/agent-handoffs.css"
+        },
+        {
           "path": "src/theme/agent-lanes.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/agent-lanes.css"
@@ -67,6 +72,11 @@
           "path": "src/theme/agent-run-detail.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/agent-run-detail.css"
+        },
+        {
+          "path": "src/theme/ai-insight-card.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/ai-insight-card.css"
         },
         {
           "path": "src/theme/ai-status.css",
@@ -104,9 +114,19 @@
           "target": "~/src/katana/ui/theme/batch-progress.css"
         },
         {
+          "path": "src/theme/beeswarm.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/beeswarm.css"
+        },
+        {
           "path": "src/theme/board-strength-rank.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/board-strength-rank.css"
+        },
+        {
+          "path": "src/theme/branch-graph.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/branch-graph.css"
         },
         {
           "path": "src/theme/breakdown-card.css",
@@ -287,6 +307,11 @@
           "path": "src/theme/company-profile.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/company-profile.css"
+        },
+        {
+          "path": "src/theme/comparison-matrix.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/comparison-matrix.css"
         },
         {
           "path": "src/theme/comps-table.css",
@@ -579,6 +604,11 @@
           "target": "~/src/katana/ui/theme/kpi-chart.css"
         },
         {
+          "path": "src/theme/latency-distribution.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/latency-distribution.css"
+        },
+        {
           "path": "src/theme/layout.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/layout.css"
@@ -737,6 +767,11 @@
           "path": "src/theme/options-chain.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/options-chain.css"
+        },
+        {
+          "path": "src/theme/options-surface.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/options-surface.css"
         },
         {
           "path": "src/theme/order-book.css",
@@ -1014,6 +1049,11 @@
           "target": "~/src/katana/ui/theme/small-multiples.css"
         },
         {
+          "path": "src/theme/sortable-table.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/sortable-table.css"
+        },
+        {
           "path": "src/theme/sourced-number-card.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/sourced-number-card.css"
@@ -1067,6 +1107,11 @@
           "path": "src/theme/sui-motion.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/sui-motion.css"
+        },
+        {
+          "path": "src/theme/sunburst.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/sunburst.css"
         },
         {
           "path": "src/theme/symbol-galaxy.css",
@@ -1229,6 +1274,11 @@
           "target": "~/src/katana/ui/theme/whiteboard.css"
         },
         {
+          "path": "src/theme/workspace-library.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/workspace-library.css"
+        },
+        {
           "path": "src/theme/workspace-tabs.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/workspace-tabs.css"
@@ -1373,6 +1423,22 @@
           "path": "src/lib/css-duration.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/css-duration.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-link",
+      "type": "registry:lib",
+      "title": "Data Link",
+      "description": "把同一业务范围内的图和表放进同组。bind 自动辨认账户、策略、场所、品种、订单、成交、板块、交易日和时间。异名列只需在数据源声明一次。",
+      "registryDependencies": [
+        "@katana/link-group"
+      ],
+      "files": [
+        {
+          "path": "src/lib/data-link.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/data-link.ts"
         }
       ]
     },
@@ -6026,6 +6092,23 @@
       ]
     },
     {
+      "name": "period-picker",
+      "type": "registry:component",
+      "title": "Period Picker",
+      "description": "在报表工具条选择年度、单季或滚动十二个月及起止财期。切换频率时取该组完整区间，起止交叉时收为刚选的一期。",
+      "registryDependencies": [
+        "@katana/select",
+        "@katana/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "src/patterns/period-picker.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/patterns/period-picker.tsx"
+        }
+      ]
+    },
+    {
       "name": "range-histogram-model",
       "type": "registry:lib",
       "title": "Range Histogram Model",
@@ -7822,6 +7905,28 @@
       ]
     },
     {
+      "name": "ai-insight-card",
+      "type": "registry:component",
+      "title": "Ai Insight Card",
+      "description": "把一项读数、对照走势和影响项放在一起。数据版本变化时停止旧解读，点问题可以在原处追问。",
+      "dependencies": [
+        "lucide-react@1.97.0"
+      ],
+      "registryDependencies": [
+        "@katana/button",
+        "@katana/insight-plot",
+        "@katana/motion",
+        "@katana/motion-preference"
+      ],
+      "files": [
+        {
+          "path": "src/ai/ai-insight-card.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/ai/ai-insight-card.tsx"
+        }
+      ]
+    },
+    {
       "name": "ai-message",
       "type": "registry:component",
       "title": "Ai Message",
@@ -8086,6 +8191,24 @@
           "path": "src/ai/fan-out-model.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/ai/fan-out-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "insight-plot",
+      "type": "registry:component",
+      "title": "Insight Plot",
+      "description": "指标洞察的双序列走势、焦点读数与编号标注。",
+      "registryDependencies": [
+        "@katana/ai-insight-card",
+        "@katana/series-geometry",
+        "@katana/sparkline-model"
+      ],
+      "files": [
+        {
+          "path": "src/ai/insight-plot.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/ai/insight-plot.tsx"
         }
       ]
     },
@@ -9546,6 +9669,64 @@
       ]
     },
     {
+      "name": "agent-handoffs-field",
+      "type": "registry:component",
+      "title": "Agent Handoffs Field",
+      "description": "按时间轨道绘制前向和返回路径，遵守减少动态效果设置。",
+      "registryDependencies": [
+        "@katana/agent-handoffs-model",
+        "@katana/motion-shared"
+      ],
+      "files": [
+        {
+          "path": "src/quant/agent-handoffs-field.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/agent-handoffs-field.ts"
+        }
+      ]
+    },
+    {
+      "name": "agent-handoffs-model",
+      "type": "registry:component",
+      "title": "Agent Handoffs Model",
+      "description": "换算交接时间、进度、节点和键盘步进位置。",
+      "registryDependencies": [
+        "@katana/agent-handoffs",
+        "@katana/num"
+      ],
+      "files": [
+        {
+          "path": "src/quant/agent-handoffs-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/agent-handoffs-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "agent-handoffs",
+      "type": "registry:component",
+      "title": "Agent Handoffs",
+      "description": "沿节点间的曲线回放交接。前向和返回分开绘制，拖动时间轨道可检查每次交接。",
+      "dependencies": [
+        "lucide-react@1.97.0"
+      ],
+      "registryDependencies": [
+        "@katana/agent-handoffs-field",
+        "@katana/agent-handoffs-model",
+        "@katana/aria-number",
+        "@katana/motion-preference",
+        "@katana/motion-shared",
+        "@katana/use-motion-frames"
+      ],
+      "files": [
+        {
+          "path": "src/quant/agent-handoffs.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/agent-handoffs.tsx"
+        }
+      ]
+    },
+    {
       "name": "bar-chart",
       "type": "registry:component",
       "title": "Bar Chart",
@@ -9560,6 +9741,136 @@
           "path": "src/quant/bar-chart.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/quant/bar-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "beeswarm-controls",
+      "type": "registry:component",
+      "title": "Beeswarm Controls",
+      "description": "蜂群图的点选、区间选择、键盘移动和图例开关。",
+      "registryDependencies": [
+        "@katana/beeswarm-model"
+      ],
+      "files": [
+        {
+          "path": "src/quant/beeswarm-controls.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/beeswarm-controls.ts"
+        }
+      ]
+    },
+    {
+      "name": "beeswarm-model",
+      "type": "registry:component",
+      "title": "Beeswarm Model",
+      "description": "蜂群图的数轴、分组、防碰撞定位和相邻点查找。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/chart-scale",
+        "@katana/num"
+      ],
+      "files": [
+        {
+          "path": "src/quant/beeswarm-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/beeswarm-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "beeswarm-motion",
+      "type": "registry:component",
+      "title": "Beeswarm Motion",
+      "description": "蜂群图在不同指标和分组之间按记录编号过渡。",
+      "registryDependencies": [
+        "@katana/beeswarm-model",
+        "@katana/motion-driver",
+        "@katana/motion-preference"
+      ],
+      "files": [
+        {
+          "path": "src/quant/beeswarm-motion.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/beeswarm-motion.ts"
+        }
+      ]
+    },
+    {
+      "name": "beeswarm",
+      "type": "registry:component",
+      "title": "Beeswarm",
+      "description": "每个点保留一条观测的身份。变更指标或拆分场所时，原来的点移到新位置。",
+      "registryDependencies": [
+        "@katana/beeswarm-controls",
+        "@katana/beeswarm-model",
+        "@katana/beeswarm-motion",
+        "@katana/chart-kit",
+        "@katana/cn",
+        "@katana/num"
+      ],
+      "files": [
+        {
+          "path": "src/quant/beeswarm.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/beeswarm.tsx"
+        }
+      ]
+    },
+    {
+      "name": "branch-graph-model",
+      "type": "registry:component",
+      "title": "Branch Graph Model",
+      "description": "解析父节点、分支轨道与连接曲线。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/motion-driver"
+      ],
+      "files": [
+        {
+          "path": "src/quant/branch-graph-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/branch-graph-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "branch-graph-motion",
+      "type": "registry:component",
+      "title": "Branch Graph Motion",
+      "description": "按节点编号连接前后两帧的分支与轨道。",
+      "registryDependencies": [
+        "@katana/branch-graph-model",
+        "@katana/motion-driver",
+        "@katana/motion-preference"
+      ],
+      "files": [
+        {
+          "path": "src/quant/branch-graph-motion.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/branch-graph-motion.ts"
+        }
+      ]
+    },
+    {
+      "name": "branch-graph",
+      "type": "registry:component",
+      "title": "Branch Graph",
+      "description": "由稳定的节点与父节点编号画出分支和合并。筛选与重排时保留节点身份。",
+      "dependencies": [
+        "lucide-react@1.97.0"
+      ],
+      "registryDependencies": [
+        "@katana/branch-graph-model",
+        "@katana/branch-graph-motion",
+        "@katana/cn",
+        "@katana/overlay-room"
+      ],
+      "files": [
+        {
+          "path": "src/quant/branch-graph.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/branch-graph.tsx"
         }
       ]
     },
@@ -9789,7 +10100,8 @@
         "@katana/cn",
         "@katana/fill",
         "@katana/gauge-bar",
-        "@katana/room"
+        "@katana/room",
+        "@katana/use-scrubber"
       ],
       "files": [
         {
@@ -10437,6 +10749,7 @@
         "@katana/market-heatmap-types",
         "@katana/quant-format",
         "@katana/row-actions",
+        "@katana/sparkline-shared",
         "@katana/treemap-model"
       ],
       "files": [
@@ -10905,6 +11218,22 @@
           "path": "src/quant/statement-table.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/quant/statement-table.tsx"
+        }
+      ]
+    },
+    {
+      "name": "streamgraph",
+      "type": "registry:component",
+      "title": "Streamgraph",
+      "description": "参考 UIArc Streamgraph，居中堆叠各系列。切换图例时保留时间轴，按可见系列重新计算高度。",
+      "registryDependencies": [
+        "@katana/chart-kit"
+      ],
+      "files": [
+        {
+          "path": "src/quant/streamgraph.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/streamgraph.tsx"
         }
       ]
     },
@@ -12934,6 +13263,157 @@
       ]
     },
     {
+      "name": "workspace-library",
+      "type": "registry:component",
+      "title": "Workspace Library",
+      "description": "在模板里搜工具名，按类别与收藏筛选，用分格坐标画缩略图。面板目录传 preview 后先选中预览，再确认添加。分类数按当前搜索结果算。",
+      "dependencies": [
+        "lucide-react@1.97.0"
+      ],
+      "registryDependencies": [
+        "@katana/button",
+        "@katana/component-catalog",
+        "@katana/ime",
+        "@katana/input",
+        "@katana/select",
+        "@katana/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/workspace-library/workspace-library-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/workspace-library/workspace-library-model.ts"
+        },
+        {
+          "path": "src/blocks/workspace-library/workspace-library.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/workspace-library/workspace-library.tsx"
+        }
+      ]
+    },
+    {
+      "name": "latency-distribution",
+      "type": "registry:component",
+      "title": "Latency Distribution",
+      "description": "按场所比较回报耗时，箱体用四分位数，须线到最小值和最大值。",
+      "files": [
+        {
+          "path": "src/blocks/latency-distribution/latency-distribution.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/latency-distribution/latency-distribution.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sunburst",
+      "type": "registry:component",
+      "title": "Sunburst",
+      "description": "参考 UIArc Sunburst，按非负金额逐层分解，点扇区或图例同步筛选，点圆心返回。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/motion-driver",
+        "@katana/motion-preference",
+        "@katana/rolling-text"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/sunburst/sunburst-geometry.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/sunburst/sunburst-geometry.ts"
+        },
+        {
+          "path": "src/blocks/sunburst/sunburst-motion.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/sunburst/sunburst-motion.ts"
+        },
+        {
+          "path": "src/blocks/sunburst/sunburst.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/sunburst/sunburst.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sortable-table",
+      "type": "registry:component",
+      "title": "Sortable Table",
+      "description": "按列排序，选择保持在同一条记录上。重排过程中保留行的位置变化和选中标记。",
+      "dependencies": [
+        "lucide-react@1.97.0"
+      ],
+      "registryDependencies": [
+        "@katana/checkbox",
+        "@katana/cn",
+        "@katana/data-grid",
+        "@katana/live",
+        "@katana/motion-preference",
+        "@katana/rolling-text"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/sortable-table/model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/sortable-table/model.ts"
+        },
+        {
+          "path": "src/blocks/sortable-table/sortable-table.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/sortable-table/sortable-table.tsx"
+        }
+      ]
+    },
+    {
+      "name": "comparison-matrix",
+      "type": "registry:component",
+      "title": "Comparison Matrix",
+      "description": "逐行比对多个方案，折叠分组或仅看不同项。在窄屏上按列切换。",
+      "dependencies": [
+        "lucide-react@1.97.0"
+      ],
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/collapsible",
+        "@katana/continuity",
+        "@katana/switch",
+        "@katana/tabs"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/comparison-matrix/comparison-matrix.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/comparison-matrix/comparison-matrix.tsx"
+        },
+        {
+          "path": "src/blocks/comparison-matrix/comparison-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/comparison-matrix/comparison-model.ts"
+        },
+        {
+          "path": "src/blocks/comparison-matrix/index.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/comparison-matrix/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "notification-center",
+      "type": "registry:component",
+      "title": "Notification Center",
+      "description": "按宿主分组展示通知，筛选未读，展开详情，单条或批量标记已读。展开与已读互相独立。",
+      "registryDependencies": [
+        "@katana/button",
+        "@katana/collapsible",
+        "@katana/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/notification-center/notification-center.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/notification-center/notification-center.tsx"
+        }
+      ]
+    },
+    {
       "name": "sentiment-cycle",
       "type": "registry:component",
       "title": "Sentiment Cycle",
@@ -13235,6 +13715,22 @@
           "path": "src/blocks/options-chain/options-model.ts",
           "type": "registry:component",
           "target": "~/src/katana/ui/blocks/options-chain/options-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "options-surface",
+      "type": "registry:component",
+      "title": "Options Surface",
+      "description": "到期日按行、行权价按列。参考 Elia Kuratli 的期权矩阵，选中两腿时联动展示调用方给出的净成本、风险指标与到期损益。",
+      "registryDependencies": [
+        "@katana/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/options-surface/options-surface.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/options-surface/options-surface.tsx"
         }
       ]
     },
@@ -14085,6 +14581,23 @@
           "path": "src/blocks/swap-panel.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/blocks/swap-panel.tsx"
+        }
+      ]
+    },
+    {
+      "name": "use-distribution-brush",
+      "type": "registry:component",
+      "title": "Use Distribution Brush",
+      "description": "把一批品种按涨跌幅分成 9 或 11 档（跌停…涨停），每档一根柱，柱顶标家数，底部一行汇总（涨 x / 平 y / 跌 z）。档的边界、档名与汇总的名字都由调用方传，件只按家数画柱、按色调汇总；没有数据显示空态，不画样本。",
+      "registryDependencies": [
+        "@katana/brush-model",
+        "@katana/use-scrubber"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/use-distribution-brush.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/use-distribution-brush.ts"
         }
       ]
     }

@@ -1,0 +1,34 @@
+/* SPDX-License-Identifier: MIT */
+.k-latency {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+}
+.k-latency button {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: minmax(4rem, 1fr) 2fr minmax(4rem, 1fr);
+  align-items: center;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: var(--space-1);
+  text-align: start;
+  font: inherit;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.k-latency button:enabled {
+  cursor: pointer;
+}
+.k-latency button:enabled:hover {
+  background: var(--k-container-secondary-background);
+}
+.k-latency svg {
+  width: 100%;
+  height: 1.5rem;
+  color: var(--series-1);
+}
+.k-latency b {
+  text-align: end;
+}

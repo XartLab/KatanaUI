@@ -433,6 +433,20 @@ import { RuleBuilderDemo } from './pages/rule-builder.tsx'
 import { BatchProgressDemo, InlineConfirmDemo, OpStatusDemo } from './pages/operations.tsx'
 
 /** 每一页的实时预览，键是 registry.ts 里的页 id（registry.test.ts 核对两边一一对应）。 */
+import { NotificationCenterUsage } from './usage/NotificationCenterUsage.tsx'
+import { WorkspaceLibraryUsage } from './usage/WorkspaceLibraryUsage.tsx'
+import { PeriodPickerUsage } from './usage/PeriodPickerUsage.tsx'
+import { OptionsSurfaceUsage } from './usage/OptionsSurfaceUsage.tsx'
+import { LatencyDistributionUsage } from './usage/LatencyDistributionUsage.tsx'
+import { AiInsightCardUsage } from './usage/AiInsightCardUsage.tsx'
+import { DataLinkUsage } from './usage/DataLinkUsage.tsx'
+import { BeeswarmUsage } from './usage/BeeswarmUsage.tsx'
+import { AgentHandoffsUsage } from './usage/AgentHandoffsUsage.tsx'
+import { BranchGraphUsage } from './usage/BranchGraphUsage.tsx'
+import { SortableTableUsage } from './usage/SortableTableUsage.tsx'
+import { ComparisonMatrixUsage } from './usage/ComparisonMatrixUsage.tsx'
+import { SunburstUsage } from './usage/SunburstUsage.tsx'
+import { StreamgraphUsage } from './usage/StreamgraphUsage.tsx'
 export const DEMOS: Readonly<Record<string, ComponentType>> = {
   button: ButtonDemo,
   'layout-rules': LayoutRulesDemo,
@@ -490,6 +504,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'symbol-mark': SymbolMarkDemo,
   'number-input': NumberInputDemo,
   'date-time-input': DateTimeInputDemo,
+  'period-picker': PeriodPickerUsage,
   'date-range-picker': DateRangePickerDemo,
   skeleton: SkeletonDemo,
   loading: LoadingDemo,
@@ -541,6 +556,17 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'account-equity': AccountEquityDemo,
   'funding-rate': FundingRateDemo,
   'derivatives-board': DerivativesBoardDemo,
+  'options-surface': OptionsSurfaceUsage,
+  'latency-distribution': LatencyDistributionUsage,
+  'ai-insight-card': AiInsightCardUsage,
+  'data-link': DataLinkUsage,
+  beeswarm: BeeswarmUsage,
+  'agent-handoffs': AgentHandoffsUsage,
+  'branch-graph': BranchGraphUsage,
+  'sortable-table': SortableTableUsage,
+  'comparison-matrix': ComparisonMatrixUsage,
+  sunburst: SunburstUsage,
+  streamgraph: StreamgraphUsage,
   'options-chain': OptionsChainDemo,
   'order-book': OrderBookDemo,
   'depth-chart': () => (
@@ -857,6 +883,8 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'order-ticket': OrderTicketDemo,
   'position-calculator': PositionCalculatorUsage,
   'panel-tabs': PanelTabsUsage,
+  'notification-center': NotificationCenterUsage,
+  'workspace-library': WorkspaceLibraryUsage,
   'component-catalog': ComponentCatalogDemo,
   'strategy-launcher': StrategyLauncherDemo,
   'floating-window': FloatingWindowDemo,

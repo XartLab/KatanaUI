@@ -4,6 +4,8 @@
    放不下上下叠；lines 给的两行总是上下叠。
    颜色只用语义色调映到 token：涨 --pnl-up、跌 --pnl-down、弱 --ink-400、强调 --ink-100（Graphite 的中性亮，不用橙）。 */
 .k-dist {
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -96,7 +98,8 @@
   white-space: nowrap;
 }
 .k-dist-fill {
-  display: block;
+  display: flex;
+  flex-direction: column-reverse;
   width: 100%;
   height: var(--k-dist-h, 0px);
   background: var(--ink-400);
@@ -166,4 +169,58 @@
 .k-dist-empty {
   margin: 0;
   color: var(--ink-300);
+}
+
+/* 窄档共用柱区内一行读数，不让首尾两档的文字探出图外。 */
+.k-dist-col[tabindex]:is(:hover, :focus-visible) {
+  outline: 1px solid var(--k-content-primary-foreground);
+  outline-offset: -1px;
+}
+.k-dist-plot:not(:has(.k-dist-col:focus-visible)) .k-dist-col:not([title]):hover .k-dist-sr,
+.k-dist-col:focus-visible .k-dist-sr {
+  inset: 0 0 auto;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  background: var(--k-surface-overlay-background);
+  color: var(--k-content-primary-foreground);
+}
+
+.k-dist[data-scale='axis'] {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.k-dist[data-scale='axis'] > :is(.k-dist-axis, .k-dist-totals) {
+  grid-column: 2;
+}
+.k-dist-scale {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  justify-content: space-between;
+  padding-inline-end: var(--space-1);
+  color: var(--k-content-secondary-foreground);
+}
+.k-dist-scale span {
+  line-height: 0;
+  white-space: nowrap;
+}
+.k-dist-col[role='button'] {
+  touch-action: pan-y;
+  cursor: crosshair;
+  user-select: none;
+}
+.k-dist-col[aria-pressed='true'] {
+  background: var(--k-actionable-subtle-background-hover);
+  box-shadow: inset 0 -2px var(--series-2);
+}
+.k-dist-plot:has([aria-pressed='true']) [aria-pressed='false'] .k-dist-fill {
+  opacity: 0.4;
 }

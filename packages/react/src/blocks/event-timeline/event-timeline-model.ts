@@ -62,13 +62,39 @@ export function minuteOfDay(at: number, timeZone: string): number {
   return h * 60 + m + s / 60
 }
 
-/** 某一天（YYYY-MM-DD）的某一分钟在时区里是哪一刻。不处理夏令时切换日（A 股与大多数品种无夏令时，待核对）。 */
-export function dayMinuteToTime(day: string, minute: number, timeZone: string): number {
-  const noon = Date.parse(`${day}T12:00:00Z`)
-  let offset = minuteOfDay(noon, timeZone) - 720
-  if (offset > 720) offset -= 1440
-  if (offset < -720) offset += 1440
-  return Date.parse(`${day}T00:00:00Z`) + (minute - offset) * 60_000
+/** 从时区内的日历日和分钟还原时刻。重复的钟点按区间两端分别取早、晚偏移。 */
+export function dayMinuteToTime(
+  day: string,
+  minute: number,
+  timeZone: string,
+  edge: 'start' | 'end' = 'start',
+): number {
+  const local = Date.parse(day + 'T00:00:00Z') + Math.round(minute * 60000)
+  const offset = (at: number) =>
+    Date.parse(dayKey(at, timeZone) + 'T' + clock(at, timeZone) + 'Z') - Math.floor(at / 1000) * 1000
+  const a = local - offset(local - 86400000)
+  const b = local - offset(local + 86400000)
+  if (a === b) return a
+  const valid = [a, b].filter((t) => t + offset(t) === local)
+  // 跳时缺失的钟点向后平移一个时差。
+  if (!valid.length) return Math.max(a, b)
+  return edge === 'start' ? Math.min(...valid) : Math.max(...valid)
+}
+
+export type ReviewRange = { from: number; to: number }
+
+/** 使用实际经过的分钟数，避免秋季回拨把两个同名分钟的成交聚到一起。 */
+export function reviewSession(day: string, zone: string, session: SessionMinutes, range?: ReviewRange): SessionMinutes {
+  const periods: SessionMinutes = session.map(([a, b]) => [
+    Math.max(dayMinuteToTime(day, a, zone), range?.from ?? -Infinity) / 60000,
+    Math.min(dayMinuteToTime(day, b, zone, 'end'), range?.to ?? Infinity) / 60000,
+  ])
+  return periods.filter(([a, b]) => b > a)
+}
+
+/** 末秒的全部部分成交都要保留，反向拖选等价。 */
+export function brushSeconds(a: number, b: number): ReviewRange {
+  return { from: Math.floor(Math.min(a, b) / 1000) * 1000, to: Math.floor(Math.max(a, b) / 1000) * 1000 + 999 }
 }
 
 /** 当天的分钟 → 轴上的位置 0..1；时段外的钳到最近的边，空档里按比例落在压缩带内。 */
@@ -134,20 +160,22 @@ export function clusterMarkers(
   timeZone: string,
   session: SessionMinutes,
   max = MAX_MARKERS,
+  elapsed = false,
 ): Marker[] {
   // 与 modern-web-guidance js/copying-array-methods：toSorted 直接返回排好的新数组，不必先展开复制再原地排。
+  const position = (at: number) => (elapsed ? at / 60000 : minuteOfDay(at, timeZone))
   const sorted = events.toSorted((a, b) => a.at - b.at)
   for (let bucket = 1; ; bucket *= 2) {
     const buckets = new Map<number, TimelineEvent[]>()
     for (const event of sorted) {
-      const slot = Math.floor(minuteOfDay(event.at, timeZone) / bucket)
+      const slot = Math.floor(position(event.at) / bucket)
       const list = buckets.get(slot)
       if (list) list.push(event)
       else buckets.set(slot, [event])
     }
     if (buckets.size <= max || bucket > 1440) {
       return [...buckets.entries()].map(([slot, list]) => {
-        const minutes = list.map((e) => minuteOfDay(e.at, timeZone))
+        const minutes = list.map((e) => position(e.at))
         const mean = minutes.reduce((a, b) => a + b, 0) / minutes.length
         return {
           key: `${bucket}:${slot}`,
@@ -158,6 +186,61 @@ export function clusterMarkers(
       })
     }
   }
+}
+
+/** 保持横坐标，邻近事件上下错开。三层都放不下时仅合并相邻项，保留逐笔顺序与编号。 */
+export function markerRows(markers: readonly Marker[], width: number) {
+  const last = new Map<number, number>()
+  const result: (Marker & { level: number })[] = []
+  for (const marker of markers) {
+    const x = marker.x * width
+    const level = [0, -1, 1].find((n) => x - (last.get(n) ?? -Infinity) >= 25)
+    if (level === undefined) {
+      const prev = result.at(-1)!
+      prev.events = [...prev.events, ...marker.events]
+      prev.kind = PRIORITY.find((k) => prev.events.some((e) => e.kind === k)) ?? prev.kind
+      continue
+    }
+    last.set(level, x)
+    result.push({ ...marker, level })
+  }
+  return result
+}
+
+/** 休市压缩后两侧的时刻写在一起，不能把午休画成正常交易时间。 */
+export function timelineTicks(session: SessionMinutes, width: number, elapsed: boolean, zone: string) {
+  const start = session[0]?.[0]
+  const end = session.at(-1)?.[1]
+  if (start === undefined || end === undefined || end <= start) return []
+  const seconds = end - start < 5
+  const label = (minute: number) => {
+    if (!elapsed && minute === 1440) return '24:00'
+    const time = clock(Math.round(minute * 60000), elapsed ? zone : 'UTC')
+    if (minute === end && time === '00:00:00') return '24:00'
+    return seconds ? time : time.slice(0, 5)
+  }
+  const ticks = [{ x: 0, label: label(start) }]
+  const gaps = gapBands(session)
+  const step = seconds ? 72 : 54
+  let right = step / 2
+  const add = (x: number, text: string, span: number) => {
+    const center = x * width
+    if (center - span / 2 < right || center + span / 2 > width - step / 2) return
+    ticks.push({ x, label: text })
+    right = center + span / 2
+  }
+  for (const [i, [a, b]] of session.entries()) {
+    const x = (minute: number) => minuteToFraction(minute, session)
+    const gap = gaps[i]
+    const next = session[i + 1]
+    const spaces = Math.max(1, Math.min(4, Math.floor(((x(b) - x(a)) * width) / (step * 1.5))))
+    for (let n = 1; n < spaces; n++) {
+      const at = a + ((b - a) * n) / spaces
+      add(x(at), label(at), step)
+    }
+    if (gap && next) add((gap.from + gap.to) / 2, label(b) + ' / ' + label(next[0]), step * 2)
+  }
+  return [...ticks, { x: 1, label: label(end) }]
 }
 
 export type LabelSide = 'up' | 'down'
@@ -177,7 +260,7 @@ export const LABEL_GAP = 6
 
 /** 9px 标签的宽度：用 pretext 量真实字宽（2026-11-17），不再按汉字 9、其余 6 估；量不了的环境（单测、SSR）里 measureText 自己退回估计。 */
 export function estimateLabelWidth(text: string): number {
-  return Math.ceil(measureText(text, fontFor(400, 9, '--font-sans')))
+  return Math.ceil(measureText(text, fontFor(400, 12, '--font-sans')))
 }
 
 /**

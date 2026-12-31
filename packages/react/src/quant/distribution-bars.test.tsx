@@ -14,6 +14,7 @@ import {
   binCountTitle,
   type DistributionBin,
 } from './distribution-bars.tsx'
+import { useDistributionBrush } from '../blocks/use-distribution-brush.ts'
 import { labelSpans } from '../lib/room.ts'
 
 // #109：分档分布柱。9 档（跌停…涨停），柱顶家数、底部汇总；档名与汇总的名字由调用方传。
@@ -221,4 +222,39 @@ describe('DistributionBars', () => {
     expect(html).toContain('data-count-layout="row"')
     expect(html).not.toContain('k-dist-sr')
   })
+})
+
+it('分时成交柱按组成着色，忽略无效权重', () => {
+  const html = renderToStaticMarkup(
+    <DistributionBars
+      label="Volume"
+      bins={[
+        {
+          ...BINS[0]!,
+          segments: [
+            { value: 2, color: 'var(--series-2)' },
+            { value: NaN, color: 'invalid' },
+          ],
+        },
+      ]}
+    />,
+  )
+  expect(html).toContain('flex-grow:2;background-color:var(--series-2)')
+  expect(html).not.toContain('invalid')
+})
+
+it('侧轴显示刻度，受控的左闭右开区间同步列状态，不重复写柱顶数字', () => {
+  function Example() {
+    const brush = useDistributionBrush(BINS, [1, 3], () => {})
+    return <DistributionBars bins={{ items: BINS, countPosition: 'axis', brush }} label="成交额" />
+  }
+  const html = renderToStaticMarkup(<Example />)
+  expect(html).toContain('data-slot="distribution-scale"')
+  expect(html).not.toContain('class="k-dist-count"')
+  expect(html.match(/aria-pressed="true"/g)).toHaveLength(2)
+  expect(html.match(/role="button"/g)).toHaveLength(BINS.length)
+  expect(html.match(/tabindex="0"/gi)).toHaveLength(1)
+  const passive = renderToStaticMarkup(<DistributionBars bins={BINS} label="成交额" />)
+  expect(passive).not.toContain('aria-pressed=')
+  expect(passive).not.toContain('data-slot="distribution-scale"')
 })

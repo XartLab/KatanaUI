@@ -94,25 +94,33 @@ export function useColumnSizing<Row>({
   }
 
   const startResize = (event: PointerEvent<HTMLElement>, columnId: string, width: number) => {
+    if (!event.isPrimary || event.button !== 0) return
     event.preventDefault()
     event.stopPropagation()
     resizing.current = true
     const startX = event.clientX
     const target = event.currentTarget
+    // clientX 在屏幕坐标系里，手柄还可能处在带 transform 的工作台里。
+    const zoom =
+      (target.offsetWidth && target.getBoundingClientRect().width / target.offsetWidth) || target.currentCSSZoom || 1
     target.setPointerCapture(event.pointerId)
     let latest = width
     const move = (next: globalThis.PointerEvent) => {
-      latest = Math.max(MIN_WIDTH, Math.round(width + next.clientX - startX))
+      if (next.pointerId !== event.pointerId) return
+      latest = Math.max(MIN_WIDTH, Math.round(width + (next.clientX - startX) / zoom))
       setDrag({ id: columnId, width: latest })
     }
-    const finish = () => {
+    const finish = (next: globalThis.PointerEvent) => {
+      if (next.pointerId !== event.pointerId) return
+      target.removeEventListener('lostpointercapture', finish)
       target.removeEventListener('pointermove', move)
       target.removeEventListener('pointerup', finish)
       target.removeEventListener('pointercancel', finish)
       setDrag(null)
       resizing.current = false
-      if (latest !== width) onResize?.(columnId, latest)
+      if (next.type === 'pointerup' && latest !== width) onResize?.(columnId, latest)
     }
+    target.addEventListener('lostpointercapture', finish)
     target.addEventListener('pointermove', move)
     target.addEventListener('pointerup', finish)
     target.addEventListener('pointercancel', finish)

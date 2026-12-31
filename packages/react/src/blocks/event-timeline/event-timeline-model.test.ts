@@ -2,8 +2,12 @@
 import { describe, expect, it } from 'vite-plus/test'
 import {
   GAP_FRACTION,
+  reviewSession,
+  brushSeconds,
   clock,
   clusterMarkers,
+  markerRows,
+  timelineTicks,
   dayKey,
   dayMinuteToTime,
   fractionToMinute,
@@ -156,4 +160,61 @@ describe('placeLabels 标签避让', () => {
     expect(estimateLabelWidth('上破')).toBeGreaterThan(estimateLabelWidth('ab'))
     expect(Number.isInteger(estimateLabelWidth('RUN 2e52'))).toBe(true)
   })
+})
+
+describe('事件复盘区间', () => {
+  it('反拖保留末秒部分成交，放大后只留相交的交易段', () => {
+    const from = at('2026-11-13T02:00:00Z'),
+      to = at('2026-11-13T05:30:00Z')
+    const range = brushSeconds(to + 123, from + 400)
+    expect(range).toEqual({ from, to: to + 999 })
+    const session = reviewSession('2026-11-13', 'Asia/Shanghai', CN, range)
+    expect(session).toEqual([
+      [from / 60000, at('2026-11-13T03:30:00Z') / 60000],
+      [at('2026-11-13T05:00:00Z') / 60000, (to + 999) / 60000],
+    ])
+  })
+  it('回拨时两次 01:30 各有位置，夏令时起止日分别是 23 与 25 小时', () => {
+    const zone = 'America/New_York'
+    const full: SessionMinutes = [[0, 1440]]
+    const fall = reviewSession('2026-11-01', zone, full)
+    const spring = reviewSession('2026-03-08', zone, full)
+    expect(fall[0]![1] - fall[0]![0]).toBe(1500)
+    expect(spring[0]![1] - spring[0]![0]).toBe(1380)
+    const events: TimelineEvent[] = ['05', '06'].map((h) => ({
+      id: h,
+      label: h,
+      kind: 'fill',
+      at: at('2026-11-01T' + h + ':30:00Z'),
+    }))
+    const markers = clusterMarkers(events, zone, fall, 60, true)
+    expect(markers).toHaveLength(2)
+    expect(markers[1]!.x - markers[0]!.x).toBeCloseTo(1 / 25)
+  })
+})
+
+it('不同交易时段共享刻度，窄屏标出午休两端，交易日末端显示 24:00', () => {
+  const zone = 'Asia/Shanghai'
+  const ticks = timelineTicks(reviewSession('2026-11-13', zone, CN), 240, true, zone)
+  expect(ticks.map((t) => t.label)).toEqual(['09:30', '11:30 / 13:00', '15:00'])
+  expect(timelineTicks([[0, 1440]], 480, false, zone).at(-1)?.label).toBe('24:00')
+  expect(timelineTicks([], 200, false, zone)).toEqual([])
+  expect(timelineTicks([[575, 575.5]], 200, false, zone).at(-1)?.label).toBe('09:35:30')
+})
+
+it('窄轴错开命中区，再密集也不丢失同价同刻的原始编号，原数组不改变', () => {
+  const events = Array.from({ length: 12 }, (_, i): TimelineEvent => ({
+    id: String(i),
+    at: at('2026-11-13T01:30:00Z') + i * 60_000,
+    kind: 'fill',
+    label: String(i),
+  }))
+  const marks = clusterMarkers(events, 'Asia/Shanghai', CN)
+  const result = markerRows(marks, 254)
+  expect(new Set(result.map((m) => m.level)).size).toBe(3)
+  expect(result.flatMap((m) => m.events)).toEqual(events)
+  expect(marks.every((m) => m.events.length === 1)).toBe(true)
+  for (const [i, m] of result.entries())
+    for (const prev of result.slice(0, i))
+      if (prev.level === m.level) expect((m.x - prev.x) * 254).toBeGreaterThanOrEqual(24)
 })
