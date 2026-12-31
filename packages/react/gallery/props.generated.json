@@ -41879,6 +41879,12 @@
           "description": "Unique stock code."
         },
         {
+          "name": "mark",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Decorative mark before the name, for example the company logo."
+        },
+        {
           "name": "name",
           "type": "string",
           "required": true,
@@ -85008,6 +85014,12 @@
           "type": "string",
           "required": true,
           "description": "Stock display name."
+        },
+        {
+          "name": "mark",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Decorative mark before the name, for example the company logo."
         },
         {
           "name": "time",
