@@ -74046,6 +74046,43 @@
         }
       ]
     },
+    "SignalMotion": {
+      "kind": "component",
+      "source": "src/motion/effect/signal-motion.tsx",
+      "props": [
+        {
+          "name": "variant",
+          "type": "keyof typeof signalEffects",
+          "required": false,
+          "default": "'blinky'",
+          "description": "Signal sequence to play once on mount or change."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Class applied to the outer frame."
+        }
+      ]
+    },
+    "SignalMotionProps": {
+      "kind": "type",
+      "source": "src/motion/effect/signal-motion.tsx",
+      "props": [
+        {
+          "name": "variant",
+          "type": "keyof typeof signalEffects",
+          "required": false,
+          "description": "Signal sequence to play once on mount or change."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Class applied to the outer frame."
+        }
+      ]
+    },
     "SizeFormat": {
       "kind": "type",
       "source": "src/lib/chart/format/quantity.ts",

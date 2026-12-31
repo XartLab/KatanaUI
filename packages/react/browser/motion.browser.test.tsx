@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // 组件截图：src/motion 里的公开件，演示取自 gallery/usage。整组在 prefers-reduced-motion: reduce 下截（CDP 模拟），动画件落在静止态。
+import { SignalMotionUsage } from '../gallery/usage/SignalMotionUsage.tsx'
 import { beforeAll, describe, expect, test } from 'vite-plus/test'
 import { cdp, page } from 'vite-plus/test/browser'
 import { ShineTextUsage } from '../gallery/usage/ShineTextUsage.tsx'
@@ -126,6 +127,13 @@ for (const theme of ['graphite', 'console'] as const) {
     test('word-build', () => shot('word-build', <WordBuild phrases={['Fed holds rates steady']} />))
     test('text-morph', () => shot('text-morph', <TextMorphUsage />))
     test('sdf-blob-transition', () => shot('sdf-blob-transition', <SdfBlobTransitionUsage />))
+    test('signal-motion', () =>
+      shot(
+        'signal-motion',
+        <div style={{ width: 240 }}>
+          <SignalMotionUsage />
+        </div>,
+      ))
     test('chroma-blur-transition', () => shot('chroma-blur-transition', <ChromaBlurTransitionUsage />))
     test('aperture-blur-transition', () => shot('aperture-blur-transition', <ApertureBlurTransitionUsage />))
     test('shader-reveal', () => shot('shader-reveal', <ShaderRevealUsage />))

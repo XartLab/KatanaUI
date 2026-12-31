@@ -1078,6 +1078,7 @@ export {
   ApertureBlurTransition,
   type ApertureBlurTransitionProps,
 } from './motion/transition/aperture-blur-transition.tsx'
+export { SignalMotion, type SignalMotionProps } from './motion/effect/signal-motion.tsx'
 export { ChromaBlurTransition, type ChromaBlurTransitionProps } from './motion/transition/chroma-blur-transition.tsx'
 export { SlashWipe, type SlashWipeProps } from './motion/transition/slash-wipe.tsx'
 export { AuroraCurtain, type AuroraCurtainProps, type AuroraDirection } from './motion/background/aurora-curtain.tsx'
