@@ -34,7 +34,6 @@
     "src/blocks/data-grid/use-row-drag.ts": 3,
     "src/blocks/panel-tabs/panel-tabs.tsx": 1,
     "src/blocks/symbol-galaxy/symbol-galaxy.tsx": 4,
-    "src/blocks/symbol-search/symbol-search.tsx": 2,
     "src/blocks/whiteboard/whiteboard.tsx": 1,
     "src/blocks/workspace-tabs/workspace-tabs.tsx": 1,
     "src/katana/arcade-pixel.tsx": 2,

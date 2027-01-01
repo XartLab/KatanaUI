@@ -39,6 +39,7 @@ export function ChartThresholdMarks({ items }: { items: readonly ThresholdItem[]
               key={item.key}
               className="k-th-band"
               data-slot="chart-threshold"
+              data-key={item.key}
               data-kind="range"
               data-tone={item.tone}
               data-clipped={item.clipped ? '' : undefined}
@@ -62,6 +63,7 @@ export function ChartThresholdMarks({ items }: { items: readonly ThresholdItem[]
             key={item.key}
             className="k-th"
             data-slot="chart-threshold"
+            data-key={item.key}
             data-kind="point"
             data-tone={item.tone}
             style={colorOf(item.tone)}
@@ -92,6 +94,7 @@ export function ChartThresholdLabels({ items }: { items: readonly ThresholdItem[
             key={item.key}
             className="k-th-label"
             data-slot="chart-threshold-label"
+            data-key={item.key}
             data-kind={item.kind}
             data-tone={item.tone}
             data-edge={edge ? item.placement : undefined}

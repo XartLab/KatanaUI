@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vite-plus/test'
 import { isRecentList, matchRange, pushRecent, recentInSegment, splitMatch } from './symbol-search-model.ts'
@@ -69,5 +70,21 @@ describe('SymbolSearch 结构', () => {
     expect(html).toContain('data-slot="symbol-mark"')
     expect(html).toContain('Bitcoin / TetherUS')
     expect(html).toContain('Binance')
+  })
+})
+
+describe('SymbolSearch 统一时钟与键盘契约（改坏会红）', () => {
+  const src = readFileSync(new URL('./symbol-search.tsx', import.meta.url), 'utf8')
+
+  it('防抖与读屏播报均经 clockTimeout 调度，不直接调用 setTimeout', () => {
+    expect(src).toContain("from '../../lib/motion-driver/timers.ts'")
+    expect(src).toContain('clockTimeout(')
+    expect(src).not.toMatch(/(?<!\.)\bsetTimeout\s*\(/)
+  })
+
+  it('有字时 Esc 先清空不关浮层，Alt+←/→ 支持不离框切分段', () => {
+    expect(src).toContain("event.key === 'Escape' && query")
+    expect(src).toContain('onEscapeKeyDown')
+    expect(src).toContain("event.key === 'ArrowRight' || event.key === 'ArrowLeft'")
   })
 })
