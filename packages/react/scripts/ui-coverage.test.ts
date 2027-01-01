@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vite-plus/test'
 import * as base from '../src/index'
 import * as quant from '../src/quant'
 import { summarize, type CoverageMap } from '../docs/coverage-core'
-import { packageExports, problems, readCards, render } from './ui-coverage.mjs'
+import { elyCoverage, packageExports, problems, readCards, render } from './ui-coverage.mjs'
 
 // 设计稿覆盖表的对账脚本（#1870）：每种红法都要真的红，真实映射要真的过。
 
@@ -81,5 +81,23 @@ describe('真实的覆盖表', () => {
     const text = render(real, readCards())
     for (const item of summary)
       expect(text).toContain(`| ${item.kind} | ${item.done} | ${item.partial} | ${item.none} |`)
+  })
+})
+
+describe('ELY 组件索引', () => {
+  it('变体不重复计数，只列已公开的候选和直接 JSX 引用', () => {
+    const rows = elyCoverage()
+    expect(new Set(rows.map(({ id }) => id)).size).toBe(320)
+    expect(rows.flatMap(({ variants }) => variants)).toHaveLength(40)
+    expect(rows.find(({ id }) => id === '0063')).toMatchObject({
+      name: 'Code',
+      local: 'Code',
+      unit: 'src/katana/code.test.tsx',
+      browser: 'browser/readouts.browser.test.tsx',
+    })
+    expect(rows.find(({ name }) => name === 'DataTable')?.local).toBe('DataGrid')
+    const missing = elyCoverage(new Set(['CodeChip']))
+    expect(missing.find(({ id }) => id === '0063')?.local).toBeNull()
+    expect(missing.find(({ name }) => name === 'DataTable')?.local).toBeNull()
   })
 })

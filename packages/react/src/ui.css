@@ -18,6 +18,7 @@
 @import './theme/continuity.css';
 @import './theme/led.css';
 @import './theme/lcd.css';
+@import './theme/code.css';
 @import './theme/kbd.css';
 @import './theme/hold-to-confirm.css';
 @import './theme/split-button.css';

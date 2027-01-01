@@ -14,7 +14,7 @@
 | --- | --- | --- | --- |
 | `label` * | `string` | — | Accessible name for the event list. |
 | `nodes` * | `readonly BranchGraphNode[]` | — | In display order, normally newest first. |
-| `selectedId` | `string \| null` | — | Omit for local selection. |
+| `selectedId` | `string \| null` | — | Overrides linked and local selection. |
 | `onSelect` | `(id: string) => void` | — | Open a node by its stable id. |
 | `empty` | `string` | — | Message shown when there are no nodes. |
 | `rowHeight` | `number` | — | Row height in CSS pixels. |

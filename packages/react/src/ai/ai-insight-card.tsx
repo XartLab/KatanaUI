@@ -2,6 +2,7 @@
 // UIArc AI insight card 的公开交互。给定说明可直接读，需要再解释时由宿主决定是否请求模型。
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { SparklesIcon, SquareIcon, RotateCcwIcon } from 'lucide-react'
+import { type DataPoint, useItemLink } from '../lib/data-link.ts'
 import { Button } from '../primitives/button.tsx'
 import { staggerDelay } from '../lib/motion.ts'
 import { useMotionReduced } from '../lib/motion-preference.tsx'
@@ -16,10 +17,17 @@ export type InsightMetric = {
   comparison?: { label: string; value: string; tone?: 'good' | 'bad' | 'neutral' }
   series: string
   reference?: string
-  points: readonly { label: string; value: number | null; reference?: number | null }[]
+  points: readonly { link?: DataPoint; label: string; value: number | null; reference?: number | null }[]
   format?: (value: number) => string
 }
-export type InsightDriver = { id: string; label: string; value: string; amount: number; point?: number }
+export type InsightDriver = {
+  link?: DataPoint
+  id: string
+  label: string
+  value: string
+  amount: number
+  point?: number
+}
 export type MetricInsight = { summary: string; drivers: readonly InsightDriver[]; source?: string }
 export type AiInsightCardProps = {
   /** Current metric with a stable data revision and optional comparison series. */
@@ -68,6 +76,9 @@ function InsightSession({
   const failed = status === 'failed'
   const result = running ? partial : (answer ?? insight)
   const drivers = result?.drivers.filter((d) => Number.isFinite(d.amount)) ?? []
+  const pointLink = useItemLink(metric.points)
+  const driverLink = useItemLink(drivers)
+  const linkedPoint = pointLink.selected ? metric.points.indexOf(pointLink.selected) : null
   const max = drivers.reduce((peak, d) => Math.max(peak, Math.abs(d.amount)), 0)
   useEffect(() => () => pending.current?.abort(), [])
   const stop = () => {
@@ -140,7 +151,22 @@ function InsightSession({
           {metric.reference && <span>{metric.reference}</span>}
         </div>
       </div>
-      <InsightPlot metric={metric} drivers={drivers} active={active} empty={labels.empty} onPoint={onPoint} />
+      <InsightPlot
+        metric={metric}
+        drivers={drivers}
+        active={active}
+        selectedPoint={linkedPoint ?? driverLink.selected?.point}
+        empty={labels.empty}
+        onPoint={
+          pointLink.enabled
+            ? (index) => {
+                const item = metric.points[index]
+                if (item) pointLink.pick(item)
+                onPoint?.(index)
+              }
+            : onPoint
+        }
+      />
       <div className="k-insight-answer" aria-busy={running}>
         <div role="status" aria-live="polite">
           <SparklesIcon aria-hidden="true" size={15} />
@@ -177,8 +203,17 @@ function InsightSession({
                 onFocus={() => setActive(i)}
                 onBlur={() => setActive(null)}
               >
-                {onSelect ? (
-                  <button type="button" className="k-press" onClick={() => onSelect(driver)}>
+                {onSelect || driverLink.enabled ? (
+                  <button
+                    type="button"
+                    className="k-press"
+                    data-id={driver.id}
+                    aria-pressed={driverLink.enabled ? driverLink.selected === driver : undefined}
+                    onClick={() => {
+                      driverLink.pick(driver)
+                      onSelect?.(driver)
+                    }}
+                  >
                     {contents}
                   </button>
                 ) : (

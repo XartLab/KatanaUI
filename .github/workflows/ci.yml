@@ -13,6 +13,11 @@ on:
     branches: [main]
   # Run CI on any branch by hand (for example main on a new runner, to tell its results from a PR's).
   workflow_dispatch:
+    inputs:
+      duration:
+        description: Bombadil 每个入口的探索时间，如 30s 或 5m
+        type: string
+        default: 30s
 
 permissions:
   contents: read
@@ -27,6 +32,7 @@ concurrency:
 jobs:
   scope:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       mode: ${{ steps.calc.outputs.mode }}
       run_shots: ${{ steps.calc.outputs.run_shots }}
@@ -65,6 +71,7 @@ jobs:
 
   gate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -80,6 +87,20 @@ jobs:
       - run: pnpm test
       - run: pnpm typecheck
       - run: pnpm build:site
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+        with:
+          name: katana-gallery
+          path: packages/react/dist
+          retention-days: 1
+          if-no-files-found: error
+
+  bombadil:
+    needs: gate
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    uses: ./.github/workflows/explore.yml
+    with:
+      duration: ${{ inputs.duration || '30s' }}
 
   # 组件截图（Vitest 浏览器模式 + pixelgate）：全量 444 张切成 2 片并行，PR 按依赖图只跑受影响的测试文件。
   # 浏览器与字体用镜像里的，版本跟 @playwright/test 一致，升级时一起改（下面 e2e、visual 同）。
@@ -87,6 +108,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.run_shots == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
@@ -139,6 +161,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.run_memleak == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         shell: bash
@@ -166,6 +189,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.run_e2e == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
@@ -222,6 +246,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.run_visual == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     defaults:
       run:
         shell: bash

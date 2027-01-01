@@ -77,7 +77,7 @@ const MULTI_DAY: readonly TimelineEvent[] = [
   { id: 'm3', at: cst('2026-11-12', '14:10'), kind: 'run', label: 'RUN 1d07 完成', ref: 'RUN 1d07' },
 ]
 
-const TIMELINE_LABELS: EventTimelineLabels = {
+export const TIMELINE_LABELS: EventTimelineLabels = {
   kinds: { anomaly: '异动', notice: '公告', fill: '成交', alert: '警报', run: '运行' },
   now: '现在',
   count: (n) => `${n} 条`,

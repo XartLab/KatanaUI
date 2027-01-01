@@ -55,8 +55,9 @@
   user-select: none;
   -webkit-touch-callout: none;
   transition:
-    background-color var(--dur-hover) var(--ease-hover),
-    color var(--dur-hover) var(--ease-hover);
+    background-color calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover),
+    color calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover),
+    opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
 }
 /* 触屏点一下会留一个假悬停：悬停底色只给有真指针的设备。 */
 @media (hover: hover) and (pointer: fine) {
@@ -64,6 +65,10 @@
     background: var(--k-selectable-background-hover);
     color: var(--k-content-primary-foreground);
   }
+}
+/* 悬停或键盘聚焦某条序列时，其余可见兄弟仅经 opacity 柔和退让，不改布局且可随时打断。 */
+.k-clegend[data-hovering] > .k-clegend-item[data-kind='series'][data-state='on']:not([data-hovered]) {
+  opacity: 0.45;
 }
 /* 不加按下缩放（#294 过 review-animations：图例一天点几十次，按下与松手同时长的缩放是对称的、也多余）：
    点下去的反馈就是色块与字立刻变（显隐），悬停底色只是「这里能点」。 */

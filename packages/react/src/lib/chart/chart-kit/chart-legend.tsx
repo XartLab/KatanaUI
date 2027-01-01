@@ -12,6 +12,7 @@ import {
   useId,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
@@ -92,6 +93,7 @@ export function ChartLegend({
 }: ChartLegendProps) {
   const hintId = useId()
   const [expanded, setExpanded] = useState(defaultExpanded)
+  const [hovered, setHovered] = useState<string | null>(null)
   const all = items.map((item) => item.key)
   const entries = expandLegend(items, maxItems, labels.other, expanded)
   const shapeOf = new Map(items.map((item) => [item.key, item.swatch]))
@@ -100,6 +102,34 @@ export function ChartLegend({
   const solo = (entry: LegendEntry) => onHiddenChange(soloEntry(all, hidden, entry.keys))
   const press = useLongPress(solo)
 
+  const moveFocus = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+    const key = event.key
+    if (
+      key !== 'ArrowRight' &&
+      key !== 'ArrowDown' &&
+      key !== 'ArrowLeft' &&
+      key !== 'ArrowUp' &&
+      key !== 'Home' &&
+      key !== 'End'
+    )
+      return
+    const group = event.currentTarget.closest('[data-slot="chart-legend"]')
+    if (!group) return
+    const buttons = Array.from(
+      group.querySelectorAll<HTMLButtonElement>('[data-slot="chart-legend-item"]:not(:disabled)'),
+    )
+    const idx = buttons.indexOf(event.currentTarget)
+    if (idx < 0 || buttons.length < 2) return
+    event.preventDefault()
+    let next = idx
+    if (key === 'ArrowRight' || key === 'ArrowDown') next = (idx + 1) % buttons.length
+    else if (key === 'ArrowLeft' || key === 'ArrowUp') next = (idx - 1 + buttons.length) % buttons.length
+    else if (key === 'Home') next = 0
+    else if (key === 'End') next = buttons.length - 1
+    buttons[next]?.focus()
+  }
+
   return (
     <div
       className={cn('k-clegend', className)}
@@ -107,6 +137,8 @@ export function ChartLegend({
       aria-label={labels.group}
       data-slot="chart-legend"
       data-swatch={swatch}
+      data-hovering={hovered !== null ? '' : undefined}
+      onPointerLeave={() => setHovered(null)}
     >
       {entries.map((entry) => {
         const state = entryState(entry, hidden)
@@ -115,6 +147,7 @@ export function ChartLegend({
         const other = entry.kind === 'other'
         const shape = entry.kind === 'series' ? shapeOf.get(entry.id) : undefined
         const value = entry.kind === 'series' ? valueOf.get(entry.id) : undefined
+        const pressHandlers = other ? null : press.bind(entry)
         return (
           <button
             key={entry.id}
@@ -129,6 +162,7 @@ export function ChartLegend({
             data-key={entry.id}
             data-kind={entry.kind}
             data-state={state}
+            data-hovered={hovered === entry.id ? '' : undefined}
             data-folded={entry.folded ? '' : undefined}
             data-swatch={shape}
             data-emphasis={entry.emphasis ? '' : undefined}
@@ -145,11 +179,40 @@ export function ChartLegend({
               if (!other && event.altKey && event.key === 'Enter') {
                 event.preventDefault()
                 solo(entry)
+                return
               }
+              moveFocus(event)
             }}
-            {...(other ? {} : press.bind(entry))}
-            onPointerEnter={other ? undefined : (event) => titleIfTruncated(event.currentTarget, full)}
-            onFocus={other ? undefined : (event) => titleIfTruncated(event.currentTarget, full)}
+            {...(pressHandlers ?? {})}
+            onPointerEnter={
+              other
+                ? undefined
+                : (event) => {
+                    titleIfTruncated(event.currentTarget, full)
+                    if (event.pointerType !== 'touch') setHovered(entry.id)
+                  }
+            }
+            onPointerLeave={
+              other
+                ? undefined
+                : () => {
+                    pressHandlers?.onPointerLeave()
+                    setHovered((cur) => (cur === entry.id ? null : cur))
+                  }
+            }
+            onFocus={
+              other
+                ? undefined
+                : (event) => {
+                    titleIfTruncated(event.currentTarget, full)
+                    try {
+                      if (event.currentTarget.matches(':focus-visible')) setHovered(entry.id)
+                    } catch {
+                      // 非标准选择器环境忽略
+                    }
+                  }
+            }
+            onBlur={other ? undefined : () => setHovered((cur) => (cur === entry.id ? null : cur))}
           >
             <i
               className="k-clegend-swatch"

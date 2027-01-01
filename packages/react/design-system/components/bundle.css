@@ -6465,7 +6465,7 @@
   --k-pop-y: 0px;
 }
 
-[data-slot="dropdown-menu-content"][data-state="open"], [data-slot="dropdown-menu-sub-content"][data-state="open"], [data-slot="context-menu-content"][data-state="open"], [data-slot="context-menu-sub-content"][data-state="open"], [data-slot="popover-content"][data-open], [data-slot="tooltip-content"][data-open], [data-slot="tooltip-content"][data-open] {
+[data-slot="dropdown-menu-content"][data-state="open"], [data-slot="dropdown-menu-sub-content"][data-state="open"], [data-slot="context-menu-content"][data-state="open"], [data-slot="context-menu-sub-content"][data-state="open"], [data-slot="popover-content"][data-open], [data-slot="tooltip-content"][data-open] {
   animation: kc-pop-in var(--dur-snappy) var(--ease-snappy) both;
 }
 
@@ -6973,6 +6973,30 @@
 .k-lcd.inline .v {
   font-size: var(--text-data-size);
   line-height: 16px;
+}
+
+.k-inline-code {
+  box-sizing: border-box;
+  text-overflow: ellipsis;
+  white-space: pre;
+  max-block-size: 1lh;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  font-family: var(--font-mono);
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--k-content-primary-foreground);
+  -webkit-user-select: all;
+  user-select: all;
+  flex-shrink: 1;
+  display: inline-block;
+  overflow: clip;
+}
+
+.k-inline-code[data-variant="muted"]:not(:empty) {
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--k-container-subtle-background);
 }
 
 .k-keys {
@@ -16135,7 +16159,9 @@ button.k-sysmon-link-body:focus-visible {
 :where(.k-splitter):before {
   content: "";
   background: var(--line-100);
+  transform-origin: center;
   width: 1px;
+  transition: transform calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover), opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
   position: absolute;
   top: 0;
   bottom: 0;
@@ -16177,15 +16203,11 @@ button.k-sysmon-link-body:focus-visible {
 :where(.k-splitter[data-dragging]):before {
   background: var(--ink-200);
   box-shadow: 0 0 6px var(--ink-200);
-  width: 2px;
-  left: calc(50% - 1px);
+  transform: scaleX(2);
 }
 
 :where(.k-splitter[data-dragging][data-axis="column"]):before {
-  width: auto;
-  height: 2px;
-  top: calc(50% - 1px);
-  left: 0;
+  transform: scaleY(2);
 }
 
 :where(.k-splitter[data-dragging] .k-splitter-grip) {
@@ -16292,11 +16314,18 @@ button.k-sysmon-link-body:focus-visible {
 :where(.k-panel-collapse svg) {
   width: 14px;
   height: 14px;
-  transition: transform var(--dur-snappy, .333s) var(--ease-snappy);
+  transition: transform calc(var(--dur-snappy, .333s) * var(--k-motion)) var(--ease-snappy);
 }
 
 :where(.k-panel[data-collapsed] .k-panel-collapse svg) {
   transform: rotate(-90deg);
+}
+
+@keyframes k-panel-body-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(-4px * var(--k-motion, 1));
+  }
 }
 
 :where(.k-panel-body) {
@@ -16306,6 +16335,10 @@ button.k-sysmon-link-body:focus-visible {
   min-height: 0;
   display: flex;
   overflow: hidden;
+}
+
+:where(.k-panel:not([data-collapsed]) .k-panel-body) {
+  animation: k-panel-body-in calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
 }
 
 :where(.k-panel-body[hidden]) {
@@ -19232,11 +19265,11 @@ button.k-quote-card.is-link:focus-visible {
 }
 
 .k-plot-cross, :is(.k-ck-end, .k-symov-dot):has( ~ .k-plot-cross) {
-  transition: left var(--dur-reorder) var(--ease-snappy), top var(--dur-reorder) var(--ease-snappy);
+  transition: left calc(var(--dur-reorder) * var(--k-motion)) var(--ease-snappy), top calc(var(--dur-reorder) * var(--k-motion)) var(--ease-snappy), opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
 }
 
 .k-ck-tip {
-  transition: left var(--dur-reorder) var(--ease-snappy), top var(--dur-reorder) var(--ease-snappy), transform var(--dur-reorder) var(--ease-snappy);
+  transition: left calc(var(--dur-reorder) * var(--k-motion)) var(--ease-snappy), top calc(var(--dur-reorder) * var(--k-motion)) var(--ease-snappy), transform calc(var(--dur-reorder) * var(--k-motion)) var(--ease-snappy), opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
 }
 
 .k-plot-xaxis {
@@ -19381,6 +19414,7 @@ button.k-quote-card.is-link:focus-visible {
   stroke: var(--th-color);
   stroke-width: 1px;
   opacity: 0;
+  transition: opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
 }
 
 .k-th-hit {
@@ -19404,13 +19438,13 @@ button.k-quote-card.is-link:focus-visible {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .k-th-solid {
-    transition: opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
-  }
-
   .k-th:hover .k-th-solid {
     opacity: 1;
   }
+}
+
+.k-th:focus-visible .k-th-solid, .k-th[data-active] .k-th-solid {
+  opacity: 1;
 }
 
 .k-th-label {
@@ -19926,7 +19960,7 @@ button.k-ann-item:focus-visible {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
-  transition: background-color var(--dur-hover) var(--ease-hover), color var(--dur-hover) var(--ease-hover);
+  transition: background-color calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover), color calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover), opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
   background: none;
   border: 0;
   align-items: center;
@@ -19939,6 +19973,10 @@ button.k-ann-item:focus-visible {
     background: var(--k-selectable-background-hover);
     color: var(--k-content-primary-foreground);
   }
+}
+
+.k-clegend[data-hovering] > .k-clegend-item[data-kind="series"][data-state="on"]:not([data-hovered]) {
+  opacity: .45;
 }
 
 .k-clegend-item:focus-visible {
@@ -20373,10 +20411,21 @@ button.k-cscale-step[aria-pressed="true"] .k-cscale-steplabel {
   border-radius: var(--radius-sm);
   background: var(--k-content-body-foreground);
   width: 2px;
+  transition: transform calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
   position: absolute;
   top: 25%;
   bottom: 25%;
   left: 5px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .k-brush-handle:hover:after {
+    transform: scaleX(1.5);
+  }
+}
+
+.k-brush-handle:focus-visible:after, .k-brush-strip[data-dragging="start"] .k-brush-handle.is-start:after, .k-brush-strip[data-dragging="end"] .k-brush-handle.is-end:after {
+  transform: scaleX(1.5);
 }
 
 .k-brush[data-fill] {
@@ -42733,28 +42782,28 @@ button.k-consensus-hash:focus-visible {
 @keyframes kc-nav-in-end {
   from {
     opacity: 0;
-    translate: 40px;
+    translate: calc(40px * var(--k-motion, 1)) 0;
   }
 }
 
 @keyframes kc-nav-in-start {
   from {
     opacity: 0;
-    translate: -40px;
+    translate: calc(-40px * var(--k-motion, 1)) 0;
   }
 }
 
 @keyframes kc-nav-out-end {
   to {
     opacity: 0;
-    translate: 40px;
+    translate: calc(40px * var(--k-motion, 1)) 0;
   }
 }
 
 @keyframes kc-nav-out-start {
   to {
     opacity: 0;
-    translate: -40px;
+    translate: calc(-40px * var(--k-motion, 1)) 0;
   }
 }
 
@@ -42790,17 +42839,17 @@ button.k-consensus-hash:focus-visible {
 @keyframes kc-rich-in {
   from {
     opacity: 0;
-    filter: blur(8px);
-    translate: 0 5px;
-    scale: .95;
+    scale: calc(1 - .05 * var(--k-motion, 1));
+    translate: 0 calc(5px * var(--k-motion, 1));
+    filter: blur(calc(8px * var(--k-motion, 1)));
   }
 }
 
 @keyframes kc-rich-out {
   to {
     opacity: 0;
-    filter: blur(8px);
-    scale: .95;
+    scale: calc(1 - .05 * var(--k-motion, 1));
+    filter: blur(calc(8px * var(--k-motion, 1)));
   }
 }
 
@@ -42898,7 +42947,7 @@ button.k-consensus-hash:focus-visible {
 @keyframes kc-dialog-part-in {
   from {
     opacity: 0;
-    translate: 0 8px;
+    translate: 0 calc(8px * var(--k-motion, 1));
   }
 }
 

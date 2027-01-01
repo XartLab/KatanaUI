@@ -299,6 +299,11 @@
           "target": "~/src/katana/ui/theme/cn.css"
         },
         {
+          "path": "src/theme/code.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/code.css"
+        },
+        {
           "path": "src/theme/color-picker.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/color-picker.css"
@@ -1451,7 +1456,7 @@
       "name": "data-link",
       "type": "registry:lib",
       "title": "Data Link",
-      "description": "把同一业务范围内的图和表放进同组。bind 自动辨认账户、策略、场所、品种、订单、成交、板块、交易日和时间。异名列只需在数据源声明一次。",
+      "description": "在 LinkGroupProvider 声明一次 dataLink，图表、时序、分支、回放和洞察自动联动。表格识别业务列，图上的点保留交易坐标。",
       "registryDependencies": [
         "@katana/link-group"
       ],
@@ -4092,6 +4097,22 @@
           "path": "src/katana/code-highlight.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/katana/code-highlight.ts"
+        }
+      ]
+    },
+    {
+      "name": "code",
+      "type": "registry:component",
+      "title": "Code",
+      "description": "在句子中标出一条命令，在列表中显示分支名或提交编号。宽度不足时单行省略，复制得到全文。",
+      "registryDependencies": [
+        "@katana/cn"
+      ],
+      "files": [
+        {
+          "path": "src/katana/code.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/code.tsx"
         }
       ]
     },
@@ -8057,6 +8078,7 @@
       ],
       "registryDependencies": [
         "@katana/button",
+        "@katana/data-link",
         "@katana/insight-plot",
         "@katana/motion",
         "@katana/motion-preference"
@@ -9984,6 +10006,7 @@
         "@katana/agent-handoffs-model",
         "@katana/aria-number",
         "@katana/canvas-runtime",
+        "@katana/data-link",
         "@katana/motion-preference",
         "@katana/use-motion-frames"
       ],
@@ -10037,6 +10060,7 @@
       "registryDependencies": [
         "@katana/chart-kit",
         "@katana/chart-scale",
+        "@katana/data-link",
         "@katana/num"
       ],
       "files": [
@@ -10076,6 +10100,7 @@
         "@katana/beeswarm-motion",
         "@katana/chart-kit",
         "@katana/cn",
+        "@katana/data-link",
         "@katana/num"
       ],
       "files": [
@@ -10093,6 +10118,7 @@
       "description": "解析父节点、分支轨道与连接曲线。",
       "registryDependencies": [
         "@katana/chart-kit",
+        "@katana/data-link",
         "@katana/motion-driver"
       ],
       "files": [
@@ -10133,6 +10159,7 @@
         "@katana/branch-graph-model",
         "@katana/branch-graph-motion",
         "@katana/cn",
+        "@katana/data-link",
         "@katana/overlay-room"
       ],
       "files": [
@@ -12698,6 +12725,7 @@
         "@katana/cn-limit-status",
         "@katana/cn-streak-badge",
         "@katana/context-menu",
+        "@katana/data-link",
         "@katana/emphasis",
         "@katana/grid-summary-row",
         "@katana/live",
@@ -13369,8 +13397,12 @@
       "description": "发现区的统一事件流（公告、告警、成交、数据源事件）：按显示时区的自然日分组，新的在前，每条一个钟点、一个按类型上色的圆点、标题加来源标签与说明。对设计稿的 EventTimeline 卡。功能参照 Arc，实现原创。",
       "registryDependencies": [
         "@katana/cn",
+        "@katana/data-link",
         "@katana/date",
+        "@katana/dropdown-menu",
+        "@katana/link-group",
         "@katana/live",
+        "@katana/overlay-room",
         "@katana/text-measure"
       ],
       "files": [
@@ -13500,6 +13532,7 @@
         "@katana/command",
         "@katana/dialog",
         "@katana/focus",
+        "@katana/motion-driver",
         "@katana/symbol-mark",
         "@katana/tag",
         "@katana/toggle-group",
@@ -13659,6 +13692,7 @@
         "@katana/checkbox",
         "@katana/cn",
         "@katana/data-grid",
+        "@katana/data-link",
         "@katana/live",
         "@katana/motion-preference",
         "@katana/rolling-text"

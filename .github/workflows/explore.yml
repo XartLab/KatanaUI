@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: MIT
+# 复用 CI 主检查生成的站点，五个入口分别保留日志与轨迹。
+name: Bombadil
+
+on:
+  workflow_call:
+    inputs:
+      duration:
+        required: false
+        type: string
+        default: 30s
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  explore:
+    name: Bombadil ${{ matrix.page }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        page: [data-grid, data-link, a2ui-catalog, link-group, event-timeline]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          dest: ${{ runner.temp }}/setup-pnpm-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}-${{ strategy.job-index || 0 }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+      - name: Prepare Bombadil and check Chrome
+        run: |
+          set -eo pipefail
+          google-chrome --version 2>&1 | tee explore.log
+          pnpm install --frozen-lockfile --ignore-scripts 2>&1 | tee -a explore.log
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: katana-gallery
+          path: packages/react/dist
+      - name: Explore component gallery
+        env:
+          EXPLORE_TIME: ${{ inputs.duration || '30s' }}
+          EXPLORE_PAGE: ${{ matrix.page }}
+          EXPLORE_DIST: '1'
+          EXPLORE_HEADED: '0'
+          EXPLORE_EXIT_ON_VIOLATION: '1'
+        run: |
+          set -eo pipefail
+          pnpm explore 2>&1 | tee -a explore.log
+          grep -Eq " Clicking | Dragging | Pressing " explore.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: bombadil-${{ matrix.page }}
+          retention-days: 7
+          include-hidden-files: true
+          path: |
+            explore.log
+            packages/react/node_modules/.cache/katana-ui-explore/trace-*.bin

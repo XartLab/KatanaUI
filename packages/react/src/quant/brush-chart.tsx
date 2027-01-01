@@ -8,7 +8,7 @@
 // 契约接入 1（#288）：三种状态（loading / error / 没有有数的点时给了 emptyText 盖空态）；缺数据（values 里的 null 按 gaps 画，主图与概览条同一画法）；
 // height='fill' 时按外框高度三档让位（矮档不画右上按钮与概览条，最矮只画线）；十字线联动（linkGroup + times，联动的一方在左上角写读数）。
 // 只有一条序列：提示框两种模式结果相同，不另设；没有图例。
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { cn } from '../lib/cn.ts'
 import { SCRUB_BIG_STEP } from '../lib/use-scrubber.ts'
 import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
@@ -28,6 +28,7 @@ import {
   clampWindow,
   moveWindow,
   resizeWindow,
+  zoomWindow,
   type BrushWindow,
 } from '../lib/chart/brush-model.ts'
 import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
@@ -108,7 +109,11 @@ export function BrushStrip({
   const begin = (mode: Drag['mode']) => (event: PointerEvent<HTMLElement>) => {
     event.stopPropagation()
     const strip = event.currentTarget.closest('[data-slot="brush-strip"]')!
-    event.currentTarget.setPointerCapture(event.pointerId)
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId)
+    } catch {
+      // 合成或已失效的 pointerId 不支持 capture，照常进入拖拽态
+    }
     setDrag({ mode, x: event.clientX, width: strip.getBoundingClientRect().width, from: window })
   }
   const move = (event: PointerEvent<HTMLElement>) => {
@@ -120,7 +125,35 @@ export function BrushStrip({
     else onWindowChange(resizeWindow(drag.from, 'end', to - 1 + points, count, minSpan))
   }
   const stop = () => setDrag(null)
+  const restoreDrag = useEffectEvent((from: BrushWindow) => onWindowChange(from))
+  // 拖拽中按 Esc 取消并回退到拖拽起点，避免误拖后手动寻回。
+  useEffect(() => {
+    if (!drag) return
+    const onGlobalKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      restoreDrag(drag.from)
+      setDrag(null)
+    }
+    globalThis.addEventListener('keydown', onGlobalKeyDown)
+    return () => globalThis.removeEventListener('keydown', onGlobalKeyDown)
+  }, [drag])
+  const reset = () => {
+    if (count > 0 && (start !== 0 || end !== count)) onWindowChange([0, count])
+  }
   const key = (target: 'move' | 'start' | 'end') => (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === 'Escape' && drag) {
+      event.preventDefault()
+      event.stopPropagation()
+      onWindowChange(drag.from)
+      setDrag(null)
+      return
+    }
+    if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'r') {
+      event.preventDefault()
+      if (count > 0) onWindowChange([0, count])
+      return
+    }
     if (event.altKey || event.ctrlKey || event.metaKey) return
     const unit = event.shiftKey ? SCRUB_BIG_STEP : 1
     const dir = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0
@@ -129,6 +162,9 @@ export function BrushStrip({
       if (dir) next = moveWindow(window, dir * unit, count)
       else if (event.key === 'Home') next = moveWindow(window, -count, count)
       else if (event.key === 'End') next = moveWindow(window, count, count)
+      else if (event.key === '+' || event.key === '=') next = zoomWindow(window, 0.8, count, minSpan)
+      else if (event.key === '-' || event.key === '_') next = zoomWindow(window, 1.25, count, minSpan)
+      else if (event.key === '0' && count > 0) next = [0, count]
     } else if (target === 'start') {
       if (dir) next = resizeWindow(window, 'start', start + dir * unit, count, minSpan)
       else if (event.key === 'Home') next = resizeWindow(window, 'start', 0, count, minSpan)
@@ -156,6 +192,7 @@ export function BrushStrip({
       data-dragging={drag ? drag.mode : undefined}
       style={{ height }}
       onPointerDown={jump}
+      onDoubleClick={reset}
     >
       <svg viewBox={`0 0 ${PLOT_W} ${height}`} preserveAspectRatio="none" aria-hidden="true">
         <defs>

@@ -808,6 +808,7 @@ export {
   useDataLink,
   type DataPoint,
   type DataFields,
+  type DataLinkConfig,
   type DataSelection,
 } from '../lib/data-link.ts'
 export { LinkGroupProvider, createLinkHub } from '../lib/link-group.tsx'

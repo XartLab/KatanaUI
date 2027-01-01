@@ -186,3 +186,27 @@ describe('chart-threshold.css（判据 5 的静态一半）', () => {
     expect(css).not.toMatch(/transition:\s*all/)
   })
 })
+
+describe('ChartThreshold 键盘聚焦与程序高亮契约（改坏会红）', () => {
+  const items = layoutThresholds(specs, plot)
+
+  it('点阈值、区间阈值与标签都透出 data-key 以便精确聚焦/联动', () => {
+    const marks = renderToStaticMarkup(
+      <svg>
+        <ChartThresholdMarks items={items} />
+      </svg>,
+    )
+    const labels = renderToStaticMarkup(<ChartThresholdLabels items={items} />)
+    expect(marks).toContain('data-key="limit"')
+    expect(marks).toContain('data-key="ok"')
+    expect(labels).toContain('data-key="limit"')
+    expect(labels).toContain('data-key="far"')
+  })
+
+  it('chart-threshold.css 支持 :focus-visible 与 [data-active] 实线高亮且过渡受 --k-motion 门控', () => {
+    const css = readFileSync(new URL('../../../theme/chart-threshold.css', import.meta.url), 'utf8')
+    expect(css).toContain('.k-th:focus-visible .k-th-solid')
+    expect(css).toContain('.k-th[data-active] .k-th-solid')
+    expect(css).toContain('transition: opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);')
+  })
+})

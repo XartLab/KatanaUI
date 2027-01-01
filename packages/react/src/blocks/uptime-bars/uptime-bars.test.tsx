@@ -18,6 +18,21 @@ const cells: UptimeCell[] = [
 ]
 
 describe('uptimeShare', () => {
+  it('按时长计算，未知区间和无有效时长的格子不进分母；普通等宽条不变', () => {
+    const timed = [
+      { ...cells[0], durationMs: 90, selected: false },
+      { ...cells[1], durationMs: 10, selected: true },
+      { ...cells[2], durationMs: 800, selected: false },
+    ]
+    expect(
+      uptimeShare([...timed, cells[0], { ...cells[0], durationMs: -1 }, { ...cells[1], durationMs: Infinity }]),
+    ).toBe(0.9)
+    expect(uptimeShare([{ ...cells[0], durationMs: 0 }])).toBeNull()
+    const html = renderToStaticMarkup(<UptimeBars {...view} cells={timed} label="分段观测" onSelect={() => {}} />)
+    expect(html).toContain('flex-grow:90')
+    expect(html).toContain('aria-pressed="true"')
+    expect(html.match(/role="button"/g)).toHaveLength(3)
+  })
   it('只数 up，none 不进分母，degraded 与 down 都不算可用', () => {
     expect(uptimeShare(cells)).toBeCloseTo(1 / 3)
   })

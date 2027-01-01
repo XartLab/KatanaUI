@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: MIT
+import type { DataPoint } from '../lib/data-link.ts'
 import { chartTierOf, chartTierParts } from '../lib/chart/chart-kit/use-chart-tier.ts'
 import { timeTickCount } from '../lib/chart/chart-kit/use-element-width.ts'
 import { linearScale, niceTicks } from '../lib/chart/chart-scale.ts'
 import { clamp } from '../lib/num.ts'
 
 export type BeeswarmDatum = {
+  /** Shared identifiers for the observation. */
+  link?: DataPoint
   /** Stable across metric, group and data changes. */
   id: string
   label: string

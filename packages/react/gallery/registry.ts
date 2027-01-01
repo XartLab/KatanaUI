@@ -1015,6 +1015,19 @@ export const PAGES: readonly DocPage[] = [
     keys: [],
   },
   {
+    id: 'code',
+    group: 'readouts',
+    cardHeight: 128,
+    title: 'Code 行内代码',
+    summary: '在句子中标出一条命令，在列表中显示分支名或提交编号。宽度不足时单行省略，复制得到全文。',
+    exports: ['Code'],
+    propParts: [{ part: 'Code' }],
+    states: ['默认 muted 使用浅底和左右间距，plain 只留等宽文字。', '保留连续空格，长标识符截尾后仍可选取全文。'],
+    donts: ['多行脚本用 CodeBlock。', '股票代码用 CodeChip，按键组合用 Kbd。'],
+    composition: 'Code\n  code',
+    keys: [],
+  },
+  {
     id: 'kbd',
     group: 'readouts',
     cardHeight: 88,
@@ -14685,9 +14698,13 @@ export const PAGES: readonly DocPage[] = [
     cardHeight: 768,
     title: 'useDataLink 数据联动',
     summary:
-      '把同一业务范围内的图和表放进同组。bind 自动辨认账户、策略、场所、品种、订单、成交、板块、交易日和时间。异名列只需在数据源声明一次。',
+      '在 LinkGroupProvider 声明一次 dataLink，图表、时序、分支、回放和洞察自动联动。表格识别业务列，图上的点保留交易坐标。',
     exports: ['useDataLink', 'bindData', 'dataField', 'dataPoint', 'linkedRows', 'nextDataSelection'],
     propParts: [
+      {
+        part: 'dataLink',
+        note: 'SortableTable、AiInsightCard、Beeswarm、EventTimeline、BranchGraph 和 AgentHandoffs 共用。传组名，或传 { group, fields } 指定异名列。派生节点可用 link: dataset.point(row)。',
+      },
       {
         part: 'useDataLink(group)',
         note: '同组共享选择，传 null 则只在本件生效。返回的 bind(rows, fields?) 提供 onSelect(row) 和 visible(except?)，clear() 清除全部选择。',

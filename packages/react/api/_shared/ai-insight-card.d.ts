@@ -3,9 +3,9 @@ import { SeverityExt } from "./severity.js";
 import { RatingLevel } from "./rating-text.js";
 import { PriceFallback, QuantityUnits, SizeFormat } from "./index.js";
 import { Tone } from "./tone.js";
+import { ChartValueText, ChartViewProps, DataPoint } from "./data-link.js";
 import { ChartStatusProps } from "./series-geometry.js";
 import { AuctionPoint, BoardKind, BoardMarkLabels, CnAmountSize, CnAmountUnits, LimitStatusLabels, LimitStatusValue, StreakLabels, StreakValue } from "./format.js";
-import { ChartValueText, ChartViewProps } from "./chart-table.js";
 import { ReactNode } from "react";
 /** One saved view: key identifies it (and is the value of the switcher), label is its name. */
 export type ViewOption = {
@@ -66,63 +66,6 @@ export declare function Led({ tone, state, group, hollow, bare, small, label }: 
   /** Accessible name (required). */
   label: string;
 }): import("react").JSX.Element;
-/** 一组共用的状态；没设过的字段是 undefined。 */
-export type LinkGroupState = {
-  account?: string;
-  strategy?: string;
-  venue?: string;
-  order?: string;
-  fill?: string;
-  executionMethod?: string;
-  sector?: string;
-  tradeDate?: string;
-  symbol?: string;
-  /** 周期（调用方的写法：1、5、60、1D……）。 */
-  interval?: string;
-  /** 十字线所在的时刻（毫秒）；null 是指针不在任何一张图上。 */
-  crosshairTime?: number | null;
-  /** 可见的时间区间（毫秒）。 */
-  range?: {
-    from: number;
-    to: number;
-  } | null;
-  /** 数值框选含两端；同一组一次只选一个指标。 */
-  brush?: {
-    field: string;
-    from: number;
-    to: number;
-  } | null;
-};
-export type LinkField = keyof LinkGroupState;
-/** 全部字段（订阅的默认值）。 */
-export declare const LINK_FIELDS: readonly LinkField[];
-export type LinkHub = {
-  /** 一组现在的状态（没人设过是空对象）。 */
-  get: (group: string) => LinkGroupState;
-  /** 改一组的几个字段；值没变的字段不算改，什么都没变不通知。 */
-  set: (group: string, patch: Partial<LinkGroupState>) => void;
-  /** 只取几个字段：这几个字段没变时返回同一个对象（给 useSyncExternalStore）。 */
-  select: (group: string, fields: readonly LinkField[]) => LinkGroupState;
-  /** 订阅一组；回调拿到这次改了哪些字段。 */
-  subscribe: (group: string, listener: (changed: readonly LinkField[]) => void) => () => void;
-};
-/** 建一张联动表（测试、多窗口、要隔开两套联动时用）。 */
-export declare function createLinkHub(initial?: Readonly<Record<string, LinkGroupState>>): LinkHub;
-/** 给子树一张联动表；不包也行，用默认的（整个应用一张）。 */
-export declare function LinkGroupProvider({ hub, children }: {
-  hub: LinkHub;
-  children?: ReactNode;
-}): import("react").JSX.Element;
-/** 当前的联动表（没有 Provider 时是默认的那张）。 */
-export declare const useLinkHub: () => LinkHub;
-/**
- * 读写一个联动组：返回 [状态, 改]。group 为 null 时不联动，状态只在这个件里（initial 起头）。
- * 联动时组里没设过的字段取 initial（件自己的默认品种、周期）；fields 只订阅这几个字段，别的字段变了不重画。
- */
-export declare function useLinkGroup(group: string | null, { fields, initial }?: {
-  fields?: readonly LinkField[];
-  initial?: LinkGroupState;
-}): [LinkGroupState, (patch: Partial<LinkGroupState> | ((current: LinkGroupState) => Partial<LinkGroupState>)) => void];
 export type ColumnType = 'text' | 'number' | 'price' | 'quantity' | 'pnl' | 'change' | 'side' | 'time' | 'symbol' | 'bar' | 'pill' | 'progress' | 'streak' | 'limitStatus' | 'percent' | 'compact' | 'rating' | 'spark' | 'range' | 'date' | 'board' | 'cnAmount' | 'auctionStep' | 'custom';
 /** 字的颜色：涨 / 跌（跟 data-updown，红涨绿跌时互换）、次要灰。 */
 export type GridTone = 'up' | 'down' | 'muted';
@@ -613,8 +556,12 @@ export type UptimeCell = {
   status: UptimeStatus;
   /** 整句，读屏与悬停读数都用它（日期 / 小时、状态、断流次数由调用方按界面语言写）。 */
   label: string;
+  /** 时长（毫秒）。同一条中只要有格子提供时长，可用率和宽度就按时长计算。缺失、非正数或非有限时长不计。 */
+  durationMs?: number;
+  /** 可选择的时间段是否已选中。 */
+  selected?: boolean;
 };
-/** 可用格（up）占有数据的格的比例（0 到 1）；degraded 与 down 都不算可用，不另给权重；没有数据的格（none）不进分母；全是 none 返回 null。 */
+/** 可用（up）占有数据的时长或格数的比例（0 到 1）；degraded 与 down 都不算可用，不另给权重；没有数据的格（none）不进分母；全是 none 返回 null。 */
 export declare function uptimeShare(cells: readonly UptimeCell[]): number | null;
 export type UptimeBarsProps = ChartViewProps & ChartStatusProps & {
   /** 从旧到新，一格一项。 */
@@ -634,44 +581,6 @@ export type UptimeBarsProps = ChartViewProps & ChartStatusProps & {
   className?: string;
 };
 export declare function UptimeBars({ cells, label, statusLabels, availability, actionLabels, tableLabel, tableHead, onExport, onFullscreen, onCopyImage, source, range, idle, onSelect, loading, loadingText, emptyText, emptyDescription, error, className }: UptimeBarsProps): import("react").JSX.Element;
-declare const dimensions: readonly ["account", "strategy", "venue", "symbol", "order", "fill", "executionMethod", "sector", "tradeDate"];
-declare const fields: readonly ["account", "strategy", "venue", "symbol", "order", "fill", "executionMethod", "sector", "tradeDate", "range", "brush"];
-type Dimension = (typeof dimensions)[number];
-export type DataSelection = Pick<LinkGroupState, (typeof fields)[number]>;
-export type DataPoint = Pick<DataSelection, Dimension> & {
-  time?: number | null;
-};
-/** 声明一次数据列与语义字段的对应关系，可随数据集以 JSON 传递。 */
-export type DataFields = Partial<Record<keyof DataPoint, string>>;
-export declare function dataField(rows: readonly object[], dimension: keyof DataPoint): string | undefined;
-/** 一张表只解析一次列名。冲突列不按行猜；数据源可声明异名列，传空字符串关闭该维度。 */
-export declare function bindData<T extends object>(rows: readonly T[], schema?: DataFields): {
-  columns: Partial<Record<"account" | "executionMethod" | "fill" | "order" | "sector" | "strategy" | "symbol" | "time" | "tradeDate" | "venue", string>>;
-  point: (row: T) => DataPoint;
-  rows: (selection: DataSelection, except?: readonly (keyof DataSelection)[]) => T[];
-};
-export declare function dataPoint(row: object, schema?: DataFields): DataPoint;
-/** 时间窗左闭右开，数值框选含两端。派生值由投影给出，与普通数据列共用筛选。 */
-type Projection<T> = (row: T) => DataPoint & {
-  metrics?: object;
-};
-export declare function linkedRows<T extends object>(rows: readonly T[], selection: DataSelection, source?: DataFields | Projection<T>, except?: readonly (keyof DataSelection)[]): T[];
-export declare function nextDataSelection(current: DataSelection, patch: DataSelection): DataSelection;
-/** 任意数量的视图只要给同一组名即共享筛选。没有组名时保留本地状态。 */
-export declare function useDataLink(group: string | null): {
-  state: LinkGroupState;
-  select: (patch: DataSelection) => void;
-  bind<T extends object>(rows: readonly T[], schema?: DataFields): {
-    columns: Partial<Record<"account" | "executionMethod" | "fill" | "order" | "sector" | "strategy" | "symbol" | "time" | "tradeDate" | "venue", string>>;
-    point: (row: T) => DataPoint;
-    rows: (selection: DataSelection, except?: readonly (keyof DataSelection)[]) => T[];
-    visible: (except?: readonly (keyof DataSelection)[]) => T[];
-    onSelect: (row: T) => void;
-  };
-  pick(row: object, schema?: DataFields): void;
-  rows<T extends object>(rows: readonly T[], source?: DataFields | Projection<T>, except?: readonly (keyof DataSelection)[]): T[];
-  clear(): void;
-};
 export type InsightMetric = {
   /** Include the account, period, filters and data revision. A change invalidates a pending answer. */
   id: string;
@@ -686,6 +595,7 @@ export type InsightMetric = {
   series: string;
   reference?: string;
   points: readonly {
+    link?: DataPoint;
     label: string;
     value: number | null;
     reference?: number | null;
@@ -693,6 +603,7 @@ export type InsightMetric = {
   format?: (value: number) => string;
 };
 export type InsightDriver = {
+  link?: DataPoint;
   id: string;
   label: string;
   value: string;

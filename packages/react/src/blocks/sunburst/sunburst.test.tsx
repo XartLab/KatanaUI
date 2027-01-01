@@ -59,6 +59,9 @@ it('下钻插值同步改变角度和半径，中途返回从当前帧接起，�
   const peer: Branch = { ...leaf, node: { id: 'peer', label: 'B' }, weight: 3 }
   const all = [peer, market]
   const root = sunburstLayout(all)
+  const thin = sunburstLayout(all, undefined, 69)
+  expect(thin.arcs.get('market')).toMatchObject({ inner: 69, outer: 84 })
+  expect(thin.arcs.get('leaf')).toMatchObject({ inner: 84, outer: 99 })
   const zoom = sunburstLayout(all, market)
   const start = root.arcs.get('leaf')!
   const end = zoom.arcs.get('leaf')!

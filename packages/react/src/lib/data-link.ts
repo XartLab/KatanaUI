@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: MIT
-import { useLinkGroup, type LinkGroupState } from './link-group.tsx'
+import { useMemo } from 'react'
+import { useDataLinkConfig, useLinkGroup, type DataFields, type DataPoint, type LinkGroupState } from './link-group.tsx'
+export type { DataLinkConfig, DataFields, DataPoint } from './link-group.tsx'
 
 // 组件只声明数据的坐标，不相互持有引用。层级从左向右收窄，改父项时一次性清掉旧下钻。
 const hierarchy = ['account', 'strategy', 'venue', 'symbol', 'order', 'fill'] as const
 const dimensions = [...hierarchy, 'executionMethod', 'sector', 'tradeDate'] as const
 const fields = [...dimensions, 'range', 'brush'] as const
-type Dimension = (typeof dimensions)[number]
 export type DataSelection = Pick<LinkGroupState, (typeof fields)[number]>
-export type DataPoint = Pick<DataSelection, Dimension> & { time?: number | null }
-/** 声明一次数据列与语义字段的对应关系，可随数据集以 JSON 传递。 */
-export type DataFields = Partial<Record<keyof DataPoint, string>>
 
 const names: Record<keyof DataPoint, readonly string[]> = {
   account: ['account', 'accountId', 'account_id'],
@@ -128,21 +126,25 @@ export function nextDataSelection(current: DataSelection, patch: DataSelection):
   return next
 }
 
+function itemSelection({ time: _, ...ids }: DataPoint): DataSelection {
+  // 同一品种也可以从成交返回汇总。选中一行的粒度由这行决定，select 仍然只修改给定字段。
+  const depth = hierarchy.findLastIndex((key) => ids[key] !== undefined)
+  if (depth >= 0) for (const key of hierarchy.slice(depth + 1)) ids[key] = undefined
+  return ids
+}
+
 /** 任意数量的视图只要给同一组名即共享筛选。没有组名时保留本地状态。 */
-export function useDataLink(group: string | null) {
-  const [state, set] = useLinkGroup(group, { fields })
+export function useDataLink(group?: string | null) {
+  const config = useDataLinkConfig()
+  const defaults = group === undefined ? config?.fields : undefined
+  const [state, set] = useLinkGroup(group === undefined ? config?.group || null : group, { fields })
   const select = (patch: DataSelection) => set((current) => nextDataSelection(current, patch))
-  function choose({ time: _, ...ids }: DataPoint) {
-    // 同一品种也可以从成交返回汇总。选中一行的粒度由这行决定，select 仍然只修改给定字段。
-    const depth = hierarchy.findLastIndex((key) => ids[key] !== undefined)
-    if (depth >= 0) for (const key of hierarchy.slice(depth + 1)) ids[key] = undefined
-    select(ids)
-  }
+  const choose = (point: DataPoint) => select(itemSelection(point))
   return {
     state,
     select,
     bind<T extends object>(rows: readonly T[], schema?: DataFields) {
-      const dataset = bindData(rows, schema)
+      const dataset = bindData(rows, schema ?? defaults)
       return {
         ...dataset,
         visible: (except?: readonly (keyof DataSelection)[]) => dataset.rows(state, except),
@@ -150,17 +152,85 @@ export function useDataLink(group: string | null) {
       }
     },
     pick(row: object, schema?: DataFields) {
-      choose(dataPoint(row, schema))
+      choose(dataPoint(row, schema ?? defaults))
     },
     rows<T extends object>(
       rows: readonly T[],
       source?: DataFields | Projection<T>,
       except?: readonly (keyof DataSelection)[],
     ) {
-      return linkedRows(rows, state, source, except)
+      return linkedRows(rows, state, source ?? defaults, except)
     },
     clear() {
       set(Object.fromEntries(fields.map((k) => [k, undefined])))
     },
   }
+}
+
+/** 只在用户确认时发布坐标。外部选择只读，同组组件不会互相回写。 */
+export function useItemLink<T extends object>(items: readonly T[]) {
+  const config = useDataLinkConfig()
+  const schema = config?.fields
+  const enabled = !!config?.group
+  const { state, select, clear } = useDataLink()
+  const binding = useMemo(() => {
+    if (!enabled) return null
+    const dataset = bindData(items, schema)
+    const supplied = new Set<keyof DataPoint>()
+    const points = new Map<T, DataPoint>()
+    for (const item of items) {
+      const point = dataset.point(item)
+      const at = raw(item, 'at')
+      if (point.time == null && schema?.time === undefined && typeof at === 'number' && Number.isFinite(at))
+        point.time = at
+      const link = raw(item, 'link')
+      if (link && typeof link === 'object') {
+        for (const key of dimensions) {
+          const value = raw(link, key)
+          if (typeof value === 'string' && value.trim()) point[key] = value
+        }
+        const time = raw(link, 'time')
+        if (typeof time === 'number' && Number.isFinite(time)) point.time = time
+      }
+      for (const key of dimensions) if (point[key] != null) supplied.add(key)
+      if (point.time != null) supplied.add('time')
+      points.set(item, point)
+    }
+    return { points, supplied }
+  }, [enabled, items, schema])
+  const keys = dimensions.filter((key) => state[key] != null && binding?.supplied.has(key))
+  const range = binding?.supplied.has('time') ? state.range : null
+  const active = keys.length > 0 || !!range
+  const matches = (item: T) => {
+    const point = binding?.points.get(item)
+    return (
+      !!point &&
+      keys.every((key) => state[key] === point[key]) &&
+      (!range || (point.time != null && point.time >= range.from && point.time < range.to))
+    )
+  }
+  const current = keys.length
+    ? items.filter((item) => {
+        const point = binding!.points.get(item)!
+        const key = hierarchy.findLast((k) => point[k] != null)
+        return matches(item) && (!key || state[key] === point[key])
+      })
+    : []
+  const selected = current.length === 1 ? current[0] : undefined
+  function pick(item: T) {
+    const point = binding?.points.get(item)
+    if (point && dimensions.some((key) => point[key] != null)) select(itemSelection(point))
+  }
+  const leaf = hierarchy.findLast((key) => binding?.supplied.has(key))
+  // 明细表保留所选行的同级记录，时间窗和指标框选仍生效。
+  function siblings() {
+    if (!binding) return items
+    const omit: (keyof DataSelection)[] = dimensions.filter((key) => key === leaf || !binding.supplied.has(key))
+    if (!binding.supplied.has('time')) omit.push('range')
+    return linkedRows(items, state, (item) => binding.points.get(item)!, omit)
+  }
+  function release() {
+    if (leaf) select({ [leaf]: undefined })
+  }
+  return { enabled, state, active, selected, matches, pick, select, clear, siblings, release }
 }
