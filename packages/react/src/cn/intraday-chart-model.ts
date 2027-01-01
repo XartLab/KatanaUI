@@ -38,6 +38,8 @@ export type IntradayLimits = { up: number; down: number }
 
 export type IntradayVariant = 'default' | 'compact'
 
+export type IntradayScale = 'symmetric' | 'auto'
+
 /** 一个落在轴上的点：x 是 0 到 1，tone 是相对前一个有价的点（第一个相对昨收），给量柱着色。 */
 export type IntradayPlaced = IntradayPlotPoint & {
   /** 在调用方数组里的序号。 */
@@ -144,6 +146,22 @@ export function symmetricAxis(
   if (limited) half = Math.max(half, Math.abs(limits!.up - base), Math.abs(base - limits!.down))
   if (!(half > 0)) half = Math.abs(base) * 0.01 || 1
   return { low: base - half, high: base + half, limited }
+}
+
+/** 自适应纵轴：包含昨收与全部有效点（昨收线总在图里），不强制上下对称，适合表格行内小图把高度用满；全平时给 ±1%（或 ±1）。 */
+export function autoAxis(base: number, values: readonly number[]): { low: number; high: number; limited: boolean } {
+  let low = base
+  let high = base
+  for (const value of values) {
+    if (!finite(value)) continue
+    low = Math.min(low, value)
+    high = Math.max(high, value)
+  }
+  if (!(high > low)) {
+    const pad = Math.abs(base) * 0.01 || 1
+    return { low: base - pad, high: base + pad, limited: false }
+  }
+  return { low, high, limited: false }
 }
 
 /** 没有昨收时按数据最小/最大值定纵轴；全平时给 ±1%（或 ±1）留白。 */
@@ -365,17 +383,24 @@ export function intradayShape(input: {
   minutes: readonly IntradayMinute[]
   base: number | null
   limits?: IntradayLimits | null
+  scale?: IntradayScale
   width: number
   height: number
   variant: IntradayVariant
 }): IntradayShape | null {
-  const { minutes, base, limits, width, height, variant } = input
+  const { minutes, base, limits, scale = 'symmetric', width, height, variant } = input
   if (!(width > 0) || (base !== null && !finite(base))) return null
   const auction = hasAuction(minutes)
   const { all, valid } = placeMinutes(minutes, base, auction)
   if (valid.length === 0) return null
   const values = valid.flatMap((point) => (point.avg === null ? [point.close] : [point.close, point.avg]))
-  const axis = base === null ? dataAxis(values) : symmetricAxis(base, values, limits)
+  const hasLimits = Boolean(limits && finite(limits.up) && finite(limits.down))
+  const axis =
+    base === null
+      ? dataAxis(values)
+      : scale === 'auto' && !hasLimits
+        ? autoAxis(base, values)
+        : symmetricAxis(base, values, limits)
   const frame = intradayFrame(width, height, variant)
   const y = (price: number) => priceY(price, axis, frame)
   const px = (x: number) => x * width
