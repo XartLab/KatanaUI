@@ -18,6 +18,8 @@
   stroke: var(--th-color);
   stroke-width: 1;
   opacity: 0;
+  /* 减少动态效果（data-motion，tokens.css 的 data-motion 块）时时长乘 --k-motion 归零，直接切换、不淡入。只过渡 opacity。 */
+  transition: opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
 }
 /* 命中区：细线不好点，给 12px 宽的透明描边接住指针。 */
 .k-th-hit {
@@ -30,13 +32,14 @@
   stroke-width: 1;
 }
 @media (hover: hover) and (pointer: fine) {
-  /* 减少动态效果（data-motion，tokens.css 的 data-motion 块）时时长乘 --k-motion 归零，直接切换、不淡入。只过渡 opacity。 */
-  .k-th-solid {
-    transition: opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
-  }
   .k-th:hover .k-th-solid {
     opacity: 1;
   }
+}
+/* 键盘聚焦与程序高亮态同样走实线淡入，与指针悬停共享同一动效令牌与减弱动效归零规则。 */
+.k-th:focus-visible .k-th-solid,
+.k-th[data-active] .k-th-solid {
+  opacity: 1;
 }
 
 /* 右端的数值 */

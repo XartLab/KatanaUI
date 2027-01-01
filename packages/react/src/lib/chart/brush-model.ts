@@ -54,3 +54,20 @@ export function centerWindow(window: BrushWindow, center: number, count: number)
 /** 概览条上的横向位置（0 到 1）换成点下标。 */
 export const brushIndexAt = (ratio: number, count: number): number =>
   clamp(Math.round(ratio * (count - 1)), 0, count - 1)
+
+/** 以窗口中点为锚点按倍率缩放（factor < 1 放大/收窄，factor > 1 缩小/拉宽），保证不小于 minSpan 且不出 [0, count]。 */
+export function zoomWindow(window: BrushWindow, factor: number, count: number, minSpan = BRUSH_MIN_SPAN): BrushWindow {
+  if (count <= 0) return [0, 0]
+  const [start, end] = clampWindow(window, count, minSpan)
+  const length = end - start
+  const span = clamp(Math.round(minSpan), 1, count)
+  if (!Number.isFinite(factor) || factor <= 0) return [start, end]
+  let nextLength = clamp(Math.round(length * factor), span, count)
+  if (nextLength === length) {
+    if (factor < 1 && length > span) nextLength = Math.max(span, length - 2)
+    else if (factor > 1 && length < count) nextLength = Math.min(count, length + 2)
+  }
+  const center = (start + end) / 2
+  const nextStart = clamp(Math.round(center - nextLength / 2), 0, count - nextLength)
+  return [nextStart, nextStart + nextLength]
+}
