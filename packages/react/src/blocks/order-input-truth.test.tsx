@@ -109,3 +109,21 @@ test('A01 拒绝分隔符含混或分组错误的价格', () => {
   expect(parseAmendPrice('12,34')).toBe(12.34)
   expect(parseAmendPrice('0,001')).toBe(0.001)
 })
+
+test('止盈止损只对另一个方向有效：数量照常算出来，但这一边不许提交', () => {
+  const input = {
+    price: 60_000,
+    leverage: 10,
+    fees: { open: 0.0005, close: 0.0005 },
+    spec: { contractValue: 0.01, lotSize: 0.01 },
+    mode: 'cost' as const,
+    amount: 10,
+    takeProfit: 61_000,
+    stopLoss: 59_000,
+  }
+  const buy = computeSizing({ ...input, side: 'buy' })
+  const sell = computeSizing({ ...input, side: 'sell' })
+  expect(buy.issue).toBeUndefined()
+  expect(sell).toMatchObject({ contracts: buy.contracts, issue: 'stop-wrong-side' })
+  expect(sell.contracts).toBeGreaterThan(0)
+})

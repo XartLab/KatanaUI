@@ -329,7 +329,6 @@ export function SwapPanelDemo() {
           timer.current = window.setTimeout(() => setStatus('ready'), 1200)
         }}
       />
-      <SmallSwapDemo />
     </Row>
   )
 }

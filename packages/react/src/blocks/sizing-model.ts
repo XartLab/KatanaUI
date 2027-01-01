@@ -194,11 +194,11 @@ export function computeSizing(input: SizingInput): SizingResult {
   if (!(price > 0)) return { ...empty, issue: 'no-price' }
   if (!(amount > 0)) return { ...empty, issue: 'no-amount' }
 
-  if (
+  const wrongExit =
     (input.takeProfit !== undefined && !validExit('tp', side, price, input.takeProfit)) ||
     (input.stopLoss !== undefined && !validExit('sl', side, price, input.stopLoss))
-  )
-    return { ...empty, issue: 'stop-wrong-side' }
+  // 按风险算数量离不开有效的止损；别的填法数量照算，只是不许提交。
+  if (wrongExit && mode === 'risk') return { ...empty, issue: 'stop-wrong-side' }
 
   let contracts: number
   let issue: SizingIssue | undefined
@@ -220,6 +220,7 @@ export function computeSizing(input: SizingInput): SizingResult {
   const closeFee = notional * fees.close
   const cost = margin + openFee + (includeCloseFee ? closeFee : 0)
   if (!issue && input.available !== undefined && cost > input.available + EPSILON) issue = 'exceeds-available'
+  if (wrongExit) issue = 'stop-wrong-side'
 
   const estimate = (exit: number | undefined): ExitEstimate | undefined =>
     exit !== undefined && exit > 0 && contracts > 0
