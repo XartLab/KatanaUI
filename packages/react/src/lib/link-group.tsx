@@ -6,7 +6,7 @@
  * 组 id 一般是 Led 的 LinkGroup（面板头上的色点 A–D）；null 是不联动，件自己记自己的。
  * 各件只订阅要的字段：十字线随指针一直在变，只订阅品种的件不跟着重画。纯 context，不带宿主、不存盘；没有 LinkGroupProvider 时用模块里的默认联动表。
  */
-import { createContext, useCallback, useContext, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 
 /** 一组共用的状态；没设过的字段是 undefined。 */
 export type LinkGroupState = {
@@ -28,6 +28,14 @@ export type LinkGroupState = {
   /** 数值框选含两端；同一组一次只选一个指标。 */
   brush?: { field: string; from: number; to: number } | null
 }
+
+export type DataPoint = Omit<LinkGroupState, 'interval' | 'crosshairTime' | 'range' | 'brush'> & {
+  time?: number | null
+}
+/** 声明一次数据列与语义字段的对应关系，可随数据集以 JSON 传递。 */
+export type DataFields = Partial<Record<keyof DataPoint, string>>
+/** 在联动组声明一次即可。列名不一致时指定映射，不猜测 id 是委托号还是成交号。 */
+export type DataLinkConfig = string | { group: string; fields?: DataFields }
 
 export type LinkField = keyof LinkGroupState
 
@@ -115,10 +123,26 @@ let fallback: LinkHub | null = null
 const defaultHub = () => (fallback ??= createLinkHub())
 
 const Context = createContext<LinkHub | null>(null)
+const Binding = createContext<Exclude<DataLinkConfig, string> | undefined>(undefined)
+export const useDataLinkConfig = () => useContext(Binding)
 
 /** 给子树一张联动表；不包也行，用默认的（整个应用一张）。 */
-export function LinkGroupProvider({ hub, children }: { hub: LinkHub; children?: ReactNode }) {
-  return <Context.Provider value={hub}>{children}</Context.Provider>
+export function LinkGroupProvider({
+  hub,
+  dataLink,
+  children,
+}: {
+  hub: LinkHub
+  /** 给子树中的成交通用视图声明同一组名和字段映射。未指定时组件仍各自独立。 */
+  dataLink?: DataLinkConfig
+  children?: ReactNode
+}) {
+  const binding = useMemo(() => (typeof dataLink === 'string' ? { group: dataLink } : dataLink), [dataLink])
+  return (
+    <Context.Provider value={hub}>
+      <Binding.Provider value={binding}>{children}</Binding.Provider>
+    </Context.Provider>
+  )
 }
 
 /** 当前的联动表（没有 Provider 时是默认的那张）。 */

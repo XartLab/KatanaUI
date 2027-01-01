@@ -22,7 +22,7 @@ afterEach(() => {
 })
 
 describe('减弱动效归零（chart-kit / panel-frame / splitter）', () => {
-  test('data-motion="reduce" 下十字线与读数浮窗过渡时长为 0s，full 下保留 --dur-reorder', async () => {
+  test('data-motion=reduce 下十字线与读数浮窗过渡时长为 0s，full 下保留 --dur-reorder', async () => {
     await mount(
       <div style={{ position: 'relative', width: 200, height: 80 }}>
         <span className="k-plot-cross" data-testid="cross" style={{ left: '50%' }} />

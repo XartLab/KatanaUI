@@ -1,13 +1,20 @@
 // SPDX-License-Identifier: MIT
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vite-plus/test'
+import { createLinkHub, LinkGroupProvider } from '../../lib/link-group.tsx'
+import { EventTimeline, type EventTimelineLabels } from './event-timeline.tsx'
 import {
   GAP_FRACTION,
   reviewSession,
+  linkedRange,
+  reviewRange,
   brushSeconds,
   clock,
   clusterMarkers,
   markerRows,
   timelineTicks,
+  timelineTipLayout,
   dayKey,
   dayMinuteToTime,
   fractionToMinute,
@@ -25,6 +32,48 @@ const CN: SessionMinutes = [
   [570, 690],
   [780, 900],
 ]
+
+describe('事件标记浮层', () => {
+  const viewport = { width: 1024, height: 768 }
+  const noBars = { top: 0, bottom: 0 }
+  const size = { width: 248, height: 52 }
+
+  it('1024 × 768 靠底的 RUN 不再从 748 延伸到 800，滚动后按新锚点择边', () => {
+    const run = { left: 436, right: 460, top: 700, bottom: 724 }
+    const layout = timelineTipLayout(run, viewport, noBars)!
+    const tip = layout.place(size)
+    expect(tip.side).toBe('top')
+    expect(tip.top + size.height).toBeLessThan(run.top)
+    expect(tip.left + size.width / 2).toBe(448)
+    const moved = timelineTipLayout({ ...run, top: 300, bottom: 324 }, viewport, noBars)!
+    expect(moved.place(size).side).toBe('bottom')
+    expect(timelineTipLayout(run, { width: 1024, height: 920 }, noBars)!.place(size).side).toBe('bottom')
+  })
+
+  it('窄屏贴边仍能放下，先扣固定栏，再用换行后的高度避免越界', () => {
+    const partial = { left: -4, right: 20, top: 64, bottom: 88 }
+    const layout = timelineTipLayout(partial, { width: 220, height: 280 }, { top: 48, bottom: 40 })!
+    expect([layout.maxWidth, layout.maxHeight]).toEqual([188, 160])
+    const tip = layout.place({ width: layout.maxWidth, height: 124 })
+    expect(tip.left).toBe(16)
+    expect(tip.top).toBeGreaterThanOrEqual(64)
+    expect(tip.top + 124).toBeLessThanOrEqual(224)
+  })
+
+  it('锚点被固定栏完全盖住、滚出视口或面板折叠时不漂留提示', () => {
+    const bars = { top: 48, bottom: 40 }
+    const anchor = { left: 100, right: 124, top: 24, bottom: 48 }
+    for (const box of [
+      anchor,
+      { ...anchor, top: 728, bottom: 752 },
+      { ...anchor, left: 1024, right: 1048, top: 200, bottom: 224 },
+      { ...anchor, top: 200, bottom: 200 },
+    ]) {
+      expect(timelineTipLayout(box, viewport, bars)).toBeNull()
+    }
+    expect(timelineTipLayout({ ...anchor, bottom: 49 }, viewport, bars)).not.toBeNull()
+  })
+})
 
 describe('dayKey / clock / minuteOfDay', () => {
   it('同一刻在不同时区落在不同的天', () => {
@@ -162,7 +211,76 @@ describe('placeLabels 标签避让', () => {
   })
 })
 
+it('外部成交定位到聚合点内对应成员，受控编号（包括清空）优先，窗口右端的事件不计入', () => {
+  const time = at('2026-11-13T01:30:00Z')
+  const events: TimelineEvent[] = [0, 1, 2].map((i) => ({
+    id: 'e' + i,
+    kind: 'fill',
+    label: '成交' + i,
+    at: time + i,
+    link: { fill: 'f' + i },
+  }))
+  const labels: EventTimelineLabels = {
+    kinds: { fill: '成交', alert: '警报', anomaly: '异动', notice: '公告', run: '运行' },
+    now: '现在',
+    count: (n) => '共' + n + '笔',
+    cluster: (n) => '聚合' + n + '笔',
+    buy: '买',
+    sell: '卖',
+    time: '时间',
+    kind: '类别',
+    content: '内容',
+    ref: '关联',
+    showTable: '表格',
+    showTimeline: '时间轴',
+    day: (day) => day,
+    empty: '空',
+  }
+  const hub = createLinkHub({ orders: { fill: 'f1', range: { from: time, to: time + 2 } } })
+  const html = (selectedId?: string | null) =>
+    renderToStaticMarkup(
+      createElement(
+        LinkGroupProvider,
+        { hub, dataLink: 'orders' },
+        createElement(EventTimeline, {
+          events,
+          timeZone: 'Asia/Shanghai',
+          session: CN,
+          labels,
+          label: '复盘',
+          onBrush: { scopeKey: 'today', selectedId, reset: '还原', previous: '上一笔', next: '下一笔' },
+        }),
+      ),
+    )
+  expect(html()).toContain('data-event-id="e1"')
+  expect(html()).toContain('聚合2笔')
+  expect(html('e0')).toContain('data-event-id="e0"')
+  expect(html(null)).not.toContain('aria-current="true"')
+  hub.set('orders', { range: null, fill: 'f2' })
+  expect(html()).toContain('data-event-id="e2"')
+  expect(html()).toContain('共3笔')
+  expect(html()).not.toContain('data-slot="review-window"')
+})
+
 describe('事件复盘区间', () => {
+  it('复盘给末毫秒，联动给下一毫秒，反向拖选和跨午夜都保留最后一笔', () => {
+    const midnight = at('2026-11-14T00:00:00Z')
+    const range = brushSeconds(midnight + 230, midnight - 30)
+    const linked = linkedRange(range)
+    expect(linked).toEqual({ from: midnight - 1000, to: midnight + 1000 })
+    expect(reviewRange(linked)).toEqual(range)
+    expect(linkedRange({ from: midnight - 2, to: midnight })).toEqual({ from: midnight - 2, to: midnight + 1 })
+  })
+  it('跨组件窗口保留毫秒精度，单毫秒仍有一个终点，清除后不保留上次选择', () => {
+    const window = { from: 1234, to: 1235 }
+    expect(reviewRange(window)).toEqual({ from: 1234, to: 1234 })
+    expect(linkedRange(reviewRange(window)!)).toEqual(window)
+    expect(reviewSession('1970-01-01', 'UTC', [[0, 1440]], reviewRange(window))).toEqual([[1234 / 60000, 1235 / 60000]])
+    expect(reviewRange(null)).toBeUndefined()
+    expect(reviewRange(undefined)).toBeUndefined()
+    expect(reviewRange({ from: 2000, to: 2000 })).toBeUndefined()
+    expect(reviewRange({ from: Number.NaN, to: 2000 })).toBeUndefined()
+  })
   it('反拖保留末秒部分成交，放大后只留相交的交易段', () => {
     const from = at('2026-11-13T02:00:00Z'),
       to = at('2026-11-13T05:30:00Z')

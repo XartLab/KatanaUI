@@ -6,9 +6,7 @@ import {
   availableRoom,
   collisionPaddingOf,
   NO_INSETS,
-  OVERLAY_OFFSET,
-  pickPlacement,
-  placedBox,
+  placeInRoom,
   type Box,
   type OverlayInsets,
   type Side,
@@ -36,10 +34,5 @@ export function placeBreakdownCard(
   insets: OverlayInsets = NO_INSETS,
 ): BreakdownCardPlacement {
   const room = availableRoom(viewport, collisionPaddingOf(insets))
-  const picked = pickPlacement({ trigger: anchor, size, room, side, offset: OVERLAY_OFFSET })
-  const box = placedBox(anchor, size, picked, OVERLAY_OFFSET)
-  // 平移回范围里；范围比卡还窄时贴左上（卡的头一行总看得见）。
-  const left = Math.max(room.left, Math.min(box.left, room.right - size.width))
-  const top = Math.max(room.top, Math.min(box.top, room.bottom - size.height))
-  return { left: Math.round(left), top: Math.round(top), side: picked.side }
+  return placeInRoom(anchor, size, room, side)
 }

@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: MIT
 // 使用方类型测试（#398，照 lightweight-charts 的 type-tests）：站在 KATANAview 的位置，只引 api/ 里的公开接口快照。
 // 只编译不执行；@ts-expect-error 那几行是错误用法，哪天不报错了（接口变松）这里就红。
-import { Button, SearchField, useLinkGroup, type QuoteRow } from '@katana-ui/react'
+import {
+  Button,
+  Code,
+  SearchField,
+  useLinkGroup,
+  type CodeProps,
+  type CodeVariant,
+  type QuoteRow,
+} from '@katana-ui/react'
 import { snappy } from '@katana-ui/react/motion'
 import { freezeMotion, resumeMotion, stepMotion, toGsap, type MotionTokenName } from '@katana-ui/react/motion-driver'
 import { formatPrice } from '@katana-ui/react/quant/format'
@@ -9,6 +17,14 @@ import { Watchlist } from '@katana-ui/react/quotes'
 import { DataGrid, type GridColumn } from '@katana-ui/react/blocks'
 import { LimitLadder, type LimitLadderProps, type LimitLadderLabels } from '@katana-ui/react/quant'
 import { TurnoverForecast, type TurnoverForecastInput } from '@katana-ui/react/cn'
+
+const appearance: CodeVariant = 'plain'
+const identifier: CodeProps = { text: '8a171ab', variant: appearance }
+export const inlineCode = <Code {...identifier} />
+// @ts-expect-error 代码是保留空格的原始文本
+export const numericCode = <Code text={123} />
+// @ts-expect-error 行内代码只有 muted 与 plain 两种外观
+export const wrongVariant = <Code text="main" variant="chip" />
 
 type LadderWrapper = LimitLadderProps & { title: string }
 export function ladder({ title, ...props }: LadderWrapper) {

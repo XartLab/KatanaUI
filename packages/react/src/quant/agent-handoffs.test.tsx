@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vite-plus/test'
+import { createLinkHub, LinkGroupProvider } from '../lib/link-group.tsx'
 import { AgentHandoffs, type Handoff } from './agent-handoffs.tsx'
 import { handoffAt, handoffKey, handoffProgress, handoffTimeline, retainHandoff } from './agent-handoffs-model.ts'
 import { handoffBands } from './agent-handoffs-field.ts'
@@ -18,6 +19,23 @@ const steps: Handoff[] = [
 const labels = { play: 'play', pause: 'pause', replay: 'replay', seek: 'seek', empty: 'empty' }
 const basic = { agents, handoffs: steps, title: 'route', labels }
 describe('AgentHandoffs', () => {
+  it('外部选择能直接定位同一时刻的交接，受控时间优先，清空后回到初始时间', () => {
+    const hub = createLinkHub({ orders: { fill: 'next' } })
+    const handoffs = [steps[0], { ...steps[1], seconds: 0 }, steps[2]]
+    const render = (time?: number) =>
+      renderToStaticMarkup(
+        <LinkGroupProvider hub={hub} dataLink={{ group: 'orders', fields: { fill: 'id' } }}>
+          <AgentHandoffs {...basic} handoffs={handoffs} playback={{ time, defaultTime: 5 }} />
+        </LinkGroupProvider>,
+      )
+    expect(render()).toContain('beta → gamma · review')
+    expect(render(2)).toContain('alpha → beta · queued')
+    hub.set('orders', { fill: 'in' })
+    expect(render()).toContain('gamma → alpha · completed')
+    hub.set('orders', { fill: undefined })
+    expect(render()).toContain('aria-valuenow="5"')
+  })
+
   it('keeps the original time and the active note on a single accessible rail, paused on mount', () => {
     const html = renderToStaticMarkup(<AgentHandoffs {...basic} playback={{ defaultTime: 13 }} />)
     expect(html.match(/<canvas/g)).toHaveLength(1)

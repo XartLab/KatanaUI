@@ -5,13 +5,12 @@ import type { SunburstNode } from './sunburst.tsx'
 export type Branch = { node: SunburstNode; weight: number; depth: number; children: Branch[] }
 export type Arc = { inner: number; outer: number; start: number; end: number }
 const TAU = Math.PI * 2
-const HOLE = 37
 const OUTER = 99
 const clamp = (n: number) => Math.min(1, Math.max(0, n))
 
-export function sunburstLayout(all: Branch[], focus?: Branch) {
+export function sunburstLayout(all: Branch[], focus?: Branch, hole = 37) {
   const visible = focus?.children ?? all
-  const step = (OUTER - HOLE) / visible.reduce((d, b) => Math.max(d, b.depth), 1)
+  const step = (OUTER - hole) / visible.reduce((d, b) => Math.max(d, b.depth), 1)
   const arcs = new Map<string, Arc>()
   const sectors: { branch: Branch; color: string; depth: number; arc: Arc }[] = []
   // 离开焦点的扇区在对应的一侧合拢。保留收拢后的坐标，返回上层时从这里展开。
@@ -23,20 +22,20 @@ export function sunburstLayout(all: Branch[], focus?: Branch) {
       const id = branch.node.id
       const color = branch.node.color ?? inherited ?? seriesColor(i)
       const next = i === rows.length - 1 ? end : angle + (branch.weight / sum) * (end - start)
-      const inner = HOLE + step * depth
+      const inner = hole + step * depth
       if (showing) {
         const arc = { inner, outer: inner + step, start: angle, end: next }
         arcs.set(id, arc)
         sectors.push({ branch, color, depth, arc })
         visit(branch.children, angle, next, depth + 1, true, color)
       } else if (branch === focus) {
-        arcs.set(id, { inner: HOLE, outer: HOLE, start: 0, end: TAU })
+        arcs.set(id, { inner: hole, outer: hole, start: 0, end: TAU })
         visit(branch.children, 0, TAU, 0, true, color)
         side = TAU
       } else {
         const before = side
         visit(branch.children, angle, next, depth + 1, false, color)
-        arcs.set(id, { inner: HOLE, outer: HOLE, start: before, end: side })
+        arcs.set(id, { inner: hole, outer: hole, start: before, end: side })
       }
       angle = next
     })

@@ -15,7 +15,7 @@ import { useEnterMarks } from '../../lib/live.ts'
 import { ChartActions } from '../../lib/chart/chart-kit/chart-actions.tsx'
 import { ChartValue, type ChartValueText } from '../../lib/chart/chart-kit/chart-value.tsx'
 import { ChartTable, type ChartViewProps } from '../../lib/chart/chart-kit/chart-table.tsx'
-import { countStatuses, moveCell, type UptimeCell, type UptimeStatus } from './uptime-bars-model.ts'
+import { cellDuration, countStatuses, moveCell, type UptimeCell, type UptimeStatus } from './uptime-bars-model.ts'
 
 /** 超过这么多格就不留缝、不设最窄宽（每格 2px 加 2px 缝，一千格要 4000px，会撑出容器）。一条约 600px 宽，150 格时每格约 2px。 */
 const DENSE_CELLS = 150
@@ -69,6 +69,7 @@ export function UptimeBars({
   const [tableView, setTableView] = useState(false)
   const refs = useRef<(HTMLSpanElement | null)[]>([])
   const stop = Math.min(Math.max(tab, 0), cells.length - 1)
+  const timed = cells.some((cell) => cell.durationMs !== undefined)
   const shown = hover ?? focus
   const counts = countStatuses(cells)
   const entering = useEnterMarks(cells.map((cell) => cell.id))
@@ -147,7 +148,9 @@ export function UptimeBars({
             }}
             className={cn('k-uptime-cell', onSelect && 'is-link', entering.has(cell.id) && 'k-live-enter')}
             data-status={cell.status}
-            role="img"
+            style={timed ? { flexGrow: cellDuration(cell) } : undefined}
+            role={onSelect && cell.selected !== undefined ? 'button' : 'img'}
+            aria-pressed={onSelect ? cell.selected : undefined}
             aria-label={cell.label}
             tabIndex={index === stop ? 0 : -1}
             onMouseEnter={() => setHover(index)}

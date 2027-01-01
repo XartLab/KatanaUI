@@ -38,6 +38,12 @@ import { KatanaWebSearch } from './components/katana-web-search.tsx'
 import { KatanaDataGrid } from './components/katana-data-grid.tsx'
 import { KatanaNewsFeed } from './components/katana-news-feed.tsx'
 import { KatanaNewsReader } from './components/katana-news-reader.tsx'
+import {
+  KatanaBeeswarm,
+  KatanaBranchGraph,
+  KatanaAgentHandoffs,
+  KatanaAiInsightCard,
+} from './components/katana-linked.tsx'
 import { KatanaEventTimeline } from './components/katana-event-timeline.tsx'
 import { KatanaStatusBar } from './components/katana-status-bar.tsx'
 import { KatanaSystemMonitor } from './components/katana-system-monitor.tsx'
@@ -136,6 +142,10 @@ export const KATANA_COMPONENTS: readonly ReactCatalogComponent[] = [
   KatanaNewsFeed,
   KatanaNewsReader,
   KatanaEventTimeline,
+  KatanaBeeswarm,
+  KatanaBranchGraph,
+  KatanaAgentHandoffs,
+  KatanaAiInsightCard,
   KatanaStatusBar,
   KatanaSystemMonitor,
   KatanaEmptyState,
@@ -226,6 +236,7 @@ export const KATANA_INSTRUCTIONS = [
   '5. Links are never opened by a component. Source links are https only and are handed to the host through `onOpenSource`.',
   '6. A component that has `weight` may only set it when it is a direct child of a Row or Column.',
   '7. Validation rules go in `@checks` (an array of {condition, message}) on the form components that have it. Keys that start with `@` are protocol fields; the old name `checks` is deprecated.',
+  '8. For linked charts, put the same account, strategy, venue, symbol, order and fill identifiers in link on each observation. Never use row position as a cross-chart identifier.',
 ].join('\n')
 
 export const katanaCatalog = new Catalog<ReactCatalogComponent>(

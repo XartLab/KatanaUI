@@ -37,7 +37,10 @@ export default defineConfig({
     deviceScaleFactor: 1,
   },
   webServer: {
-    command: `pnpm exec vp build --logLevel error --outDir ${outDir} && pnpm exec vp preview --bypass-lock --outDir ${outDir} --host 127.0.0.1 --port ${port} --strictPort`,
+    command:
+      process.env.E2E_DEV === '1'
+        ? `node node_modules/vite-plus/bin/vp dev --bypass-lock --host 127.0.0.1 --port ${port} --strictPort`
+        : `pnpm exec vp build --logLevel error --outDir ${outDir} && pnpm exec vp preview --bypass-lock --outDir ${outDir} --host 127.0.0.1 --port ${port} --strictPort`,
     url: `http://127.0.0.1:${port}/`,
     reuseExistingServer: false,
     timeout: 5 * 60_000,

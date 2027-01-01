@@ -1,7 +1,7 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
 import { Severity, SeverityExt } from "./severity.js";
+import { ChartActionsLabels, ChartViewProps } from "./data-link.js";
 import { ChartStatusProps, GapMode, SeriesValue } from "./series-geometry.js";
-import { ChartActionsLabels, ChartViewProps } from "./chart-table.js";
 import { RegimeSegment, RegimeState } from "./regime-strip-model.js";
 import { ReactNode } from "react";
 export type BrushWindow = readonly [start: number, end: number];
@@ -411,4 +411,16 @@ export declare function countConsensus(parties: readonly ConsensusParty[]): {
   open: number;
 };
 export declare function ConsensusBlock({ label, subject, intent, parties, verdict, verdictText, summary, hash, onHashClick, stateLabels, className }: ConsensusBlockProps): import("react").JSX.Element;
+/** 固定栏占去的高度：顶上多少、底下多少（px）。 */
+export type OverlayInsets = {
+  readonly top: number;
+  readonly bottom: number;
+};
+export type Side = 'top' | 'bottom' | 'left' | 'right';
+export type Box = {
+  readonly top: number;
+  readonly left: number;
+  readonly right: number;
+  readonly bottom: number;
+};
 export {};

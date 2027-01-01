@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vite-plus/test'
+import { createLinkHub, LinkGroupProvider } from '../lib/link-group.tsx'
 import { BranchGraph, type BranchGraphNode } from './branch-graph.tsx'
 import { branchLayout, branchPath, branchTransition } from './branch-graph-model.ts'
 
@@ -15,6 +16,27 @@ const events = [
 ]
 
 describe('BranchGraph', () => {
+  it('按订单坐标接收唯一节点，受控选择优先，清空组后没有残留选中', () => {
+    const hub = createLinkHub({ orders: { account: 'sim', fill: 'fill-b' } })
+    const nodes = events.map((node) => ({ ...node, link: { account: 'sim', fill: node.id } }))
+    const render = (selectedId?: string | null) =>
+      renderToStaticMarkup(
+        <LinkGroupProvider hub={hub} dataLink="orders">
+          <BranchGraph nodes={nodes} label="route" selectedId={selectedId} />
+        </LinkGroupProvider>,
+      )
+    const selected = (html: string) => html.match(/aria-selected="true" title="([^"]*)"/)?.[1]
+    expect(selected(render())).toContain('fill-b')
+    expect(selected(render('left'))).toContain('left')
+    expect(selected(render(null))).toBeUndefined()
+    hub.set('orders', { fill: 'fill-a' })
+    expect(selected(render())).toContain('fill-a')
+    hub.set('orders', { fill: undefined })
+    expect(selected(render())).toBeUndefined()
+    hub.set('orders', { account: 'other', fill: 'fill-b' })
+    expect(selected(render())).toBeUndefined()
+  })
+
   it('connects the actual parents, including merges and same-lane events out of order', () => {
     const model = branchLayout(events)
     expect(model.height).toBe(6 * 44 + 10)

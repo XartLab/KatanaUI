@@ -6975,6 +6975,30 @@
   line-height: 16px;
 }
 
+.k-inline-code {
+  box-sizing: border-box;
+  text-overflow: ellipsis;
+  white-space: pre;
+  max-block-size: 1lh;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  font-family: var(--font-mono);
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--k-content-primary-foreground);
+  -webkit-user-select: all;
+  user-select: all;
+  flex-shrink: 1;
+  display: inline-block;
+  overflow: clip;
+}
+
+.k-inline-code[data-variant="muted"]:not(:empty) {
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--k-container-subtle-background);
+}
+
 .k-keys {
   gap: var(--space-1);
   display: inline-flex;
