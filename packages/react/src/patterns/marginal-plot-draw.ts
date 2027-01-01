@@ -1,19 +1,12 @@
 // SPDX-License-Identifier: MIT
 // MarginalPlot 的绘制：格子画进一张 cols × rows 的 ImageData 再放大到画布（不为每格一个节点），等高线用 lib/contour-math 的行进方块与 RDP，每条等级合成一条 path。
-// 颜色只读 --k-heat-1…5 与 --k-chart-grid-borderColor：画布不认 var()，画前用探针元素解析成实色。
 import { levelAt, simplify, simplifyTolerance, trace } from '../lib/contour-math.ts'
 import { DEFAULT_LEVELS, rampShare, stripScale } from './marginal-plot-model.ts'
 
 export type Rgba = readonly [number, number, number, number]
 export type Palette = { stops: readonly Rgba[]; hatch: string }
 
-const HEAT_STOPS = [
-  'var(--k-heat-1)',
-  'var(--k-heat-2)',
-  'var(--k-heat-3)',
-  'var(--k-heat-4)',
-  'var(--k-heat-5)',
-] as const
+export const HEAT_STOPS = ['var(--k-surface-base-background)', 'var(--series-2)', 'var(--k-heat-5)'] as const
 
 /** 把一个 CSS 颜色（可含 var()）解析成 RGBA 0–255：探针元素取计算色，再在 1×1 画布上读像素。 */
 function toRgba(css: string, probe: HTMLElement, pixel: CanvasRenderingContext2D): Rgba {
@@ -47,7 +40,8 @@ function rampLut(stops: readonly Rgba[]): Uint32Array {
   const bytes = new Uint8ClampedArray(lut.buffer)
   const last = stops.length - 1
   for (let k = 0; k < LUT_SIZE; k += 1) {
-    const p = (k / (LUT_SIZE - 1)) * last
+    // 反双曲正弦在零附近近似线性，只在建表时算，低端从面板底色起，十分之一高度的次峰仍到达中间蓝。
+    const p = (Math.asinh((50 * k) / (LUT_SIZE - 1)) / Math.asinh(50)) * last
     const i = Math.min(last - 1, Math.floor(p))
     const t = p - i
     for (let ch = 0; ch < 4; ch += 1) bytes[k * 4 + ch] = stops[i]![ch]! + (stops[i + 1]![ch]! - stops[i]![ch]!) * t
@@ -66,7 +60,7 @@ export function rasterPixels(
     const lut = rampLut(stops)
     const span = range.max - range.min
     const scale = span === 0 ? 0 : (LUT_SIZE - 1) / span
-    const flat = span === 0 ? lut[LUT_SIZE >> 1]! : 0
+    const flat = span === 0 ? lut[range.min === 0 ? 0 : LUT_SIZE >> 1]! : 0
     for (let k = 0; k < values.length; k += 1) {
       const v = values[k]!
       if (v - v !== 0) continue // NaN 与 ±Infinity

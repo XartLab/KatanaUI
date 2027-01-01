@@ -18,6 +18,7 @@ export default defineConfig({
   // 动效驱动层的三家引擎（#409）与审核时间轴的 GSDevTools（#413）同理：只有用到动效的测试文件才引，冷缓存时半路发现会整页重载。
   optimizeDeps: {
     include: [
+      'react-dom/server',
       'budoux',
       'animejs/animation',
       'animejs/engine',

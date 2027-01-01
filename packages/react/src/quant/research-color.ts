@@ -11,37 +11,40 @@ export function divergingShare(value: number, limit: number): number {
 /** 零附近的死区（占 limit 的比例）：落在里面的格子一律是中性灰，免得 0.01% 的差别被染成涨或跌。 */
 export const NEUTRAL_SHARE = 0.06
 
-/** 端点色最多混到 70%：console 的 --div-neg-200 / --div-pos-200 整色压上主文字只有 4.2 / 3.4:1（axe，#190），70% 两个主题都 ≥4.6:1。 */
-export const DIVERGING_MAX = 0.7
+// 高档减缓加深，避免正值端点压低文字对比度。
+export const DIVERGING_MAX = 0.65
 
 /** 位置换成 CSS 颜色：死区内是中点灰，其余按距离把端点色混进中点灰（最多 DIVERGING_MAX）。 */
 export function divergingColor(share: number): string {
   const size = Math.abs(share)
   if (size < NEUTRAL_SHARE) return 'var(--div-mid)'
   const end = share > 0 ? 'var(--div-pos-200)' : 'var(--div-neg-200)'
-  return `color-mix(in srgb, ${end} ${Math.round(size * DIVERGING_MAX * 100)}%, var(--div-mid))`
+  const weight = Math.min(size * 0.7, DIVERGING_MAX - (1 - size) * 0.6)
+  return `color-mix(in srgb, ${end} ${Math.round(weight * 100)}%, var(--div-mid))`
 }
 
-const DIVERGING_END = `${Math.round(DIVERGING_MAX * 100)}%`
+export const DIVERGING_GRADIENT = `linear-gradient(90deg, ${divergingColor(-1)}, ${divergingColor(-0.5)}, var(--div-mid), ${divergingColor(0.5)}, ${divergingColor(1)})`
 
-/** 色条的渐变（和 divergingColor 同一套端点，两头也只混到 DIVERGING_MAX）。 */
-export const DIVERGING_GRADIENT = `linear-gradient(90deg, color-mix(in srgb, var(--div-neg-200) ${DIVERGING_END}, var(--div-mid)), var(--div-mid) 50%, color-mix(in srgb, var(--div-pos-200) ${DIVERGING_END}, var(--div-mid)))`
+const stops = [
+  'var(--k-heat-0)',
+  'var(--k-heat-1)',
+  'var(--k-heat-2)',
+  'var(--k-heat-3)',
+  'var(--k-heat-4)',
+  'var(--k-heat-5)',
+]
 
-/** 单色（没有负值的目标）的色阶：0 是中点灰，1 是亮灰；不用橙与蓝。 */
 export function sequentialColor(share: number): string {
-  const size = Math.min(1, Math.max(0, share))
-  return `color-mix(in srgb, var(--k-content-primary-foreground) ${Math.round(size * 55)}%, var(--div-mid))`
+  const pos = Math.min(1, Math.max(0, share)) * (stops.length - 1)
+  const i = Math.min(Math.floor(pos), stops.length - 2)
+  return `color-mix(in srgb, ${stops[i + 1]} ${Number(((pos - i) * 100).toFixed(4))}%, ${stops[i]})`
 }
 
-/** 单色色阶从这个位置起格上的字换深色（--k-heat-fg-high）：亮灰那头压主文字色不到 4.5:1（axe，#190）。
- *  console 的主文字色与最深色之间，0.52–0.68 这一段两种字都只有 3.9–4.5:1，0.6 是两边的交点；graphite 两边都过。 */
-export const SEQUENTIAL_DARK_INK = 0.6
-
-/** 单色色阶上格子里的字色：亮的那头是深色，其余不写（沿用 CSS 的主文字色）。 */
-export function sequentialInk(share: number): string | undefined {
-  return share >= SEQUENTIAL_DARK_INK ? 'var(--k-heat-fg-high)' : undefined
+// 线性 sRGB 下的 WCAG 相对亮度。黑白对比相等时 L = √(1.05 × 0.05) − 0.05。
+// 在浏览器里用实际底色算，每个通道向上取整到 0 或 1，切换主题也无需重新渲染。
+export function heatInk(fill: string): string {
+  const channel = 'round(up, 0.179128785 - 0.2126 * r - 0.7152 * g - 0.0722 * b, 1)'
+  return `color(from ${fill} srgb-linear ${channel} ${channel} ${channel})`
 }
 
-/** 单色色条的渐变。 */
-export const SEQUENTIAL_GRADIENT =
-  'linear-gradient(90deg, var(--div-mid), color-mix(in srgb, var(--k-content-primary-foreground) 55%, var(--div-mid)))'
+export const SEQUENTIAL_GRADIENT = `linear-gradient(90deg in srgb, ${stops.join(', ')})`

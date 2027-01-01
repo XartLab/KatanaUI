@@ -90,12 +90,15 @@ export type MarginalPlotProps = {
 const SSR_WIDTH = 480
 const X_TICK_GAP = 72
 const Y_TICK_GAP = 28
-/** 等高线描边：按等级份额取 --k-heat-2…5（share 0..1 → 档 0..3）。写成字面量数组，主题检查才数得出完整的变量名。 */
-const HEAT_STROKES = ['var(--k-heat-2)', 'var(--k-heat-3)', 'var(--k-heat-4)', 'var(--k-heat-5)'] as const
 /** 横轴刻度离右端不到这么多 px 就右对齐，不伸出外框。 */
 const X_EDGE = 24
 const auto = (v: number) => String(Number(v.toPrecision(4)))
-const box = (r: Rect): CSSProperties => ({ left: r.left, top: r.top, width: r.width, height: r.height })
+const box = (r: Rect): CSSProperties => ({
+  left: r.left,
+  top: r.top,
+  width: r.width,
+  height: r.height,
+})
 const r1 = (n: number) => Math.round(n * 10) / 10
 
 function useThemeVersion() {
@@ -103,7 +106,10 @@ function useThemeVersion() {
   useEffect(() => {
     if (typeof MutationObserver === 'undefined') return
     const observer = new MutationObserver(() => setVersion((v) => v + 1))
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] })
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'class', 'style'],
+    })
     return () => observer.disconnect()
   }, [])
   return version
@@ -248,11 +254,7 @@ export function MarginalPlot({
   const contourLayer = useMemo(
     () => (
       <svg className="k-mplot-contour" data-slot="marginal-plot-contour" width={plotW} height={plotH}>
-        {ready
-          ? contours.map((c) => (
-              <path key={c.level} d={c.d} style={{ stroke: HEAT_STROKES[Math.round(c.share * 3)] }} />
-            ))
-          : null}
+        {ready ? contours.map((c) => <path key={c.level} d={c.d} />) : null}
       </svg>
     ),
     [ready, contours, plotW, plotH],

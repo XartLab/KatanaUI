@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* ValuationBand 估值带（KATANAview #2395）：带线中性灰浓度（--k-heat-*，越近中位越亮），最外两档之间一层很淡的面，价格线 2px 主墨色。
+/* ValuationBand 估值带（KATANAview #2395）：最外两档之间一层很淡的面，价格线 2px 主墨色。
    不用涨跌色与橙；坐标、十字线、读数照 QuantileLayers。颜色只用语义 token。 */
 .k-vb {
   display: flex;
@@ -51,8 +51,8 @@
   overflow: visible;
 }
 .k-vb-fill {
-  fill: var(--k-heat-2);
-  fill-opacity: 0.25;
+  fill: var(--series-2);
+  fill-opacity: 0.06;
 }
 .k-vb-band {
   fill: none;
