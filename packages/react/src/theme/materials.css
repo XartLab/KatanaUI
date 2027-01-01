@@ -35,7 +35,11 @@
 }
 
 /* 玻璃窗（对话框、设置窗，PopoverContent 的 material="window"）：比菜单实一点、模糊大一点，照 TradingView。 */
-:where([data-slot='dialog-content'], [data-slot='alert-dialog-content'], [data-slot='popover-content'][data-material='window']) {
+:where(
+  [data-slot='dialog-content'],
+  [data-slot='alert-dialog-content'],
+  [data-slot='popover-content'][data-material='window']
+) {
   --glass-bg: var(--glass-window-bg);
   --glass-blur: var(--glass-window-blur);
 }
