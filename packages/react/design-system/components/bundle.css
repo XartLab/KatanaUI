@@ -8168,7 +8168,7 @@
   font: var(--text-data) var(--font-sans);
   white-space: nowrap;
   min-width: 0;
-  max-width: min(100%, var(--k-chip-max-width, 16em));
+  max-width: min(100% - 8px, var(--k-chip-max-width, 16em));
   cursor: pointer;
   background: none;
   border: 0;
