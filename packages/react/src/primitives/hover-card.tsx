@@ -54,7 +54,7 @@ function HoverCardContent({
   ...props
 }: Omit<ComponentProps<typeof HoverCardPanel>, 'render'> & {
   /** Surface: `glass` follows the theme; `solid` is opaque with no blur (data cards over tables). */
-  material?: OverlayMaterial
+  material?: Exclude<OverlayMaterial, 'window'>
 }) {
   // 浮层避让（#382）：离视窗 16、扣固定栏（UI SDK 的 collisionPadding 只收一个数，取四边最大）、触发器滚进吸顶栏下面时藏起来（lib/overlay-room.ts 补）；
   // 超高限在可用高度里、内部滚动、截断边渐隐。

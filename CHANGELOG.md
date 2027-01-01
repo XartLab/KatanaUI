@@ -15,6 +15,9 @@
 - LimitLadder、RangeScrubber、TurnoverForecast 认 `EmphasisProvider value="compact"`，在看板小格子里画紧凑版：连板天梯名称在前、行高 24px、不画上面的读数；区间时间轴不带框、跟读数排一行；预测成交铺满给的高度。不包就照旧。LimitLadder 的个股可带 note（「6 天 4 板」）。
 - Scrubber 也认 `EmphasisProvider value="compact"`：读数在左、一条细线、一个圆把手，只占一行。
 
+- `PopoverContent` 的 `material` 多一档 `window`：带左栏的大窗用，圆角 `--radius-window`（20px）、底比菜单实一点。
+- 浮层照 TradingView 现在的磨砂半透明：菜单底 75%、模糊 11px、圆角 10；对话框底 85%（`--glass-window-bg`）、模糊 15px、圆角 12。
+
 ### Fixed
 
 - 菜单、下拉、右键菜单不再在触发钮旁边留一个隐藏节点：之前它会让使用方的 `:last-child` 选错元素，窄屏上按钮会消失。

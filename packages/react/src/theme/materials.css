@@ -34,6 +34,12 @@
   --glass-blur: none;
 }
 
+/* 玻璃窗（对话框、设置窗，PopoverContent 的 material="window"）：比菜单实一点、模糊大一点，照 TradingView。 */
+:where([data-slot='dialog-content'], [data-slot='alert-dialog-content'], [data-slot='popover-content'][data-material='window']) {
+  --glass-bg: var(--glass-window-bg);
+  --glass-blur: var(--glass-window-blur);
+}
+
 /* 连续曲率（kubai Vibe Design Tips 004，2026-11-27，#251）：只给 ≥ 8px 的面（浮层、悬停卡、对话框、抽屉、8px 的块），渐进增强。
    border-radius 照旧写在上面，Chrome / Edge 139+ 把圆弧换成 superellipse(1.25)；Safari、Firefox 不认 corner-shape，整块跳过，仍是圆弧。
    2 到 6px 的控件不加（看不出差别，还多算一层）；胶囊与圆（--radius-pill、50%）保持 round，不会被它改成方的。

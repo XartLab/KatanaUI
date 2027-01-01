@@ -14675,7 +14675,7 @@
           "name": "appearance",
           "type": "{ variant?: keyof typeof skin; material?: OverlayMaterial }",
           "required": false,
-          "description": "How the popup looks: `variant` is its skin (`panel` default, `menu`, `bare`); `material` is its surface — `glass` follows the theme, `solid` always draws the opaque overlay fill with no blur (data cards over tables)."
+          "description": "How the popup looks: `variant` is its skin (`panel` default, `menu`, `bare`); `material` is its surface — `glass` follows the theme, `solid` always draws the opaque overlay fill with no blur (data cards over tables); `window` is the denser glass of dialogs, for large settings windows."
         },
         {
           "name": "children",
@@ -37306,7 +37306,7 @@
       "props": [
         {
           "name": "material",
-          "type": "OverlayMaterial",
+          "type": "Exclude<OverlayMaterial, 'window'>",
           "required": false,
           "default": "'glass'",
           "description": "Surface: `glass` follows the theme; `solid` is opaque with no blur (data cards over tables)."
@@ -59345,7 +59345,7 @@
           "name": "appearance",
           "type": "{ variant?: keyof typeof skin; material?: OverlayMaterial }",
           "required": false,
-          "description": "How the popup looks: `variant` is its skin (`panel` default, `menu`, `bare`); `material` is its surface — `glass` follows the theme, `solid` always draws the opaque overlay fill with no blur (data cards over tables)."
+          "description": "How the popup looks: `variant` is its skin (`panel` default, `menu`, `bare`); `material` is its surface — `glass` follows the theme, `solid` always draws the opaque overlay fill with no blur (data cards over tables); `window` is the denser glass of dialogs, for large settings windows."
         },
         {
           "name": "children",
