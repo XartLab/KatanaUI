@@ -68,7 +68,11 @@ function titleIfTruncated(button: HTMLButtonElement, full: string) {
   const tail = button.querySelector<HTMLElement>('[data-part="tail"]')
   const clipped =
     (head !== null &&
-      isTruncated({ textOverflow: 'ellipsis', scrollWidth: head.scrollWidth, clientWidth: head.clientWidth })) ||
+      isTruncated({
+        textOverflow: 'ellipsis',
+        scrollWidth: head.scrollWidth,
+        clientWidth: head.clientWidth,
+      })) ||
     // 尾巴不收缩；连尾巴都放不下（整个按钮比它窄）时 scrollWidth 超过按钮宽。
     (tail !== null && tail.offsetLeft + tail.offsetWidth > button.clientWidth + 1)
   if (clipped) button.title = full
@@ -162,9 +166,12 @@ export function ChartLegend({
               )}
             </span>
             {value === undefined ? null : (
-              <span className="k-clegend-value" aria-hidden="true">
-                {value}
-              </span>
+              <>
+                {' '}
+                <span className="k-clegend-value" aria-hidden="true">
+                  {value}
+                </span>
+              </>
             )}
             {other ? <ChevronDownIcon className="k-clegend-chevron" size={12} aria-hidden="true" /> : null}
           </button>

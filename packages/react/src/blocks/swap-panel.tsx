@@ -137,15 +137,7 @@ function AssetChip({
   onSelect?: () => void
 }) {
   return (
-    <Button
-      size="sm"
-      className="shrink-0 rounded-full"
-      onClick={onSelect}
-      aria-label={labels.chooseAsset
-        .replace('{side}', side === 'pay' ? labels.pay : labels.receive)
-        .replace('{symbol}', asset.symbol)}
-      title={asset.name}
-    >
+    <Button size="sm" className="shrink-0 rounded-full" onClick={onSelect} title={asset.name}>
       {asset.icon ?? (
         <span
           aria-hidden="true"
@@ -156,6 +148,12 @@ function AssetChip({
       )}
       <RollingFigure value={asset.symbol} />
       <ChevronDown aria-hidden="true" className="text-ink-3" />
+      <span className="sr-only">
+        {' '}
+        {labels.chooseAsset
+          .replace('{side}', side === 'pay' ? labels.pay : labels.receive)
+          .replace('{symbol}', asset.symbol)}
+      </span>
     </Button>
   )
 }

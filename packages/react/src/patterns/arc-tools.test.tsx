@@ -45,7 +45,7 @@ describe('UserMenu', () => {
     const labels = { trigger: '林知远，账户菜单', menu: '账户' }
     const html = renderToStaticMarkup(<UserMenu user={{ name: '林知远' }} labels={labels} />)
     expect(html).toContain('aria-haspopup="menu"')
-    expect(html).toContain('aria-label="林知远，账户菜单"')
+    expect(html).toContain('<span class="sr-only">林知远，账户菜单 </span>')
     expect(html).not.toContain('k-usermenu-name')
     expect(renderToStaticMarkup(<UserMenu variant="name" user={{ name: '林知远' }} labels={labels} />)).toContain(
       '<span class="k-usermenu-name">林知远</span>',

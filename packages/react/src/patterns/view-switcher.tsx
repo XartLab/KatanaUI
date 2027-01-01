@@ -47,12 +47,8 @@ export function ViewSwitcher({ views, value, onValueChange, onSave, labels, chil
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className={cn('k-press-flat', 'k-viewsw', className)}
-          data-slot="view-switcher"
-          aria-label={labels.trigger}
-        >
+        <button type="button" className={cn('k-press-flat', 'k-viewsw', className)} data-slot="view-switcher">
+          <span className="sr-only">{labels.trigger} </span>
           <span className="k-viewsw-name">{children ?? current?.label ?? ''}</span>
           <ChevronDownIcon size={14} aria-hidden="true" />
         </button>

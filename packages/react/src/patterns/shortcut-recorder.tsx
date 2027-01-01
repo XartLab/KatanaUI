@@ -100,7 +100,6 @@ export function ShortcutRecorder({
       <button
         type="button"
         className="k-rec-field k-press"
-        aria-label={label}
         aria-describedby={valueId}
         disabled={disabled}
         onClick={() => (recording ? undefined : setRecording(true))}
@@ -108,6 +107,7 @@ export function ShortcutRecorder({
         onKeyUp={onKeyUp}
         onBlur={stop}
       >
+        <span className="sr-only">{label} </span>
         {parts.length > 0 ? (
           <Kbd parts={parts.map(name)} label={parts.map(name).join('+')} />
         ) : (

@@ -237,14 +237,7 @@ export function TraceWaterfall({
             const status = span.status ?? 'done'
             const end = spanEnd(span, now)
             const took = end - span.start
-            const name = [
-              span.name,
-              kindName(span.kind),
-              labels.status[status],
-              formatMs(took),
-              span.metric,
-              span.id === slowest ? labels.slowest : null,
-            ]
+            const srExtra = [kindName(span.kind), labels.status[status]].filter(Boolean).join('，')
             return (
               <li
                 key={span.id}
@@ -257,7 +250,6 @@ export function TraceWaterfall({
                 aria-expanded={row.hasChildren ? row.expanded : undefined}
                 aria-selected={openId === span.id}
                 aria-controls={detailsId}
-                aria-label={name.filter(Boolean).join('，')}
                 tabIndex={span.id === current ? 0 : -1}
                 className="k-tw-row"
                 data-slot="trace-span"
@@ -291,6 +283,7 @@ export function TraceWaterfall({
                   </span>
                   {span.detail !== undefined && <span className="k-tw-detail">{span.detail}</span>}
                   {span.id === slowest && <small className="k-tw-slow">{labels.slowest}</small>}
+                  {srExtra ? <span className="sr-only">，{srExtra}</span> : null}
                 </span>
                 <span className="k-tw-track" aria-hidden="true">
                   {ticks.map((tick) => (

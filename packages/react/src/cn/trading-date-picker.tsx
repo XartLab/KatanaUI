@@ -93,13 +93,9 @@ export function TradingDatePicker({
         <ChevronLeft size={14} aria-hidden />
       </button>
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger
-          className="k-tdp-pick"
-          aria-label={labels.pick}
-          data-slot="trading-date-trigger"
-          disabled={empty}
-        >
+        <PopoverTrigger className="k-tdp-pick" data-slot="trading-date-trigger" disabled={empty}>
           <CalendarDays size={14} aria-hidden />
+          <span className="sr-only">{labels.pick} </span>
           <span className="k-tdp-value" data-slot="trading-date-value">
             {value ?? (empty ? (labels.empty ?? '无可选交易日') : labels.placeholder)}
           </span>
