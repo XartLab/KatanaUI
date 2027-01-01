@@ -148,6 +148,7 @@
   outline-offset: 1px;
 }
 .k-pa-use[aria-checked='true'] {
+  background: none;
   border-color: var(--accent);
   color: var(--accent);
 }
