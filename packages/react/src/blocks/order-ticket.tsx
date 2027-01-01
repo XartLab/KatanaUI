@@ -985,11 +985,7 @@ export function OrderTicket({
             data-locked={locked || undefined}
             data-pending={busyOf(side) || undefined}
             disabled={Boolean(figures[side].issue) || locked}
-            title={
-              figures[side].issue && figures[side].issue !== 'stop-wrong-side'
-                ? labels.issues[figures[side].issue]
-                : undefined
-            }
+            title={figures[side].issue ? labels.issues[figures[side].issue] : undefined}
             aria-busy={busyOf(side) || undefined}
             aria-disabled={busyOf(side) || undefined}
             aria-describedby={locked && lockedReason ? lockedId : undefined}
