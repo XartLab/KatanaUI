@@ -162,6 +162,16 @@ export function autoAxis(base: number, values: readonly number[]): { low: number
   return { low, high, limited: false }
 }
 
+function intradayAxis(
+  base: number | null,
+  values: readonly number[],
+  limits: IntradayLimits | 'auto' | null | undefined,
+): { low: number; high: number; limited: boolean } {
+  if (base === null) return dataAxis(values)
+  if (limits === 'auto') return autoAxis(base, values)
+  return symmetricAxis(base, values, limits)
+}
+
 /** 没有昨收时按数据最小/最大值定纵轴；全平时给 ±1%（或 ±1）留白。 */
 function dataAxis(values: readonly number[]): { low: number; high: number; limited: boolean } {
   let low = Infinity
@@ -392,12 +402,7 @@ export function intradayShape(input: {
   if (valid.length === 0) return null
   const values = valid.flatMap((point) => (point.avg === null ? [point.close] : [point.close, point.avg]))
   const bounds = limits === 'auto' ? null : limits
-  const axis =
-    base === null
-      ? dataAxis(values)
-      : limits === 'auto'
-        ? autoAxis(base, values)
-        : symmetricAxis(base, values, bounds)
+  const axis = intradayAxis(base, values, limits)
   const frame = intradayFrame(width, height, variant)
   const y = (price: number) => priceY(price, axis, frame)
   const px = (x: number) => x * width
