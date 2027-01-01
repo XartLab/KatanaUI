@@ -91,10 +91,16 @@
 :where(.k-panel-collapse svg) {
   width: 14px;
   height: 14px;
-  transition: transform var(--dur-snappy, 333ms) var(--ease-snappy);
+  transition: transform calc(var(--dur-snappy, 333ms) * var(--k-motion)) var(--ease-snappy);
 }
 :where(.k-panel[data-collapsed] .k-panel-collapse svg) {
   transform: rotate(-90deg);
+}
+@keyframes k-panel-body-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(-4px * var(--k-motion, 1));
+  }
 }
 :where(.k-panel-body) {
   display: flex;
@@ -103,6 +109,9 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+}
+:where(.k-panel:not([data-collapsed]) .k-panel-body) {
+  animation: k-panel-body-in calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
 }
 :where(.k-panel-body[hidden]) {
   display: none;

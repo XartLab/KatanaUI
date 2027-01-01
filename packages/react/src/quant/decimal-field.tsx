@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { Minus, Plus } from 'lucide-react'
-import type { ComponentProps, KeyboardEvent, ReactNode } from 'react'
+import { useRef, type ComponentProps, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { ariaNumber } from '../lib/aria-number.ts'
 import { cn } from '../lib/cn.ts'
 import { Button } from '../primitives/button.tsx'
 import { Input } from '../primitives/input.tsx'
@@ -120,6 +121,7 @@ export function DecimalField({
   labels,
   buttons: legacyButtons,
   className,
+  onFocus,
   onKeyDown,
   style,
   ...rest
@@ -127,17 +129,37 @@ export function DecimalField({
   const onValue = (next: string) => (onValueChange ?? legacyOnValue)?.(next)
   const buttons = labels ?? legacyButtons
   const frozen = Boolean(disabled || readOnly)
+  const focusBaseline = useRef<string | null>(null)
+  const numericValue = value.trim() === '' ? undefined : Number(value)
+  const ariaValueNow = numericValue === undefined ? undefined : ariaNumber(numericValue)
   const nudge = (direction: 1 | -1, multiplier = 1) => {
     if (frozen) return
     const next = stepDecimal(value, base, step, direction, multiplier)
     if (next !== null) onValue(next)
+  }
+  const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
+    focusBaseline.current = value
+    onFocus?.(event)
   }
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     // 组字中的键（选字的 Enter、取消候选词的 Esc、选候选的 ↑ ↓）不是提交 / 取消 / 改价，连调用方的 onKeyDown 也不传：
     // 调用方常在价格框上自己接 Enter 下单。Safari 上屏那一下 isComposing 已是 false、keyCode 仍是 229，两个都要判。
     if (isImeKey(event)) return
     onKeyDown?.(event)
-    if (event.defaultPrevented || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return
+    if (event.defaultPrevented) return
+    if (event.key === 'Escape') {
+      if (!frozen && focusBaseline.current !== null && focusBaseline.current !== value) {
+        event.preventDefault()
+        onValue(focusBaseline.current)
+      }
+      return
+    }
+    if (event.key === 'PageUp' || event.key === 'PageDown') {
+      event.preventDefault()
+      nudge(event.key === 'PageUp' ? 1 : -1, SHIFT_STEPS)
+      return
+    }
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
     // 只读与禁用时方向键什么也不做；输入框自己的光标移动（Home / End 的效果）也不要。
     event.preventDefault()
     nudge(event.key === 'ArrowUp' ? 1 : -1, event.shiftKey ? SHIFT_STEPS : 1)
@@ -147,17 +169,21 @@ export function DecimalField({
       <div className="relative min-w-0 flex-1">
         <Input
           {...rest}
+          role="spinbutton"
           inputMode="decimal"
           autoComplete="off"
           spellCheck={false}
           aria-label={label}
           aria-invalid={status === 'error' ? true : undefined}
+          aria-valuenow={ariaValueNow}
+          aria-valuetext={unit && value.trim() !== '' ? `${value} ${unit}` : undefined}
           data-status={status}
           placeholder={placeholder}
           value={value}
           disabled={disabled}
           readOnly={readOnly}
           onChange={(event) => onValue(event.target.value)}
+          onFocus={handleFocus}
           onKeyDown={handleKeyDown}
           className="aria-invalid:border-danger data-[status=warning]:border-(--k-status-warn-foreground)"
           style={unit ? { ...style, paddingRight: `${unit.length + 2}ch` } : style}

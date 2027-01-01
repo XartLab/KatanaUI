@@ -100,7 +100,6 @@
 [data-slot='context-menu-content'][data-state='open'],
 [data-slot='context-menu-sub-content'][data-state='open'],
 [data-slot='popover-content'][data-open],
-[data-slot='tooltip-content'][data-open],
 [data-slot='tooltip-content'][data-open] {
   animation: kc-pop-in var(--dur-snappy) var(--ease-snappy) both;
 }
