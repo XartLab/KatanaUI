@@ -291,3 +291,10 @@
 ) {
   margin: 0;
 }
+
+/* 强调只有 600 一档：浏览器给 b、strong 的是 700，同一屏会多出一种粗细。 */
+@layer base {
+  :where(b, strong, th) {
+    font-weight: 600;
+  }
+}

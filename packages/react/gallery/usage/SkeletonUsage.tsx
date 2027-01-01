@@ -2,5 +2,11 @@
 import { Skeleton } from '../../src/index'
 
 export function SkeletonUsage() {
-  return <Skeleton label="Loading" lines={3} />
+  return (
+    <div style={{ display: 'grid', gap: 24, width: 320 }}>
+      <Skeleton label="Loading the figures" shape="cards" lines={3} />
+      <Skeleton label="Loading the curve" shape="line" still />
+      <Skeleton label="Loading the table" rows lines={3} still />
+    </div>
+  )
 }

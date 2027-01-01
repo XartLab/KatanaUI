@@ -74,7 +74,7 @@
 }
 .k-dq-action {
   color: var(--k-content-primary-foreground);
-  font-weight: 700;
+  font-weight: 600;
 }
 .k-dq-target {
   color: var(--k-content-primary-foreground);
@@ -215,7 +215,7 @@
 .k-dq-row .k-dq-action,
 .k-dq-row .k-dq-target {
   color: var(--k-content-body-foreground);
-  font-weight: 500;
+  font-weight: 400;
 }
 .k-dq-done-body {
   display: flex;

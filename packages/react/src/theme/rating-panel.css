@@ -56,7 +56,7 @@
 }
 .k-rpanel-cell.is-primary .k-rpanel-name {
   color: var(--k-content-body-foreground);
-  font-weight: 500;
+  font-weight: 400;
 }
 /* 仪表下的档位词：两侧小仪表用数据字号，汇总用 RatingGauge 自己的标题字号；偏卖走跌色、偏买走涨色、中性不上色。 */
 .k-rpanel-cell:not(.is-primary) .k-rating-word {

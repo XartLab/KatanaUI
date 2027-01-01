@@ -32,7 +32,7 @@
 }
 .k-ladder-read dt {
   color: var(--k-content-secondary-foreground);
-  font: 500 11px/14px var(--font-sans);
+  font: 400 11px/14px var(--font-sans);
 }
 .k-ladder-read dd {
   margin: 0;
@@ -71,7 +71,7 @@
   height: 20px;
   margin: var(--space-1) 0 calc(var(--space-2) * -1);
   color: var(--k-content-secondary-foreground);
-  font: 500 11px/14px var(--font-sans);
+  font: 400 11px/14px var(--font-sans);
 }
 .k-ladder-columns .is-num {
   text-align: right;
@@ -84,16 +84,16 @@
   padding: 0 var(--inset-x);
 }
 .k-ladder-board {
-  font: 700 14px/18px var(--font-sans);
+  font: 600 14px/18px var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 .k-ladder-unit {
   margin-left: -3px;
-  font: 700 14px/18px var(--font-sans);
+  font: 600 14px/18px var(--font-sans);
 }
 .k-ladder-count {
   color: var(--k-content-secondary-foreground);
-  font: 500 12px/16px var(--font-sans);
+  font: 400 12px/16px var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 .k-ladder-promote {
@@ -102,7 +102,7 @@
   gap: 8px;
   margin-left: auto;
   color: var(--k-content-secondary-foreground);
-  font: 500 12px/16px var(--font-sans);
+  font: 400 12px/16px var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 .k-ladder-promote-bar {
@@ -192,7 +192,7 @@
   justify-self: end;
   padding: 1px 7px;
   border-radius: var(--radius-pill);
-  font: 500 11px/16px var(--font-sans);
+  font: 400 11px/16px var(--font-sans);
   white-space: nowrap;
   color: var(--k-content-secondary-foreground);
   background: var(--alpha-white-5);

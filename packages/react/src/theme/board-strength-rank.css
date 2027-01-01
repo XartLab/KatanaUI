@@ -17,12 +17,12 @@
 }
 .k-bsr-no {
   min-width: 1.5em;
-  font-weight: 700;
+  font-weight: 600;
   text-align: right;
 }
 .k-bsr-move {
   color: var(--k-content-secondary-foreground);
-  font: 500 11px/14px var(--font-sans);
+  font: 400 11px/14px var(--font-sans);
 }
 .k-bsr-move[data-tone='up'] {
   color: var(--k-tone-up-foreground);

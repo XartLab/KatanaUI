@@ -36,7 +36,7 @@
 .k-pos-distance[data-risk='danger'] {
   --pos-risk: var(--k-status-danger-foreground);
   color: var(--k-status-danger-foreground);
-  font-weight: 700;
+  font-weight: 600;
 }
 .k-pos-alert {
   flex: none;

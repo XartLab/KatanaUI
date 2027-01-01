@@ -572,7 +572,7 @@ export function OrderTicket({
             <ToggleGroupItem
               key={value}
               value={value}
-              className="k-text-body h-full rounded-[var(--radius-inner)] font-normal text-ink-3 data-[state=on]:bg-(--pnl-up) data-[state=on]:font-medium data-[state=on]:text-(color:--k-surface-sunken-background)"
+              className="k-text-body h-full rounded-[var(--radius-inner)] font-normal text-ink-3 data-[state=on]:bg-(--pnl-up) data-[state=on]:font-semibold data-[state=on]:text-(color:--k-surface-sunken-background)"
             >
               {labels.actions[value]}
             </ToggleGroupItem>

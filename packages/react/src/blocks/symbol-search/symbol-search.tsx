@@ -116,7 +116,7 @@ function Highlight({ text, query, className }: { text: string; query: string; cl
       {hit ? (
         <mark
           data-slot="symbol-search-hit"
-          className="bg-transparent font-bold text-(color:--k-content-primary-foreground)"
+          className="bg-transparent font-semibold text-(color:--k-content-primary-foreground)"
         >
           {hit}
         </mark>
@@ -140,7 +140,7 @@ function SymbolRow({ item, query, onSelect }: { item: SymbolSearchItem; query: s
         <Highlight
           text={item.symbol}
           query={query}
-          className="k-text-data truncate font-medium text-(color:--k-content-body-foreground)"
+          className="k-text-data truncate font-normal text-(color:--k-content-body-foreground)"
         />
         {item.name || item.type ? (
           <span className="flex min-w-0 items-center gap-1.5">

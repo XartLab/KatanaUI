@@ -71,7 +71,7 @@
 .k-cal-more {
   margin-left: 1px;
   color: var(--k-content-secondary-foreground);
-  font: 700 8px/4px var(--font-sans-small);
+  font: 600 8px/4px var(--font-sans-small);
 }
 .k-cal-cell[data-selected] .k-cal-more {
   color: var(--k-selectable-bold-foreground-selected);

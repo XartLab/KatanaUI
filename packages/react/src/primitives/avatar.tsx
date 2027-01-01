@@ -62,7 +62,7 @@ export function Avatar({ src, alt, fallback, size, status, statusLabel, classNam
         <AvatarFallback
           aria-label={alt}
           role="img"
-          className="flex size-full items-center justify-center rounded-full bg-(--k-container-subtle-background) font-medium text-(color:--k-content-body-foreground) uppercase ring-1 ring-(color:--k-container-bold-borderColor) ring-inset"
+          className="flex size-full items-center justify-center rounded-full bg-(--k-container-subtle-background) font-normal text-(color:--k-content-body-foreground) uppercase ring-1 ring-(color:--k-container-bold-borderColor) ring-inset"
         >
           {fallback}
         </AvatarFallback>
@@ -121,7 +121,7 @@ export function AvatarGroup({ children, label, max, size = 'md', overflowLabel, 
             aria-label={overflowLabel?.(hidden)}
             data-slot="avatar-overflow"
             className={cn(
-              'inline-flex shrink-0 items-center justify-center rounded-full bg-(--k-container-subtle-background) font-medium text-(color:--k-content-body-foreground) tabular-nums select-none',
+              'inline-flex shrink-0 items-center justify-center rounded-full bg-(--k-container-subtle-background) font-normal text-(color:--k-content-body-foreground) tabular-nums select-none',
               SIZE[size],
             )}
           >

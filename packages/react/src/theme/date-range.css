@@ -69,7 +69,7 @@
 .k-rcal .k-cal-cell[data-selected] {
   background: var(--k-selectable-bold-background);
   color: var(--k-content-primary-foreground);
-  font-weight: 500;
+  font-weight: 600;
   border-radius: 0;
 }
 .k-rcal .k-cal-cell[data-selection-start],

@@ -178,7 +178,7 @@
   color: var(--k-content-primary-foreground);
 }
 .k-tagcb-option[data-checked] .k-tagcb-label {
-  font-weight: 500;
+  font-weight: 400;
 }
 .k-tagcb-prefix {
   display: inline-flex;
@@ -215,7 +215,7 @@
 }
 .k-tagcb-hit {
   color: var(--k-content-primary-foreground);
-  font-weight: 700;
+  font-weight: 600;
 }
 .k-tagcb-check {
   display: inline-flex;

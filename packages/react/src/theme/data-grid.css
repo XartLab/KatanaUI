@@ -118,7 +118,7 @@
 }
 .k-grid-col button:where(:not(.k-grid-all)).is-sorted {
   /* 排序列亮一档（主前景色）并加到 500，照 TradingView 选股器（#90，原来 600）。 */
-  font-weight: 500;
+  font-weight: 400;
 }
 /* 列头右缘的拖动把手：窄而可抓，悬停时亮出一道线。 */
 .k-grid-resize {
@@ -678,7 +678,7 @@
 }
 .k-grid-summary-label {
   color: var(--k-content-secondary-foreground);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 /* —— #90 去电子表格感：照 TradingView 选股器（#90 记录的 2026-11-18 实测），颜色仍是 Graphite 的语义 token —— */

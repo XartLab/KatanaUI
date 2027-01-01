@@ -42,7 +42,7 @@
 }
 .k-trating-name {
   color: var(--k-content-secondary-foreground);
-  font: 500 12px/16px var(--font-sans);
+  font: 400 12px/16px var(--font-sans);
 }
 .k-trating-dial.is-primary .k-trating-name {
   color: var(--k-content-body-foreground);
@@ -95,7 +95,7 @@
 .k-trating-tick {
   position: absolute;
   color: var(--k-content-secondary-foreground);
-  font: 500 11px/14px var(--font-sans);
+  font: 400 11px/14px var(--font-sans);
   white-space: nowrap;
   translate: round(nearest, -50%, 1px) round(nearest, -50%, 1px);
   transition: color var(--dur-gentle) var(--ease-gentle);
@@ -194,7 +194,7 @@
   height: 24px;
   padding: 0;
   color: var(--k-content-secondary-foreground);
-  font: 500 11px/14px var(--font-sans);
+  font: 400 11px/14px var(--font-sans);
   text-align: left;
 }
 .k-trating-table .is-num {
@@ -227,7 +227,7 @@
 }
 .k-trating-verdict {
   display: inline-block;
-  font: 500 13px/18px var(--font-sans);
+  font: 400 13px/18px var(--font-sans);
   white-space: nowrap;
   color: var(--k-content-secondary-foreground);
 }

@@ -37,7 +37,7 @@ const buttonVariants = cva(
         // 按下（theme/press.css，用户 2026-12-06 定）：有底的三种 k-press（下沉 2px + 顶边高光消失），ghost 只下沉，icon 与 link 不沉（照旧没有按下态）。
         default: 'k-press',
         primary:
-          'k-press border-transparent bg-(--k-actionable-bold-background) font-bold text-(color:--k-actionable-bold-foreground) not-disabled:hover:bg-(--k-actionable-bold-background-hover) not-disabled:hover:text-(color:--k-actionable-bold-foreground-hover) not-disabled:active:bg-(--k-actionable-bold-background-active)',
+          'k-press border-transparent bg-(--k-actionable-bold-background) font-semibold text-(color:--k-actionable-bold-foreground) not-disabled:hover:bg-(--k-actionable-bold-background-hover) not-disabled:hover:text-(color:--k-actionable-bold-foreground-hover) not-disabled:active:bg-(--k-actionable-bold-background-active)',
         danger:
           'k-press border-(color:--k-actionable-negative-borderColor) bg-(--k-actionable-negative-background) text-(color:--k-actionable-negative-foreground) not-disabled:hover:bg-(--k-actionable-negative-background-hover) not-disabled:hover:text-(color:--k-actionable-negative-foreground) not-disabled:active:bg-(--k-actionable-negative-background-active)',
         ghost: 'k-press-flat border-transparent bg-transparent not-disabled:hover:bg-(--k-actionable-background-hover)',
@@ -48,7 +48,7 @@ const buttonVariants = cva(
       /** Height: md is 30px, sm is 26px with an 8px radius, icon is a 28px square (any variant, icon-only content). */
       size: {
         md: 'h-(--k-size-base) px-(--k-spacing-200)',
-        sm: 'k-text-caption h-[26px] rounded-[var(--radius-control)] px-2 font-semibold',
+        sm: 'k-text-caption h-6 rounded-[var(--radius-control)] px-2 font-semibold',
         icon: 'size-(--k-size-row) p-0',
       },
     },

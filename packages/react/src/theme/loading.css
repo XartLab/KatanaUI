@@ -11,30 +11,134 @@
   padding: var(--space-3);
 }
 .k-loading-line {
-  position: relative;
   display: block;
-  box-sizing: border-box;
-  height: 12px;
-  background: var(--k-container-secondary-background);
-  border: 1px solid var(--k-separable-bold-borderColor);
-  border-radius: var(--radius-control);
+  flex: none;
+  height: 8px;
+  background: var(--k-actionable-background-active);
+  border-radius: var(--radius-inner);
+}
+/* 像表的一行：左边一截名字，右边一截数。 */
+.k-loading.is-rows .k-loading-line {
+  display: flex;
+  justify-content: space-between;
+  background: none;
+}
+.k-loading.is-rows .k-loading-line::before,
+.k-loading.is-rows .k-loading-line::after {
+  content: '';
+  width: 28%;
+  max-width: 160px;
+  background: var(--k-actionable-background-active);
+  border-radius: var(--radius-inner);
+}
+.k-loading.is-rows .k-loading-line::after {
+  width: 48px;
+}
+/* 动的是「一个接一个亮起来」：慢、只改透明度，读得出顺序，不是整片一起闪。 */
+.k-loading-line,
+.k-loading-card,
+.k-loading-inline,
+.k-loading-figure :is(rect, .k-loading-dot) {
+  animation: k-loading-turn calc(2s * var(--k-motion)) var(--ease-hover) infinite; /* motion-ok: 在等数据时一直转，要慢 */
+  animation-delay: calc(var(--k-turn, 0) * 0.9s); /* motion-ok: 依次亮起的间隔 */
+}
+@keyframes k-loading-turn {
+  0%,
+  60%,
+  100% {
+    opacity: 0.55;
+  }
+  25% {
+    opacity: 1;
+  }
+}
+.k-loading-figure {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 48px;
+  overflow: visible;
+}
+.k-loading-figure path {
+  fill: none;
+  stroke: var(--k-content-secondary-foreground);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.k-loading-figure rect {
+  fill: var(--k-actionable-background-active);
+}
+.k-loading-figure .k-loading-dot {
+  stroke-width: 6px;
+}
+.k-loading-figure .k-loading-trace {
+  stroke: var(--k-actionable-background-active);
+}
+/* 曲线从左露到右，露完整条淡出再来。用裁切，不用虚线：画布会被拉扁，虚线会断成几截。 */
+.k-loading-figure .k-loading-draw {
+  animation: k-loading-draw calc(2.4s * var(--k-motion)) var(--ease-hover) infinite; /* motion-ok: 在等数据时一直描，要慢 */
+}
+@keyframes k-loading-draw {
+  from {
+    clip-path: inset(-4px 100% -4px 0);
+  }
+  60% {
+    opacity: 1;
+    clip-path: inset(-4px 0 -4px 0);
+  }
+  to {
+    opacity: 0;
+    clip-path: inset(-4px 0 -4px 0);
+  }
+}
+/* 一排数：上面一小条是名字，下面一条是数。一排名字只有一条。 */
+.k-loading:is([data-shape='cards'], [data-shape='strip']) {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-6);
   overflow: hidden;
 }
-.k-loading-line::before {
+.k-loading-card {
+  flex: 0 1 72px;
+  min-width: 40px;
+}
+.k-loading-card::before,
+.k-loading-card::after {
   content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--k-separable-bold-borderColor);
-  opacity: 0.6;
-  /* mask 只看透明度：#000 是「这里留下」，不是颜色，不换 token。 */
-  -webkit-mask-image:
-    repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px),
-    repeating-linear-gradient(0deg, #000 0 4px, transparent 4px 6px);
-  mask-image:
-    repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px),
-    repeating-linear-gradient(0deg, #000 0 4px, transparent 4px 6px);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
+  display: block;
+  height: 8px;
+  background: var(--k-actionable-background-active);
+  border-radius: var(--radius-inner);
+}
+.k-loading-card::before {
+  width: 56%;
+}
+.k-loading-card::after {
+  height: 16px;
+  margin-top: 6px;
+}
+[data-shape='strip'] > .k-loading-card::before {
+  width: 100%;
+}
+[data-shape='strip'] > .k-loading-card::after {
+  content: none;
+}
+.k-loading-inline {
+  display: inline-block;
+  width: 4em;
+  height: 8px;
+  vertical-align: middle;
+  background: var(--k-actionable-background-active);
+  border-radius: var(--radius-inner);
+}
+/* 好几块一起在等时让眼睛只跟一处：给 still，或在外层把 --k-loading-play 设成 paused，就停在第一格。 */
+.k-loading-inline,
+.k-loading :is(.k-loading-line, .k-loading-card, .k-loading-dot, .k-loading-draw, rect) {
+  animation-play-state: var(--k-loading-play, running);
+}
+:is(.k-loading, .k-loading-inline)[data-still] {
+  --k-loading-play: paused;
 }
 /* 等的时候的整块（#1234，states.md 加载态）：顶部一行 caption（LED on 橙、不呼吸 + 「加载 X · 来源」，2s 起「仍在加载」），
    然后是真表头（有的话），然后是骨架行区；10s 转成琥珀条（LED warn + 文案 + 重试），骨架留着、降到半透明。琥珀的底与边是 --k-status-warn-background / -borderColor（G3 起，边从 35% 收到 token 的 30%）。
@@ -60,7 +164,7 @@
   padding-block: 0;
 }
 .k-loading.is-rows .k-loading-line {
-  margin-block: calc((var(--row-base) - 12px) / 2);
+  margin-block: calc((var(--row-base) - 8px) / 2);
 }
 .k-loading-caption,
 .k-loading-bar {

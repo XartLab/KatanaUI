@@ -27,7 +27,7 @@
   color: var(--k-candle-ma);
 }
 .k-candle-legend b {
-  font-weight: 500;
+  font-weight: 400;
 }
 .k-candle-plot {
   position: relative;

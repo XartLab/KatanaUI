@@ -29,7 +29,7 @@
   padding: 0 var(--space-2);
   background: var(--k-container-primary-background);
   color: var(--k-content-secondary-foreground);
-  font: 500 11px/20px var(--font-sans);
+  font: 400 11px/20px var(--font-sans);
 }
 .k-twr-side[data-side='left'] .k-twr-title {
   text-align: right;

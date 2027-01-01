@@ -218,6 +218,6 @@
   font-variant-numeric: tabular-nums;
 }
 .k-pulse-prev b {
-  font-weight: 500;
+  font-weight: 400;
   color: var(--k-content-body-foreground);
 }

@@ -67,7 +67,7 @@
 }
 .k-cntl-legend b {
   color: var(--ink-100);
-  font-weight: 500;
+  font-weight: 400;
 }
 [data-phase='auction'] {
   --tl-color: var(--ink-300);

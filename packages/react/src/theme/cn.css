@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
-/* A 股件包（#110）的小标记：连板徽标、涨停状态、板块标记。胶囊 16px 高，跟 DataGrid 的 pill 列同一套，放进 24px 的行里不加行高。
+/* A 股件包（#110）的小标记：连板徽标、涨停状态、板块标记。行高 16px，跟 DataGrid 的 pill 列同一套，放进 24px 的行里不加行高。
    颜色只用语义 token：涨 / 跌读 --pnl-up / --pnl-down（根上 data-updown 互换，红涨绿跌），警示读 --signal-amber，中性读 --ink-* 与 --alpha-white-*。
-   连板越高越醒目：靠字色和粗细，不画底、不描边；底色上限 25%（再深涨跌色的字对比度不够，跟 data-grid 的 heat 同一个上限）。 */
+   连板越高越醒目：靠字色和粗细，不画底、不描边（铺底会让涨跌色的字对比度不够，跟 data-grid 的 heat 同一个上限）。 */
 .k-cn-chip {
   display: inline-flex;
   flex: none;
@@ -29,7 +29,7 @@
 }
 .k-cn-streak[data-level='4'] {
   color: var(--pnl-up);
-  font-weight: 700;
+  font-weight: 600;
 }
 .k-cn-limit[data-unavailable] {
   color: var(--ink-300);
@@ -45,7 +45,7 @@
 }
 .k-cn-limit[data-status='oneWord'],
 .k-cn-limit[data-status='auctionLimit'] {
-  font-weight: 500;
+  font-weight: 400;
 }
 /* 封单额与状态同色、不降透明度：0.85 透明度下涨停底上只有 4.49:1，过不了 AA 4.5（#501 break-ui 的 a11y 扫出）。
    层次靠胶囊里的位置与等宽数字，不靠变淡。 */

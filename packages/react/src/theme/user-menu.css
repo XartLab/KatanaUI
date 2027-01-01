@@ -67,7 +67,7 @@
 }
 .k-usermenu-line > strong {
   color: var(--k-content-primary-foreground);
-  font-weight: 500;
+  font-weight: 400;
 }
 .k-usermenu-text {
   line-height: 1.4;
