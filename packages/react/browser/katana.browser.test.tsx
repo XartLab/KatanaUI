@@ -236,6 +236,12 @@ for (const theme of ['graphite', 'console'] as const) {
           freezeMotion()
           try {
             await render()
+            if (name === 'dot-field') {
+              await waitUntil(() => {
+                const canvases = [...document.querySelectorAll<HTMLCanvasElement>('[data-slot="dot-field"] canvas')]
+                return canvases.length > 0 && canvases.every((canvas) => canvas.style.height !== '')
+              }, 'dot-field canvases')
+            }
             for (let i = 0; i < steps; i++) stepMotion(1000 / 60)
             await settled()
             await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-katana-${name}`)

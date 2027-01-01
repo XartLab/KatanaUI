@@ -174,7 +174,7 @@ export function StepPlayer({
     const startedAt = performance.now() - progress.get() * stepMs
     let frame = 0
     const tick = (now: number) => {
-      const done = Math.min(1, (now - startedAt) / stepMs)
+      const done = Math.max(0, Math.min(1, (now - startedAt) / stepMs))
       progress.set(done)
       if (done < 1) frame = requestAnimationFrame(tick)
       else onArrive()

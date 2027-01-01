@@ -438,14 +438,25 @@ export function ToastStack({
   const paused = pausedProp || hidden || hover || keyboardFocus || touchOpen || expandedProp === true
 
   // 指针底下的钮被换掉（点「撤销」）又马上移开时，浏览器不给叠层发 pointerleave，会一直当指针还在、提示永远不收：
-  // 指针进到叠层外的任何东西就算走开了。
+  // 挂载时先复核指针是否仍在叠层内（防止移开发生在 effect 挂载之前，#564），随后监听 pointerover / pointermove。
   useEffect(() => {
     if (!hover) return
+    let cancelled = false
+    if (region.current && !region.current.matches(':hover')) {
+      queueMicrotask(() => {
+        if (!cancelled && region.current && !region.current.matches(':hover')) setHover(false)
+      })
+    }
     const away = (event: PointerEvent) => {
       if (!region.current?.contains(event.target as Node)) setHover(false)
     }
     document.addEventListener('pointerover', away)
-    return () => document.removeEventListener('pointerover', away)
+    document.addEventListener('pointermove', away)
+    return () => {
+      cancelled = true
+      document.removeEventListener('pointerover', away)
+      document.removeEventListener('pointermove', away)
+    }
   }, [hover])
 
   // 条目清空时把指针与触屏的展开状态放掉：最后一条被鼠标点掉后区域高度成 0，指针不动就不会发 pointerleave，

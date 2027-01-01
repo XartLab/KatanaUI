@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // 按下（theme/press.css：下沉 2px、顶边高光消失）与减少动态效果的开关（MotionPreference / data-motion 三档）在浏览器里的行为，外加一张按下态的组件截图。
 // 用户 2026-12-06 定的三条：按下 = 下沉 2px；默认不减少；开关设 reduce / system 才退化。
-import { afterEach, beforeEach, describe, expect, test } from 'vite-plus/test'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vite-plus/test'
 import { cdp, page } from 'vite-plus/test/browser'
 import { useState } from 'react'
 import {
@@ -52,14 +52,16 @@ const centre = (el: Element) => {
 }
 
 const style = (el: Element) => getComputedStyle(el)
-/** 在元素中心按住鼠标，读按住时的样式，再松开。 */
+/** 在元素中心按住鼠标，等按压过渡走完后读样式，再松开。 */
 async function pressed<T>(el: HTMLElement, read: () => T): Promise<T> {
   const [x, y] = centre(el)
   await mouse('mousePressed', x, y)
-  await new Promise((resolve) => setTimeout(resolve, 200))
-  const value = read()
-  await mouse('mouseReleased', x, y)
-  return value
+  try {
+    await settled()
+    return read()
+  } finally {
+    await mouse('mouseReleased', x, y)
+  }
 }
 const sinkOf = (el: HTMLElement) => style(el).translate
 
@@ -113,7 +115,7 @@ describe('按下：下沉 2px、顶边高光消失（默认 full）', () => {
     const during = await pressed(btn, () => ({ sink: sinkOf(btn), shadow: style(btn).boxShadow }))
     expect(during.sink).toBe('0px 2px')
     expect(during.shadow).toBe('none')
-    await new Promise((resolve) => setTimeout(resolve, 500))
+    await settled()
     expect(sinkOf(btn)).toMatch(/^(none|0px)$/)
   })
 
@@ -147,7 +149,7 @@ describe('按下：下沉 2px、顶边高光消失（默认 full）', () => {
     expect(both.group).toBe('0px 2px')
     expect(both.self).toMatch(/^(none|0px)$/)
     // 等主动作松开后的回弹走完（snappy 约 333ms），再按箭头那半。
-    await new Promise((resolve) => setTimeout(resolve, 600))
+    await settled()
     const menu = q('[data-split-menu]')
     expect(await pressed(menu, () => sinkOf(split))).toMatch(/^(none|0px)$/)
   })
@@ -290,9 +292,8 @@ describe('嵌套与浮层（#327 审查）', () => {
     expect(q('[data-testid="reduced"]').textContent).toBe('false')
     expect(await pressed(btn, () => sinkOf(btn))).toBe('0px 2px')
     await emulateReduce('reduce')
-    await new Promise((resolve) => setTimeout(resolve, 50))
-    expect(q('[data-testid="reduced"]').textContent).toBe('true')
-    await new Promise((resolve) => setTimeout(resolve, 400))
+    await vi.waitFor(() => expect(q('[data-testid="reduced"]').textContent).toBe('true'))
+    await settled()
     expect(await pressed(btn, () => sinkOf(btn))).toMatch(/^(none|0px|0px 0px)$/)
   })
 
@@ -307,7 +308,7 @@ describe('嵌套与浮层（#327 审查）', () => {
         </Popover>
       </MotionPreference>,
     )
-    await new Promise((resolve) => setTimeout(resolve, 100))
+    await settled()
     const pop = document.querySelector<HTMLElement>('[data-slot="popover-content"]')!
     expect(prop(pop, '--k-motion')).toBe('0')
     expect(prop(pop, '--dur-snappy')).toBe('120ms')
@@ -328,15 +329,14 @@ async function popoverExit(value: MotionPreferenceValue) {
       </Popover>
     </MotionPreference>,
   )
-  await new Promise((resolve) => setTimeout(resolve, 400))
+  await settled()
   const content = () => document.querySelector<HTMLElement>('[data-slot="popover-content"]')
   expect(content()).not.toBeNull()
   content()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
   await nextFrame()
   expect(content()).not.toBeNull()
   expect(content()!.dataset.state).toBe('closed')
-  await new Promise((resolve) => setTimeout(resolve, 600))
-  expect(content()).toBeNull()
+  await vi.waitFor(() => expect(content()).toBeNull())
 }
 
 /** Dialog 同上，并核对内容拿到这一档的 --k-motion。 */
@@ -350,7 +350,7 @@ async function dialogExit(value: MotionPreferenceValue) {
       </Dialog>
     </MotionPreference>,
   )
-  await new Promise((resolve) => setTimeout(resolve, 600))
+  await settled()
   const content = () => document.querySelector<HTMLElement>('[data-slot="dialog-content"]')
   expect(content()).not.toBeNull()
   expect(getComputedStyle(content()!).getPropertyValue('--k-motion').trim()).toBe(value === 'reduce' ? '0' : '1')
@@ -358,8 +358,7 @@ async function dialogExit(value: MotionPreferenceValue) {
   await nextFrame()
   expect(content()).not.toBeNull()
   expect(content()!.dataset.state).toBe('closed')
-  await new Promise((resolve) => setTimeout(resolve, 600))
-  expect(content()).toBeNull()
+  await vi.waitFor(() => expect(content()).toBeNull())
 }
 
 describe('浮层退场动画（#333 审查）', () => {
@@ -389,8 +388,11 @@ describe('graphite', () => {
     // 按住 Full 那颗截：下沉 2px、无高光；Reduce 与 Rest 是静止态（顶边高光在）。
     const [x, y] = centre(q('[data-testid="shot-full"]'))
     await mouse('mousePressed', x, y)
-    await new Promise((resolve) => setTimeout(resolve, 300))
-    await expect(page.getByTestId('frame')).toMatchScreenshot('graphite-motion-preference')
-    await mouse('mouseReleased', x, y)
+    try {
+      await settled()
+      await expect(page.getByTestId('frame')).toMatchScreenshot('graphite-motion-preference')
+    } finally {
+      await mouse('mouseReleased', x, y)
+    }
   })
 })

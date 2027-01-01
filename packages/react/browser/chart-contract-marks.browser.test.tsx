@@ -2,7 +2,7 @@
 // 图表契约 B（#283）的组件截图：阈值、标注轨道、十字线联动、缺数据的几何。测试名等于文件名（chart-threshold.tsx → 'chart-threshold'），快速模式靠它认。
 // 每个都带最坏情况：整段 null、只有一个点、同一时刻 5 个事件（与 120 个事件）、4 条轨、阈值在可见范围之外、超长的轨名与事件文字。
 // 数据都是固定的（不用随机数、不看今天的日期）。
-import { beforeAll, describe, expect, test } from 'vite-plus/test'
+import { beforeAll, describe, expect, test, vi } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import { AnnotationTrack } from '../src/lib/chart/chart-kit/annotation-track.tsx'
 import type { AnnotationEvent } from '../src/lib/chart/chart-kit/annotation-track-model.ts'
@@ -348,8 +348,7 @@ for (const theme of ['graphite', 'console'] as const) {
       const main = frame.querySelector<HTMLElement>('[data-slot="equity-main"]')!
       const box = main.getBoundingClientRect()
       await userEvent.hover(main, { position: { x: box.width * 0.5, y: 40 }, force: true })
-      await sleep(100)
-      expect(crosses()).toEqual({ equity: 1, underwater: 1 })
+      await vi.waitFor(() => expect(crosses()).toEqual({ equity: 1, underwater: 1 }))
       const linked = frame.querySelector<HTMLElement>('[data-slot="underwater-cross"]')!
       const own = frame.querySelector<HTMLElement>('[data-slot="equity-cross"]')!
       expect(linked.hasAttribute('data-linked')).toBe(true)
@@ -360,16 +359,13 @@ for (const theme of ['graphite', 'console'] as const) {
       await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-chart-contract-use-chart-crosshair`)
       // 反过来：指针在水下回撤上，权益曲线跟着。
       await userEvent.hover(document.body, { position: { x: 0, y: 0 }, force: true })
-      await sleep(100)
-      expect(crosses()).toEqual({ equity: 0, underwater: 0 })
+      await vi.waitFor(() => expect(crosses()).toEqual({ equity: 0, underwater: 0 }))
       const uw = frame.querySelector<HTMLElement>('[data-slot="underwater-main"]')!
       await userEvent.hover(uw, { position: { x: uw.getBoundingClientRect().width * 0.25, y: 40 }, force: true })
-      await sleep(100)
-      expect(crosses()).toEqual({ equity: 1, underwater: 1 })
+      await vi.waitFor(() => expect(crosses()).toEqual({ equity: 1, underwater: 1 }))
       expect(frame.querySelector('[data-slot="equity-cross"]')!.hasAttribute('data-linked')).toBe(true)
       await userEvent.hover(document.body, { position: { x: 0, y: 0 }, force: true })
-      await sleep(100)
-      expect(crosses()).toEqual({ equity: 0, underwater: 0 })
+      await vi.waitFor(() => expect(crosses()).toEqual({ equity: 0, underwater: 0 }))
     })
   })
 }
