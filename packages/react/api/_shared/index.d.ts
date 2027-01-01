@@ -2454,17 +2454,26 @@ export type DateTimeInputProps = CalendarEventProps & {
 /** Date and time field: year-month-day segments, a calendar popover and an optional 24-hour time field. */
 export declare function DateTimeInput({ label, date, onDate, time, onTime, seconds, min, max, size, autoFocus, className, labels, locale, events, insight }: DateTimeInputProps): import("react").JSX.Element;
 /**
- * 骨架本身：bg-200 的点阵圆角条，不脉冲（安静）；读屏读 label（调用方传，包里不带文字）。出现的时机由 LoadingWait 管。
- * rows：撑满面板主体时每行占一个表格行高（样式里按 --row-base 排），行数是量出来的。皮肤在 ../theme/loading.css。
- * 搬自 src/ui/LoadingSkeleton.tsx（#1860）。
+ * What is about to arrive: table rows, a curve, columns, a scatter of points, a row of figures (cards),
+ * a row of names (strip), or one value inside a line of text (inline).
  */
-export declare function Skeleton({ label, lines, rows }: {
+export type SkeletonShape = 'rows' | 'line' | 'bars' | 'dots' | 'cards' | 'strip' | 'inline';
+/**
+ * 骨架本身：要来什么就画什么的影子，让人一眼知道这里会出什么。读屏读 label（调用方传，包里不带文字）。
+ * 出现的时机由 LoadingGate 管。一屏有好几块在等时，只让一块动，其余给 motion="still"。
+ * rows：撑满面板主体时每行占一个表格行高（样式里按 --row-base 排）。皮肤在 ../theme/loading.css。
+ */
+export declare function Skeleton({ label, lines, rows, shape, motion }: {
   /** What screen readers read (required). */
   label: string;
-  /** How many lines to draw. */
-  lines: number;
+  /** How many rows, cards or names to draw; the other shapes ignore it. */
+  lines?: number;
   /** Fill the panel body with one table row height per line. */
   rows?: boolean;
+  /** The silhouette to draw; rows by default. */
+  shape?: SkeletonShape;
+  /** still: draw it without motion, for all but one of several waiting areas. */
+  motion?: 'play' | 'still';
 }): import("react").JSX.Element;
 type Common = {
   /**
