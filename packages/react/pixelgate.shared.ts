@@ -23,6 +23,16 @@ export const SHOT_COVERED: ReadonlySet<string> = new Set(PAGES.map((page) => pag
 export type ThemeId = 'graphite' | 'console' | 'paper'
 
 /**
+ * 这些页有按设计晚 300ms 才出的载入提示（lib/delayed-flag）。pixelgate 见页面空闲就截，空闲和提示出来差不多同时，
+ * 有时截到有时截不到；等提示真的出来再截。
+ */
+const LATE: Record<string, string> = {
+  'formula-panel': '[data-gallery="formula-panel"] >> text=载入公式',
+  'limit-up-seal-chart': '[data-gallery="limit-up-seal-chart"] >> text=载入封板数据',
+  'orders-table': '[data-gallery="orders-table"] [data-slot="button-spinner"]',
+}
+
+/**
  * Paper（浅色）只截浮层与带阴影的页：G0 / G1 把浮层阴影换成 --shadow-overlay / -tooltip / -dialog / -thumb，
  * 浅底上阴影最显眼，深色两套看不出来的差异在这里能看到。别的页 Paper 不截，免得基线翻三倍。
  */
@@ -81,7 +91,7 @@ export const componentPages = (
       // #327 之前件跟系统的 prefers-reduced-motion，靠 pixelgate 模拟系统减少（reducedMotion 默认 'reduce'）停住；#327 起默认 full 不跟系统，改由开关显式给。
       url: `/?theme=${theme}&motion=reduce#/${id}`,
       selector: `[data-gallery="${id}"]`,
-      waitFor: `[data-gallery="${id}"]`,
+      waitFor: LATE[id] ?? `[data-gallery="${id}"]`,
     }))
 
 /** 文档站外壳与基础页：整页，看侧栏、顶栏、正文版式。 */
