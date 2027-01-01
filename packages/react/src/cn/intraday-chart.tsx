@@ -29,11 +29,10 @@ import {
   toneAgainst,
   type IntradayLimits,
   type IntradayMinute,
-  type IntradayScale,
   type IntradayVariant,
 } from './intraday-chart-model.ts'
 
-export type { IntradayLimits, IntradayMinute, IntradayScale, IntradayVariant } from './intraday-chart-model.ts'
+export type { IntradayLimits, IntradayMinute, IntradayVariant } from './intraday-chart-model.ts'
 
 /** How numbers are written; every function has a plain default. 数字怎么写；都有不带文字的默认。 */
 export type IntradayChartFormat = {
@@ -68,10 +67,8 @@ export type IntradayChartProps = {
   minutes: readonly IntradayMinute[]
   /** Previous close: the baseline and the centre of the symmetric price axis; pass null when unavailable. 昨收；传 null 时只画价格线、不画基准线。 */
   base: number | null
-  /** Limit-up / limit-down prices: the axis then reaches at least to them and both lines are drawn. 涨跌停价。 */
-  limits?: IntradayLimits | null
-  /** Price axis scaling when limits are omitted: symmetric around base (default) or auto-fitted to data and base. 纵轴口径：默认以昨收对称，auto 按数据与昨收自适应。 */
-  scale?: IntradayScale
+  /** Limit-up / limit-down prices (symmetric axis reaching them with limit lines), 'auto' to fit the axis to data and base, or omit/null for a symmetric axis around base. 涨跌停价（对称轴并画涨跌停线）；传 'auto' 时按数据与昨收自适应纵轴；不传或 null 时以昨收对称。 */
+  limits?: IntradayLimits | 'auto' | null
   /** default: readout, volume, edge prices and time ticks; compact: a 24–32px in-row chart without them. */
   variant?: IntradayVariant
   /** Total height in px, time ticks included; 240 by default, 28 for compact. */
@@ -90,7 +87,6 @@ export function IntradayChart({
   minutes,
   base,
   limits,
-  scale = 'symmetric',
   variant = 'default',
   height,
   format,
@@ -107,7 +103,7 @@ export function IntradayChart({
   const volume = format?.volume ?? formatVolume
   const time = format?.time ?? identity
   const validBase = typeof base === 'number' && Number.isFinite(base) ? base : null
-  const shape = intradayShape({ minutes, base, limits, scale, width, height: total, variant })
+  const shape = intradayShape({ minutes, base, limits, width, height: total, variant })
   const points = shape?.points ?? []
   const scrub = useScrubber({ count: compact ? 0 : points.length })
   const pct = (value: number) => {

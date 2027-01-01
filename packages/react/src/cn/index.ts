@@ -307,7 +307,6 @@ export {
   type IntradayChartProps,
   type IntradayLimits,
   type IntradayMinute,
-  type IntradayScale,
   type IntradayVariant,
 } from './intraday-chart.tsx'
 export {

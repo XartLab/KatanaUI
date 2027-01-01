@@ -38,8 +38,6 @@ export type IntradayLimits = { up: number; down: number }
 
 export type IntradayVariant = 'default' | 'compact'
 
-export type IntradayScale = 'symmetric' | 'auto'
-
 /** 一个落在轴上的点：x 是 0 到 1，tone 是相对前一个有价的点（第一个相对昨收），给量柱着色。 */
 export type IntradayPlaced = IntradayPlotPoint & {
   /** 在调用方数组里的序号。 */
@@ -382,23 +380,21 @@ function runsOf(points: readonly IntradayPlotPoint[]): IntradayPlotPoint[][] {
 export function intradayShape(input: {
   minutes: readonly IntradayMinute[]
   base: number | null
-  limits?: IntradayLimits | null
-  scale?: IntradayScale
+  limits?: IntradayLimits | 'auto' | null
   width: number
   height: number
   variant: IntradayVariant
 }): IntradayShape | null {
-  const { minutes, base, limits, scale = 'symmetric', width, height, variant } = input
+  const { minutes, base, limits, width, height, variant } = input
   if (!(width > 0) || (base !== null && !finite(base))) return null
   const auction = hasAuction(minutes)
   const { all, valid } = placeMinutes(minutes, base, auction)
   if (valid.length === 0) return null
   const values = valid.flatMap((point) => (point.avg === null ? [point.close] : [point.close, point.avg]))
-  const hasLimits = Boolean(limits && finite(limits.up) && finite(limits.down))
   const axis =
     base === null
       ? dataAxis(values)
-      : scale === 'auto' && !hasLimits
+      : limits === 'auto'
         ? autoAxis(base, values)
         : symmetricAxis(base, values, limits)
   const frame = intradayFrame(width, height, variant)
@@ -462,7 +458,10 @@ export function intradayShape(input: {
     axis,
     auction,
     baseY: baseY === null ? null : snapLine(baseY),
-    limits: axis.limited && limits ? { upY: snapLine(y(limits.up)), downY: snapLine(y(limits.down)) } : null,
+    limits:
+      axis.limited && limits && limits !== 'auto'
+        ? { upY: snapLine(y(limits.up)), downY: snapLine(y(limits.down)) }
+        : null,
     line: lineRuns.map((run) => pathOf(run)).join(''),
     average: avgRuns.map((run) => pathOf(run.map((point) => [px(point.x), y(point.value!)] as const))).join(''),
     averagePoints: avgRuns.reduce((sum, run) => sum + run.length, 0),

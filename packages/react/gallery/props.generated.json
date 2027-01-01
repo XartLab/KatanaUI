@@ -38761,16 +38761,9 @@
         },
         {
           "name": "limits",
-          "type": "IntradayLimits | null",
+          "type": "IntradayLimits | 'auto' | null",
           "required": false,
-          "description": "Limit-up / limit-down prices: the axis then reaches at least to them and both lines are drawn."
-        },
-        {
-          "name": "scale",
-          "type": "IntradayScale",
-          "required": false,
-          "default": "'symmetric'",
-          "description": "Price axis scaling when limits are omitted: symmetric around base (default) or auto-fitted to data and base."
+          "description": "Limit-up / limit-down prices (symmetric axis reaching them with limit lines), 'auto' to fit the axis to data and base, or omit/null for a symmetric axis around base."
         },
         {
           "name": "variant",
@@ -38895,15 +38888,9 @@
         },
         {
           "name": "limits",
-          "type": "IntradayLimits | null",
+          "type": "IntradayLimits | 'auto' | null",
           "required": false,
-          "description": "Limit-up / limit-down prices: the axis then reaches at least to them and both lines are drawn."
-        },
-        {
-          "name": "scale",
-          "type": "IntradayScale",
-          "required": false,
-          "description": "Price axis scaling when limits are omitted: symmetric around base (default) or auto-fitted to data and base."
+          "description": "Limit-up / limit-down prices (symmetric axis reaching them with limit lines), 'auto' to fit the axis to data and base, or omit/null for a symmetric axis around base."
         },
         {
           "name": "variant",
@@ -39026,11 +39013,6 @@
           "description": "值；null 留空、线在这里断开，不当 0。"
         }
       ]
-    },
-    "IntradayScale": {
-      "kind": "type",
-      "source": "src/cn/intraday-chart-model.ts",
-      "props": []
     },
     "IntradaySeries": {
       "kind": "component",

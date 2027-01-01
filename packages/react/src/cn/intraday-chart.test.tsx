@@ -64,16 +64,17 @@ describe('纵轴与上下沿', () => {
     expect(symmetricAxis(10, [10, 10], null)).toMatchObject({ low: 9.9, high: 10.1 })
     expect(symmetricAxis(0, [0], null)).toMatchObject({ low: -1, high: 1 })
   })
-  it('scale="auto" 不给涨跌停价时按数据与昨收自适应，单边走势占满纵轴；给了 limits 仍按涨跌停对称', () => {
+  it('limits="auto" 时按数据与昨收自适应，单边走势占满纵轴；传涨跌停对象仍按涨跌停对称', () => {
     expect(autoAxis(10, [9.5, 9.8])).toEqual({ low: 9.5, high: 10, limited: false })
     expect(autoAxis(10, [10, 10])).toEqual({ low: 9.9, high: 10.1, limited: false })
     const below = [
       { time: '09:30', close: 12.1 },
       { time: '09:31', close: 12.0 },
     ]
-    const auto = shapeOf(below, { scale: 'auto' })
+    const auto = shapeOf(below, { limits: 'auto' })
     expect(auto.axis).toEqual({ low: 12.0, high: BASE, limited: false })
-    const limited = shapeOf(below, { scale: 'auto', limits: LIMITS })
+    expect(auto.limits).toBeNull()
+    const limited = shapeOf(below, { limits: LIMITS })
     expect(limited.axis.limited).toBe(true)
     expect(limited.axis.high).toBeCloseTo(LIMITS.up)
     expect(limited.axis.low).toBeCloseTo(LIMITS.down)
