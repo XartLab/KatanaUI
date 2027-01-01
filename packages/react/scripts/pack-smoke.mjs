@@ -219,12 +219,7 @@ function buildConsumerTsx(hasSiblings) {
     '    <DataGrid {...gridProps} />',
   )
   if (hasSiblings) lines.push('    <LogoProvider providers={[]}><DotField preset="loading" /></LogoProvider>')
-  lines.push(
-    '  </>',
-    ')',
-    '// @ts-expect-error 价格要的是数，不是字符串',
-    "formatPrice('97000', { tick: 0.01 })",
-  )
+  lines.push('  </>', ')', '// @ts-expect-error 价格要的是数，不是字符串', "formatPrice('97000', { tick: 0.01 })")
   return `${lines.join('\n')}\n`
 }
 

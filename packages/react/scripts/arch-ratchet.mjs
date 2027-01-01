@@ -230,7 +230,7 @@ export function appNameViolations(text) {
 
 /** 运行时代码、样式、清单、随包技能与顶层文档里的应用名次数（去掉代码注释；目前全库为 0，新增即红）。 */
 export function appNameCodeViolations(text, file = '') {
-  if (file.endsWith('.md') && /^src\//.test(file)) return 0
+  if (file.endsWith('.md') && file.startsWith('src/')) return 0
   return appNameViolations(stripAppComments(text, file))
 }
 
@@ -281,7 +281,6 @@ function scanAppName(out) {
   }
   for (const [k, v] of rows.toSorted(([a], [b]) => byCodePoint(a, b))) out.appname[k] = v
 }
-
 
 /**
  * fast 要不要单跑棘轮（#466 Codex 审查）：棘轮靠 fs 读源码与属性表，vitest --changed 追踪不到。
