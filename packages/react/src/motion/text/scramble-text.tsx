@@ -4,6 +4,8 @@
 // ③ 数字只换成数字、字母只换成字母、标点不动，宽度跟着原字走（等宽字体下不晃）；④ 读屏读真实文字，扰乱中的字是 aria-hidden。
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { clockRandom } from '../../lib/motion-driver/random.ts'
+import { clockInterval, clockNow } from '../../lib/motion-driver/timers.ts'
 
 export type ScrambleTrigger = 'hover' | 'change'
 export type ScrambleSettle = 'together' | 'left-to-right'
@@ -30,7 +32,7 @@ const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
 const WORD_CHAR = /[\p{L}\p{N}]/u
 const DIGIT = /\p{N}/u
 
-const pickFrom = (pool: string): string => pool[Math.floor(Math.random() * pool.length)] ?? ''
+const pickFrom = (pool: string): string => pool[Math.floor(clockRandom() * pool.length)] ?? ''
 
 /** 一帧乱码：按已经过去的比例决定前几位已定下（left-to-right）。纯函数除了随机数，传 progress 与 settle 即可测。 */
 export function scrambleFrame(original: string, progress: number, settle: ScrambleSettle, glyphs?: string): string {
@@ -57,21 +59,21 @@ export function ScrambleText({
 }: ScrambleTextProps) {
   const [display, setDisplay] = useState(children)
   const [running, setRunning] = useState(false)
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null)
+  const timer = useRef<(() => void) | null>(null)
   const text = useRef(children)
   const first = useRef(true)
 
   const stop = () => {
-    if (timer.current) clearInterval(timer.current)
+    timer.current?.()
     timer.current = null
     setRunning(false)
   }
   const play = () => {
     stop()
-    const started = performance.now()
+    const started = clockNow()
     setRunning(true)
-    timer.current = setInterval(() => {
-      const progress = Math.min((performance.now() - started) / duration, 1)
+    timer.current = clockInterval(() => {
+      const progress = Math.min((clockNow() - started) / duration, 1)
       if (progress >= 1) {
         setDisplay(text.current)
         stop()

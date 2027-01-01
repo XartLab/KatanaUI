@@ -9,6 +9,8 @@
 //   跨源的样式表读不到规则、取字体失败的，都照旧退回系统字体。取过的字体按地址缓存，第二次复制不再下载。embedFonts: false 关掉。
 // 剪贴板：ClipboardItem 直接收 Promise<Blob>，在点击的同一拍里调用 write，Safari 才认用户手势；只在安全上下文（https、localhost）可用。
 
+import { clockTimeout } from './motion-driver/timers.ts'
+
 export type CopyFailReason = 'unsupported' | 'denied' | 'render'
 
 /** 复制的结果：copied 写进了剪贴板；downloaded 剪贴板不行（reason 说为什么）、改成下载了文件；failed 连图都没拍出来或文字没写进去。 */
@@ -315,7 +317,7 @@ export function downloadBlob(blob: Blob, filename: string) {
   document.body.append(link)
   link.click()
   link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  clockTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 const reasonOf = (error: unknown): Exclude<CopyFailReason, 'render'> =>

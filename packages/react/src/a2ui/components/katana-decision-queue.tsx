@@ -7,6 +7,7 @@ import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { useEffect, useMemo, useState } from 'react'
 import { z } from 'zod'
 import { mss } from '../../lib/date.ts'
+import { clockInterval, clockWallNow } from '../../lib/motion-driver/timers.ts'
 import { DecisionQueue, type DecisionItem, type DecisionQueueLabels } from '../../blocks/index.ts'
 import { text } from '../blocks-support.ts'
 import { Cell, SourceClicks, actionSchema, fill, httpsUrl, isoToMs, parseList, weightSchema } from '../support.tsx'
@@ -157,11 +158,10 @@ export const KatanaDecisionQueueApi = {
 
 /** 时钟：给了就按给的（固定），没给就用本机时间每秒走一格。 */
 function useNow(fixed: number | undefined): number {
-  const [tick, setTick] = useState(() => Date.now())
+  const [tick, setTick] = useState(() => clockWallNow())
   useEffect(() => {
     if (fixed !== undefined) return
-    const timer = window.setInterval(() => setTick(Date.now()), 1000)
-    return () => window.clearInterval(timer)
+    return clockInterval(() => setTick(clockWallNow()), 1000)
   }, [fixed])
   return fixed ?? tick
 }
@@ -200,7 +200,7 @@ function toItems(
 export const KatanaDecisionQueue = createComponentImplementation(KatanaDecisionQueueApi, ({ props }) => {
   const fixed = isoToMs(props.now)
   const now = useNow(fixed)
-  const { items, hrefs } = useMemo(() => toItems(props.items, fixed ?? Date.now()), [props.items, fixed])
+  const { items, hrefs } = useMemo(() => toItems(props.items, fixed ?? clockWallNow()), [props.items, fixed])
   const labels = useMemo(() => decisionLabels(props.labels as QueueText), [props.labels])
   const decide = (run: typeof props.onAccept) => (item: DecisionItem) =>
     void run?.({ metadata: { extensions: { katanaDecision: { id: item.id } } } })

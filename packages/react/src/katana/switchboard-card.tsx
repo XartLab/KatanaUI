@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
+import { clockInterval } from '../lib/motion-driver/timers.ts'
 
 export type SwitchboardLight = 'off' | 'medium' | 'high'
 
@@ -96,7 +97,7 @@ export function SwitchboardCard({
   }
   useEffect(() => {
     if (!wandering || paused) return
-    const timer = setInterval(() => {
+    return clockInterval(() => {
       setLights((previous) => {
         const next = [...previous]
         const count = Math.floor(total * ANIMATED_SHARE)
@@ -108,7 +109,6 @@ export function SwitchboardCard({
         return next
       })
     }, TICK_MS)
-    return () => clearInterval(timer)
   }, [wandering, paused, total, rng])
   const body = (
     <div

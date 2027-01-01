@@ -18,6 +18,7 @@ import {
 } from 'react'
 import { ChevronDownIcon } from 'lucide-react'
 import { cn } from '../../cn.ts'
+import { clockTimeout } from '../../motion-driver/timers.ts'
 import { isTruncated } from '../../truncation-title.ts'
 import {
   entryState,
@@ -184,11 +185,11 @@ export function ChartLegend({
  * 长按触发后浏览器还会补一次 click，swallow() 吞掉它（只吞一次）。鼠标不走这里（pointerType === 'mouse'）。按住期间不画进度、不加动效。
  */
 function useLongPress(onLongPress: (entry: LegendEntry) => void) {
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const timer = useRef<(() => void) | undefined>(undefined)
   const start = useRef<{ x: number; y: number } | null>(null)
   const fired = useRef(false)
   const cancel = () => {
-    clearTimeout(timer.current)
+    timer.current?.()
     timer.current = undefined
     start.current = null
   }
@@ -205,7 +206,7 @@ function useLongPress(onLongPress: (entry: LegendEntry) => void) {
         if (event.pointerType === 'mouse') return
         cancel()
         start.current = { x: event.clientX, y: event.clientY }
-        timer.current = setTimeout(() => {
+        timer.current = clockTimeout(() => {
           timer.current = undefined
           start.current = null
           fired.current = true

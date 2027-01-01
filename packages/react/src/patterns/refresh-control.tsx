@@ -8,6 +8,7 @@
 import { RotateCwIcon } from 'lucide-react'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { cn } from '../lib/cn.ts'
+import { clockInterval, clockWallNow } from '../lib/motion-driver/timers.ts'
 import { Button } from '../primitives/button.tsx'
 import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group.tsx'
 
@@ -71,8 +72,8 @@ export function useAutoRefresh({
   pauseWhenHidden = true,
 }: UseAutoRefreshOptions): number | null {
   const visible = useSyncExternalStore(subscribeVisibility, visibleNow, () => true)
-  const [mountedAt] = useState(() => Date.now())
-  const [now, setNow] = useState(() => Date.now())
+  const [mountedAt] = useState(() => clockWallNow())
+  const [now, setNow] = useState(() => clockWallNow())
   const refresh = useRef(onRefresh)
   // 同一个到点时刻只刷一次：调用方异步拉数据、没给 refreshing 时，不会每秒再催一遍。
   const fired = useRef<number | null>(null)
@@ -85,7 +86,7 @@ export function useAutoRefresh({
   useEffect(() => {
     if (!active) return
     const tick = () => {
-      const at = Date.now()
+      const at = clockWallNow()
       setNow(at)
       if (at >= due && fired.current !== due) {
         fired.current = due
@@ -93,8 +94,7 @@ export function useAutoRefresh({
       }
     }
     tick()
-    const timer = setInterval(tick, 1000)
-    return () => clearInterval(timer)
+    return clockInterval(tick, 1000)
   }, [active, due])
 
   return active ? Math.max(0, due - now) : null

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { useCallback, useMemo } from 'react'
+import { clockRandom } from './motion-driver/random.ts'
+import { clockWallNow } from './motion-driver/timers.ts'
 import { usePersistedState, type StorageLike } from './use-persisted-state.ts'
 
 // 已存视图（#27）：一组命名的状态快照（列的摆法加排序之类，T 由调用方定）。保存 / 另存 / 设默认 / 最近用过的 N 个 / 导入导出 JSON。
@@ -31,7 +33,7 @@ export function useSavedViews<T>({ key, version, storage, recentLimit = 5 }: Use
     storage,
     validate: isState as (value: unknown) => value is State<T>,
   })
-  const newId = () => `v${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+  const newId = () => `v${clockWallNow().toString(36)}${clockRandom().toString(36).slice(2, 6)}`
   const touch = useCallback(
     (recent: string[], id: string) => [id, ...recent.filter((other) => other !== id)].slice(0, recentLimit),
     [recentLimit],

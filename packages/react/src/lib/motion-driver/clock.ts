@@ -62,7 +62,7 @@ export function createClock(source: FrameSource = browserFrameSource()): MotionC
   const emit = (t: number) => {
     const dt = Number.isNaN(lastTick) ? 0 : t - lastTick
     lastTick = t
-    for (const listener of ticks) listener(t, dt)
+    for (const listener of [...ticks]) if (ticks.has(listener)) listener(t, dt)
   }
   const loop = (stamp: number) => {
     frame = 0

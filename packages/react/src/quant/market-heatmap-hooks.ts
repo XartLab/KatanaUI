@@ -4,6 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { cssSeconds } from '../lib/css-duration.ts'
 import { LIVE_FLASH_GAP_MS, LIVE_FLASH_MS } from '../lib/live.ts'
+import { clockTimeout, clockWallNow } from '../lib/motion-driver/timers.ts'
 import type { TreemapCell } from '../quotes/treemap-model.ts'
 import type { HeatmapColorBy, HeatmapEntry, HeatmapScheme } from './market-heatmap-types.ts'
 
@@ -171,7 +172,7 @@ export function useTurnFlash(
     signs.current = { key: color.key, map }
     if (!old || old.key !== color.key) return
     // 同一格 1 秒内最多闪一次：行情密的时候不晃眼（节流常量在 lib/live.ts）。
-    const nowMs = Date.now()
+    const nowMs = clockWallNow()
     const turned = [...map].filter(([code, sign]) => {
       const before = old.map.get(code)
       const quiet = nowMs - (flashedAt.current.get(code) ?? -Infinity) >= LIVE_FLASH_GAP_MS
@@ -179,7 +180,7 @@ export function useTurnFlash(
     })
     if (turned.length === 0) return
     for (const [code] of turned) flashedAt.current.set(code, nowMs)
-    const raise = setTimeout(
+    const stopRaise = clockTimeout(
       () =>
         setFlashing((now) => {
           const next = new Map(now)
@@ -189,7 +190,7 @@ export function useTurnFlash(
       0,
     )
     const codes = turned.map(([code]) => code)
-    const drop = setTimeout(
+    const stopDrop = clockTimeout(
       () =>
         setFlashing((now) => {
           const rest = new Map(now)
@@ -199,8 +200,8 @@ export function useTurnFlash(
       FLASH_MS,
     )
     return () => {
-      clearTimeout(raise)
-      clearTimeout(drop)
+      stopRaise()
+      stopDrop()
     }
   }, [items, color])
   return flashing
