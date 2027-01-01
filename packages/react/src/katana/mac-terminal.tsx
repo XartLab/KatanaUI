@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
+import { clockInterval, clockTimeout } from '../lib/motion-driver/timers.ts'
 
 // 终端窗：一段「命令逐字敲入、输出逐行出现」的脚本回放，用来演示回测日志、部署输出、AI 建议的推理过程。
 // 它是回放不是真终端：没有输入、不跑命令。原件的状态机（40ms 一跳、命令打字、输出按 delay 出现）原样保留；
@@ -130,7 +131,7 @@ export function MacTerminal({
   }, [started, inView, visible])
 
   useEffect(() => {
-    let loopTimer = 0
+    let stopLoop: (() => void) | null = null
     const tick = () => {
       if (!play.current) return
       const m = machine.current
@@ -140,7 +141,8 @@ export function MacTerminal({
         m.finished = true
         complete?.()
         if (again) {
-          loopTimer = window.setTimeout(() => {
+          stopLoop = clockTimeout(() => {
+            stopLoop = null
             machine.current = fresh()
             setDone([])
             setDraft(null)
@@ -175,10 +177,10 @@ export function MacTerminal({
         m.elapsed = 0
       }
     }
-    const timer = window.setInterval(tick, TICK_MS)
+    const stopTick = clockInterval(tick, TICK_MS)
     return () => {
-      window.clearInterval(timer)
-      window.clearTimeout(loopTimer)
+      stopTick()
+      stopLoop?.()
     }
   }, [])
 

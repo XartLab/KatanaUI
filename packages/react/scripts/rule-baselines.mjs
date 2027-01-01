@@ -44,7 +44,7 @@ export function lower(base, counts) {
   return next
 }
 
-export function ratchet(group) {
+export function ratchet(group, hints = {}) {
   const active = groups[group]
   const KINDS = active.map((r) => r.id)
   const BASELINE_PATH = paths[group]
@@ -65,7 +65,10 @@ export function ratchet(group) {
         kind,
         group === 'arch' ? Object.keys(now[kind]).length : Object.values(now[kind]).reduce((a, b) => a + b, 0),
       )
-    for (const o of over) console.log(`多了 ${o.kind} ${o.file ?? o.key}: ${o.base} → ${o.n}`)
+    for (const o of over)
+      console.log(
+        `多了 ${o.kind} ${o.file ?? o.key}: ${o.base} → ${o.n}` + (hints[o.kind] ? `（${hints[o.kind]}）` : ''),
+      )
     for (const u of under) console.log(`少了 ${u.kind} ${u.file ?? u.key}: ${u.base} → ${u.n}（跑 --lower 收紧）`)
     if (over.length) process.exitCode = 1
   }

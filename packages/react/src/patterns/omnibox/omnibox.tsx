@@ -12,6 +12,7 @@ import { cn } from '../../lib/cn.ts'
 import { isImeKey } from '../../lib/ime.ts'
 import { detectPlatform } from '../hotkeys-model.ts'
 import { focusRing } from '../../lib/focus.ts'
+import { clockInterval, clockTimeout } from '../../lib/motion-driver/timers.ts'
 import { useProximityHighlight } from '../../lib/proximity-highlight.ts'
 import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from '../../primitives/command.tsx'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../../primitives/dialog.tsx'
@@ -222,7 +223,7 @@ export function Omnibox({
   useEffect(() => {
     const controller = new AbortController()
     const key = `${scopeId}\u0000${settled}`
-    const timer = setTimeout(() => {
+    const stop = clockTimeout(() => {
       Promise.resolve()
         .then(() => runQuery(settled, controller.signal))
         .then(
@@ -235,7 +236,7 @@ export function Omnibox({
         )
     }, debounceMs)
     return () => {
-      clearTimeout(timer)
+      stop()
       controller.abort()
     }
   }, [settled, scopeId, debounceMs])
@@ -423,7 +424,7 @@ export function Omnibox({
   useEffect(() => {
     if (!carouselRuns) return
     let ticks = 0
-    const timer = setInterval(() => {
+    return clockInterval(() => {
       if (pausedRef.current) return
       ticks += 1
       if (ticks >= exampleCount * placeholderCycles) {
@@ -432,7 +433,6 @@ export function Omnibox({
       }
       setCarouselIndex(ticks % exampleCount)
     }, placeholderInterval)
-    return () => clearInterval(timer)
   }, [carouselRuns, exampleCount, placeholderCycles, placeholderInterval])
   const example =
     exampleCount > 0 && query === '' && scope === null && !composing && !carouselDone
@@ -452,7 +452,7 @@ export function Omnibox({
   const previewNode = highlightedRow?.type === 'item' ? highlightedRow.item.preview : undefined
   useEffect(() => {
     if (previewNode == null || asking) return
-    const timer = setTimeout(() => {
+    return clockTimeout(() => {
       const root = rootRef.current
       const row = listRef.current?.querySelector<HTMLElement>(`[cmdk-item][data-value="${CSS.escape(highlighted)}"]`)
       if (!root || !row) return
@@ -462,7 +462,6 @@ export function Omnibox({
       const side = window.innerWidth - box.right >= room ? 'right' : box.left >= room ? 'left' : null
       setPreview(side ? { key: highlighted, top: rect.top - box.top, side, node: previewNode } : null)
     }, 140)
-    return () => clearTimeout(timer)
   }, [highlighted, previewNode, asking])
 
   // 只认高亮还停在同一行的预览：换行或收起时立刻不显示（不在 effect 里清状态）。
@@ -473,8 +472,7 @@ export function Omnibox({
   const announceCount = useEffectEvent(() => setAnnounce(labels.resultCount?.(drawnCount) ?? ''))
   useEffect(() => {
     if (result.status !== 'done' || asking) return
-    const timer = setTimeout(announceCount, 400)
-    return () => clearTimeout(timer)
+    return clockTimeout(announceCount, 400)
   }, [result, asking])
 
   // 记着的回车：这次的结果到了就对高亮（刚重置到第一行）的行生效；之后清掉。

@@ -5,6 +5,7 @@ import { ArrowLeftRight, ChevronDown } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
+import { clockWallNow } from '../lib/motion-driver/timers.ts'
 import { snappy } from '../lib/motion.ts'
 import { Button } from '../primitives/button.tsx'
 import { FieldError } from '../primitives/field.tsx'
@@ -89,7 +90,7 @@ function RollingFigure({ value }: { value: string }) {
 function CountdownRing({ expiresAt, label }: { expiresAt: number; label: string }) {
   const arc = useRef<SVGCircleElement>(null)
   useEffect(() => {
-    const total = expiresAt - Date.now()
+    const total = expiresAt - clockWallNow()
     const animation = arc.current?.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: CIRCUMFERENCE }], {
       duration: Math.max(total, 0),
       easing: 'linear',

@@ -19,6 +19,8 @@ import js from '../rules/js.mjs'
 import press from '../rules/press.mjs'
 import engine from '../rules/engine.mjs'
 import spring from '../rules/spring.mjs'
+import clock from '../rules/clock.mjs'
+import random from '../rules/random.mjs'
 import layer from '../rules/layer.mjs'
 import props from '../rules/props.mjs'
 import bool from '../rules/bool.mjs'
@@ -30,7 +32,7 @@ import scrollSnap from '../rules/scroll-snap.mjs'
 export const ROOT = fileURLToPath(new URL('../', import.meta.url))
 export const groups = {
   design: [scale, shadow, literal, nudge, stripe, caps, control, exit, scope, important],
-  motion: [css, classRule, js, press, engine, spring],
+  motion: [css, classRule, js, press, engine, spring, clock, random],
   arch: [layer, props, bool, similar, appname],
   selector: [selectorCost, scrollSnap],
 }
@@ -58,13 +60,16 @@ export function inputs(active = rules, exports) {
   for (const sheet of sheets) sheet.sheets = sheets
   const moving = style.filter((x) => !motionSources.has(x.file) && !x.file.startsWith('src/lib/motion-driver/'))
   const ts = moving.filter((x) => !x.file.endsWith('.css'))
+  // 参数源头文件里写数字是本分，但引擎、弹簧、时钟、随机源照样要查。
+  const code = style.filter((x) => !x.file.endsWith('.css') && !x.file.startsWith('src/lib/motion-driver/'))
   for (const rule of active) {
     let rows
     if (groups.design.includes(rule)) rows = [scope, exit, important, control].includes(rule) ? sheets : style
     else if (groups.selector.includes(rule)) rows = src.filter((x) => x.file.endsWith('.css'))
     else if (groups.motion.includes(rule)) {
       if (rule === css) rows = moving.filter((x) => x.file.endsWith('.css'))
-      else if (rule === spring) rows = [...ts, ...files('gallery').filter((x) => !x.file.includes('.stories.'))]
+      else if (rule === spring) rows = [...code, ...files('gallery').filter((x) => !x.file.includes('.stories.'))]
+      else if ([engine, clock, random].includes(rule)) rows = code
       else if (rule === press) rows = ts.filter((x) => x.file.endsWith('.tsx'))
       else rows = ts
     } else if (rule.domain === 'components') {

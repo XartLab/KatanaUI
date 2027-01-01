@@ -29,15 +29,22 @@ function mount<P, R>(hook: (props: P) => R, first: P) {
     ownerDocument: { nodeType: 9, addEventListener() {}, removeEventListener() {} },
   } as unknown as Element
   const root: Root = createRoot(container)
+  roots.add(root)
   const out: { current: R } = { current: undefined as R }
   const Probe = ({ props }: { props: P }): ReactNode => {
     out.current = hook(props)
     return null
   }
   const render = (props: P) => act(() => root.render(createElement(Probe, { props })))
+  const unmount = () => {
+    if (!roots.delete(root)) return
+    act(() => root.unmount())
+  }
   render(first)
-  return { out, render, unmount: () => act(() => root.unmount()) }
+  return { out, render, unmount }
 }
+
+const roots = new Set<Root>()
 
 beforeEach(() => {
   // React 读 window.event 定更新优先级；node 里没有 window，放一个空壳。
@@ -46,6 +53,10 @@ beforeEach(() => {
   vi.setSystemTime(new Date('2026-11-17T09:30:00Z'))
 })
 afterEach(() => {
+  for (const root of roots) {
+    roots.delete(root)
+    act(() => root.unmount())
+  }
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })

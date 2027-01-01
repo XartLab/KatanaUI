@@ -7,6 +7,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { cssSeconds } from './css-duration.ts'
+import { clockTimeout, clockWallNow } from './motion-driver/timers.ts'
 
 /** 数值闪烁的时长；对应 --dur-flash。 */
 export const LIVE_FLASH_MS = 600
@@ -29,20 +30,21 @@ const finite = (value: unknown): value is number => typeof value === 'number' &&
 
 /** 一段标记到点自己清掉：timer 不随依赖变化取消（前一批的清除不能被后一批吃掉），只在卸载时清。 */
 function useExpiry(): (run: () => void, ms: number) => void {
-  const timers = useRef(new Set<ReturnType<typeof setTimeout>>())
+  const timers = useRef(new Set<() => void>())
   useEffect(() => {
     const own = timers.current
     return () => {
-      for (const timer of own) clearTimeout(timer)
+      for (const stop of own) stop()
       own.clear()
     }
   }, [])
   return (run, ms) => {
-    const timer = setTimeout(() => {
-      timers.current.delete(timer)
+    let stop = () => {}
+    stop = clockTimeout(() => {
+      timers.current.delete(stop)
       run()
     }, ms)
-    timers.current.add(timer)
+    timers.current.add(stop)
   }
 }
 
@@ -66,8 +68,7 @@ export function useValueFlash(
   const next = finite(value) ? value : null
   if (next !== state.seen) {
     // 节流要看真实时间；渲染被丢弃重来时最多多闪或少闪一次，看不出来。
-    // oxlint-disable-next-line react/purity
-    const now = Date.now()
+    const now = clockWallNow()
     const flashes = enabled && next !== null && state.seen !== null && now - state.at >= gapMs
     setState(
       flashes

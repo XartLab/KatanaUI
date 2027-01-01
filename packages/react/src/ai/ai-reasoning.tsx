@@ -6,6 +6,7 @@ import { ChevronRight } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
+import { clockTimeout, clockWallNow } from '../lib/motion-driver/timers.ts'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../primitives/collapsible.tsx'
 
 /** 刚结束就收起会像内容被抽走，所以停一拍再收（原件 600ms）。 */
@@ -62,11 +63,11 @@ export function AiReasoning({
   const [measured, setMeasured] = useState<number | null>(null)
   useEffect(() => {
     if (isStreaming) {
-      startedAt.current = Date.now()
+      startedAt.current = clockWallNow()
       return
     }
     if (startedAt.current !== null) {
-      const seconds = (Date.now() - startedAt.current) / MS_PER_SECOND
+      const seconds = (clockWallNow() - startedAt.current) / MS_PER_SECOND
       startedAt.current = null
       setMeasured(seconds)
     }
@@ -74,8 +75,7 @@ export function AiReasoning({
 
   useEffect(() => {
     if (isStreaming || !collapseWhenDone || userOpen !== null) return
-    const timer = setTimeout(() => setAutoOpen(false), AUTO_COLLAPSE_DELAY_MS)
-    return () => clearTimeout(timer)
+    return clockTimeout(() => setAutoOpen(false), AUTO_COLLAPSE_DELAY_MS)
   }, [collapseWhenDone, isStreaming, userOpen])
 
   const seconds = duration ?? measured
