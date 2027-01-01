@@ -148,7 +148,7 @@ export function AnimatedStepper({
                   focusRing,
                   isActive || done
                     ? 'border-(--accent) bg-(--accent) text-(--accent-ink)'
-                    : 'border-line-strong bg-surface-0 text-ink-3',
+                    : 'border-line-strong bg-(color:--k-surface-sunken-background) text-(color:--k-content-secondary-foreground)',
                   allowClickNavigation ? 'cursor-pointer' : 'cursor-default',
                 )}
               >
@@ -168,15 +168,19 @@ export function AnimatedStepper({
                 <p
                   className={cn(
                     'k-text-data m-0 transition-colors duration-(--dur-hover) ease-(--ease-hover)',
-                    isActive ? 'text-ink' : 'text-ink-3',
+                    isActive
+                      ? 'text-(color:--k-content-primary-foreground)'
+                      : 'text-(color:--k-content-secondary-foreground)',
                   )}
                 >
                   {step.label}
                 </p>
-                {step.description && <p className="k-text-caption m-0 text-ink-3">{step.description}</p>}
+                {step.description && (
+                  <p className="k-text-caption m-0 text-(color:--k-content-secondary-foreground)">{step.description}</p>
+                )}
               </div>
               {horizontal && index < steps.length - 1 && (
-                <div className="mx-(--space-2) h-0.5 flex-1 overflow-hidden rounded-full bg-surface-4">
+                <div className="mx-(--space-2) h-0.5 flex-1 overflow-hidden rounded-full bg-(color:--k-surface-overlay-background)">
                   <motion.div
                     initial={false}
                     animate={{ scaleX: index < active ? 1 : 0 }}
@@ -189,7 +193,7 @@ export function AnimatedStepper({
           )
         })}
         {!horizontal && (
-          <div className="absolute top-4 left-4 -z-0 h-[calc(100%-2rem)] w-0.5 -translate-x-1/2 overflow-hidden bg-surface-4">
+          <div className="absolute top-4 left-4 -z-0 h-[calc(100%-2rem)] w-0.5 -translate-x-1/2 overflow-hidden bg-(color:--k-surface-overlay-background)">
             <motion.div
               initial={false}
               animate={{ scaleY: progress }}

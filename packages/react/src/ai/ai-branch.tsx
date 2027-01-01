@@ -155,7 +155,10 @@ export function AiBranchPage({ format, className }: AiBranchPageProps) {
     <span
       role="status"
       data-slot="ai-branch-page"
-      className={cn('k-text-caption font-semibold text-ink-3 tabular-nums', className)}
+      className={cn(
+        'k-text-caption font-semibold text-(color:--k-content-secondary-foreground) tabular-nums',
+        className,
+      )}
     >
       {format(Math.min(current, Math.max(total - 1, 0)) + 1, total)}
     </span>

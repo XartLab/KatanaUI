@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /* 随包的全部字体声明（出口 `@katana-ui/react/fonts.css`）。字体都是 SIL OFL 1.1，许可全文在 src/fonts/*OFL.txt，出处见 NOTICE。
-   搬自 KATANAview 的 src/styles/base.css（2026-11-15，提交 3c5897fb），字体文件原在它的 design/fonts/。
+   搬自 宿主工作台 的 src/styles/base.css（2026-11-15，提交 3c5897fb），字体文件原在它的 design/fonts/。
    拉丁字体随包；汉字走 tokens 里字体栈的回退，只有点阵字的汉字落到方舟像素子集（本文件最后一段）。
    声明只在这一份里写一次（ui.css 不再引字体）：用字体的应用在 tokens.css 与 ui.css 之外再引 `@katana-ui/react/fonts.css`。
    `--font-wide`（宽体的字体栈）在 theme/fonts.css，跟着 ui.css 走。 */

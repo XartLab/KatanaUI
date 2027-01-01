@@ -95,7 +95,7 @@ function TaskRow({
     >
       <span className="relative flex items-start gap-2 py-1">
         <TaskBox status={task.status} />
-        <span className="k-text-data min-w-0 flex-1 leading-snug text-ink">
+        <span className="k-text-data min-w-0 flex-1 leading-snug text-(color:--k-content-primary-foreground)">
           {task.label}
           <span className="sr-only"> · {statusLabels[task.status]}</span>
         </span>
@@ -105,7 +105,7 @@ function TaskRow({
         {running ? (
           <span
             aria-hidden="true"
-            className="k-ai-sweep pointer-events-none absolute inset-x-0 bottom-0 h-px text-ink-3"
+            className="k-ai-sweep pointer-events-none absolute inset-x-0 bottom-0 h-px text-(color:--k-content-secondary-foreground)"
           />
         ) : null}
       </span>
@@ -129,8 +129,11 @@ export function AiTaskList({ tasks, label, statusLabels, className }: AiTaskList
   return (
     <div data-slot="ai-task-list" className={cn('w-full k-mat-block p-3', className)}>
       <div className="mb-1.5 flex items-baseline justify-between">
-        <p className="k-text-data m-0 font-semibold text-ink">{label}</p>
-        <p className="k-text-caption m-0 text-ink-3 tabular-nums" data-slot="ai-task-count">
+        <p className="k-text-data m-0 font-semibold text-(color:--k-content-primary-foreground)">{label}</p>
+        <p
+          className="k-text-caption m-0 text-(color:--k-content-secondary-foreground) tabular-nums"
+          data-slot="ai-task-count"
+        >
           {done}/{total}
         </p>
       </div>

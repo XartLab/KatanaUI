@@ -318,7 +318,7 @@ export const HolographicFoil = ({
     // the child is a full-bleed image rather than a padded layout.
     <motion.div
       className={cn(
-        'relative isolate overflow-hidden rounded-[var(--radius-panel)] border border-line bg-surface-1 shadow-[var(--lift)]',
+        'relative isolate overflow-hidden rounded-[var(--radius-panel)] border border-line bg-(color:--k-surface-base-background) shadow-[var(--lift)]',
         className,
       )}
       onPointerLeave={tracksPointer ? handlePointerLeave : undefined}
@@ -390,7 +390,7 @@ export const HolographicFoil = ({
 
       {showPermissionButton ? (
         <button
-          className="k-text-caption absolute right-2 bottom-2 cursor-pointer rounded-[var(--radius-control)] border border-line-strong bg-surface-3 px-3 py-1 text-ink k-press-flat outline-none hover:bg-surface-4 focus-visible:ring-2 focus-visible:ring-ring"
+          className="k-text-caption absolute right-2 bottom-2 cursor-pointer rounded-[var(--radius-control)] border border-line-strong bg-(color:--k-surface-raised-background) px-3 py-1 text-(color:--k-content-primary-foreground) k-press-flat outline-none hover:bg-(color:--k-surface-overlay-background) focus-visible:ring-2 focus-visible:ring-ring"
           onClick={requestOrientation}
           type="button"
         >

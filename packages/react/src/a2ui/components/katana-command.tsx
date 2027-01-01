@@ -62,7 +62,7 @@ export const KatanaCommand = createComponentImplementation(KatanaCommandApi, ({ 
   const items = useMemo(() => parseList<Item>(itemSchema, props.items), [props.items])
   return (
     <Cell weight={props.weight}>
-      <div className="overflow-hidden rounded-[var(--radius-overlay)] border border-line bg-surface-2">
+      <div className="overflow-hidden rounded-[var(--radius-overlay)] border border-line bg-(color:--k-container-secondary-background)">
         <Command label={props.label ?? ''}>
           <CommandInput placeholder={props.placeholder} />
           <CommandList>

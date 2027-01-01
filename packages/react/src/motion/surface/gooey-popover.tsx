@@ -140,7 +140,7 @@ export function GooeyPopover({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
-  const blobClass = 'absolute top-0 left-0 bg-surface-4'
+  const blobClass = 'absolute top-0 left-0 bg-(color:--k-surface-overlay-background)'
   return (
     <div
       ref={root}
@@ -172,7 +172,7 @@ export function GooeyPopover({
         onClick={() => set(!open)}
         className={cn(
           'k-press-flat',
-          'relative z-10 flex cursor-pointer items-center justify-center rounded-full text-ink-2 hover:text-ink',
+          'relative z-10 flex cursor-pointer items-center justify-center rounded-full text-(color:--k-content-body-foreground) hover:text-(color:--k-content-primary-foreground)',
           focusRing,
         )}
         style={{ width: triggerSize, height: triggerSize }}
@@ -183,10 +183,10 @@ export function GooeyPopover({
         {shown ? (
           <motion.div
             role="group"
-            className="absolute top-0 left-0 z-10 overflow-hidden border border-alpha-white-6"
+            className="absolute top-0 left-0 z-10 overflow-hidden border border-(color:--k-container-subtle-borderColor)"
             style={{ width: w, height: h, x, y, borderRadius: r, opacity: inOpacity }}
           >
-            <motion.div style={{ y: inY }} className="k-text-body p-4 text-ink-2">
+            <motion.div style={{ y: inY }} className="k-text-body p-4 text-(color:--k-content-body-foreground)">
               {children}
             </motion.div>
           </motion.div>

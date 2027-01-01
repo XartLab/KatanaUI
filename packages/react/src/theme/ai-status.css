@@ -89,7 +89,7 @@
 
 /* 出错：叉出现时左右抖一下，不循环。 */
 .k-ai-shake {
-  animation: k-ai-shake 0.45s 0.1s ease-out both;
+  animation: k-ai-shake 0.45s 0.1s var(--ease-hover) both;
 }
 @keyframes k-ai-shake {
   0%,

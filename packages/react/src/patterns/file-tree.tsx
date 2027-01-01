@@ -101,7 +101,12 @@ function Row(props: RowProps) {
         <Folder size={14} className="text-(--accent)" />
       )
     ) : (
-      <File size={14} className={selected ? 'text-ink' : 'text-ink-3'} />
+      <File
+        size={14}
+        className={
+          selected ? 'text-(color:--k-content-primary-foreground)' : 'text-(color:--k-content-secondary-foreground)'
+        }
+      />
     ))
   return (
     // 一项是一个 Collapsible 的根：子级的展开收起走 theme/motion.css 的测量高度（#353），可中途掉头；键盘触发的直接到位（整棵树是宿主）。
@@ -115,9 +120,11 @@ function Row(props: RowProps) {
         tabIndex={focusedId === node.id ? 0 : -1}
         data-slot="file-tree-row"
         className={cn(
-          'k-text-body flex h-[26px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] pr-2 text-ink-2 select-none',
+          'k-text-body flex h-[26px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] pr-2 text-(color:--k-content-body-foreground) select-none',
           'transition-colors duration-(--dur-hover) ease-(--ease-hover)',
-          selected ? 'bg-alpha-white-6 text-ink' : 'hover:bg-alpha-white-3',
+          selected
+            ? 'bg-(color:--k-container-subtle-background) text-(color:--k-content-primary-foreground)'
+            : 'hover:bg-(color:--k-container-tertiary-background)',
           focusRingInset,
         )}
         style={{ paddingLeft: 4 + level * indent }}
@@ -129,14 +136,18 @@ function Row(props: RowProps) {
       >
         <span className="flex size-4 shrink-0 items-center justify-center">
           {folder ? (
-            <span className="k-expand-chevron flex text-ink-3">
+            <span className="k-expand-chevron flex text-(color:--k-content-secondary-foreground)">
               <ChevronRight size={13} />
             </span>
           ) : null}
         </span>
         <span className="flex shrink-0 items-center">{icon}</span>
         <span className="min-w-0 flex-1 truncate">{node.name}</span>
-        {node.badge ? <span className="k-text-micro shrink-0 text-ink-3 tabular-nums">{node.badge}</span> : null}
+        {node.badge ? (
+          <span className="k-text-micro shrink-0 text-(color:--k-content-secondary-foreground) tabular-nums">
+            {node.badge}
+          </span>
+        ) : null}
       </div>
       {isOpenable(node) ? (
         <CollapsibleContent bare role="group" className="relative">

@@ -88,7 +88,7 @@ export function AnimatedList({
         <span
           role="status"
           data-slot="animated-list-pending"
-          className="k-text-micro self-center rounded-[var(--radius-pill)] bg-surface-3 px-(--space-3) py-(--space-1) text-ink-2"
+          className="k-text-micro self-center rounded-[var(--radius-pill)] bg-(color:--k-surface-raised-background) px-(--space-3) py-(--space-1) text-(color:--k-content-body-foreground)"
         >
           {pendingLabel(pending)}
         </span>
@@ -123,7 +123,7 @@ export function AnimatedList({
                     onClick={() => onItemClick(item.id)}
                     className={cn(
                       'k-press-flat',
-                      'block w-full cursor-pointer rounded-[var(--radius-control)] border-0 bg-transparent p-0 text-left text-ink hover:bg-alpha-white-4',
+                      'block w-full cursor-pointer rounded-[var(--radius-control)] border-0 bg-transparent p-0 text-left text-(color:--k-content-primary-foreground) hover:bg-(color:--k-status-neutral-background)',
                       focusRing,
                     )}
                   >

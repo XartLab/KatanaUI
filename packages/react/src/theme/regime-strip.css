@@ -71,7 +71,7 @@
   flex: none;
 }
 .k-regime-swatch.is-estimate {
-  background: repeating-linear-gradient(135deg, var(--ink-300) 0 2px, transparent 2px 4px);
+  background: repeating-linear-gradient(135deg, var(--k-selectable-thumb-background) 0 2px, transparent 2px 4px);
 }
 .k-regime-detail {
   color: var(--k-content-secondary-foreground);

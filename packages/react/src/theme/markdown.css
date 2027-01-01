@@ -31,10 +31,10 @@
   list-style: decimal;
 }
 .k-md li + li {
-  margin-top: 2px;
+  margin-top: var(--space-hair);
 }
 .k-md strong {
-  color: var(--ink-100);
+  color: var(--k-content-primary-foreground);
   font-weight: 600;
 }
 .k-md h1,
@@ -42,7 +42,7 @@
 .k-md h3,
 .k-md h4 {
   margin: 12px 0 6px;
-  color: var(--ink-100);
+  color: var(--k-content-primary-foreground);
   font: var(--text-body) var(--font-sans);
   font-weight: 600;
   line-height: 1.4;
@@ -55,7 +55,7 @@
 .k-md code {
   padding: 2px 4px;
   border-radius: var(--radius-inner);
-  background: var(--alpha-white-5);
+  background: var(--k-content-kbd-background);
   font: var(--text-data) var(--font-mono);
   font-weight: 400;
 }
@@ -71,8 +71,8 @@
 }
 .k-md blockquote {
   padding-left: 12px;
-  border-left: 2px solid var(--line-200);
-  color: var(--ink-300);
+  border-left: var(--space-hair) solid var(--line-200);
+  color: var(--k-content-secondary-foreground);
 }
 .k-md table {
   display: block;
@@ -89,9 +89,9 @@
   white-space: nowrap;
 }
 .k-md th {
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   font-weight: 500;
 }
 .k-md-image {
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }

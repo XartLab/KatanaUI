@@ -89,13 +89,15 @@ export function AiArtifact({
   return (
     <div data-slot="ai-artifact" data-pane={pane} className={cn('w-full overflow-hidden k-mat-block', className)}>
       <div className="flex items-center gap-2 border-b border-line px-2 py-1.5">
-        <span className="k-text-caption min-w-0 truncate px-1 font-semibold text-ink">{title}</span>
+        <span className="k-text-caption min-w-0 truncate px-1 font-semibold text-(color:--k-content-primary-foreground)">
+          {title}
+        </span>
         {available.length > 1 ? (
           <div
             role="tablist"
             aria-label={labels.views}
             onKeyDown={tabKeys}
-            className="ml-auto flex items-center gap-0.5 rounded-[var(--radius-control)] bg-surface-3 p-0.5"
+            className="ml-auto flex items-center gap-0.5 rounded-[var(--radius-control)] bg-(color:--k-surface-raised-background) p-0.5"
           >
             {available.map((candidate) => (
               <button
@@ -111,7 +113,9 @@ export function AiArtifact({
                 className={cn(
                   'k-press-flat',
                   'k-text-caption relative cursor-pointer rounded-[var(--radius-inner)] px-2 py-1 transition-colors duration-(--dur-hover) ease-(--ease-hover)',
-                  pane === candidate ? 'text-ink' : 'text-ink-3 hover:text-ink',
+                  pane === candidate
+                    ? 'text-(color:--k-content-primary-foreground)'
+                    : 'text-(color:--k-content-secondary-foreground) hover:text-(color:--k-content-primary-foreground)',
                   focusRing,
                 )}
               >
@@ -120,7 +124,7 @@ export function AiArtifact({
                   <motion.span
                     layoutId={`${id}-indicator`}
                     layoutDependency={pane} // 只在换页签时滑；流式更新、容器改宽的重渲染直接落位（#503）
-                    className="absolute inset-0 rounded-[var(--radius-inner)] bg-surface-1 shadow-sm"
+                    className="absolute inset-0 rounded-[var(--radius-inner)] bg-(color:--k-surface-base-background) shadow-sm"
                     transition={snappy}
                   />
                 ) : null}
@@ -136,7 +140,10 @@ export function AiArtifact({
             size="icon"
             data-slot="ai-artifact-copy"
             aria-label={copied ? (labels.copied ?? labels.copy) : labels.copy}
-            className={cn(available.length > 1 ? '' : 'ml-auto', copied && 'text-ink')}
+            className={cn(
+              available.length > 1 ? '' : 'ml-auto',
+              copied && 'text-(color:--k-content-primary-foreground)',
+            )}
             onClick={copy}
           >
             {copied ? <Check aria-hidden="true" size={13} /> : <Copy aria-hidden="true" size={13} />}
@@ -160,7 +167,9 @@ export function AiArtifact({
             {pane === 'preview' ? (
               <div className="p-3">{preview}</div>
             ) : (
-              <pre className="k-text-caption m-0 overflow-x-auto p-3 font-mono leading-relaxed text-ink">{code}</pre>
+              <pre className="k-text-caption m-0 overflow-x-auto p-3 font-mono leading-relaxed text-(color:--k-content-primary-foreground)">
+                {code}
+              </pre>
             )}
           </motion.div>
         </AnimatePresence>

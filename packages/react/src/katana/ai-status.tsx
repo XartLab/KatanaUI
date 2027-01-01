@@ -178,7 +178,10 @@ export function AiStatus({ status: given, state: legacy, label, detail, elapsed,
       data-slot="ai-status"
       data-state={state}
       data-active={active || undefined}
-      className={cn('k-text-data inline-flex h-7 items-center gap-2 text-ink-2', className)}
+      className={cn(
+        'k-text-data inline-flex h-7 items-center gap-2 text-(color:--k-content-body-foreground)',
+        className,
+      )}
     >
       <span className="relative inline-flex size-4 flex-none items-center justify-center" data-slot="ai-status-icon">
         <AnimatePresence initial={false} mode="popLayout">
@@ -209,7 +212,10 @@ export function AiStatus({ status: given, state: legacy, label, detail, elapsed,
               <motion.span
                 key={label}
                 data-slot="ai-status-label"
-                className={cn('font-semibold', active ? 'k-ai-shimmer' : 'text-ink-3')}
+                className={cn(
+                  'font-semibold',
+                  active ? 'k-ai-shimmer' : 'text-(color:--k-content-secondary-foreground)',
+                )}
                 initial={{ y: 7, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: -7, opacity: 0 }}
@@ -220,12 +226,15 @@ export function AiStatus({ status: given, state: legacy, label, detail, elapsed,
             </AnimatePresence>
           </span>
           {detail ? (
-            <span data-slot="ai-status-detail" className="max-w-56 truncate text-ink-3">
+            <span
+              data-slot="ai-status-detail"
+              className="max-w-56 truncate text-(color:--k-content-secondary-foreground)"
+            >
               {detail}
             </span>
           ) : null}
           {active && elapsed !== undefined ? (
-            <span data-slot="ai-status-elapsed" className="text-ink-3 tabular-nums">
+            <span data-slot="ai-status-elapsed" className="text-(color:--k-content-secondary-foreground) tabular-nums">
               {formatElapsed(elapsed)}
             </span>
           ) : null}

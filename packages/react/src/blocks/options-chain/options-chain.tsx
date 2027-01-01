@@ -2,7 +2,7 @@
 /**
  * Options chain in T layout: the strike in the middle, calls on the left, puts on the right, configurable columns per wing, the at-the-money row
  * highlighted, the in-the-money zone shaded, an expiry switch and a click on any quote cell reported to the caller.
- * 期权 T 型报价（#104 账户四件之一，照 KATANAview 设计稿 OptionsChain 的版式：行权价居中、左认购右认沽、平值行强调、实值侧轻微底色；
+ * 期权 T 型报价（#104 账户四件之一，照 宿主工作台 设计稿 OptionsChain 的版式：行权价居中、左认购右认沽、平值行强调、实值侧轻微底色；
  * 设计稿「不用涨跌色，认购认沽靠位置区分」这一条沿用）：每翼的列可配（买价、卖价、最新、IV、Delta、持仓量），认购翼镜像排，
  * 配置里排第一的字段两翼都贴着行权价；平值按标的价算（离得最近的行权价），实值区是认购在平值之下、认沽在平值之上。
  * 点任一格回调 onQuoteSelect(strike, side, field)，件不下单；到期日是调用方传的选项，切换只通知（rows 由调用方换）。

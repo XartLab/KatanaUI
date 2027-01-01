@@ -125,7 +125,7 @@
    只是滑块染成了半透明白——#126 看到的「白色宽条」就是它。所以宽度给每个元素都写一遍（:where 零优先级，件自己写的 none 照样赢）。
    .k-reel 除外：它用 ::-webkit-scrollbar 定 4px，Chrome 121 起写了 scrollbar-width 就不再认 ::-webkit-scrollbar（见 layout.css）。 */
 :root {
-  scrollbar-color: var(--alpha-white-13) transparent;
+  scrollbar-color: var(--k-separable-primary-borderColor) transparent;
 }
 :root,
 :where(:not(.k-reel)) {

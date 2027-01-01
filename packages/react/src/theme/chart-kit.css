@@ -305,7 +305,7 @@
    一行，字号同轴字（num-sm），数值等宽；底色是面板色混 85%，压在线上也读得出；不接指针、不加动效（高频刷新的面）。 */
 .k-xread {
   position: absolute;
-  top: 2px;
+  top: var(--space-hair);
   left: 4px;
   z-index: 2;
   display: flex;

@@ -10,7 +10,7 @@
 //   - 实色底不再由应用写选择器去盖：PopoverContent / HoverCardContent 的 appearance.material="solid"（见 theme/materials.css）；
 //     装着这张卡的弹层入场用 --dur-hover（theme/sourced-number-card.css 的 :has 规则），调用方不用再设 --k-in-dur；
 //   - 字色只读 characteristics，两主题下对卡底的对比度都 ≥ 4.5（browser/sourced-number-card.browser.test.tsx 守着）。
-// 只管样子，不管开关、定位与悬停延时：放在调用方的弹层里（KATANAview 用 Popover 锚在格上，一张表共用一张卡）。皮肤在 ../theme/sourced-number-card.css。
+// 只管样子，不管开关、定位与悬停延时：放在调用方的弹层里（宿主工作台 用 Popover 锚在格上，一张表共用一张卡）。皮肤在 ../theme/sourced-number-card.css。
 import type { CSSProperties, ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import type { Tone } from '../lib/tone.ts'

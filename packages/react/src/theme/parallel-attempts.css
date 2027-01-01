@@ -44,7 +44,7 @@
   gap: 2px var(--space-3);
   padding: 7px 10px;
   border-bottom: var(--hairline);
-  border-left: 2px solid transparent;
+  border-left: var(--space-hair) solid transparent;
 }
 .k-pa-row:last-child {
   border-bottom: 0;

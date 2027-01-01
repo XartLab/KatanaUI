@@ -19,27 +19,27 @@
   height: 100%;
   border-radius: var(--radius-sm);
   /* 格子自己的底色放进 --k-live-base：新格子的高亮（.k-live-enter）才是混在格子色上、不是盖成透明。 */
-  --k-live-base: var(--signal-green);
+  --k-live-base: var(--link-c);
   background: var(--k-live-base);
   outline: none;
 }
 .k-uptime-cell[data-status='degraded'] {
   height: 60%;
-  --k-live-base: var(--signal-amber);
+  --k-live-base: var(--link-d);
 }
 .k-uptime-cell[data-status='down'] {
-  --k-live-base: var(--signal-red);
+  --k-live-base: var(--link-b);
 }
 .k-uptime-cell[data-status='none'] {
   height: 3px;
-  --k-live-base: var(--ink-400);
+  --k-live-base: var(--k-content-tertiary-foreground);
 }
 .k-uptime-cell.is-link {
   cursor: pointer;
 }
 .k-uptime-cell:hover,
 .k-uptime-cell:focus-visible {
-  box-shadow: 0 0 0 1px var(--ink-100);
+  box-shadow: 0 0 0 1px var(--k-content-primary-foreground);
 }
 .k-uptime-cell:focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -58,7 +58,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--ink-200);
+  color: var(--k-content-body-foreground);
   font: var(--text-caption) var(--font-sans-small);
 }
 .k-uptime-legend li {
@@ -71,20 +71,20 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--signal-green);
+  background: var(--link-c);
 }
 .k-uptime-legend [data-legend='degraded'] .k-uptime-lamp {
-  background: var(--signal-amber);
+  background: var(--link-d);
 }
 .k-uptime-legend [data-legend='down'] .k-uptime-lamp {
-  background: var(--signal-red);
+  background: var(--link-b);
 }
 .k-uptime-legend [data-legend='none'] .k-uptime-lamp {
-  background: var(--ink-400);
+  background: var(--k-content-tertiary-foreground);
 }
 .k-uptime-count,
 .k-uptime-avail {
-  color: var(--ink-100);
+  color: var(--k-content-primary-foreground);
   font: var(--text-num-sm) var(--chart-font-num, var(--font-num-small));
   font-variant-numeric: tabular-nums;
 }
@@ -99,7 +99,7 @@
 }
 .k-uptime-readout {
   min-height: 16px;
-  color: var(--ink-200);
+  color: var(--k-content-body-foreground);
   font: var(--text-caption) var(--font-sans-small);
   font-variant-numeric: tabular-nums;
 }

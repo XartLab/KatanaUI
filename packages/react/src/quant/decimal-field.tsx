@@ -166,7 +166,7 @@ export function DecimalField({
           <span
             aria-hidden="true"
             data-slot="decimal-field-unit"
-            className="k-text-data pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-ink-3"
+            className="k-text-data pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-(color:--k-content-secondary-foreground)"
           >
             {unit}
           </span>

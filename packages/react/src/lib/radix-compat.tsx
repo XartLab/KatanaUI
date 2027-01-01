@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// 浮层从 Radix 换成 UI SDK（#263）后，对外仍保持 Radix 的写法（KATANAview 与文档站都在用）：asChild、onOpenAutoFocus / onCloseAutoFocus、
+// 浮层从 Radix 换成 UI SDK（#263）后，对外仍保持 Radix 的写法（宿主工作台 与文档站都在用）：asChild、onOpenAutoFocus / onCloseAutoFocus、
 // onEscapeKeyDown / onPointerDownOutside / onFocusOutside / onInteractOutside。这里把它们翻成 UI SDK 的 render、initialFocus / finalFocus、onOpenChange 的 details。
 import { mergeProps } from '@ui-sdk/react/primitive'
 import {

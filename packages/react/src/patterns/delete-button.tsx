@@ -20,8 +20,8 @@ const HOLD_MS = { done: 1400, kept: 600 }
 type Phase = 'idle' | 'armed' | 'done' | 'kept'
 
 const iconButton = cn(
-  'grid size-7 flex-none cursor-pointer place-items-center rounded-[var(--radius-control)] text-ink-3',
-  'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-(--k-actionable-background-hover) hover:text-ink disabled:cursor-not-allowed disabled:opacity-45',
+  'grid size-7 flex-none cursor-pointer place-items-center rounded-[var(--radius-control)] text-(color:--k-content-secondary-foreground)',
+  'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-(--k-actionable-background-hover) hover:text-(color:--k-content-primary-foreground) disabled:cursor-not-allowed disabled:opacity-45',
   '[&_svg]:size-[15px]',
   focusRingInset,
 )

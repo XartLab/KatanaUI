@@ -30,7 +30,7 @@
   background: var(--k-actionable-background);
 }
 .k-perf-cell[aria-pressed='true'] {
-  background: var(--alpha-white-7);
+  background: var(--k-container-track-background);
 }
 .k-perf-cell:focus-visible {
   outline: 2px solid var(--k-content-body-foreground);

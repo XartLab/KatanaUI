@@ -6,10 +6,10 @@ import type { CSSProperties, HTMLAttributes } from 'react'
 import { cn } from '../lib/cn.ts'
 import { spaceVar, type LayoutTag, type SpaceStep } from './space.ts'
 
-/** 宽的那一块最少占容器的几成（0 到 1）。待定：起始值，看 KATANAview 样板时量（#115 的实现决定第 4 条）。 */
+/** 宽的那一块最少占容器的几成（0 到 1）。待定：起始值，看 宿主工作台 样板时量（#115 的实现决定第 4 条）。 */
 export const SIDEBAR_CONTENT_MIN = 0.5
 
-/** 窄的那一块的默认宽度（px）。待定：起始值，看 KATANAview 样板时量；取 240 是照 KATANAview design/katana-console/project/layout.md「面板最小 240」，不是窄栏宽度的出处。 */
+/** 窄的那一块的默认宽度（px）。待定：起始值，看 宿主工作台 样板时量；取 240 是照 宿主工作台 design/katana-console/project/layout.md「面板最小 240」，不是窄栏宽度的出处。 */
 export const SIDEBAR_SIDE_WIDTH = 240
 
 export type SidebarProps = HTMLAttributes<HTMLElement> & {

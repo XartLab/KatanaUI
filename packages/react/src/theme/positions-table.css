@@ -52,7 +52,7 @@
   width: 44px;
   height: 4px;
   border-radius: var(--radius-sm);
-  background: var(--alpha-white-7);
+  background: var(--k-container-track-background);
   overflow: hidden;
 }
 .k-pos-bar > i {

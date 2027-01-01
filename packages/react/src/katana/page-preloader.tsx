@@ -141,7 +141,7 @@ function Words({ background, exiting, words, index }: PieceProps & { words: read
         <AnimatePresence mode="popLayout">
           <motion.span
             key={words[index] ?? index}
-            className="k-text-title block text-ink"
+            className="k-text-title block text-(color:--k-content-primary-foreground)"
             initial={{ opacity: 0, y: '100%' }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: '-100%' }}

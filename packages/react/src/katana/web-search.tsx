@@ -14,7 +14,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
 import { useHoverIntent } from '../lib/hover-intent.ts'
-import { snappy } from '../lib/motion.ts'
+import { exit, snappy } from '../lib/motion.ts'
 
 export type WebSource = {
   id: string
@@ -55,7 +55,7 @@ function SiteTile({ site, size = 16 }: { site: string; size?: number }) {
     <span
       aria-hidden="true"
       data-slot="web-search-tile"
-      className="k-text-micro grid flex-none place-items-center rounded-[var(--radius-md)] border border-line bg-surface-4 tracking-normal text-ink-2"
+      className="k-text-micro grid flex-none place-items-center rounded-[var(--radius-md)] border border-line bg-(color:--k-surface-overlay-background) tracking-normal text-(color:--k-content-body-foreground)"
       style={{ width: size, height: size }}
     >
       {siteInitial(site)}
@@ -65,7 +65,10 @@ function SiteTile({ site, size = 16 }: { site: string; size?: number }) {
 
 function Globe({ searching, ring }: { searching: boolean; ring: number }) {
   return (
-    <span className="relative grid size-7 flex-none place-items-center text-ink-3" data-slot="web-search-globe">
+    <span
+      className="relative grid size-7 flex-none place-items-center text-(color:--k-content-secondary-foreground)"
+      data-slot="web-search-globe"
+    >
       <svg aria-hidden="true" viewBox="0 0 28 28" className="absolute inset-0 size-7 -rotate-90" fill="none">
         <circle cx={14} cy={14} r={12.5} stroke="var(--k-separable-bold-borderColor)" strokeWidth={1.5} />
         <motion.circle
@@ -103,7 +106,7 @@ function Chevron({ open }: { open: boolean }) {
     <motion.svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className="size-4 flex-none text-ink-3"
+      className="size-4 flex-none text-(color:--k-content-secondary-foreground)"
       fill="none"
       stroke="currentColor"
       strokeWidth={2}
@@ -123,9 +126,13 @@ function SourceCard({ source, onOpen }: { source: WebSource; onOpen?: (source: W
     <>
       <span className="flex items-center gap-1.5">
         <SiteTile site={source.site} />
-        <span className="k-text-caption min-w-0 truncate text-ink-3">{source.site}</span>
+        <span className="k-text-caption min-w-0 truncate text-(color:--k-content-secondary-foreground)">
+          {source.site}
+        </span>
       </span>
-      <span className="k-text-data mt-1.5 line-clamp-2 text-left text-ink">{source.title}</span>
+      <span className="k-text-data mt-1.5 line-clamp-2 text-left text-(color:--k-content-primary-foreground)">
+        {source.title}
+      </span>
     </>
   )
   const base =
@@ -135,7 +142,12 @@ function SourceCard({ source, onOpen }: { source: WebSource; onOpen?: (source: W
       type="button"
       data-slot="web-search-source"
       onClick={() => onOpen(source)}
-      className={cn('k-press', base, 'cursor-pointer hover:border-ink-4 hover:bg-surface-3', focusRing)}
+      className={cn(
+        'k-press',
+        base,
+        'cursor-pointer hover:border-(color:--k-content-tertiary-foreground) hover:bg-(color:--k-surface-raised-background)',
+        focusRing,
+      )}
     >
       {body}
     </button>
@@ -153,8 +165,8 @@ function SkeletonCard() {
       data-slot="web-search-skeleton"
       className="flex h-[76px] w-full flex-col gap-2 k-mat-card p-2.5"
     >
-      <span className="h-3 w-1/2 rounded-full bg-surface-4" />
-      <span className="h-3 w-5/6 rounded-full bg-surface-3" />
+      <span className="h-3 w-1/2 rounded-full bg-(color:--k-surface-overlay-background)" />
+      <span className="h-3 w-5/6 rounded-full bg-(color:--k-surface-raised-background)" />
     </div>
   )
 }
@@ -254,14 +266,14 @@ export function WebSearch({
       className="m-0 list-none p-0"
       initial={{ opacity: 0, y: 6, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
+      exit={{ opacity: 0, scale: 0.96, transition: { duration: exit.duration } }}
       transition={{ ...snappy, delay: Math.min(index, COLUMNS) * 0.04 }}
     >
       {child}
     </motion.li>
   )
   const moreCard =
-    'k-text-caption flex h-[76px] w-full cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-control)] border border-dashed border-line text-ink-3 transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:border-ink-4 hover:text-ink'
+    'k-text-caption flex h-[76px] w-full cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-control)] border border-dashed border-line text-(color:--k-content-secondary-foreground) transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:border-(color:--k-content-tertiary-foreground) hover:text-(color:--k-content-primary-foreground)'
 
   return (
     <div
@@ -277,8 +289,8 @@ export function WebSearch({
         onClick={toggle}
         className={cn(
           'k-press',
-          'flex h-9 w-fit max-w-full cursor-pointer items-center gap-2 rounded-full border border-line bg-surface-3 pr-3 pl-1 text-left',
-          'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-surface-4',
+          'flex h-9 w-fit max-w-full cursor-pointer items-center gap-2 rounded-full border border-line bg-(color:--k-surface-raised-background) pr-3 pl-1 text-left',
+          'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-(color:--k-surface-overlay-background)',
           focusRing,
         )}
       >
@@ -295,7 +307,10 @@ export function WebSearch({
               <motion.span
                 key={label}
                 data-slot="web-search-label"
-                className={cn('k-text-data font-semibold', searching ? 'k-ai-shimmer' : 'text-ink')}
+                className={cn(
+                  'k-text-data font-semibold',
+                  searching ? 'k-ai-shimmer' : 'text-(color:--k-content-primary-foreground)',
+                )}
                 initial={{ y: 7, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: -7, opacity: 0 }}
@@ -419,9 +434,9 @@ export function WebSearchCitation({ source, index, className }: WebSearchCitatio
         aria-expanded={active}
         className={cn(
           'k-press',
-          'k-text-caption inline-flex h-5 cursor-default items-center gap-1 rounded-full border border-line bg-surface-3 pr-2 pl-0.5 text-ink-3',
-          'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-surface-4 hover:text-ink',
-          active && 'bg-surface-4 text-ink',
+          'k-text-caption inline-flex h-5 cursor-default items-center gap-1 rounded-full border border-line bg-(color:--k-surface-raised-background) pr-2 pl-0.5 text-(color:--k-content-secondary-foreground)',
+          'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-(color:--k-surface-overlay-background) hover:text-(color:--k-content-primary-foreground)',
+          active && 'bg-(color:--k-surface-overlay-background) text-(color:--k-content-primary-foreground)',
           focusRing,
         )}
       >
@@ -445,11 +460,17 @@ export function WebSearchCitation({ source, index, className }: WebSearchCitatio
             <span className="k-mat-overlay block p-3 text-left">
               <span className="flex items-center gap-1.5">
                 <SiteTile site={source.site} size={18} />
-                <span className="k-text-caption truncate text-ink-3">{source.site}</span>
+                <span className="k-text-caption truncate text-(color:--k-content-secondary-foreground)">
+                  {source.site}
+                </span>
               </span>
-              <span className="k-text-data mt-1.5 line-clamp-2 block text-ink">{source.title}</span>
+              <span className="k-text-data mt-1.5 line-clamp-2 block text-(color:--k-content-primary-foreground)">
+                {source.title}
+              </span>
               {source.snippet ? (
-                <span className="k-text-caption mt-1 line-clamp-3 block text-ink-3">{source.snippet}</span>
+                <span className="k-text-caption mt-1 line-clamp-3 block text-(color:--k-content-secondary-foreground)">
+                  {source.snippet}
+                </span>
               ) : null}
             </span>
           </motion.span>

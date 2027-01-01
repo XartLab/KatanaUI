@@ -38,7 +38,7 @@ export function DynamicIsland({ view, children, label, className }: DynamicIslan
         aria-label={label}
         data-view={view}
         data-slot="dynamic-island-body"
-        className="w-fit min-w-[100px] overflow-hidden border border-line-strong bg-surface-0 text-ink shadow-[var(--lift)]"
+        className="w-fit min-w-[100px] overflow-hidden border border-line-strong bg-(color:--k-surface-sunken-background) text-(color:--k-content-primary-foreground) shadow-[var(--lift)]"
         style={{ borderRadius: ISLAND_RADIUS }}
         transition={spring}
       >

@@ -8,9 +8,9 @@
   gap: var(--space-2);
   min-width: 0;
   padding: var(--space-3);
-  background: var(--bg-200);
+  background: var(--k-container-secondary-background);
   border: var(--hairline);
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
@@ -57,11 +57,11 @@
   bottom: 0;
   min-width: 2px; /* 240px 窄栏里一分钟不到 1px，只有一根柱时会看不见（#499） */
   min-height: 1px;
-  background: var(--ink-300);
+  background: var(--k-selectable-thumb-background);
   opacity: 0.35;
 }
 .k-rs-bar[data-in='true'] {
-  background: var(--ink-200);
+  background: var(--k-content-body-foreground);
   opacity: 1;
 }
 .k-rs-lunch {
@@ -69,7 +69,7 @@
   top: 0;
   bottom: 0;
   width: 0;
-  border-left: 1px dashed var(--ink-400);
+  border-left: 1px dashed var(--k-content-tertiary-foreground);
 }
 .k-rs-empty {
   /* 给了背景柱却没有能画的值：轨道正中写一行空态，不画残段。 */
@@ -94,7 +94,7 @@
   top: 0;
   right: 0;
   bottom: 0;
-  background: repeating-linear-gradient(135deg, var(--alpha-white-8) 0 2px, transparent 2px 6px);
+  background: repeating-linear-gradient(135deg, var(--k-container-bold-borderColor) 0 2px, transparent 2px 6px);
   cursor: not-allowed;
 }
 .k-rs-span {
@@ -133,7 +133,7 @@
   top: 0;
   transform: translateX(-50%);
   white-space: nowrap;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }
 .k-rs-tick:not([data-major])::before {
   content: '';
@@ -141,7 +141,7 @@
   top: -6px;
   left: 0;
   height: 4px;
-  border-left: 1px solid var(--ink-400);
+  border-left: 1px solid var(--k-content-tertiary-foreground);
 }
 .k-rs-tick:first-child {
   transform: none;

@@ -8,12 +8,12 @@
   min-width: 0;
   margin: 0;
   padding: var(--space-3);
-  background: var(--bg-200);
+  background: var(--k-container-secondary-background);
   border: var(--hairline);
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans);
   font-variant-numeric: tabular-nums;
-  --auction-line: var(--ink-200);
+  --auction-line: var(--k-content-body-foreground);
 }
 .k-auction[data-tone='up'] {
   --auction-line: var(--pnl-up);
@@ -43,7 +43,7 @@
   color: var(--auction-line);
 }
 .k-auction-vol {
-  color: var(--ink-100);
+  color: var(--k-content-primary-foreground);
 }
 .k-auction-plot {
   position: relative;
@@ -74,13 +74,13 @@
 }
 .k-auction-ref,
 .k-auction-cut {
-  stroke: var(--ink-400);
+  stroke: var(--k-content-tertiary-foreground);
   stroke-dasharray: 3 3;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 .k-auction-bar {
-  fill: var(--alpha-white-12);
+  fill: var(--k-editable-borderColor-active);
 }
 .k-auction-cut-label {
   position: absolute;
@@ -90,7 +90,7 @@
   max-width: 50%;
   overflow: hidden;
   padding-left: 4px;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -104,7 +104,7 @@
 .k-auction-spark {
   display: inline-block;
   vertical-align: middle;
-  --auction-line: var(--ink-200);
+  --auction-line: var(--k-content-body-foreground);
 }
 .k-auction-spark[data-tone='up'] {
   --auction-line: var(--pnl-up);
@@ -113,5 +113,5 @@
   --auction-line: var(--pnl-down);
 }
 .k-auction-spark[data-empty] {
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }

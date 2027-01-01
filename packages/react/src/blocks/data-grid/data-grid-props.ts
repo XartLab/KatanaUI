@@ -29,7 +29,7 @@ export type GridColumnLayout = {
 /**
  * 行高档：compact 20、default 24、relaxed 32、comfortable 40（像素）。
  * comfortable（#90，照 TradingView 选股器）给整页的表（选股器、持仓、报告）：格内左右 12、首列左 20、正文 14px、表头 13px、行间横线；
- * compact / default 留给面板里的密表（自选栏、盘口），三档原值不变（KATANAview 在用）。
+ * compact / default 留给面板里的密表（自选栏、盘口），三档原值不变（宿主工作台 在用）。
  */
 export type GridDensity = 'compact' | 'default' | 'relaxed' | 'comfortable'
 /** 各档行高（像素）。 */

@@ -10,9 +10,9 @@
   gap: var(--space-3);
   min-width: 0;
   padding: var(--space-3);
-  background: var(--bg-200);
+  background: var(--k-container-secondary-background);
   border: var(--hairline);
-  color: var(--ink-100);
+  color: var(--k-content-primary-foreground);
   font: var(--text-data) var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
@@ -26,7 +26,7 @@
   font: var(--text-title) var(--font-sans);
 }
 .k-cntl-summary {
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans);
 }
 .k-cntl-bar {
@@ -41,7 +41,7 @@
   gap: var(--space-2);
 }
 .k-cntl-field-label {
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans);
 }
 .k-cntl-legend {
@@ -57,7 +57,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--ink-200);
+  color: var(--k-content-body-foreground);
 }
 .k-cntl-legend i {
   width: 8px;
@@ -66,11 +66,11 @@
   background: var(--tl-color);
 }
 .k-cntl-legend b {
-  color: var(--ink-100);
+  color: var(--k-content-primary-foreground);
   font-weight: 500;
 }
 [data-phase='auction'] {
-  --tl-color: var(--ink-300);
+  --tl-color: var(--k-content-secondary-foreground);
 }
 [data-phase='morning'] {
   --tl-color: var(--series-1);
@@ -93,8 +93,8 @@
   padding: 0 8px;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--alpha-white-5);
-  color: var(--ink-200);
+  background: var(--k-content-kbd-background);
+  color: var(--k-content-body-foreground);
   cursor: pointer;
   font: var(--text-caption) var(--font-sans);
   white-space: nowrap;
@@ -114,7 +114,7 @@
   white-space: pre;
 }
 .k-cntl-chip:hover {
-  background: var(--alpha-white-8);
+  background: var(--k-container-bold-borderColor);
 }
 .k-cntl-chip[aria-pressed='true'] {
   background: var(--seg-on-bg);
@@ -127,7 +127,7 @@
 .k-cntl-untimed,
 .k-cntl-empty {
   margin: 0;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans);
 }
 .k-cntl-rows {
@@ -146,7 +146,7 @@
   display: flex;
   gap: var(--space-2);
   justify-content: space-between;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   font: var(--text-micro) var(--font-sans);
   white-space: nowrap;
 }
@@ -177,7 +177,7 @@
   padding: 0 8px;
   border: 1px solid var(--tl-color);
   border-radius: var(--radius-pill);
-  color: var(--ink-100);
+  color: var(--k-content-primary-foreground);
   font: var(--text-data) var(--font-sans);
   line-height: 18px;
   font-variant-numeric: tabular-nums;
@@ -209,7 +209,7 @@
   margin-left: -4px;
   border-radius: 50%;
   background: var(--tl-color);
-  box-shadow: 0 0 0 2px var(--bg-200);
+  box-shadow: 0 0 0 2px var(--k-container-secondary-background);
 }
 .k-cntl-more {
   align-self: center;
@@ -248,7 +248,7 @@
   min-width: 0;
   padding: 4px 6px;
   border: var(--hairline);
-  background: var(--bg-000);
+  background: var(--k-surface-sunken-background);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -257,7 +257,7 @@ button.k-cntl-card {
   cursor: pointer;
 }
 button.k-cntl-card:hover {
-  background: var(--alpha-white-4);
+  background: var(--k-status-neutral-background);
 }
 button.k-cntl-card:focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -293,14 +293,14 @@ button.k-cntl-card:focus-visible {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .k-cntl-card-amount {
   flex: none;
-  color: var(--ink-200);
+  color: var(--k-content-body-foreground);
   font: var(--text-caption) var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
@@ -310,7 +310,7 @@ button.k-cntl-card:focus-visible {
   top: var(--tl-track-y);
   bottom: calc(-1 * (var(--tl-gap) + var(--tl-track-y)));
   width: 2px;
-  background: var(--ink-400);
+  background: var(--k-content-tertiary-foreground);
 }
 .k-cntl-row[data-flow='ltr'] .k-cntl-turn {
   right: 0;
@@ -329,8 +329,8 @@ button.k-cntl-card:focus-visible {
   border-block: 5px solid transparent;
 }
 .k-cntl-arrow[data-dir='left'] {
-  border-right: 8px solid var(--ink-200);
+  border-right: var(--space-2) solid var(--k-content-body-foreground);
 }
 .k-cntl-arrow[data-dir='right'] {
-  border-left: 8px solid var(--ink-200);
+  border-left: var(--space-2) solid var(--k-content-body-foreground);
 }

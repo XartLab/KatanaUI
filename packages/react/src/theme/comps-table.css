@@ -31,7 +31,7 @@
   font: var(--text-caption) var(--font-sans-small);
 }
 .k-cp-grid .k-grid-row.is-subject {
-  box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
+  box-shadow: inset var(--space-hair) 0 0 var(--k-content-primary-foreground);
 }
 .k-cp-empty {
   margin: 0;

@@ -139,7 +139,10 @@ export function ShaderTransitionStage({
 
   return (
     <div
-      className={cn('relative isolate overflow-hidden rounded-[var(--radius-panel)] bg-surface-0 text-ink', className)}
+      className={cn(
+        'relative isolate overflow-hidden rounded-[var(--radius-panel)] bg-(color:--k-surface-sunken-background) text-(color:--k-content-primary-foreground)',
+        className,
+      )}
       data-transitioning={active ? 'true' : 'false'}
       data-slot="shader-transition"
     >

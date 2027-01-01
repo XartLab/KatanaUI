@@ -108,14 +108,21 @@ function CountdownRing({ expiresAt, label }: { expiresAt: number; label: string 
       height={RING.size}
       viewBox={`0 0 ${RING.size} ${RING.size}`}
     >
-      <circle cx={c} cy={c} r={RING.radius} fill="none" stroke="var(--alpha-white-10)" strokeWidth={RING.stroke} />
+      <circle
+        cx={c}
+        cy={c}
+        r={RING.radius}
+        fill="none"
+        stroke="var(--k-editable-bold-borderColor)"
+        strokeWidth={RING.stroke}
+      />
       <circle
         ref={arc}
         cx={c}
         cy={c}
         r={RING.radius}
         fill="none"
-        stroke="var(--ink-100)"
+        stroke="var(--k-content-primary-foreground)"
         strokeWidth={RING.stroke}
         strokeLinecap="round"
         strokeDasharray={CIRCUMFERENCE}
@@ -149,13 +156,13 @@ function AssetChip({
       {asset.icon ?? (
         <span
           aria-hidden="true"
-          className="grid size-4 place-items-center rounded-full bg-alpha-white-10 text-[10px] font-semibold text-ink"
+          className="grid size-4 place-items-center rounded-full bg-(color:--k-selectable-bold-background) text-[10px] font-semibold text-(color:--k-content-primary-foreground)"
         >
           {asset.symbol.charAt(0)}
         </span>
       )}
       <RollingFigure value={asset.symbol} />
-      <ChevronDown aria-hidden="true" className="text-ink-3" />
+      <ChevronDown aria-hidden="true" className="text-(color:--k-content-secondary-foreground)" />
     </Button>
   )
 }
@@ -232,10 +239,13 @@ export function SwapPanel({
     >
       <div className="flex flex-col gap-2">
         <div>
-          <label htmlFor={inputId} className="k-text-caption mb-1 block px-1 text-ink-3">
+          <label
+            htmlFor={inputId}
+            className="k-text-caption mb-1 block px-1 text-(color:--k-content-secondary-foreground)"
+          >
             {labels.pay}
           </label>
-          <div className="flex items-center justify-between gap-2 rounded-[var(--radius-control)] border border-alpha-white-7 bg-alpha-white-3 px-2 py-2">
+          <div className="flex items-center justify-between gap-2 rounded-[var(--radius-control)] border border-(color:--k-actionable-borderColor) bg-(color:--k-container-tertiary-background) px-2 py-2">
             <input
               id={inputId}
               data-slot="swap-amount"
@@ -249,7 +259,7 @@ export function SwapPanel({
             <AssetChip asset={from} side="pay" labels={labels} onSelect={() => onSelectAsset?.('pay')} />
           </div>
           {typeof from.balance === 'number' ? (
-            <div className="k-text-caption mt-1 flex items-center gap-2 px-1 text-ink-3">
+            <div className="k-text-caption mt-1 flex items-center gap-2 px-1 text-(color:--k-content-secondary-foreground)">
               <span>
                 {labels.balance} {amountText(from.balance)}
               </span>
@@ -269,7 +279,7 @@ export function SwapPanel({
           <Button
             size="icon"
             variant="default"
-            className="z-10 -my-3 rounded-full bg-surface-3"
+            className="z-10 -my-3 rounded-full bg-(color:--k-surface-raised-background)"
             aria-label={labels.flip}
             onClick={() => {
               setFlipped((v) => !v)
@@ -284,10 +294,10 @@ export function SwapPanel({
         </div>
 
         <div>
-          <span id={receiveId} className="k-text-caption mb-1 block px-1 text-ink-3">
+          <span id={receiveId} className="k-text-caption mb-1 block px-1 text-(color:--k-content-secondary-foreground)">
             {labels.receive}
           </span>
-          <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-[var(--radius-control)] border border-alpha-white-7 bg-alpha-white-3 px-2 py-2">
+          <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-[var(--radius-control)] border border-(color:--k-actionable-borderColor) bg-(color:--k-container-tertiary-background) px-2 py-2">
             {status === 'quoting' ? (
               <div
                 aria-hidden="true"
@@ -306,7 +316,7 @@ export function SwapPanel({
               aria-labelledby={receiveId}
               aria-live="polite"
               data-slot="swap-output"
-              className="k-text-body relative flex min-h-8 flex-1 items-center text-[20px] font-semibold tabular-nums text-ink"
+              className="k-text-body relative flex min-h-8 flex-1 items-center text-[20px] font-semibold tabular-nums text-(color:--k-content-primary-foreground)"
             >
               <RollingFigure value={amountText(quote?.output ?? 0)} />
             </div>
@@ -318,7 +328,7 @@ export function SwapPanel({
       {quote ? (
         <div
           data-slot="swap-quote"
-          className="k-text-caption flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-ink-3 tabular-nums"
+          className="k-text-caption flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-(color:--k-content-secondary-foreground) tabular-nums"
         >
           {quote.expiresAt ? <CountdownRing expiresAt={quote.expiresAt} label={labels.expires} /> : null}
           <span>

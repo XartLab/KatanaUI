@@ -43,7 +43,7 @@
   width: 1px;
   height: 16px;
   margin: 0 6px 0 4px;
-  background: var(--alpha-white-9);
+  background: var(--k-actionable-background-active);
 }
 /* 工具按钮照 OpenMarket tb-rung：28 高 · 圆角 6 · 透明，悬停 5% 白，展开 8% 白，按下缩 .96 */
 .k-tool {
@@ -69,7 +69,7 @@
   color: var(--k-content-primary-foreground);
 }
 .k-tool[aria-expanded='true'] {
-  background: var(--alpha-white-7);
+  background: var(--k-container-track-background);
   color: var(--k-content-primary-foreground);
 }
 .k-tool:disabled {

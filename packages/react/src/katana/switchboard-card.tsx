@@ -135,7 +135,7 @@ export function SwitchboardCard({
             style={{
               width: LIGHT[state],
               height: LIGHT[state],
-              backgroundColor: state === 'off' ? 'var(--ink-400)' : 'var(--accent)',
+              backgroundColor: state === 'off' ? 'var(--k-content-tertiary-foreground)' : 'var(--accent)',
               opacity: state === 'off' ? 0.5 : 1,
               boxShadow:
                 state === 'medium'
@@ -148,11 +148,11 @@ export function SwitchboardCard({
         ))}
       </div>
       <div className="flex flex-col gap-(--space-1)">
-        <h3 data-title="true" className="k-text-title m-0 text-ink">
+        <h3 data-title="true" className="k-text-title m-0 text-(color:--k-content-primary-foreground)">
           {title}
         </h3>
         {subtitle && (
-          <p data-subtitle="true" className="k-text-caption m-0 text-ink-3">
+          <p data-subtitle="true" className="k-text-caption m-0 text-(color:--k-content-secondary-foreground)">
             {subtitle}
           </p>
         )}

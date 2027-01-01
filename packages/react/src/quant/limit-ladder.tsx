@@ -14,7 +14,7 @@ import { historyPercentile } from '../cn/sentiment-levels.ts'
 import { ladderBreadth, ladderDownSummary, type LadderDownSummary } from './limit-ladder-model.ts'
 
 // 连板天梯（#12）：顶上一行汇总读数，下面按板位从高到低分层，层头写板位、只数与晋级率，层里列个股；炸板、跌停、没涨停的票文字淡显、状态胶囊保持全亮。
-// 画法参照 KATANAview 的「涨停梯队」（分组列表 + 晋级条 + 状态标签，用户在看板截图里看过），只取结构与版式，实现在这里重写。
+// 画法参照 宿主工作台 的「涨停梯队」（分组列表 + 晋级条 + 状态标签，用户在看板截图里看过），只取结构与版式，实现在这里重写。
 // v2（用户看过 v1 后改）：表格手感取 TradingView 的列表（无衬线加 tabular-nums、右对齐、紧凑行、品种徽标，只看只量），
 // 汇总读数与分组头取 Arc UI（uiarc.dev，2026-11-14 读：Revenue explorer、Metric explorer 的块），实现原创。
 // 包里不带语言、不认任何数据集：层号单位、晋级率文字、状态名、列名都由调用方传；数字、涨跌幅的格式在件里。

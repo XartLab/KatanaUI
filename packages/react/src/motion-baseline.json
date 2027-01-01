@@ -1,11 +1,11 @@
 {
   "css": {
-    "src/theme/ai-status.css": 3,
-    "src/theme/cn-theme-card.css": 2,
+    "src/theme/ai-status.css": 2,
+    "src/theme/cn-theme-card.css": 1,
     "src/theme/continuity.css": 2,
     "src/theme/form-motion.css": 1,
     "src/theme/motion.css": 2,
-    "src/theme/rolling-text.css": 2,
+    "src/theme/rolling-text.css": 1,
     "src/theme/sui-motion.css": 6
   },
   "class": {
@@ -17,7 +17,6 @@
     "src/katana/count-badge.tsx": 1,
     "src/katana/pinned-list.tsx": 3,
     "src/katana/status-icon.tsx": 1,
-    "src/katana/web-search.tsx": 1,
     "src/patterns/dock.tsx": 1,
     "src/patterns/expandable-cards.tsx": 6,
     "src/patterns/expandable-navbar.tsx": 2,

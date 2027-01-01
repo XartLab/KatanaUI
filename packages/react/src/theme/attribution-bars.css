@@ -133,7 +133,7 @@
 .k-attr-bar {
   --k-dot: var(--k-content-body-foreground);
   position: absolute;
-  top: 2px;
+  top: var(--space-hair);
   height: 10px;
   opacity: 1;
   transition:
@@ -193,7 +193,7 @@
 }
 .k-attr-readout[data-size='main'] {
   padding-left: 10px;
-  border-left: 2px solid var(--chart-accent, var(--k-content-primary-foreground));
+  border-left: var(--space-hair) solid var(--chart-accent, var(--k-content-primary-foreground));
 }
 .k-attr-readout-label {
   color: var(--k-content-secondary-foreground);
@@ -235,7 +235,7 @@
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  margin-top: 2px;
+  margin-top: var(--space-hair);
   padding-top: 6px;
   border-top: var(--hairline);
   color: var(--k-content-secondary-foreground);

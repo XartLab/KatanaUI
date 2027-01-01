@@ -89,11 +89,11 @@ export function ExpandableCards({
             data-open={isOpen ? '' : undefined}
             animate={{ width: isOpen ? expandedWidth : collapsedWidth }}
             transition={{ duration: 0.25, ease: EASE_OUT_QUINT }}
-            className="relative shrink-0 overflow-hidden rounded-[var(--radius-overlay)] border border-alpha-white-6 bg-surface-3"
+            className="relative shrink-0 overflow-hidden rounded-[var(--radius-overlay)] border border-(color:--k-container-subtle-borderColor) bg-(color:--k-surface-raised-background)"
             style={{ height, scrollSnapAlign: 'start' }}
           >
             <div className="relative flex h-full flex-col justify-between p-4" style={{ width: collapsedWidth }}>
-              <h3 className="k-text-title m-0 text-ink">
+              <h3 className="k-text-title m-0 text-(color:--k-content-primary-foreground)">
                 <button /* motion-ok: 覆盖整张卡的透明覆盖按钮（after 伪元素撑满卡片），只包一层的 invisible 覆盖按钮 */
                   type="button"
                   aria-expanded={isOpen}
@@ -106,7 +106,9 @@ export function ExpandableCards({
                   {card.title}
                 </button>
               </h3>
-              {card.face ? <div className="relative text-ink-3">{card.face}</div> : null}
+              {card.face ? (
+                <div className="relative text-(color:--k-content-secondary-foreground)">{card.face}</div>
+              ) : null}
             </div>
             <AnimatePresence mode="popLayout">
               {isOpen ? (
@@ -116,14 +118,14 @@ export function ExpandableCards({
                   animate={{ filter: 'blur(0px)', opacity: 1, width: expandedWidth - collapsedWidth }}
                   exit={{ filter: 'blur(5px)', opacity: 0, width: 0 }}
                   transition={{ duration: 0.25, ease: EASE_OUT_QUINT, opacity: { delay: 0.1, duration: 0.2 } }}
-                  className="absolute top-0 right-0 h-full border-l border-line bg-surface-2"
+                  className="absolute top-0 right-0 h-full border-l border-line bg-(color:--k-container-secondary-background)"
                 >
                   <motion.div
                     initial={{ filter: 'blur(5px)', opacity: 0, x: 20 }}
                     animate={{ filter: 'blur(0px)', opacity: 1, x: 0 }}
                     exit={{ filter: 'blur(5px)', opacity: 0, x: 20 }}
                     transition={{ delay: 0.2, duration: 0.2, ease: EASE_OUT_QUINT }}
-                    className="k-text-body h-full overflow-y-auto p-4 text-ink-2"
+                    className="k-text-body h-full overflow-y-auto p-4 text-(color:--k-content-body-foreground)"
                   >
                     {card.detail}
                   </motion.div>

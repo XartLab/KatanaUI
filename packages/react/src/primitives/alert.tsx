@@ -12,7 +12,7 @@ import type { Severity } from '../lib/severity.ts'
 // role 默认按语气定：warn 与 danger 是 alert（读屏马上读），neutral 与 ok 是 status（等读屏空了再读）；动态出现的提示才需要它，页面里一直在的可以传 role="note"。
 const alertVariants = cva(
   [
-    'k-text-body relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-[var(--radius-control)] border border-(color:--k-container-subtle-borderColor) border-l-2 bg-(--k-container-secondary-background) px-3 py-2.5 text-(color:--k-content-body-foreground)',
+    'k-text-body relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-[var(--radius-control)] border border-(color:--k-container-subtle-borderColor) border-l-(length:--space-hair) bg-(--k-container-secondary-background) px-3 py-2.5 text-(color:--k-content-body-foreground)',
     'has-[>svg]:grid-cols-[16px_1fr] has-[>svg]:gap-x-2.5 [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:text-current',
   ],
   {

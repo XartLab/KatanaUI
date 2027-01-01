@@ -199,7 +199,7 @@ export function StepPlayer({
       data-playing={isPlaying || undefined}
       data-finished={finished || undefined}
       data-size={typeof sizeProp === 'number' ? undefined : sizeProp}
-      className={cn('inline-flex items-center gap-2 text-ink-3', className)}
+      className={cn('inline-flex items-center gap-2 text-(color:--k-content-secondary-foreground)', className)}
     >
       <button
         type="button"
@@ -209,8 +209,8 @@ export function StepPlayer({
         onClick={control}
         style={{ width: size, height: size }}
         className={cn(
-          'relative grid flex-none cursor-pointer place-items-center rounded-full bg-surface-3 text-ink-2',
-          'k-press-flat border border-line hover:bg-surface-4 hover:text-ink',
+          'relative grid flex-none cursor-pointer place-items-center rounded-full bg-(color:--k-surface-raised-background) text-(color:--k-content-body-foreground)',
+          'k-press-flat border border-line hover:bg-(color:--k-surface-overlay-background) hover:text-(color:--k-content-primary-foreground)',
           focusRing,
         )}
       >
@@ -233,7 +233,7 @@ export function StepPlayer({
         data-slot="step-player-track"
         aria-label={labels.group(index, count)}
         style={{ height: size, paddingInline: pad, gap }}
-        className="flex items-center rounded-full border border-line bg-surface-3"
+        className="flex items-center rounded-full border border-line bg-(color:--k-surface-raised-background)"
       >
         {items.map((item, i) => {
           const state = i === index ? 'active' : i < index ? 'past' : 'pending'
@@ -248,7 +248,9 @@ export function StepPlayer({
               style={{ height: dot }}
               className={cn(
                 'relative flex-none rounded-full transition-colors duration-(--dur-hover) ease-(--ease-hover)',
-                state === 'past' ? 'bg-ink-2' : 'bg-ink-4',
+                state === 'past'
+                  ? 'bg-(color:--k-content-body-foreground)'
+                  : 'bg-(color:--k-content-tertiary-foreground)',
               )}
             >
               {state === 'active' ? (
@@ -256,7 +258,7 @@ export function StepPlayer({
                   <motion.span
                     data-slot="step-player-fill"
                     style={{ width: fill }}
-                    className="absolute inset-y-0 left-0 bg-ink-2"
+                    className="absolute inset-y-0 left-0 bg-(color:--k-content-body-foreground)"
                   />
                 </span>
               ) : null}

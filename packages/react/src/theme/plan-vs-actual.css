@@ -93,8 +93,8 @@
 }
 .k-pva-track > * {
   position: absolute;
-  top: 2px;
-  bottom: 2px;
+  top: var(--space-hair);
+  bottom: var(--space-hair);
 }
 .k-pva-track [data-part='plan'] {
   top: 0;

@@ -121,7 +121,7 @@ function Row({
         className={cn(
           'group relative flex items-center gap-(--space-3) rounded-[var(--radius-control)] border p-(--space-3) transition-colors duration-(--dur-hover) ease-(--ease-hover)',
           focusRing,
-          pinned ? 'border-line-strong bg-surface-3' : 'border-line bg-transparent',
+          pinned ? 'border-line-strong bg-(color:--k-surface-raised-background)' : 'border-line bg-transparent',
           disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-line-strong',
         )}
       >
@@ -140,13 +140,25 @@ function Row({
           ) : (
             <div className="flex items-center gap-(--space-2)">
               {item.icon && (
-                <span aria-hidden="true" className={cn('shrink-0', pinned ? 'text-ink' : 'text-ink-3')}>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'shrink-0',
+                    pinned
+                      ? 'text-(color:--k-content-primary-foreground)'
+                      : 'text-(color:--k-content-secondary-foreground)',
+                  )}
+                >
                   {item.icon}
                 </span>
               )}
               <div className="min-w-0">
-                <p className="k-text-data m-0 truncate text-ink">{item.title}</p>
-                {item.meta && <p className="k-text-caption m-0 truncate text-ink-3 tabular-nums">{item.meta}</p>}
+                <p className="k-text-data m-0 truncate text-(color:--k-content-primary-foreground)">{item.title}</p>
+                {item.meta && (
+                  <p className="k-text-caption m-0 truncate text-(color:--k-content-secondary-foreground) tabular-nums">
+                    {item.meta}
+                  </p>
+                )}
               </div>
             </div>
           )}
@@ -155,7 +167,9 @@ function Row({
           aria-hidden="true"
           className={cn(
             'flex size-8 shrink-0 items-center justify-center rounded-full transition-colors duration-(--dur-hover) ease-(--ease-hover)',
-            pinned ? 'text-(--accent)' : 'text-ink-3 group-hover:bg-alpha-white-4 group-hover:text-ink',
+            pinned
+              ? 'text-(--accent)'
+              : 'text-(color:--k-content-secondary-foreground) group-hover:bg-(color:--k-status-neutral-background) group-hover:text-(color:--k-content-primary-foreground)',
           )}
         >
           <motion.span
@@ -263,7 +277,7 @@ export function PinnedList({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0, transition: EXIT_TRANSITION }}
               transition={ENTER_SPRING}
-              className="k-text-caption list-none rounded-[var(--radius-control)] border border-dashed border-line-strong p-(--space-3) text-ink-3"
+              className="k-text-caption list-none rounded-[var(--radius-control)] border border-dashed border-line-strong p-(--space-3) text-(color:--k-content-secondary-foreground)"
             >
               {labels.emptyPinned}
             </motion.li>

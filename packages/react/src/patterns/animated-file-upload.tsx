@@ -156,7 +156,9 @@ export function AnimatedFileUpload({
         onDrop={onDrop}
         className={cn(
           'relative flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[var(--radius-overlay)] border border-dashed px-6 py-8 transition-colors duration-(--dur-hover) ease-(--ease-hover)',
-          over ? 'border-(--accent) bg-alpha-white-3' : 'border-line-strong hover:border-ink-4 hover:bg-alpha-white-2',
+          over
+            ? 'border-(--accent) bg-(color:--k-container-tertiary-background)'
+            : 'border-line-strong hover:border-(color:--k-content-tertiary-foreground) hover:bg-(color:--k-editable-bold-background)',
           disabled && 'pointer-events-none opacity-45',
           focusRing,
         )}
@@ -165,7 +167,10 @@ export function AnimatedFileUpload({
         <motion.div
           animate={over ? { scale: 1.15, y: -4 } : { scale: 1, y: 0 }}
           transition={ICON_SPRING}
-          className={cn('mb-1', over ? 'text-ink' : 'text-ink-3')}
+          className={cn(
+            'mb-1',
+            over ? 'text-(color:--k-content-primary-foreground)' : 'text-(color:--k-content-secondary-foreground)',
+          )}
         >
           <Upload size={28} strokeWidth={1.5} aria-hidden="true" />
         </motion.div>
@@ -176,12 +181,12 @@ export function AnimatedFileUpload({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={hover}
-            className="k-text-data m-0 text-ink"
+            className="k-text-data m-0 text-(color:--k-content-primary-foreground)"
           >
             {over ? labels.dragging : labels.idle}
           </motion.p>
         </AnimatePresence>
-        <p className="k-text-caption m-0 text-ink-3 tabular-nums">
+        <p className="k-text-caption m-0 text-(color:--k-content-secondary-foreground) tabular-nums">
           {accept ? accept.replaceAll(',', ', ') : null}
           {accept && maxSize ? ' · ' : null}
           {maxSize ? formatBytes(maxSize) : null}
@@ -202,12 +207,18 @@ export function AnimatedFileUpload({
                 animate={{ opacity: 1, scale: 1, x: 0 }}
                 exit={{ opacity: 0, scale: 0.95, x: 24, transition: exit }}
                 transition={snappy}
-                className="flex items-center gap-3 rounded-[var(--radius-control)] border border-alpha-white-6 bg-surface-2 px-3 py-2"
+                className="flex items-center gap-3 rounded-[var(--radius-control)] border border-(color:--k-container-subtle-borderColor) bg-(color:--k-container-secondary-background) px-3 py-2"
               >
-                <FileIcon size={14} aria-hidden="true" className="shrink-0 text-ink-3" />
+                <FileIcon
+                  size={14}
+                  aria-hidden="true"
+                  className="shrink-0 text-(color:--k-content-secondary-foreground)"
+                />
                 <div className="min-w-0 flex-1">
-                  <p className="k-text-data m-0 truncate text-ink">{file.name}</p>
-                  <p className="k-text-caption m-0 text-ink-3 tabular-nums">{formatBytes(file.size)}</p>
+                  <p className="k-text-data m-0 truncate text-(color:--k-content-primary-foreground)">{file.name}</p>
+                  <p className="k-text-caption m-0 text-(color:--k-content-secondary-foreground) tabular-nums">
+                    {formatBytes(file.size)}
+                  </p>
                 </div>
                 <Button size="icon" variant="icon" aria-label={labels.remove(file.name)} onClick={() => remove(index)}>
                   <X />

@@ -172,7 +172,7 @@ export function FolderReveal({
                 ...snappy,
                 delay: open ? staggerDelay(index) : staggerDelay(items.length - 1 - index),
               }}
-              className="absolute bottom-0 origin-bottom overflow-hidden rounded-[var(--radius-overlay)] border border-alpha-white-8 bg-surface-3 shadow-[0_8px_18px_-8px_color-mix(in_srgb,var(--bg-000)_50%,transparent)]"
+              className="absolute bottom-0 origin-bottom overflow-hidden rounded-[var(--radius-overlay)] border border-(color:--k-container-bold-borderColor) bg-(color:--k-surface-raised-background) shadow-[0_8px_18px_-8px_color-mix(in_srgb,var(--bg-000)_50%,transparent)]"
               style={{ width: cardWidth, height: cardHeight, zIndex: index }}
             >
               {item.content}

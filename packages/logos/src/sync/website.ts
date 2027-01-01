@@ -3,7 +3,7 @@
 //   SVG 图标（rel=icon 且 type=image/svg+xml 或 .svg）→ <link rel="apple-touch-icon">（常见 180px）→ <link rel="icon" sizes> 最大的一个
 //   → /apple-touch-icon.png → /favicon.ico（解析 ico 里最大的一帧）→ 最后 Google 的 favicon 服务
 //   （https://www.google.com/s2/favicons?domain=…&sz=64；不认识的域名回 16px 地球，质量过滤会丢）。
-// 域名：清单里的 domain（KATANAview 数据层从公司资料「公司网址」给）优先，其次 Wikidata 的官网（P856）。
+// 域名：清单里的 domain（宿主工作台 数据层从公司资料「公司网址」给）优先，其次 Wikidata 的官网（P856）。
 
 export type IconLink = { url: string; rel: string; size: number; svg: boolean }
 

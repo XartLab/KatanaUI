@@ -147,7 +147,7 @@ export function ExpandableNavbar({
         if (!(next && nav.current?.contains(next))) setOpen(null)
       }}
       className={cn(
-        'relative rounded-[var(--radius-overlay)] border border-alpha-white-6 bg-surface-3 shadow-[0_16px_48px_rgba(0,0,0,0.45)]',
+        'relative rounded-[var(--radius-overlay)] border border-(color:--k-container-subtle-borderColor) bg-(color:--k-surface-raised-background) shadow-[0_16px_48px_rgba(0,0,0,0.45)]',
         className,
       )}
       style={{ width }}
@@ -172,7 +172,9 @@ export function ExpandableNavbar({
                 className={cn(
                   'k-press-flat',
                   'k-text-data cursor-pointer rounded-[var(--radius-control)] px-3 py-1.5 transition-colors duration-(--dur-hover) ease-(--ease-hover)',
-                  open ? 'bg-alpha-white-8 text-ink' : 'text-ink-3 hover:text-ink',
+                  open
+                    ? 'bg-(color:--k-container-bold-borderColor) text-(color:--k-content-primary-foreground)'
+                    : 'text-(color:--k-content-secondary-foreground) hover:text-(color:--k-content-primary-foreground)',
                   focusRing,
                 )}
               >
@@ -208,7 +210,7 @@ export function ExpandableNavbar({
                 exit={{ opacity: 0, x: direction * -SLIDE }}
                 transition={PANEL_TRANSITION}
               >
-                <div className="k-text-body p-4 text-ink-2">{active.panel}</div>
+                <div className="k-text-body p-4 text-(color:--k-content-body-foreground)">{active.panel}</div>
               </motion.div>
             ) : null}
           </AnimatePresence>

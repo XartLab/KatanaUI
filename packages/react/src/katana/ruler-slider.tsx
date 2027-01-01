@@ -110,7 +110,7 @@ function Notch({
       {label !== undefined && (
         <span
           data-slot="ruler-slider-mark"
-          className="k-text-micro absolute top-full left-1/2 mt-(--space-1) -translate-x-1/2 whitespace-nowrap text-ink-3 tabular-nums"
+          className="k-text-micro absolute top-full left-1/2 mt-(--space-1) -translate-x-1/2 whitespace-nowrap text-(color:--k-content-secondary-foreground) tabular-nums"
         >
           {label}
         </span>
@@ -200,12 +200,22 @@ export function RulerSlider({
   return (
     <div
       data-slot="ruler-slider"
-      className={cn('flex w-full max-w-[500px] flex-col items-center gap-(--space-6) text-ink', className)}
+      className={cn(
+        'flex w-full max-w-[500px] flex-col items-center gap-(--space-6) text-(color:--k-content-primary-foreground)',
+        className,
+      )}
     >
       {showIndicator && (
         <div className="relative flex size-[75px] items-center justify-center">
           <svg aria-hidden="true" className="absolute inset-0 size-full" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="48" fill="var(--bg-300)" stroke="var(--line-200)" strokeWidth="3" />
+            <circle
+              cx="50"
+              cy="50"
+              r="48"
+              fill="var(--k-container-primary-background)"
+              stroke="var(--line-200)"
+              strokeWidth="3"
+            />
             <circle
               data-slot="ruler-slider-arc"
               cx="50"

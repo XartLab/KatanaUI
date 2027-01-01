@@ -9,9 +9,9 @@
   gap: var(--space-4);
   min-width: 0;
   padding: var(--space-3);
-  background: var(--bg-200);
+  background: var(--k-container-secondary-background);
   border: var(--hairline);
-  color: var(--ink-200);
+  color: var(--k-content-body-foreground);
   font: var(--text-caption) var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
@@ -41,17 +41,17 @@
   min-width: 0;
 }
 .k-pulse-count dt {
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }
 .k-pulse-count dd {
   margin: 0;
-  color: var(--ink-100);
+  color: var(--k-content-primary-foreground);
   font: 600 26px/30px var(--font-sans);
   white-space: nowrap;
 }
 .k-pulse-count dd small {
   margin-left: 2px;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans);
 }
 .k-pulse-count[data-tone='up'] dd {
@@ -79,8 +79,8 @@
   padding: 0 6px;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--alpha-white-6);
-  color: var(--ink-200);
+  background: var(--k-container-subtle-background);
+  color: var(--k-content-body-foreground);
   cursor: pointer;
   font: var(--text-caption) var(--font-sans);
 }
@@ -101,15 +101,15 @@
   white-space: nowrap;
 }
 .k-pulse-read-name {
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }
 .k-pulse-read b {
-  color: var(--ink-100);
+  color: var(--k-content-primary-foreground);
   font-weight: 600;
 }
 .k-pulse-read[data-unavailable] b,
 .k-pulse-read b [data-unavailable] {
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   font-weight: 400;
 }
 .k-pulse-read[data-tone='up'] b {
@@ -140,7 +140,7 @@
 }
 .k-pulse-dist-title {
   margin: 0;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }
 /* 分布柱柱区填满（#512，distHeight='fill'）：全景条要有确定的高（height: 100% 跟着格子走）。换成网格排，三块的位置与宽窄跟上面的流式排一样，
    只是分布柱那一格吃掉剩余的高：宽时三块一行、这一行拉满全高；窄于 900px 分布柱在第二行，第二行 1fr。柱区最矮 36px（家数一行 16px 加 20px 柱，

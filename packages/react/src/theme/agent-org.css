@@ -286,7 +286,7 @@
 .k-at-actions {
   display: flex;
   gap: 6px;
-  margin-top: 2px;
+  margin-top: var(--space-hair);
 }
 
 /* 宽的排法：第一层子 Agent 在根下面并排（AgentTree、AgentCrew；AgentFleet 的展开树窄，一直往里缩）。 */

@@ -46,15 +46,15 @@
   background: var(--line-200);
 }
 :where(.k-splitter:hover .k-splitter-grip, .k-splitter:focus-visible .k-splitter-grip) {
-  background: var(--ink-200);
+  background: var(--k-content-body-foreground);
 }
 :where(.k-splitter:focus-visible) {
   outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
 }
 :where(.k-splitter[data-dragging])::before {
-  background: var(--ink-200);
-  box-shadow: 0 0 6px var(--ink-200);
+  background: var(--k-content-body-foreground);
+  box-shadow: 0 0 6px var(--k-content-body-foreground);
   width: 2px;
   left: calc(50% - 1px);
 }
@@ -65,5 +65,5 @@
   top: calc(50% - 1px);
 }
 :where(.k-splitter[data-dragging] .k-splitter-grip) {
-  background: var(--ink-200);
+  background: var(--k-content-body-foreground);
 }

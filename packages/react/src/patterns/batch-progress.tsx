@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// 来自 KATANAview 1083262 的 src/ui/BatchProgress.tsx，同一作者（#485，照 #316 的先例以 MIT 收进本包）。
+// 来自 宿主工作台 1083262 的 src/ui/BatchProgress.tsx，同一作者（#485，照 #316 的先例以 MIT 收进本包）。
 // 收进来时改了：「第几条」按总数的位数占位（等宽数字），9 → 10、99 → 100 时后面的进度条与按钮不挪；
 // 负数、NaN、done > total 夹进 0 到 total；标题一行放不下截断并补 title；颜色读 characteristics。
 import type { ReactNode } from 'react'

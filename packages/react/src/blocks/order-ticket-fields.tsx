@@ -24,7 +24,13 @@ export function BoxLabel({
   className?: string
 }) {
   return (
-    <label htmlFor={htmlFor} className={cn('k-text-data flex h-5 items-center gap-1 font-medium text-ink', className)}>
+    <label
+      htmlFor={htmlFor}
+      className={cn(
+        'k-text-data flex h-5 items-center gap-1 font-medium text-(color:--k-content-primary-foreground)',
+        className,
+      )}
+    >
       {children}
     </label>
   )
@@ -77,7 +83,9 @@ export function BoxInput({
           disabled && 'opacity-45',
         )}
       >
-        {prefix ? <span className="k-text-data mr-2 shrink-0 text-ink-3">{prefix}</span> : null}
+        {prefix ? (
+          <span className="k-text-data mr-2 shrink-0 text-(color:--k-content-secondary-foreground)">{prefix}</span>
+        ) : null}
         <input
           id={id}
           data-slot={slot}
@@ -91,10 +99,12 @@ export function BoxInput({
           placeholder={placeholder}
           value={value}
           onChange={(event) => onValueChange(event.target.value)}
-          className="h-full min-w-0 flex-1 border-0 text-[14px] bg-transparent p-0 tabular-nums text-ink outline-0 placeholder:text-ink-3 disabled:cursor-not-allowed"
+          className="h-full min-w-0 flex-1 border-0 text-[14px] bg-transparent p-0 tabular-nums text-(color:--k-content-primary-foreground) outline-0 placeholder:text-(color:--k-content-secondary-foreground) disabled:cursor-not-allowed"
         />
         {suffix ? (
-          <span className="k-text-data ml-2 mr-[10px] flex shrink-0 items-center text-ink-3">{suffix}</span>
+          <span className="k-text-data ml-2 mr-[10px] flex shrink-0 items-center text-(color:--k-content-secondary-foreground)">
+            {suffix}
+          </span>
         ) : null}
         {stepper ? (
           <span className="flex h-full w-6 shrink-0 flex-col border-l border-(color:--k-separable-bold-borderColor)">
@@ -106,7 +116,7 @@ export function BoxInput({
                 disabled={disabled}
                 aria-label={direction === 1 ? stepper.up : stepper.down}
                 onClick={() => stepper.onStep(direction)}
-                className="k-press-flat flex min-h-0 flex-1 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-ink-3 hover:text-ink disabled:cursor-not-allowed"
+                className="k-press-flat flex min-h-0 flex-1 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-(color:--k-content-secondary-foreground) hover:text-(color:--k-content-primary-foreground) disabled:cursor-not-allowed"
               >
                 {direction === 1 ? (
                   <ChevronUp aria-hidden="true" className="size-[11px]" />
@@ -141,7 +151,7 @@ export function BoxButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'k-press-flat k-text-data box-border h-10 min-w-[81px] shrink-0 cursor-pointer rounded-[var(--radius-control)] border-0 bg-(--ticket-field) px-3 font-normal text-ink',
+        'k-press-flat k-text-data box-border h-10 min-w-[81px] shrink-0 cursor-pointer rounded-[var(--radius-control)] border-0 bg-(--ticket-field) px-3 font-normal text-(color:--k-content-primary-foreground)',
         'not-disabled:hover:bg-(--ticket-field-hover) disabled:cursor-not-allowed disabled:opacity-45',
         focusRing,
         className,
@@ -202,12 +212,12 @@ export function PercentSlider({
         <SliderPrimitive.Thumb
           aria-label={label}
           className={cn(
-            'box-border block size-[9px] cursor-grab rounded-full border-2 border-ink bg-(--k-surface-base-background) active:cursor-grabbing',
+            'box-border block size-[9px] cursor-grab rounded-full border-2 border-(color:--k-content-primary-foreground) bg-(--k-surface-base-background) active:cursor-grabbing',
             focusRing,
           )}
         />
       </SliderPrimitive.Root>
-      <div className="relative mt-[2px] h-4" aria-hidden="true">
+      <div className="relative mt-(--space-hair) h-4" aria-hidden="true">
         {STOPS.map((stop) => (
           <button
             key={stop}
@@ -216,7 +226,7 @@ export function PercentSlider({
             disabled={disabled}
             onClick={() => onValueChange(stop)}
             className={cn(
-              'k-press-flat k-text-caption absolute top-0 cursor-pointer border-0 bg-transparent p-0 text-ink-3 tabular-nums hover:text-ink-2 disabled:cursor-not-allowed',
+              'k-press-flat k-text-caption absolute top-0 cursor-pointer border-0 bg-transparent p-0 text-(color:--k-content-secondary-foreground) tabular-nums hover:text-(color:--k-content-body-foreground) disabled:cursor-not-allowed',
               // 居中用 transform 不用 translate：按下的 2px 下沉写在 translate 上，两者不打架（theme/press.css）。
               stop === 0 ? '' : stop === 100 ? '[transform:translateX(-100%)]' : '[transform:translateX(-50%)]',
             )}
@@ -256,8 +266,8 @@ export function InfoLine({
         className,
       )}
     >
-      <dt className={cn('text-ink-3', dashed && dashedLabel)}>{label}</dt>
-      <dd data-slot={slot} data-side={side} className="m-0 tabular-nums text-ink">
+      <dt className={cn('text-(color:--k-content-secondary-foreground)', dashed && dashedLabel)}>{label}</dt>
+      <dd data-slot={slot} data-side={side} className="m-0 tabular-nums text-(color:--k-content-primary-foreground)">
         {children}
       </dd>
     </dl>

@@ -67,7 +67,7 @@
 .k-sx-kpis .k-spark-tile {
   padding: 4px 0 4px 10px;
   border: 0;
-  border-left: 2px solid transparent;
+  border-left: var(--space-hair) solid transparent;
   background: transparent;
   font-family: var(--font-sans);
 }

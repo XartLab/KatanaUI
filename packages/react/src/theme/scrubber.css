@@ -11,7 +11,7 @@
   overflow: hidden;
   border: var(--hairline);
   border-radius: var(--radius-md);
-  background: var(--bg-200);
+  background: var(--k-container-secondary-background);
   /* 把手的位置用 translate 画，百分比要量轨宽：轨是容器，把手取 cqw（kubai Vibe Design Tips 011，#251）。 */
   container-type: inline-size;
   cursor: pointer;
@@ -51,7 +51,7 @@
   width: 4px;
   height: 22px;
   border-radius: var(--radius-pill);
-  background: var(--ink-100);
+  background: var(--k-actionable-bold-background);
   opacity: 0.15;
   pointer-events: none;
   transform: translate(-50%, -50%) scale(0.7);
@@ -87,12 +87,12 @@
 }
 .k-scrubber-label {
   left: var(--space-3);
-  color: var(--ink-100);
+  color: var(--k-content-primary-foreground);
   font: var(--text-caption-size) var(--font-sans-small);
 }
 .k-scrubber-value {
   right: var(--space-3);
-  color: var(--ink-100);
+  color: var(--k-content-primary-foreground);
   font: var(--text-num-sm) var(--font-num);
   font-variant-numeric: tabular-nums;
 }

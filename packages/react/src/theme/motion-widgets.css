@@ -18,7 +18,12 @@
 
 /* 文字上扫过一道光：渐变底纹裁到字上，位置从右往左移，2 秒一轮。 */
 .k-shimmer {
-  background-image: linear-gradient(110deg, var(--ink-300) 35%, var(--ink-100) 50%, var(--ink-300) 65%);
+  background-image: linear-gradient(
+    110deg,
+    var(--k-selectable-thumb-background) 35%,
+    var(--k-actionable-bold-background) 50%,
+    var(--k-selectable-thumb-background) 65%
+  );
   background-size: 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;

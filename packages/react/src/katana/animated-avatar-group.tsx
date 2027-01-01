@@ -77,7 +77,7 @@ export function AnimatedAvatarGroup({
           initial={false}
           animate={{ marginLeft: index === 0 ? 0 : shift, scale: expanded ? EXPANDED_SCALE : 1 }}
           transition={{ ...SPRING, delay: index * STAGGER }}
-          className="relative inline-flex rounded-full border-2 border-surface-0"
+          className="relative inline-flex rounded-full border-2 border-(color:--k-surface-sunken-background)"
           style={{ zIndex: visible.length - index }}
         >
           <SymbolMark symbol={item.code} name={item.name} src={item.src} size={size} />
@@ -89,7 +89,7 @@ export function AnimatedAvatarGroup({
           initial={false}
           animate={{ marginLeft: shift }}
           transition={{ ...SPRING, delay: visible.length * STAGGER }}
-          className="k-text-micro relative z-0 inline-flex items-center justify-center rounded-full border-2 border-surface-0 bg-surface-4 text-ink-2 tabular-nums"
+          className="k-text-micro relative z-0 inline-flex items-center justify-center rounded-full border-2 border-(color:--k-surface-sunken-background) bg-(color:--k-surface-overlay-background) text-(color:--k-content-body-foreground) tabular-nums"
           style={{ width: size + 4, height: size + 4 }}
         >
           {`+${hidden}`}

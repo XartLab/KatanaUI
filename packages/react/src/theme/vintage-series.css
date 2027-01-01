@@ -126,7 +126,7 @@
 }
 .k-vs-strip-title {
   position: absolute;
-  top: 2px;
+  top: var(--space-hair);
   left: 4px;
   color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans-small);

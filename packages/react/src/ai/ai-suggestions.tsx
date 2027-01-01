@@ -38,7 +38,9 @@ export function AiSuggestions({ suggestions, onSelect, label, className }: AiSug
   const delays = useMemo(() => centreOutOrder(suggestions.length), [suggestions.length])
   return (
     <div data-slot="ai-suggestions" className={cn('flex w-full flex-col gap-2', className)}>
-      {label ? <p className="k-text-micro m-0 text-ink-3 uppercase">{label}</p> : null}
+      {label ? (
+        <p className="k-text-micro m-0 text-(color:--k-content-secondary-foreground) uppercase">{label}</p>
+      ) : null}
       <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
         <AnimatePresence initial>
           {suggestions.map((suggestion, index) => (

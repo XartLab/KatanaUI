@@ -74,19 +74,19 @@ export function RichPopover({
           ref={room.attach}
           // 带小尖角：尖角画在外层的外沿，外层不能裁剪（overflow 可见）；限高（UI SDK 的 --available-height）后滚动的是里面那层（p-3 也在里层）。
           className={cn(
-            'k-mat-overlay k-text-body z-50 flex max-h-(--available-height) w-72 flex-col overflow-visible text-ink-2 outline-0',
+            'k-mat-overlay k-text-body z-50 flex max-h-(--available-height) w-72 flex-col overflow-visible text-(color:--k-content-body-foreground) outline-0',
             className,
           )}
         >
           <div ref={fade} data-slot="rich-popover-body" className="k-fade min-h-0 flex-1 overflow-y-auto p-3">
-            <div className="k-text-data flex items-center gap-2 text-ink">
+            <div className="k-text-data flex items-center gap-2 text-(color:--k-content-primary-foreground)">
               {icon}
               {href ? (
                 <a
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-ink hover:underline"
+                  className="inline-flex items-center gap-1 text-(color:--k-content-primary-foreground) hover:underline"
                 >
                   <span>{title}</span>
                   <ExternalLink size={12} aria-label={hrefLabel} className="opacity-70" />
@@ -95,11 +95,13 @@ export function RichPopover({
                 <span>{title}</span>
               )}
             </div>
-            {description ? <div className="mt-2 text-ink-3">{description}</div> : null}
+            {description ? (
+              <div className="mt-2 text-(color:--k-content-secondary-foreground)">{description}</div>
+            ) : null}
             {meta || actionLabel ? (
               <div className="mt-3 flex items-center justify-between gap-3">
                 {meta ? (
-                  <span className="k-text-caption inline-flex items-center gap-1 rounded-[var(--radius-pill)] bg-alpha-white-6 px-2.5 py-0.5 text-ink-2 tabular-nums">
+                  <span className="k-text-caption inline-flex items-center gap-1 rounded-[var(--radius-pill)] bg-(color:--k-container-subtle-background) px-2.5 py-0.5 text-(color:--k-content-body-foreground) tabular-nums">
                     {meta}
                   </span>
                 ) : (
@@ -114,7 +116,7 @@ export function RichPopover({
               </div>
             ) : null}
           </div>
-          <PopoverArrow className="absolute size-2.5 bg-surface-4 data-[side=bottom]:-top-2.5 data-[side=top]:-bottom-2.5 data-[side=left]:-right-2.5 data-[side=right]:-left-2.5 [clip-path:polygon(0_0,100%_0,50%_100%)] data-[side=bottom]:rotate-180 data-[side=left]:-rotate-90 data-[side=right]:rotate-90" />
+          <PopoverArrow className="absolute size-2.5 bg-(color:--k-surface-overlay-background) data-[side=bottom]:-top-2.5 data-[side=top]:-bottom-2.5 data-[side=left]:-right-2.5 data-[side=right]:-left-2.5 [clip-path:polygon(0_0,100%_0,50%_100%)] data-[side=bottom]:rotate-180 data-[side=left]:-rotate-90 data-[side=right]:rotate-90" />
         </PopoverContent>
       }
     </Popover>

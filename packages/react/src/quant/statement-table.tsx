@@ -2,7 +2,7 @@
 // 财务报表表（KATANAview #2395）：科目成树（缩进与字重分层级，小计加粗，合计上方一条细线，父科目能折叠），期间做列（从早到晚），
 // 工具条切原值 / 同比 / 环比，给了频率就再切季 / 年 / TTM（数据由调用方换，件不聚合）。更正过的格（revision > 1）右上一个小点，悬停写说明。
 // 功能参照 TradingView 品种页 Financials 与 Koyfin FA（只取有哪些部分），表本身是 DataGrid：横向滚动时科目列粘在左边，复制、导出仍是全部列，
-// 折叠只影响显示（导出的是看得见的行，跟 DataGrid 一致）。不画格子线，块与块靠细线与留白（KATANAview invariants「版式」）。文字全由 props 传。
+// 折叠只影响显示（导出的是看得见的行，跟 DataGrid 一致）。不画格子线，块与块靠细线与留白（宿主工作台 invariants「版式」）。文字全由 props 传。
 import { ChevronRightIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { cn } from '../lib/cn.ts'

@@ -66,7 +66,7 @@ function Segment({
   const spring = useFollowValue(fill, SEGMENT_SPRING)
   return (
     <span
-      className="relative block shrink-0 overflow-hidden rounded-full bg-surface-4"
+      className="relative block shrink-0 overflow-hidden rounded-full bg-(color:--k-surface-overlay-background)"
       style={{ height: thickness, width: SEGMENT_WIDTH_PX }}
     >
       <motion.span
@@ -109,7 +109,10 @@ export function ScrollProgress({
   if (variant === 'bar') {
     return (
       <div {...aria} className={cn(POSITION[position], 'w-full', className)}>
-        <div className="w-full overflow-hidden rounded-full bg-surface-4" style={{ height: Math.max(thickness, 2) }}>
+        <div
+          className="w-full overflow-hidden rounded-full bg-(color:--k-surface-overlay-background)"
+          style={{ height: Math.max(thickness, 2) }}
+        >
           <motion.div
             className="h-full w-full rounded-full"
             style={{
@@ -133,7 +136,7 @@ export function ScrollProgress({
             r={radius}
             fill="none"
             strokeWidth={thickness}
-            style={{ stroke: 'var(--bg-400)' }}
+            style={{ stroke: 'var(--k-surface-overlay-background)' }}
           />
           <motion.circle
             cx={size / 2}
@@ -149,11 +152,11 @@ export function ScrollProgress({
         </svg>
         {showValue && (
           <span
-            className="pointer-events-none absolute inset-0 flex items-center justify-center font-semibold text-ink tabular-nums"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center font-semibold text-(color:--k-content-primary-foreground) tabular-nums"
             style={{ fontSize: size * RING_LABEL_RATIO }}
           >
             {percent}
-            <span className="ml-[0.06em] text-[0.56em] text-ink-3">%</span>
+            <span className="ml-[0.06em] text-[0.56em] text-(color:--k-content-secondary-foreground)">%</span>
           </span>
         )}
       </div>
@@ -168,7 +171,7 @@ export function ScrollProgress({
         <span className="tabular-nums" style={{ color }}>
           {percent}
         </span>
-        <span className="ml-[0.06em] text-[0.56em] text-ink-3">%</span>
+        <span className="ml-[0.06em] text-[0.56em] text-(color:--k-content-secondary-foreground)">%</span>
       </div>
     )
   }
@@ -178,7 +181,9 @@ export function ScrollProgress({
         <Segment key={index} value={value} index={index} segments={segments} thickness={thickness} color={color} />
       ))}
       {showValue && (
-        <span className="k-text-caption ml-(--space-2) w-[3.25ch] text-right text-ink-3 tabular-nums">{percent}%</span>
+        <span className="k-text-caption ml-(--space-2) w-[3.25ch] text-right text-(color:--k-content-secondary-foreground) tabular-nums">
+          {percent}%
+        </span>
       )}
     </div>
   )

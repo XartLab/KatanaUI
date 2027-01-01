@@ -24,6 +24,9 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 
 ## 门禁
 
+- 加规则在 `packages/react/rules/<id>.mjs` 默认导出 `{ id, why, find, fix, bad, good }`，在 `scripts/rules.mjs` 的 `groups` 登记；不能自动改就用 `manual` 写原因替代 `fix`。
+- `find({ file, text })` 返回命中数组，`fix(文件, 命中)` 用语法树返回新文本。`pnpm fix:all` 验证样例与幂等性，`--check` 只查基线，明细见仓库 `.tmp/fix-all/`。
+
 - **平时只跑快速模式**（2026-11-18 用户定：速度太慢）：改完跑 `pnpm fast`（根目录或 `packages/react`）。预算 60 秒，超过就算 bug：修最慢的那一步，不调大预算。
 - **全量**在一批改动合并前集中跑一次，CI（`.github/workflows/ci.yml`）也跑同样几项：`pnpm test`（`vp check` 有一条提示就不过、token 生成物与源头一致、设计系统产物与代码一致、单测）、`pnpm typecheck`、`pnpm build:site`；视觉回归全量 `pnpm vr`，e2e 全量 `pnpm test:e2e`。
 - **发包检查**（2026-12-11，#398，照 lightweight-charts 与 Vela）：公开接口快照 `api/`、使用方类型测试 `type-tests/`、包体积预算 `size-budget.json`、随包技能 `skills/` 与 `llms.txt`，fast 改到相关文件时并行跑。接口变了跑 `pnpm api` 更新快照随改动提交，删掉或改了的行多半是破坏性改动；体积超预算先查是不是误把大依赖打进来；新出口要自己在预算里加一项。随包技能是教 KATANAview 那边的 agent 用公开接口的，改了它讲到的接口就同一个 PR 改它，示例在 `type-tests/skill-examples.tsx` 里编译。

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // 分段贡献条的几何（KatanaUI #484）：每段占多长、从哪开始、超满分怎么截、负贡献怎么记、读屏名怎么拼。纯函数，件只管画。
-// 来自 KATANAview c094a44 的 src/analysis/adapters/ContributionBar.tsx（同一作者，按 KatanaUI #316 的先例以 MIT 收进来）；
+// 来自 宿主工作台 c094a44 的 src/analysis/adapters/ContributionBar.tsx（同一作者，按 KatanaUI #316 的先例以 MIT 收进来）；
 // 原件只有「value / max 的百分比、最多 100%」一条规则，超满分时每段各自截到 100%、整根会溢出，负数直接不画。这里改成：
 //   - 段按顺序首尾相接，累计到满分为止，越过满分的那段截短、后面的不画，整根记 overflow；
 //   - 负贡献不画成段（长度不能是负的），合计成 deduction：条上从正贡献的末端往回盖一段斜纹，实心部分的长度 = 净分；

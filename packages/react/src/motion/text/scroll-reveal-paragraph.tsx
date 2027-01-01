@@ -66,7 +66,11 @@ export function ScrollRevealParagraph({
       {words.map((word, i) => (
         <span className="relative mr-[0.3em] inline-block" aria-hidden="true" key={`${i}-${word}`}>
           <span style={{ color: 'var(--ink-400)' }}>{word}</span>
-          <span className="absolute inset-0" data-lit="" style={{ color: 'var(--ink-100)', opacity: 0 }}>
+          <span
+            className="absolute inset-0"
+            data-lit=""
+            style={{ color: 'var(--k-content-primary-foreground)', opacity: 0 }}
+          >
             {word}
           </span>
         </span>

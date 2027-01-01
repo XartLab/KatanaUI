@@ -52,13 +52,13 @@ export function AnimatedTags({ tags, selected, defaultSelected = [], onChange, l
   }
   const rest = tags.filter((tag) => !chosen.includes(tag))
   const tagClass = cn(
-    'k-text-data flex cursor-pointer items-center gap-(--space-2) rounded-[var(--radius-control)] border px-(--space-2) py-(--space-1) text-ink transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-alpha-white-6',
+    'k-text-data flex cursor-pointer items-center gap-(--space-2) rounded-[var(--radius-control)] border px-(--space-2) py-(--space-1) text-(color:--k-content-primary-foreground) transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-(color:--k-container-subtle-background)',
     focusRing,
   )
   return (
     <div data-slot="animated-tags" className={cn('flex flex-col gap-(--space-4)', className)}>
       <div className="flex flex-col gap-(--space-1)">
-        <span className="k-text-caption text-ink-3">{labels.selected}</span>
+        <span className="k-text-caption text-(color:--k-content-secondary-foreground)">{labels.selected}</span>
         <div
           data-slot="animated-tags-selected"
           className="flex min-h-12 flex-wrap items-center gap-(--space-1) k-mat-card p-(--space-2)"
@@ -75,18 +75,22 @@ export function AnimatedTags({ tags, selected, defaultSelected = [], onChange, l
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 exit={{ opacity: 0, y: SLIDE, filter: BLUR }}
                 transition={SPRING}
-                className={cn(tagClass, 'border-line-strong bg-surface-3')}
+                className={cn(tagClass, 'border-line-strong bg-(color:--k-surface-raised-background)')}
               >
                 {tag}
-                <X aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
+                <X aria-hidden="true" className="size-3.5 shrink-0 text-(color:--k-content-secondary-foreground)" />
               </motion.button>
             ))}
           </AnimatePresence>
-          {chosen.length === 0 && <span className="k-text-caption px-(--space-1) text-ink-3">{labels.empty}</span>}
+          {chosen.length === 0 && (
+            <span className="k-text-caption px-(--space-1) text-(color:--k-content-secondary-foreground)">
+              {labels.empty}
+            </span>
+          )}
         </div>
       </div>
       <div className="flex flex-col gap-(--space-1)">
-        <span className="k-text-caption text-ink-3">{labels.available}</span>
+        <span className="k-text-caption text-(color:--k-content-secondary-foreground)">{labels.available}</span>
         <div data-slot="animated-tags-available" className="flex flex-wrap items-center gap-(--space-1)">
           <AnimatePresence initial={false}>
             {rest.map((tag) => (
@@ -103,7 +107,7 @@ export function AnimatedTags({ tags, selected, defaultSelected = [], onChange, l
                 className={cn(tagClass, 'border-line bg-transparent')}
               >
                 {tag}
-                <Plus aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
+                <Plus aria-hidden="true" className="size-3.5 shrink-0 text-(color:--k-content-secondary-foreground)" />
               </motion.button>
             ))}
           </AnimatePresence>

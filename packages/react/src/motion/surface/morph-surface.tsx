@@ -85,7 +85,7 @@ export function MorphSurface({
           borderRadius: open ? PANEL_RADIUS : DOCK_RADIUS,
         }}
         transition={{ ...snappy, delay: open ? 0 : CLOSE_DELAY_S }}
-        className="relative flex flex-col items-center overflow-hidden border border-alpha-white-8 bg-surface-3 shadow-[0_16px_48px_rgba(0,0,0,0.45)]"
+        className="relative flex flex-col items-center overflow-hidden border border-(color:--k-container-bold-borderColor) bg-(color:--k-surface-raised-background) shadow-[0_16px_48px_rgba(0,0,0,0.45)]"
       >
         <button
           type="button"
@@ -95,7 +95,7 @@ export function MorphSurface({
           tabIndex={open ? -1 : 0}
           className={cn(
             'k-press-flat',
-            'k-text-data flex h-11 shrink-0 cursor-pointer items-center gap-2 px-3 whitespace-nowrap text-ink-2 hover:text-ink',
+            'k-text-data flex h-11 shrink-0 cursor-pointer items-center gap-2 px-3 whitespace-nowrap text-(color:--k-content-body-foreground) hover:text-(color:--k-content-primary-foreground)',
             focusRing,
             open && 'pointer-events-none opacity-0',
           )}

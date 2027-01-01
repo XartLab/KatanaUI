@@ -40,7 +40,7 @@
   gap: 8px;
   padding: 10px 12px;
   background: var(--k-container-tertiary-background);
-  border: 1px solid var(--alpha-white-8);
+  border: 1px solid var(--k-container-bold-borderColor);
   border-radius: var(--radius-overlay);
 }
 .k-dq-meta {
@@ -62,7 +62,7 @@
 }
 .k-dq-snoozed {
   padding: 0 6px;
-  border: 1px solid var(--alpha-white-8);
+  border: 1px solid var(--k-container-bold-borderColor);
   border-radius: var(--radius-pill);
   color: var(--k-content-body-foreground);
 }
@@ -83,7 +83,7 @@
 .k-dq-tag {
   padding: 0 6px;
   background: var(--k-container-tertiary-background);
-  border: 1px solid var(--alpha-white-8);
+  border: 1px solid var(--k-container-bold-borderColor);
   border-radius: var(--radius-pill);
   color: var(--k-content-body-foreground);
   font: var(--text-data) var(--font-num);
@@ -108,14 +108,14 @@
 .k-dq-conf-bar {
   width: 48px;
   height: 4px;
-  background: var(--alpha-white-8);
+  background: var(--k-container-bold-borderColor);
   border-radius: var(--radius-sm);
   overflow: hidden;
 }
 .k-dq-conf-bar i {
   display: block;
   height: 100%;
-  background: var(--ink-200);
+  background: var(--k-content-body-foreground);
 }
 .k-dq-basis-label {
   color: var(--k-content-body-foreground);
@@ -136,7 +136,7 @@
   height: 20px;
   padding: 0 8px;
   background: var(--k-actionable-background);
-  border: 1px solid var(--alpha-white-8);
+  border: 1px solid var(--k-container-bold-borderColor);
   border-radius: var(--radius-pill);
   color: var(--k-content-body-foreground);
   text-decoration: none;
@@ -195,7 +195,7 @@
   padding: 4px 8px;
   background: none;
   border: 0;
-  border-bottom: 1px solid var(--alpha-white-6);
+  border-bottom: 1px solid var(--k-container-subtle-borderColor);
   color: var(--k-content-body-foreground);
   font: inherit;
   text-align: left;
@@ -222,5 +222,5 @@
   flex-direction: column;
   gap: 8px;
   padding: 8px 12px 12px 28px;
-  border-bottom: 1px solid var(--alpha-white-6);
+  border-bottom: 1px solid var(--k-container-subtle-borderColor);
 }

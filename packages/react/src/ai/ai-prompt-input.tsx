@@ -189,7 +189,7 @@ export function AiPromptInput({
       transition={snappy}
       className={cn(
         'relative w-full k-mat-block transition-colors duration-(--dur-hover) ease-(--ease-hover)',
-        focused && 'border-ink-4',
+        focused && 'border-(color:--k-content-tertiary-foreground)',
         disabled && 'opacity-60',
         className,
       )}
@@ -217,9 +217,9 @@ export function AiPromptInput({
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ ...snappy, delay: index * ATTACHMENT_STAGGER }}
               >
-                <span className="max-w-40 truncate text-ink">{attachment.name}</span>
+                <span className="max-w-40 truncate text-(color:--k-content-primary-foreground)">{attachment.name}</span>
                 {attachment.size !== undefined ? (
-                  <span className="text-ink-3">{formatBytes(attachment.size)}</span>
+                  <span className="text-(color:--k-content-secondary-foreground)">{formatBytes(attachment.size)}</span>
                 ) : null}
                 {onRemoveAttachment && labels.removeAttachment ? (
                   <Button
@@ -272,7 +272,7 @@ export function AiPromptInput({
           onBlur={() => setFocused(false)}
           // 高度由 CSS field-sizing: content 跟着内容长；上限 8 行 = 8lh + 上下内边距（pt-3 + pb-2 = 1.25rem），超出再滚。
           style={{ maxHeight: `calc(${MAX_ROWS}lh + 1.25rem)` }}
-          className="k-text-body m-0 block [field-sizing:content] overflow-y-auto w-full resize-none rounded-none border-0 bg-transparent px-4 pt-3 pb-2 text-ink outline-0 placeholder:text-ink-3"
+          className="k-text-body m-0 block [field-sizing:content] overflow-y-auto w-full resize-none rounded-none border-0 bg-transparent px-4 pt-3 pb-2 text-(color:--k-content-primary-foreground) outline-0 placeholder:text-(color:--k-content-secondary-foreground)"
         />
       )}
       <div className="flex items-center justify-between gap-2 px-2 pb-2">
@@ -299,7 +299,9 @@ export function AiPromptInput({
                 data-slot="ai-prompt-counter"
                 className={cn(
                   'k-text-caption tabular-nums',
-                  overLimit ? 'text-(color:--k-status-danger-foreground)' : 'text-ink-3',
+                  overLimit
+                    ? 'text-(color:--k-status-danger-foreground)'
+                    : 'text-(color:--k-content-secondary-foreground)',
                 )}
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}

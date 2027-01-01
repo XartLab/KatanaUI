@@ -121,7 +121,7 @@ function Toast({
       {...(phase === 'closing' ? { 'data-ending-style': '' } : {})}
       className={cn(
         // 底、边、圆角、阴影用浮层材质（k-mat-overlay：7% 白的边就是 --k-overlay-borderColor）；左边 2px 的色条由 TONE 盖。
-        'k-toast k-mat-overlay k-text-body border-l-2 p-3 text-ink-2',
+        'k-toast k-mat-overlay k-text-body border-l-(length:--space-hair) p-3 text-(color:--k-content-body-foreground)',
         TONE[tone],
         'data-[starting-style]:translate-y-2 data-[starting-style]:opacity-0 data-[ending-style]:translate-y-2 data-[ending-style]:opacity-0',
         'group-data-[position^=top]/toasts:data-[starting-style]:-translate-y-2 group-data-[position^=top]/toasts:data-[ending-style]:-translate-y-2',
@@ -162,7 +162,10 @@ function ToastTitle({ className, ...props }: ComponentProps<'p'>) {
   return (
     <p
       data-slot="toast-title"
-      className={cn('k-text-body m-0 leading-4 font-semibold text-ink tabular-nums', className)}
+      className={cn(
+        'k-text-body m-0 leading-4 font-semibold text-(color:--k-content-primary-foreground) tabular-nums',
+        className,
+      )}
       {...props}
     />
   )
@@ -172,7 +175,10 @@ function ToastDescription({ className, ...props }: ComponentProps<'p'>) {
   return (
     <p
       data-slot="toast-description"
-      className={cn('k-text-caption m-0 leading-[15px] [overflow-wrap:anywhere] text-ink-2 tabular-nums', className)}
+      className={cn(
+        'k-text-caption m-0 leading-[15px] [overflow-wrap:anywhere] text-(color:--k-content-body-foreground) tabular-nums',
+        className,
+      )}
       {...props}
     />
   )
@@ -285,7 +291,7 @@ function ToastClear({ className, ...props }: ComponentProps<'button'>) {
       data-slot="toast-clear"
       className={cn(
         'k-press',
-        'k-toasts-clear k-text-caption cursor-pointer self-end rounded-[var(--radius-overlay)] border border-alpha-white-6 bg-surface-4 px-3 py-1 text-ink-2 hover:text-ink group-data-[position$=left]/toasts:self-start',
+        'k-toasts-clear k-text-caption cursor-pointer self-end rounded-[var(--radius-overlay)] border border-(color:--k-container-subtle-borderColor) bg-(color:--k-surface-overlay-background) px-3 py-1 text-(color:--k-content-body-foreground) hover:text-(color:--k-content-primary-foreground) group-data-[position$=left]/toasts:self-start',
         className,
       )}
       {...props}

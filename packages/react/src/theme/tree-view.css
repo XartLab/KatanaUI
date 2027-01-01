@@ -33,7 +33,7 @@
 }
 .k-tree-row[data-selected] {
   background: var(--k-surface-sunken-background);
-  box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
+  box-shadow: inset var(--space-hair) 0 0 var(--k-content-primary-foreground);
   color: var(--k-content-primary-foreground);
 }
 .k-tree-item:focus-visible > .k-tree-row {

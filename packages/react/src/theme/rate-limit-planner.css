@@ -97,7 +97,7 @@
   border-top: 1px dashed var(--k-status-warn-foreground);
 }
 .k-rlp-xaxis {
-  margin-top: 2px;
+  margin-top: var(--space-hair);
 }
 .k-rlp-runs {
   display: flex;

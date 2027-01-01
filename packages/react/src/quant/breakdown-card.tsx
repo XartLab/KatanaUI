@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // 拆解悬停卡（KatanaUI #484）：一项得分是怎么来的——标题行（名字 · 总分与口径）、一张「项 / 原值 / 分 / 权重 / 贡献」的小表、卡底注释。
-// 来自 KATANAview c094a44 src/analysis/adapters/BoardStrengthView.tsx 的 LeaderCard 与 board-strength.css 的 .kc-bs-card*（应用里叫 LeaderCard；
+// 来自 宿主工作台 c094a44 src/analysis/adapters/BoardStrengthView.tsx 的 LeaderCard 与 board-strength.css 的 .kc-bs-card*（应用里叫 LeaderCard；
 // 同一作者，按 KatanaUI #316 的先例以 MIT 收进来）。收进来时改了：
 //   - 只管画，数与文字（原值怎么写、缺的原因、表头）都由调用方算好传进来，包里不带语言；
 //   - 缺的项整行写调用方给的那句（如「缺，不进分：数据源没有量比」），用告警色 --k-status-warn-foreground；它的色块画成空心，表示条上没有这一段；

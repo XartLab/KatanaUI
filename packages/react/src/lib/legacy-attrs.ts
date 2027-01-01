@@ -3,7 +3,7 @@ import { createElement, type ElementType } from 'react'
 
 /**
  * 迁移前（Radix 时代）的 data-state 与几个属性，写回 UI SDK 的部件上（#263 审计，2026-11-28 用户定：UI SDK 只换交互行为，
- * data-* 的名与值以迁移前为准）。样式（theme/*.css、类名里的 data-[state=…]）、测试和 KATANAview 的选择器读的是 data-state；
+ * data-* 的名与值以迁移前为准）。样式（theme/*.css、类名里的 data-[state=…]）、测试和 宿主工作台 的选择器读的是 data-state；
  * UI SDK 自己的 data-checked / data-open / data-selected / data-pressed 仍在，这里只是在它们旁边补回原来的。
  * 值从部件的 props 里已有的 UI SDK 属性推出来，跟它们在同一次渲染里变，不会晚一拍。
  */

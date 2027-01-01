@@ -125,8 +125,8 @@ export function PasswordInput({
         // 居中用 inset-y-0 + my-auto，不用 -translate-y-1/2：k-press-flat 按下时写 translate，会把居中的位移顶掉、按钮跳下去，松手落在输入框上、点击丢了。
         className={cn(
           'k-press-flat',
-          'absolute inset-y-0 right-0.5 my-auto grid size-6 cursor-pointer place-items-center rounded-[var(--radius-inner)] text-ink-3',
-          'transition-colors duration-(--dur-hover) ease-(--ease-hover) not-disabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-45',
+          'absolute inset-y-0 right-0.5 my-auto grid size-6 cursor-pointer place-items-center rounded-[var(--radius-inner)] text-(color:--k-content-secondary-foreground)',
+          'transition-colors duration-(--dur-hover) ease-(--ease-hover) not-disabled:hover:text-(color:--k-content-primary-foreground) disabled:cursor-not-allowed disabled:opacity-45',
           '[&_svg]:size-[15px]',
           focusRingInset,
         )}

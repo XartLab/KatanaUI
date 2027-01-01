@@ -76,7 +76,7 @@
 /* 更正过的格：右上一个 4px 小点（中性墨色，不用警示色：更正是事实，不是错误），悬停的 title 写第几版与说明。 */
 .k-st-revised {
   position: absolute;
-  top: -2px;
+  top: calc(-1 * var(--space-hair));
   right: -6px;
   width: 4px;
   height: 4px;

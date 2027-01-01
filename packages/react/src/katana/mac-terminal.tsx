@@ -223,20 +223,22 @@ export function MacTerminal({
       onClick={waiting ? activate : undefined}
       onKeyDown={waiting ? onKeyDown : undefined}
       className={cn(
-        'overflow-hidden rounded-[var(--radius-overlay)] border border-alpha-white-6 bg-surface-1 shadow-[0_16px_48px_rgba(0,0,0,0.45)]',
+        'overflow-hidden rounded-[var(--radius-overlay)] border border-(color:--k-container-subtle-borderColor) bg-(color:--k-surface-base-background) shadow-[0_16px_48px_rgba(0,0,0,0.45)]',
         waiting && cn('cursor-pointer', focusRing),
         className,
       )}
     >
-      <div className="flex items-center gap-3 border-b border-line bg-surface-2 px-3 py-2">
+      <div className="flex items-center gap-3 border-b border-line bg-(color:--k-container-secondary-background) px-3 py-2">
         {showTrafficLights ? (
           <div className="flex items-center gap-2">
             {light('var(--signal-red)', labels.close, onClose)}
             {light('var(--signal-amber)', labels.minimize, onMinimize)}
-            <span aria-hidden="true" className={LIGHT} style={{ background: 'var(--signal-green)' }} />
+            <span aria-hidden="true" className={LIGHT} style={{ background: 'var(--link-c)' }} />
           </div>
         ) : null}
-        <p className="k-text-caption m-0 flex-1 truncate text-center text-ink-3">{title}</p>
+        <p className="k-text-caption m-0 flex-1 truncate text-center text-(color:--k-content-secondary-foreground)">
+          {title}
+        </p>
         {showTrafficLights ? <span aria-hidden="true" className="w-14" /> : null}
       </div>
       <div
@@ -258,7 +260,7 @@ export function MacTerminal({
           {draft ? (
             <div className="flex flex-wrap gap-2">
               <span className="text-(--accent)">{prompt}</span>
-              <span className="text-ink">
+              <span className="text-(color:--k-content-primary-foreground)">
                 {draft.line.text.slice(0, draft.chars)}
                 <span
                   aria-hidden="true"
@@ -268,7 +270,9 @@ export function MacTerminal({
               </span>
             </div>
           ) : null}
-          {idle && labels.start ? <span className="text-ink-3">{labels.start}</span> : null}
+          {idle && labels.start ? (
+            <span className="text-(color:--k-content-secondary-foreground)">{labels.start}</span>
+          ) : null}
         </pre>
         <div className="sr-only">
           {lines.map((line) => (

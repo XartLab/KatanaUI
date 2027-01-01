@@ -13,8 +13,8 @@
   min-width: 20px;
   height: 20px;
   padding: 0 var(--space-1);
-  background: var(--alpha-white-5);
-  border: 1px solid var(--alpha-white-10);
+  background: var(--k-content-kbd-background);
+  border: 1px solid var(--k-editable-bold-borderColor);
   border-radius: var(--radius-md);
   color: var(--k-content-body-foreground);
   font: var(--text-caption) var(--font-sans-small);

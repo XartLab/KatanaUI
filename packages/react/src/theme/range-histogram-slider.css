@@ -46,7 +46,7 @@
 }
 .k-range-hist-thumb {
   position: absolute;
-  bottom: 2px;
+  bottom: var(--space-hair);
   width: 16px;
   height: 16px;
   box-sizing: border-box;

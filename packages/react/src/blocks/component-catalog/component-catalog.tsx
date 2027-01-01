@@ -90,7 +90,7 @@ function Glyph({ kind }: { kind: CatalogKind }) {
     ],
   } satisfies Record<CatalogKind, ReactNode[]>
   return (
-    <svg viewBox="0 0 108 72" aria-hidden="true" className="size-full text-ink-3">
+    <svg viewBox="0 0 108 72" aria-hidden="true" className="size-full text-(color:--k-content-secondary-foreground)">
       {body[kind]}
     </svg>
   )
@@ -153,7 +153,7 @@ export function ComponentCatalog({
   return (
     <div data-slot="component-catalog" className={cn('k-text-body flex w-full flex-col gap-3', className)}>
       <div className="flex items-center justify-between gap-2">
-        <h2 className="m-0 text-[15px] font-semibold text-ink">{labels.title}</h2>
+        <h2 className="m-0 text-[15px] font-semibold text-(color:--k-content-primary-foreground)">{labels.title}</h2>
         {onReset && labels.reset ? (
           <Button size="sm" onClick={onReset}>
             <RotateCcw aria-hidden="true" />
@@ -161,7 +161,9 @@ export function ComponentCatalog({
           </Button>
         ) : null}
       </div>
-      {labels.hint ? <p className="k-text-caption m-0 text-ink-3">{labels.hint}</p> : null}
+      {labels.hint ? (
+        <p className="k-text-caption m-0 text-(color:--k-content-secondary-foreground)">{labels.hint}</p>
+      ) : null}
       <Input
         type="search"
         aria-label={labels.search}
@@ -181,13 +183,18 @@ export function ComponentCatalog({
         </TabsList>
         <TabsContent value={category} className="flex flex-col gap-3">
           {groups.length === 0 ? (
-            <p data-slot="catalog-empty" className="k-text-caption m-0 py-6 text-center text-ink-3">
+            <p
+              data-slot="catalog-empty"
+              className="k-text-caption m-0 py-6 text-center text-(color:--k-content-secondary-foreground)"
+            >
               {labels.empty}
             </p>
           ) : null}
           {groups.map((group) => (
             <section key={group.id} data-slot="catalog-group" data-group={group.id} className="flex flex-col gap-2">
-              <h3 className="k-text-caption m-0 font-normal text-ink-3">{group.name}</h3>
+              <h3 className="k-text-caption m-0 font-normal text-(color:--k-content-secondary-foreground)">
+                {group.name}
+              </h3>
               <div className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-x-2 gap-y-3">
                 {group.items.map((item) => {
                   const blocked = Boolean(item.unavailable)
@@ -215,7 +222,7 @@ export function ComponentCatalog({
                     >
                       <span
                         className={cn(
-                          'relative block aspect-[3/2] overflow-hidden rounded-[var(--radius-control)] border border-line bg-surface-0',
+                          'relative block aspect-[3/2] overflow-hidden rounded-[var(--radius-control)] border border-line bg-(color:--k-surface-sunken-background)',
                           !blocked && 'group-hover/card:border-line-strong',
                           item.inUse && 'border-line-strong',
                         )}
@@ -224,17 +231,26 @@ export function ComponentCatalog({
                         {item.inUse ? (
                           <span
                             data-slot="catalog-check"
-                            className="absolute inset-0 grid place-items-center bg-[color-mix(in_srgb,var(--k-surface-sunken-background)_55%,transparent)] text-ink [&_svg]:size-5"
+                            className="absolute inset-0 grid place-items-center bg-[color-mix(in_srgb,var(--k-surface-sunken-background)_55%,transparent)] text-(color:--k-content-primary-foreground) [&_svg]:size-5"
                           >
                             <Check aria-hidden="true" />
                           </span>
                         ) : null}
                       </span>
-                      <span className={cn('k-text-caption', item.inUse ? 'font-semibold text-ink' : 'text-ink-2')}>
+                      <span
+                        className={cn(
+                          'k-text-caption',
+                          item.inUse
+                            ? 'font-semibold text-(color:--k-content-primary-foreground)'
+                            : 'text-(color:--k-content-body-foreground)',
+                        )}
+                      >
                         {item.name}
                       </span>
                       {item.unavailable ? (
-                        <span className="k-text-caption -mt-1 text-ink-3">{item.unavailable}</span>
+                        <span className="k-text-caption -mt-1 text-(color:--k-content-secondary-foreground)">
+                          {item.unavailable}
+                        </span>
                       ) : null}
                     </button>
                   )

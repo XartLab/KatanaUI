@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* BreakdownCard（#484）：来自 KATANAview c094a44 board-strength.css 的 .kc-bs-card*（同一作者，MIT 收进来），颜色改读 characteristics。
+/* BreakdownCard（#484）：来自 宿主工作台 c094a44 board-strength.css 的 .kc-bs-card*（同一作者，MIT 收进来），颜色改读 characteristics。
    固定定位、不接指针（pointer-events: none：卡挂在指针旁边，不能挡住下面的条）；宽至少 240px、跟着表走（原件写死最宽 320px，原值长一点表就漏出卡外），底 --k-surface-overlay-background、
    1px --k-separable-bold-borderColor、--shadow-tooltip、--radius-sm。
    表：项名列靠左，四个数字列等宽数字（--font-num + tabular-nums）右对齐，列头跟着右对齐；项名超过 10em 省略号截断。

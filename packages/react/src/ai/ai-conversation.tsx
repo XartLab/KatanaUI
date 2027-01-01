@@ -99,7 +99,7 @@ export function AiConversation({ children, label, jumpLabel, contentKey, classNa
               type="button"
               size="sm"
               data-slot="ai-conversation-jump"
-              className="rounded-full bg-surface-3 shadow-[0_4px_16px_rgba(0,0,0,0.35)]"
+              className="rounded-full bg-(color:--k-surface-raised-background) shadow-[0_4px_16px_rgba(0,0,0,0.35)]"
               onClick={() => scrollToBottom('smooth')}
             >
               <ArrowDown aria-hidden="true" size={13} />

@@ -78,7 +78,11 @@ export function AiDiff({ lines, labels, title, onAccept, onReject, className }: 
       className={cn('k-ai-flash w-full overflow-hidden k-mat-block', className)}
     >
       <div className="flex items-center gap-2 border-b border-line px-3 py-2">
-        {title ? <span className="k-text-caption min-w-0 truncate font-mono text-ink">{title}</span> : null}
+        {title ? (
+          <span className="k-text-caption min-w-0 truncate font-mono text-(color:--k-content-primary-foreground)">
+            {title}
+          </span>
+        ) : null}
         <span
           className="k-text-caption ml-auto flex shrink-0 items-center gap-1.5 tabular-nums"
           data-slot="ai-diff-count"
@@ -106,14 +110,17 @@ export function AiDiff({ lines, labels, title, onAccept, onReject, className }: 
                 >
                   <span className="sr-only">{kindLabel[line.kind]}</span>
                   {line.number !== undefined ? (
-                    <span aria-hidden="true" className="w-6 shrink-0 text-right text-ink-3 select-none tabular-nums">
+                    <span
+                      aria-hidden="true"
+                      className="w-6 shrink-0 text-right text-(color:--k-content-secondary-foreground) select-none tabular-nums"
+                    >
                       {line.number}
                     </span>
                   ) : null}
                   <span aria-hidden="true" className={cn('w-2 shrink-0 select-none', PREFIX_TONE[line.kind])}>
                     {DIFF_PREFIX[line.kind]}
                   </span>
-                  <span className="whitespace-pre text-ink">{line.content}</span>
+                  <span className="whitespace-pre text-(color:--k-content-primary-foreground)">{line.content}</span>
                 </motion.div>
               ))}
             </div>
@@ -149,7 +156,10 @@ export function AiDiff({ lines, labels, title, onAccept, onReject, className }: 
       <p
         role="status"
         data-slot="ai-diff-decision"
-        className={cn('k-text-caption m-0 text-ink-3', decision && 'border-t border-line px-3 py-2')}
+        className={cn(
+          'k-text-caption m-0 text-(color:--k-content-secondary-foreground)',
+          decision && 'border-t border-line px-3 py-2',
+        )}
       >
         {decision ? (decision === 'accepted' ? labels.accepted : labels.rejected) : null}
       </p>

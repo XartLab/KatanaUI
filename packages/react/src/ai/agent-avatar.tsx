@@ -47,7 +47,7 @@ export function AgentAvatar({ seed, label, size = 64, animated = true, className
       role="img"
       aria-label={label}
       data-slot="agent-avatar"
-      className={cn('block flex-none rounded-full bg-surface-0', className)}
+      className={cn('block flex-none rounded-full bg-(color:--k-surface-sunken-background)', className)}
       style={{ width: size, height: size }}
     />
   )

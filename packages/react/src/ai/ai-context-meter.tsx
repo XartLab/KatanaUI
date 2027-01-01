@@ -83,8 +83,8 @@ export function AiContextMeter({
         onBlur={() => setIsOpen(false)}
         className={cn(
           'k-press-flat',
-          'k-text-caption flex items-center gap-1.5 rounded-[var(--radius-control)] px-1 py-0.5 text-ink-3 enabled:cursor-pointer',
-          'transition-colors duration-(--dur-hover) ease-(--ease-hover) enabled:hover:text-ink',
+          'k-text-caption flex items-center gap-1.5 rounded-[var(--radius-control)] px-1 py-0.5 text-(color:--k-content-secondary-foreground) enabled:cursor-pointer',
+          'transition-colors duration-(--dur-hover) ease-(--ease-hover) enabled:hover:text-(color:--k-content-primary-foreground)',
           focusRing,
         )}
       >
@@ -132,8 +132,10 @@ export function AiContextMeter({
             <ul className="m-0 list-none space-y-1 p-0">
               {breakdown?.map((item) => (
                 <li key={item.label} className="k-text-caption flex items-baseline justify-between gap-3">
-                  <span className="truncate text-ink-3">{item.label}</span>
-                  <span className="shrink-0 text-ink tabular-nums">{formatTokenCount(item.tokens)}</span>
+                  <span className="truncate text-(color:--k-content-secondary-foreground)">{item.label}</span>
+                  <span className="shrink-0 text-(color:--k-content-primary-foreground) tabular-nums">
+                    {formatTokenCount(item.tokens)}
+                  </span>
                 </li>
               ))}
             </ul>

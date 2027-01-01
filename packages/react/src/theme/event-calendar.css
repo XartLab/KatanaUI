@@ -69,7 +69,7 @@
   margin-left: 8px;
   padding: 1px 7px;
   border-radius: var(--radius-pill);
-  background: var(--alpha-white-5);
+  background: var(--k-content-kbd-background);
   color: var(--k-content-body-foreground);
   font: 500 var(--text-caption-size)/16px var(--font-sans);
 }
@@ -118,7 +118,7 @@
 .k-ecal-level i {
   width: 4px;
   border-radius: var(--radius-sm);
-  background: var(--alpha-white-10);
+  background: var(--k-selectable-bold-background);
 }
 .k-ecal-level i:nth-child(1) {
   height: 5px;
@@ -348,10 +348,10 @@
   cursor: pointer;
 }
 .k-ecal-daycard:hover {
-  background: var(--alpha-white-5);
+  background: var(--k-content-kbd-background);
 }
 .k-ecal-daycard[aria-pressed='true'] {
-  background: var(--alpha-white-10);
+  background: var(--k-selectable-bold-background);
   color: var(--k-content-primary-foreground);
 }
 .k-ecal-daycard:focus-visible {
@@ -391,7 +391,7 @@
   cursor: pointer;
 }
 .k-ecal-pill:hover {
-  background: var(--alpha-white-8);
+  background: var(--k-container-bold-borderColor);
 }
 .k-ecal-pill[aria-selected='true'] {
   background: var(--k-content-primary-foreground);
@@ -417,10 +417,10 @@
   cursor: pointer;
 }
 .k-ecal-high:hover {
-  background: var(--alpha-white-5);
+  background: var(--k-content-kbd-background);
 }
 .k-ecal-high[aria-pressed='true'] {
-  background: var(--alpha-white-10);
+  background: var(--k-selectable-bold-background);
   color: var(--k-content-primary-foreground);
 }
 .k-ecal-count {
@@ -428,7 +428,7 @@
 }
 /* 经济表：同一时间同一国家合并，组与组之间一条粗一点的分隔。 */
 .k-ecal-row[data-group-start] {
-  border-top-color: var(--alpha-white-5);
+  border-top-color: var(--k-separable-subtle-borderColor);
 }
 .k-ecal-row[data-repeat] {
   border-top-color: transparent;
@@ -454,7 +454,7 @@
 .k-ecal-code {
   padding: 0 6px;
   border-radius: var(--radius-md);
-  background: var(--alpha-white-5);
+  background: var(--k-content-kbd-background);
   font-weight: 600;
 }
 .k-ecal-links {
@@ -473,7 +473,7 @@
   cursor: pointer;
 }
 .k-ecal-link:hover {
-  background: var(--alpha-white-5);
+  background: var(--k-content-kbd-background);
   color: var(--k-content-primary-foreground);
 }
 /* 国家选择框：地区分组、两列带旗帜的复选。 */
