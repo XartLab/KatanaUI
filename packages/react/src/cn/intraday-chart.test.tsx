@@ -10,6 +10,7 @@ import {
 import { IntradayChart } from './intraday-chart.tsx'
 import {
   TICK_GAP_PX,
+  autoAxis,
   chartTicks,
   hasAuction,
   intradayShape,
@@ -17,7 +18,6 @@ import {
   priceDecimals,
   readoutRow,
   readoutSide,
-  autoAxis,
   sideArea,
   symmetricAxis,
   writePrice,

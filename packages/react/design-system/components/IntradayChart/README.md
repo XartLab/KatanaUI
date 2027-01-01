@@ -15,6 +15,7 @@ minutes 是 IntradayMinute[]：{ time: "09:31", close: number | null, avg?, volu
 | `minutes` * | `readonly IntradayMinute[]` | — | Minutes of the day in any order; times not on the A-share session axis are dropped. |
 | `base` * | `number \| null` | — | Previous close: the baseline and the centre of the symmetric price axis; pass null when unavailable. |
 | `limits` | `IntradayLimits \| null` | — | Limit-up / limit-down prices: the axis then reaches at least to them and both lines are drawn. |
+| `scale` | `IntradayScale` | `'symmetric'` | Price axis scaling when limits are omitted: symmetric around base (default) or auto-fitted to data and base. |
 | `variant` | `IntradayVariant` | `'default'` | default: readout, volume, edge prices and time ticks; compact: a 24–32px in-row chart without them. |
 | `height` | `number` | — | Total height in px, time ticks included; 240 by default, 28 for compact. |
 | `format` | `IntradayChartFormat` | — | Number formats. |
