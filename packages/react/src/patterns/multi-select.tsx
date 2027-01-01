@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { useRef, type CSSProperties, type KeyboardEvent } from 'react'
 import { cn } from '../lib/cn.ts'
+import { clockWallNow } from '../lib/motion-driver/timers.ts'
 import { Popover, PopoverContent, PopoverTrigger } from '../primitives/popover.tsx'
 import { SelectArrow, selectItemClass, selectTriggerVariants } from '../primitives/select.tsx'
 
@@ -66,7 +67,7 @@ export function MultiSelect({
   const typed = useRef({ text: '', at: 0 })
   const jump = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key.length !== 1 || event.key === ' ' || event.ctrlKey || event.metaKey || event.altKey) return false
-    const now = Date.now()
+    const now = clockWallNow()
     typed.current = {
       text: (now - typed.current.at > 500 ? '' : typed.current.text) + event.key.toLowerCase(),
       at: now,

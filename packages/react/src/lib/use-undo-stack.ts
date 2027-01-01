@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { useCallback, useEffect, useMemo, useState, type RefObject } from 'react'
 import { isImeKey } from './ime.ts'
+import { clockWallNow } from './motion-driver/timers.ts'
 
 // 撤销 / 重做栈（#77 第 4 条，#22 G10）：存的是整份快照（不是补丁），值由调用方定、件只当不透明。用于「拖错了」的恢复：列布局、行序、分组、白板。不进存档。
 // 合并：push 带 kind（「拖列宽」「改名」），跟栈顶同一 kind 且在 mergeMs 之内，就只换当前值、不多压一步——连续拖一次滑块只算一步撤销。
@@ -42,7 +43,7 @@ export const undoInit = <T>(value: T, at = 0): UndoState<T> => ({ past: [], pres
 export function undoPush<T>(
   state: UndoState<T>,
   value: T,
-  { kind, at = Date.now() }: UndoPushOptions = {},
+  { kind, at = clockWallNow() }: UndoPushOptions = {},
   { limit = 100, mergeMs = 800 }: Pick<UndoStackOptions, 'limit' | 'mergeMs'> = {},
 ): UndoState<T> {
   if (Object.is(value, state.present.value)) return state
@@ -131,7 +132,7 @@ export function useUndoStack<T>(initial: T, options: UndoStackOptions = {}): Und
   )
   const undo = useCallback(() => setState(undoBack), [])
   const redo = useCallback(() => setState(undoForward), [])
-  const reset = useCallback((value: T) => setState(undoInit(value, Date.now())), [])
+  const reset = useCallback((value: T) => setState(undoInit(value, clockWallNow())), [])
 
   useEffect(() => {
     if (!hotkeys || typeof document === 'undefined') return

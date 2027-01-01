@@ -53,7 +53,7 @@ import {
 import { CopyToastStates } from '../gallery/pages/undo-copy.tsx'
 import { ToastStackStates } from '../gallery/pages/toast-stack.tsx'
 import { mount } from './render.tsx'
-import { settled, waitUntil, withFakeIntervals, withFakeTimeouts, withFrameClock, type FrameClock } from './settle.ts'
+import { settled, waitUntil, withFakeTimeouts, withFrameClock, type FrameClock } from './settle.ts'
 
 const items: Record<string, React.ReactNode> = {
   'ai-status': <AiStatusUsage />,
@@ -204,7 +204,7 @@ const framed: Record<string, (clock: FrameClock) => Promise<void> | void> = {
 }
 // 由动效驱动层的统一时钟推的件：定格（freezeMotion）后走这么多帧（60 帧 = 1 秒）再截，每次都是同一帧。
 const clockStepped: Record<string, number> = { 'dot-field': 60, 'grid-loader': 30 }
-// 灯随 setInterval 变（SwitchboardCard，每 200ms 一跳，种子固定）：假的 setInterval 走 8 跳（1.6s），之后不再跳（withFakeIntervals，出错也会换回只假 Date）。
+// 灯随 clockInterval 变（SwitchboardCard，每 200ms 一跳，种子固定）：定格统一时钟后走 8 跳（1.6s）再截，截图前不再有定时器触发。
 const SWITCHBOARD_TICKS = 8
 
 for (const theme of ['graphite', 'console'] as const) {
@@ -261,12 +261,18 @@ for (const theme of ['graphite', 'console'] as const) {
             await new Promise((r) => requestAnimationFrame(r))
             advance(LOADING_AT)
           })
-        else if (name === 'switchboard-card')
-          await withFakeIntervals(NOW, async (advance) => {
+        else if (name === 'switchboard-card') {
+          freezeMotion()
+          try {
             await render()
-            advance(200 * SWITCHBOARD_TICKS)
-          })
-        else await render()
+            for (let i = 0; i < SWITCHBOARD_TICKS; i += 1) stepMotion(200)
+            await settled()
+            await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-katana-${name}`)
+          } finally {
+            resumeMotion()
+          }
+          return
+        } else await render()
         const done = ready[name]
         if (done) await waitUntil(done, name)
         await settled()

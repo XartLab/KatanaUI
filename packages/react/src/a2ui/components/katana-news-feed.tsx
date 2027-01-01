@@ -7,6 +7,7 @@ import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { useMemo } from 'react'
 import { z } from 'zod'
 import { NewsFeed, type NewsItem } from '../../blocks/index.ts'
+import { clockWallNow } from '../../lib/motion-driver/timers.ts'
 import { agoOf, agoShape, text, utcStamp, withExtension } from '../blocks-support.ts'
 import { Cell, actionSchema, fill, httpsUrl, isoToMs, parseList, weightSchema } from '../support.tsx'
 
@@ -126,7 +127,7 @@ export const KatanaNewsFeed = createComponentImplementation(KatanaNewsFeedApi, (
         items={items}
         channels={props.channels ?? []}
         sources={props.sources ?? []}
-        now={fixed ?? Date.now()}
+        now={fixed ?? clockWallNow()}
         defaultLayout={props.layout}
         // 不给 href、永远传 onSelect：标题是按钮，真实链接留在这里，只经 Action 交给宿主。
         onSelect={(item) =>

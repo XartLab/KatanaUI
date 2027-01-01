@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // 改自 SmoothUI cursor-image-trail（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）。光标图迹：指针在区域里移动时，每隔一段距离在光标处放一张图，带随机倾斜，进场弹出、退场淡出；只在有精确指针的设备上启用。相对原件：去掉 useReducedMotion；指针不在区域里且没有残影时停掉 rAF（原件一直空转）；圆角与阴影换成 token。
 import { cn } from '../../lib/cn.ts'
+import { clockRandom } from '../../lib/motion-driver/random.ts'
+import { clockNow } from '../../lib/motion-driver/timers.ts'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { clamp } from '../shared.ts'
 
@@ -135,14 +137,14 @@ export const CursorImageTrail = ({
       el.alt = image.alt
 
       const speedFactor = clamp(velocity * velocityScale, 0, 1)
-      const rotation = (Math.random() * 2 - 1) * rotate
+      const rotation = (clockRandom() * 2 - 1) * rotate
 
       slotStateRef.current[slotIndex] = {
         active: true,
         duration: lifetime * (1 + speedFactor * 0.6),
         rotation,
         scale: 1 + speedFactor * 0.5,
-        startTime: performance.now(),
+        startTime: clockNow(),
         x,
         y,
       }

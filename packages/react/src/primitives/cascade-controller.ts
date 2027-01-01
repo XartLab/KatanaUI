@@ -8,6 +8,7 @@
 //   - 行的高亮由状态驱动：亮 = 获得焦点（data-highlighted，Radix 写）、展开 = data-state=open（父项）、被跳过 = data-k-cascade="skipped"（这里写）；
 //     菜单行上没有 CSS :hover，三角里经过的行不会闪。
 // 子菜单开着时才在 document 上听 pointermove（量指针在不在安全区、有没有滑出所有层）；父菜单卸载时一并清掉。
+import { clockInterval, clockNow, clockTimeout } from '../lib/motion-driver/timers.ts'
 import {
   CASCADE_TIMING,
   DwellGuard,
@@ -56,11 +57,11 @@ export class CascadeController {
   #pendingOff: (() => void) | null = null
   #switching: HTMLElement | null = null
   #switchOff: (() => void) | null = null
-  #switchTimer = 0
+  #switchTimer: (() => void) | null = null
   #focusing = false
-  #openTimer = 0
-  #closeTimer = 0
-  #recheck = 0
+  #openTimer: (() => void) | null = null
+  #closeTimer: (() => void) | null = null
+  #recheck: (() => void) | null = null
   #overlay: HTMLElement | null = null
   #detach: (() => void) | null = null
 
@@ -191,7 +192,7 @@ export class CascadeController {
     this.#draw(zone)
     if (zone && inSafeZone(point, zone)) {
       this.#cancelClose()
-      const verdict = this.#guard.judge({ row, now: performance.now(), inZone: true })
+      const verdict = this.#guard.judge({ row, now: clockNow(), inZone: true })
       if (verdict === 'hold') {
         this.#cancelSwitch()
         this.#mark(row)
@@ -237,7 +238,7 @@ export class CascadeController {
     const cancel = () => this.#cancelSwitch()
     row.addEventListener('pointerleave', cancel, { once: true })
     this.#switchOff = () => row.removeEventListener('pointerleave', cancel)
-    this.#switchTimer = window.setTimeout(() => {
+    this.#switchTimer = clockTimeout(() => {
       this.#cancelSwitch()
       if (!row.isConnected) return
       for (const sub of this.#subs) if (sub.isOpen()) sub.setOpen(false)
@@ -246,8 +247,8 @@ export class CascadeController {
     }, CASCADE_TIMING.openDelay)
   }
   #cancelSwitch() {
-    window.clearTimeout(this.#switchTimer)
-    this.#switchTimer = 0
+    this.#switchTimer?.()
+    this.#switchTimer = null
     this.#switchOff?.()
     this.#switchOff = null
     this.#switching = null
@@ -266,11 +267,11 @@ export class CascadeController {
   /** 安全窗口里每 80ms 复查：指针停住时没有 pointermove，满 1.2s 或已离开三角都要靠它放行。 */
   #ensureRecheck() {
     if (this.#recheck) return
-    this.#recheck = window.setInterval(() => this.#tick(), CASCADE_TIMING.safeRecheck)
+    this.#recheck = clockInterval(() => this.#tick(), CASCADE_TIMING.safeRecheck)
   }
   #stopRecheck() {
-    window.clearInterval(this.#recheck)
-    this.#recheck = 0
+    this.#recheck?.()
+    this.#recheck = null
   }
   #tick() {
     const sub = this.#openSub()
@@ -280,7 +281,7 @@ export class CascadeController {
     const zone = safeZone(this.#apex, this.parent.getBoundingClientRect(), content.getBoundingClientRect())
     const under = document.elementFromPoint(point.x, point.y)
     const row = under && this.parent.contains(under) ? this.#rowOf(under, content) : null
-    const verdict = this.#guard.judge({ row, now: performance.now(), inZone: inSafeZone(point, zone) })
+    const verdict = this.#guard.judge({ row, now: clockNow(), inZone: inSafeZone(point, zone) })
     if (verdict === 'release') this.#switchTo(row)
   }
 
@@ -307,14 +308,14 @@ export class CascadeController {
       row.removeEventListener('pointerleave', cancel)
       row.removeEventListener('dragleave', cancel)
     }
-    this.#openTimer = window.setTimeout(() => {
+    this.#openTimer = clockTimeout(() => {
       this.#cancelOpen()
       if (row.isConnected && !entry.isOpen()) entry.setOpen(true)
     }, delay)
   }
   #cancelOpen() {
-    window.clearTimeout(this.#openTimer)
-    this.#openTimer = 0
+    this.#openTimer?.()
+    this.#openTimer = null
     this.#pendingOff?.()
     this.#pendingOff = null
     this.#pending = null
@@ -323,16 +324,16 @@ export class CascadeController {
   /** 指针滑出所有层与安全区：360ms 后收子菜单；这期间回来就取消。 */
   #startClose() {
     if (this.#closeTimer) return
-    this.#closeTimer = window.setTimeout(() => {
-      this.#closeTimer = 0
+    this.#closeTimer = clockTimeout(() => {
+      this.#closeTimer = null
       if (this.#pointerInside()) return
       for (const sub of this.#subs) if (sub.isOpen()) sub.setOpen(false)
       this.#clearProtection()
     }, CASCADE_TIMING.closeDelay)
   }
   #cancelClose() {
-    window.clearTimeout(this.#closeTimer)
-    this.#closeTimer = 0
+    this.#closeTimer?.()
+    this.#closeTimer = null
   }
   /** 关闭计时到点时再量一次：指针此刻在父菜单、子菜单或安全区里就不收。 */
   #pointerInside(): boolean {
