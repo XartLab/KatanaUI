@@ -92,6 +92,24 @@
   height: 16px;
 }
 
+[data-slot='tabs-pill'],
+[data-slot='tabs-line'] {
+  position: absolute;
+  pointer-events: none;
+  top: 0;
+  left: 0;
+}
+[data-slot='tabs-pill'] {
+  border-radius: var(--radius-control);
+  background: var(--seg-on-bg);
+}
+[data-slot='tabs-line'] {
+  width: 1px;
+  height: 0.125rem;
+  transform-origin: top left;
+  background: var(--k-selectable-bold-background-selected);
+}
+
 /* OpenMarket 工作区截图（2027-01-01）：选中层两侧沿内容边缘向外收弧。复用底块的宽度过渡，半径不随宽度缩放。 */
 :where([role='tablist'][data-variant='joined']) {
   --tab-join: var(--radius-overlay);

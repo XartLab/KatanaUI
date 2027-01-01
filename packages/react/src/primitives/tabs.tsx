@@ -119,6 +119,7 @@ function TabsList({
   const mergedRef = useMemo(() => mergeRefs(list, ref), [ref])
   const { activation, orientation } = use(TabsContext)
   // 当前页签的位置与大小：量出来给底块用。换页签时页签上的 aria-selected 跟着变，所以盯着这个属性；列表变宽变窄也重量。
+  const frames = variant === 'joined' ? children : null
   const [pill, setPill] = useState<Pill | null>(null)
   useLayoutEffect(() => {
     const element = list.current
@@ -130,8 +131,7 @@ function TabsList({
       const active = [...element.querySelectorAll<HTMLElement>('[role="tab"][aria-selected="true"]')].find(
         (tab) => tab.closest('[role="tablist"]') === element,
       )
-      const frame = joined ? active?.closest<HTMLElement>('[data-tab-frame]') : null
-      const target = frame && element.contains(frame) ? frame : active
+      const target = (joined && active?.closest<HTMLElement>('[data-tab-frame]')) || active
       setPill(
         target
           ? { left: target.offsetLeft, top: target.offsetTop, width: target.offsetWidth, height: target.offsetHeight }
@@ -141,26 +141,17 @@ function TabsList({
     place()
     const size = new ResizeObserver(place)
     // 前面的标签改名也会推移当前项，滚动容器本身的宽度可能没变。
-    const observeItems = () => {
-      size.disconnect()
-      size.observe(element)
-      if (joined) {
-        for (const child of element.children) {
-          if (!child.matches('[data-slot="tabs-pill"]')) size.observe(child)
-        }
-      }
-    }
-    observeItems()
-    const states = new MutationObserver((changes) => {
-      if (joined && changes.some((change) => change.target === element)) observeItems()
-      place()
-    })
+    size.observe(element)
+    if (joined)
+      for (const item of element.children)
+        if (item.role === 'tab' || item.hasAttribute('data-tab-frame')) size.observe(item)
+    const states = new MutationObserver(place)
     states.observe(element, { attributes: true, attributeFilter: ['aria-selected'], subtree: true, childList: joined })
     return () => {
       states.disconnect()
       size.disconnect()
     }
-  }, [variant])
+  }, [variant, frames])
   return (
     <TabsListRoot
       ref={mergedRef}
@@ -183,11 +174,10 @@ function TabsList({
       className={cn(tabsListVariants({ variant }), className)}
       {...rest}
     >
-      {(variant === 'default' || variant === 'joined') && pill ? (
+      {variant !== 'bare' && variant !== 'line' && pill ? (
         <span
           aria-hidden="true"
           data-slot="tabs-pill"
-          className="pointer-events-none absolute top-0 left-0 rounded-[var(--radius-control)] bg-(--seg-on-bg)"
           style={{ width: pill.width, height: pill.height, translate: `${pill.left}px ${pill.top}px` }}
         />
       ) : null}
@@ -198,7 +188,6 @@ function TabsList({
         <span
           aria-hidden="true"
           data-slot="tabs-line"
-          className="pointer-events-none absolute top-0 left-0 h-0.5 w-px origin-top-left bg-(--k-selectable-bold-background-selected)"
           style={{ scale: `${pill.width} 1`, translate: `${pill.left}px ${pill.top + pill.height - 1}px` }}
         />
       ) : null}
