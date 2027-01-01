@@ -13,6 +13,7 @@
 import { Ellipsis, Plus, X } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { useClockFrame } from '../../lib/use-clock-frame.ts'
 import { focusRingInset } from '../../lib/focus.ts'
 import { fontFor, measureText } from '../../lib/text-measure.ts'
 import {
@@ -169,9 +170,10 @@ export function PanelTabs({
 
   const shown = shownIds === null ? tabs : tabs.filter((tab) => shownIds.includes(tab.id))
   const folded = tabs.filter((tab) => !shown.includes(tab))
+  const scheduleFrame = useClockFrame()
   const nodes = () => [...(list.current?.querySelectorAll<HTMLElement>('[role="tab"]') ?? [])]
   const focusTab = (id: string) =>
-    requestAnimationFrame(() =>
+    scheduleFrame(() =>
       nodes()
         .find((node) => node.dataset.id === id)
         ?.focus(),

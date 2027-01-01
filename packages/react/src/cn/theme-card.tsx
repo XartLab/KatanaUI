@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { safeHref } from '../lib/safe-href.ts'
 import type { ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { useRovingRows } from '../lib/roving-rows.ts'
@@ -190,6 +191,7 @@ export function ThemeCard({
 }: ThemeCardProps) {
   const { count, highest } = themeCardFigures(theme)
   const catalyst = theme.catalyst && theme.catalyst.text.trim() !== '' ? theme.catalyst : null
+  const catalystHref = safeHref(catalyst?.href)
   const hasSpark = theme.members.some((member) => member.spark !== undefined)
   const roving = useRovingRows(theme.members.map((member) => member.code))
   const title = (
@@ -269,7 +271,7 @@ export function ThemeCard({
             <HoverCardTrigger asChild>
               <p className="k-theme-catalyst" data-slot="theme-catalyst" tabIndex={0}>
                 {catalyst.text}
-                {catalyst.source && !catalyst.href && (
+                {catalyst.source && !catalystHref && (
                   <span className="sr-only">{` ${labels.catalystSource(catalyst.source)}`}</span>
                 )}
               </p>
@@ -279,8 +281,8 @@ export function ThemeCard({
               {(catalyst.source || catalyst.time) && (
                 <p className="k-theme-catalyst-source">
                   {catalyst.source &&
-                    (catalyst.href ? (
-                      <a href={catalyst.href} target="_blank" rel="noreferrer noopener" className="k-press-flat">
+                    (catalystHref ? (
+                      <a href={catalystHref} target="_blank" rel="noreferrer noopener" className="k-press-flat">
                         {labels.catalystSource(catalyst.source)}
                       </a>
                     ) : (
@@ -291,11 +293,11 @@ export function ThemeCard({
               )}
             </HoverCardContent>
           </HoverCard>
-          {catalyst.source && catalyst.href && (
+          {catalyst.source && catalystHref && (
             <a
               className="k-theme-catalyst-link k-press-flat"
               data-slot="theme-catalyst-link"
-              href={catalyst.href}
+              href={catalystHref}
               target="_blank"
               rel="noreferrer noopener"
             >

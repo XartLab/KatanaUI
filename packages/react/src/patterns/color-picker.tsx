@@ -18,6 +18,7 @@ import { Pipette, Plus } from 'lucide-react'
 import { Reorder } from 'motion/react'
 import { useRef, useState, type ComponentProps, type KeyboardEvent } from 'react'
 import { cn } from '../lib/cn.ts'
+import { useClockFrame } from '../lib/use-clock-frame.ts'
 import { snappy } from '../lib/motion.ts'
 import { Button } from '../primitives/button.tsx'
 import { Popover, PopoverContent, PopoverTrigger } from '../primitives/popover.tsx'
@@ -124,8 +125,9 @@ export function ColorPicker({
     setFormat(next)
     setText(writeColor(text, next) ?? text)
   }
+  const scheduleFrame = useClockFrame()
   const focusSwatch = (color: string | undefined) =>
-    requestAnimationFrame(() => {
+    scheduleFrame(() => {
       const node = color && panel.current?.querySelector<HTMLElement>(`[data-color="${CSS.escape(color)}"]`)
       ;(node || panel.current?.querySelector<HTMLElement>('.k-color-input'))?.focus()
     })
@@ -163,7 +165,7 @@ export function ColorPicker({
                 transition={snappy}
                 dragElastic={0}
                 onDragStart={() => (dragged.current = true)}
-                onDragEnd={() => requestAnimationFrame(() => (dragged.current = false))}
+                onDragEnd={() => scheduleFrame(() => (dragged.current = false))}
               />
             )
           : undefined

@@ -2,6 +2,7 @@
 import { CheckIcon, DownloadIcon, TriangleAlertIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CopyResult } from '../lib/copy-image.ts'
+import { useClockFrame } from '../lib/use-clock-frame.ts'
 import type { Severity } from '../lib/severity.ts'
 import {
   TOAST_EXIT_MS,
@@ -52,6 +53,7 @@ export function useCopyFeedback({ duration = 2400 }: { duration?: number } = {})
   const [toast, setToast] = useState<CopyToastItem | null>(null)
   const next = useRef(1)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const scheduleFrame = useClockFrame()
 
   const dismiss = useCallback(() => {
     clearTimeout(timer.current)
@@ -70,8 +72,8 @@ export function useCopyFeedback({ duration = 2400 }: { duration?: number } = {})
       const id = next.current++
       setToast({ id, result: settled, phase: 'entering' })
       // 先画一帧 entering 再换 open，过渡才有起点（同 Toast 页的写法）。
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() =>
+      scheduleFrame(() =>
+        scheduleFrame(() =>
           // 只把还在 entering 的换成 open：两帧还没到就关掉的那条已是 closing，不能被改回 open（#40，同 Toast 页的演示）。
           setToast((item) => (item?.id === id && item.phase === 'entering' ? { ...item, phase: 'open' } : item)),
         ),
@@ -79,7 +81,7 @@ export function useCopyFeedback({ duration = 2400 }: { duration?: number } = {})
       arm()
       return settled
     },
-    [arm],
+    [arm, scheduleFrame],
   )
 
   const pause = useCallback(() => clearTimeout(timer.current), [])

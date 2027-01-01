@@ -226,7 +226,7 @@ for (const theme of [DEFAULT_THEME, ...THEMES]) {
   blocks.push(`${scope}[data-updown='cn'],\n${scope} [data-updown='cn'] {\n${updown.cn[theme].join('\n')}\n}`)
   blocks.push(`${scope} [data-updown='intl'] {\n${updown.intl[theme].join('\n')}\n}`)
 }
-const generated = `/* Generated from src/tokens.json + src/motion.tokens.json by scripts/sync-tokens.mjs. Do not edit. */\n${blocks.join('\n')}\n`
+const generated = `/* SPDX-License-Identifier: MIT */\n/* Generated from src/tokens.json + src/motion.tokens.json by scripts/sync-tokens.mjs. Do not edit. */\n${blocks.join('\n')}\n`
 let current = ''
 try {
   current = readFileSync(target, 'utf8')
