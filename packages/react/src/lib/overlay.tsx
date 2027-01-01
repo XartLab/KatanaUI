@@ -60,10 +60,10 @@ export function OverlayPortal({
 }) {
   const inline = useContext(InlineContext)
   const motion = useMotionPreferenceValue()
-  const [hostDialog, setHostDialog] = useState<HTMLDialogElement | null>(null)
+  // undefined：还没查过。查完就撤掉锚点：留着会多出一个兄弟节点，使用方写的 :last-child、gap 都会被它打乱。
+  const [hostDialog, setHostDialog] = useState<HTMLDialogElement | null | undefined>(undefined)
   const anchorRef = useCallback((node: HTMLSpanElement | null) => {
-    const found = node?.closest('dialog') ?? null
-    setHostDialog((prev) => (prev === found ? prev : found))
+    if (node) setHostDialog(node.closest('dialog'))
   }, [])
 
   if (inline) return <>{children}</>
@@ -78,7 +78,7 @@ export function OverlayPortal({
 
   return (
     <>
-      <span ref={anchorRef} hidden aria-hidden="true" />
+      {hostDialog === undefined && <span ref={anchorRef} hidden aria-hidden="true" />}
       {portalContainer === undefined ? (
         <Portal>{children}</Portal>
       ) : (
