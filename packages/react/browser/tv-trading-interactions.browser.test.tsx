@@ -236,7 +236,7 @@ describe('第 8 项：ChartThreshold 实线高亮与 NotificationCenter 键盘�
             caughtUp: '已清空',
           }}
           onReadChange={(ids, read) =>
-            setItems((prev) => prev.map((it) => (ids.includes(it.id) ? { ...it, read } : it)))
+            setItems((prev) => prev.map((item) => (ids.includes(item.id) ? { ...item, read } : item)))
           }
         />
       </div>
