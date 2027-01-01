@@ -7,20 +7,20 @@ export function useClockFrame(): (fn: (now: number) => void) => () => void {
   const offs = useRef<Set<() => void> | null>(null)
   useEffect(
     () => () => {
-      offs.current?.forEach((off) => off())
-      offs.current?.clear()
+      offs.current?.forEach((f) => f())
+      offs.current = null
     },
     [],
   )
   return useCallback((fn: (now: number) => void) => {
-    const set = (offs.current ??= new Set())
+    const s = (offs.current ??= new Set())
     const off = clockFrame((now) => {
-      set.delete(off)
+      s.delete(off)
       fn(now)
     })
-    set.add(off)
+    s.add(off)
     return () => {
-      set.delete(off)
+      s.delete(off)
       off()
     }
   }, [])
