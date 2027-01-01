@@ -14814,25 +14814,72 @@ button.k-sysmon-link-body:focus-visible {
   margin-block: calc((var(--row-base) - 8px) / 2);
 }
 
-.k-loading-caption, .k-loading-bar {
+.k-loading-caption {
   align-items: center;
   gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans-small);
   display: flex;
 }
 
-.k-loading-caption {
-  padding: var(--space-2) var(--space-3);
-  color: var(--k-content-secondary-foreground);
+.k-loading-wait.is-timeout {
+  min-height: 72px;
+  position: relative;
 }
 
 .k-loading-bar {
-  margin: var(--space-2) var(--space-3);
-  padding: var(--space-1) var(--space-2);
-  color: var(--k-content-primary-foreground);
-  background: var(--k-status-warn-background);
-  border: 1px solid var(--k-status-warn-borderColor);
-  border-radius: var(--radius-control);
+  z-index: 1;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-body) var(--font-sans);
+  text-align: center;
+  animation: k-loading-reveal var(--dur-gentle) var(--ease-gentle);
+  flex-flow: column;
+  display: flex;
+  position: absolute;
+  inset: 0;
+}
+
+.k-loading-sign {
+  animation: k-loading-glitch calc(3.6s * var(--k-motion, 1)) steps(1, end) infinite var(--k-loading-play, running);
+  flex: none;
+  display: grid;
+  position: relative;
+}
+
+@keyframes k-loading-glitch {
+  0%, 100% {
+    clip-path: none;
+    transform: none;
+  }
+
+  88% {
+    clip-path: inset(0 0 55%);
+    transform: translateX(-6px);
+  }
+
+  91% {
+    clip-path: inset(38% 0 12%);
+    transform: translateX(8px);
+  }
+
+  94% {
+    clip-path: inset(0 0 24%);
+    transform: translateX(-3px) skewX(-8deg);
+  }
+
+  97% {
+    clip-path: none;
+    transform: none;
+  }
+}
+
+.k-loading-wait.is-timeout:not(.is-fill) .k-loading-bar {
+  flex-flow: row;
 }
 
 .k-loading-text {
@@ -14842,13 +14889,18 @@ button.k-sysmon-link-body:focus-visible {
   overflow: hidden;
 }
 
-.k-loading-bar .k-loading-retry {
-  flex: none;
-  margin-left: auto;
+.k-loading-bar .k-loading-text {
+  max-width: 100%;
 }
 
-.k-loading-wait.is-timeout .k-loading {
-  opacity: .5;
+.k-loading-bar .k-loading-retry {
+  flex: none;
+}
+
+.k-loading-wait.is-timeout .k-loading-area {
+  opacity: .35;
+  -webkit-mask-image: radial-gradient(closest-side, var(--ds-c-2xn4aw) 45%, var(--ds-c-yj0hg8));
+  mask-image: radial-gradient(closest-side, var(--ds-c-2xn4aw) 45%, var(--ds-c-yj0hg8));
 }
 
 .k-loading-content {

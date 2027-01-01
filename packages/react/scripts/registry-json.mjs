@@ -20,6 +20,7 @@ const TARGET_ROOT = '~/src/katana/ui'
  * 有页的件，说明读页数据（gallery/registry.ts 的 PAGES.summary），这里不写第二份。
  */
 const INTERNAL = {
+  'no-signal': '等不到数据时的像素牌「无信号」。',
   'insight-plot': '指标洞察的双序列走势、焦点读数与编号标注。',
   'agent-handoffs-field': '按时间轨道绘制前向和返回路径，遵守减少动态效果设置。',
   'agent-handoffs-model': '换算交接时间、进度、节点和键盘步进位置。',

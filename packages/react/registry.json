@@ -4639,6 +4639,22 @@
       ]
     },
     {
+      "name": "no-signal",
+      "type": "registry:component",
+      "title": "No Signal",
+      "description": "等不到数据时的像素牌「无信号」。",
+      "registryDependencies": [
+        "@katana/arcade-pixel"
+      ],
+      "files": [
+        {
+          "path": "src/katana/no-signal.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/no-signal.tsx"
+        }
+      ]
+    },
+    {
       "name": "notification-bell",
       "type": "registry:component",
       "title": "Notification Bell",
