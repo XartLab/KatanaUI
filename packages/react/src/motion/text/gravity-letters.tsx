@@ -4,6 +4,8 @@
 // 我们的改动：读屏名靠 sr-only 的整句；触发方式 click 时是 role=button + aria-pressed，键盘 Enter / 空格可用；没有 prefers-reduced-motion 分支（项目规定）。
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { clockRandom } from '../../lib/motion-driver/random.ts'
+import { clockNow } from '../../lib/motion-driver/timers.ts'
 import { fallStep, reformStep, type LetterPhysics } from './gravity-model.ts'
 import { segmentGraphemes } from './split.ts'
 
@@ -165,16 +167,16 @@ export function GravityLetters({
   useEffect(() => {
     if (collapsed) {
       if (origins.current.length === 0) return
-      const now = performance.now()
+      const now = clockNow()
       const { spread: s, stagger: st } = config.current
       physics.current = letters.map((_, index) => ({
         angle: 0,
-        angularVel: (Math.random() * 2 - 1) * MAX_SPIN,
+        angularVel: (clockRandom() * 2 - 1) * MAX_SPIN,
         dx: 0,
         dy: 0,
         releaseAt: now + index * st,
         settled: false,
-        vx: (Math.random() * 2 - 1) * s,
+        vx: (clockRandom() * 2 - 1) * s,
         vy: 0,
       }))
       phase.current = 'falling'
