@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // 换成 UI SDK 的 primitives（#263 PR 2）的键盘、焦点、无障碍检查，不截图：用真键盘、真点击在 Chromium 里走。
 // 状态读迁移前（Radix）的 data-state 与 UI SDK 自己的数据属性两种都认；键盘手感以迁移前为准（2026-11-28 审计，#263）。
-import { useState } from 'react'
+import { createRef, useState } from 'react'
 import { afterEach, describe, expect, test } from 'vite-plus/test'
 import { userEvent } from 'vite-plus/test/browser'
 import {
@@ -362,6 +362,113 @@ describe('Collapsible / Accordion / Tabs', () => {
     expect(active()?.textContent).toBe('甲')
     await userEvent.keyboard('{ArrowLeft}')
     expect(active()?.textContent).toBe('丙')
+  })
+
+  test('Tabs：orientation="vertical" 走上下方向键跳过禁用项，左右键不误切（B4-15）', async () => {
+    await mount(
+      <Tabs defaultValue="a" orientation="vertical">
+        <TabsList aria-label="竖排分组">
+          <TabsTrigger value="a">甲</TabsTrigger>
+          <TabsTrigger value="b" disabled>
+            乙
+          </TabsTrigger>
+          <TabsTrigger value="c">丙</TabsTrigger>
+          <TabsTrigger value="d" disabled>
+            丁
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="a">甲的内容</TabsContent>
+        <TabsContent value="c">丙的内容</TabsContent>
+      </Tabs>,
+    )
+    const tablist = document.querySelector<HTMLElement>('[role="tablist"]')!
+    expect(tablist.getAttribute('aria-orientation')).toBe('vertical')
+    expect(tablist.getAttribute('data-orientation')).toBe('vertical')
+
+    await userEvent.tab()
+    expect(active()?.textContent).toBe('甲')
+
+    // 竖排下左右方向键不应切换页签
+    await userEvent.keyboard('{ArrowRight}')
+    expect(active()?.textContent).toBe('甲')
+    expect(active()?.getAttribute('aria-selected')).toBe('true')
+
+    // 下键跳过禁用项「乙」并激活「丙」
+    await userEvent.keyboard('{ArrowDown}')
+    expect(active()?.textContent).toBe('丙')
+    expect(active()?.getAttribute('aria-selected')).toBe('true')
+    expect(document.body.textContent).toContain('丙的内容')
+
+    // 再按下键跳过禁用项「丁」回绕回「甲」
+    await userEvent.keyboard('{ArrowDown}')
+    expect(active()?.textContent).toBe('甲')
+
+    // 上键反向回绕到「丙」
+    await userEvent.keyboard('{ArrowUp}')
+    expect(active()?.textContent).toBe('丙')
+
+    await userEvent.keyboard('{Home}')
+    expect(active()?.textContent).toBe('甲')
+    await userEvent.keyboard('{End}')
+    expect(active()?.textContent).toBe('丙')
+  })
+
+  test('TabsList：传入外部对象或回调 ref 时与内部 ref 合并，底块测量与键盘漫游不失效（B4-16）', async () => {
+    const objectRef = createRef<HTMLDivElement>()
+    const callbackNodes: (HTMLDivElement | null)[] = []
+
+    await mount(
+      <>
+        <Tabs defaultValue="a">
+          <TabsList ref={objectRef} aria-label="对象 ref">
+            <TabsTrigger value="a">甲</TabsTrigger>
+            <TabsTrigger value="b" disabled>
+              乙
+            </TabsTrigger>
+            <TabsTrigger value="c">丙</TabsTrigger>
+          </TabsList>
+          <TabsContent value="a">甲的内容</TabsContent>
+          <TabsContent value="c">丙的内容</TabsContent>
+        </Tabs>
+        <Tabs defaultValue="x">
+          <TabsList
+            ref={(node) => {
+              callbackNodes.push(node)
+            }}
+            aria-label="回调 ref"
+          >
+            <TabsTrigger value="x">一</TabsTrigger>
+            <TabsTrigger value="y">二</TabsTrigger>
+          </TabsList>
+          <TabsContent value="x">一的内容</TabsContent>
+          <TabsContent value="y">二的内容</TabsContent>
+        </Tabs>
+      </>,
+    )
+
+    const [firstList, secondList] = document.querySelectorAll<HTMLDivElement>('[role="tablist"]')
+    expect(objectRef.current).toBe(firstList)
+    expect(callbackNodes.at(-1)).toBe(secondList)
+
+    // 内部 list ref 未被覆盖：底块存在且有实测宽度
+    const pill = firstList!.querySelector<HTMLElement>('[data-slot="tabs-pill"]')
+    expect(pill).not.toBeNull()
+    const beforeTranslate = pill!.style.translate
+    expect(Number.parseFloat(pill!.style.width)).toBeGreaterThan(0)
+
+    // 内部 list ref 未被覆盖：rovingKeys 跳过禁用项「乙」并移动底块
+    await userEvent.tab()
+    expect(active()?.textContent).toBe('甲')
+    await userEvent.keyboard('{ArrowRight}')
+    expect(active()?.textContent).toBe('丙')
+    expect(active()?.getAttribute('aria-selected')).toBe('true')
+    await expect
+      .poll(() => firstList!.querySelector<HTMLElement>('[data-slot="tabs-pill"]')?.style.translate)
+      .not.toBe(beforeTranslate)
+
+    await mount(null)
+    expect(objectRef.current).toBeNull()
+    expect(callbackNodes.at(-1)).toBeNull()
   })
 })
 
