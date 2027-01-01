@@ -7,7 +7,7 @@ import { Skeleton } from './skeleton.tsx'
 
 /** 像素牌只有没等到才用得上：单独一包，取不到就还是那盏灯。 */
 const NoSignal = lazy(() =>
-  import('./no-signal.tsx').catch(() => ({ default: (_: { small: boolean }) => <Led tone="warn" /> })),
+  import('./no-signal.tsx').catch(() => ({ default: (_: { small: boolean }) => <Led tone="warn" label="" /> })),
 )
 
 /**
