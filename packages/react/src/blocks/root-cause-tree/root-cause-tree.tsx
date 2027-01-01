@@ -141,9 +141,6 @@ export function RootCauseTree({
             const status = cause?.status ?? 'open'
             const root = cause !== null && isRootCause(cause)
             const gate = row.hasChildren ? (cause ? (cause.gate ?? 'or') : (failure.gate ?? 'or')) : null
-            const name = cause
-              ? [cause.title, labels.status[status], root ? labels.rootCause : null, gate ? labels.gate[gate] : null]
-              : [failure.title, failure.detail, gate ? labels.gate[gate] : null]
             return (
               <li
                 key={row.id}
@@ -153,7 +150,6 @@ export function RootCauseTree({
                 }}
                 role="treeitem"
                 aria-level={row.depth + 1}
-                aria-label={name.filter(Boolean).join('，')}
                 aria-selected={cause !== null && openId === row.id}
                 aria-controls={cause !== null ? panelId : undefined}
                 tabIndex={row.id === current ? 0 : -1}
@@ -172,18 +168,18 @@ export function RootCauseTree({
                 onKeyDown={(event) => onKeyDown(event, row.id)}
               >
                 {gate !== null && (
-                  <span className="k-rct-gate" data-gate={gate} aria-hidden="true">
+                  <span className="k-rct-gate" data-gate={gate}>
                     {labels.gate[gate]}
                   </span>
                 )}
                 {cause ? (
                   <>
-                    <span className="k-rct-status" data-status={status} aria-hidden="true">
+                    <span className="k-rct-status" data-status={status}>
                       {root ? labels.rootCause : labels.status[status]}
                     </span>
                     <span className="k-rct-name">{cause.title}</span>
                     {cause.files?.map((file) => (
-                      <code key={file} className="k-rct-file" aria-hidden="true">
+                      <code key={file} className="k-rct-file">
                         {file}
                       </code>
                     ))}
@@ -193,11 +189,7 @@ export function RootCauseTree({
                     <span className="k-rct-name" data-part="failure">
                       {failure.title}
                     </span>
-                    {failure.detail !== undefined && (
-                      <span className="k-rct-detail" aria-hidden="true">
-                        {failure.detail}
-                      </span>
-                    )}
+                    {failure.detail !== undefined && <span className="k-rct-detail">{failure.detail}</span>}
                   </>
                 )}
               </li>

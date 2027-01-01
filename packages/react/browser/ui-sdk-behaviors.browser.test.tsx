@@ -251,7 +251,7 @@ describe('TradingDatePicker', () => {
         }}
       />,
     )
-    await userEvent.click(frameQuery('[aria-label="Pick"]'))
+    await userEvent.click(frameQuery('[data-slot="trading-date-trigger"]'))
     await settle()
     expect(active()?.dataset.value).toBe('2026-11-20')
     await userEvent.keyboard('{ArrowRight}{Enter}')

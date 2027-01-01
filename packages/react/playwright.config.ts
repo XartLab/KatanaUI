@@ -37,7 +37,7 @@ export default defineConfig({
     deviceScaleFactor: 1,
   },
   webServer: {
-    command: `pnpm exec vp build --logLevel error --outDir ${outDir} && pnpm exec vp preview --outDir ${outDir} --host 127.0.0.1 --port ${port} --strictPort`,
+    command: `pnpm exec vp build --logLevel error --outDir ${outDir} && pnpm exec vp preview --bypass-lock --outDir ${outDir} --host 127.0.0.1 --port ${port} --strictPort`,
     url: `http://127.0.0.1:${port}/`,
     reuseExistingServer: false,
     timeout: 5 * 60_000,

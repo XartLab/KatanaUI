@@ -255,7 +255,6 @@ export function UserMenu({
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          aria-label={labels.trigger}
           className="k-usermenu-trigger"
           data-variant={variant}
           onKeyDown={(event) => {
@@ -265,6 +264,7 @@ export function UserMenu({
             setOpen(true)
           }}
         >
+          <span className="sr-only">{labels.trigger} </span>
           <Portrait user={user} size="sm" />
           {variant === 'name' ? (
             <>

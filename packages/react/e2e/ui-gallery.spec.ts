@@ -2084,23 +2084,30 @@ for (const theme of THEMES) {
       await expect(area.getByRole('status').first().locator('.sr-only')).toHaveCSS('width', '1px')
     })
 
-    test('加载态（Loading 单入口）：phase 钉住各段；头两秒不写字，超时是琥珀条（--k-status-warn-*）加重试；pending 等 500ms 才出骨架，到了换成内容', async ({
+    test('加载态（Loading 单入口）：phase 钉住各段；头两秒不写字，超时在正中写明并给重试；pending 等 500ms 才出骨架，到了换成内容', async ({
       page,
     }) => {
       await open(page, theme, 'loading')
       const area = section(page, 'loading')
-      // 头两秒只有影子，字只给读屏；慢了才在影子下面说一句；超时：琥珀条 + 重试按钮靠右。
+      // 头两秒只有影子，字只给读屏；慢了才在影子下面说一句；超时：正中写明 + 重试。
       await expect(area.locator('.k-loading-caption')).toHaveCount(1)
       await expect(area.getByText('仍在加载 · 本机服务')).toBeVisible()
-      const bar = area.locator('.k-loading-bar')
-      await expect(bar).toContainText('点重试 · 本机服务 10 秒无回应')
-      await expect(bar.getByRole('img', { name: '没有回应' })).toBeVisible()
-      await expect
-        .poll(() => colorAt(page, bar, 'border-top-color'))
-        .toEqual(await rgba(page, await resolved(page, 'border-top-color', 'var(--k-status-warn-borderColor)')))
+      // 铺满一格时：像素牌「无信号」、说明、重试从上到下排在正中；行内那种只有一行。
+      const bar = area.locator('.k-loading-wait.is-fill .k-loading-bar')
+      await expect(bar).toContainText('本机服务还没回应')
+      const sign = bar.getByRole('img', { name: '没有回应' })
       const retry = bar.getByRole('button', { name: '重试' })
-      const [barBox, retryBox] = await Promise.all([bar.boundingBox(), retry.boundingBox()])
-      expect(retryBox!.x + retryBox!.width).toBeGreaterThan(barBox!.x + barBox!.width - 16)
+      await expect(sign).toBeVisible()
+      await expect(area.locator('.k-loading-wait:not(.is-fill) .k-loading-bar')).toContainText('本机服务还没回应')
+      const [barBox, signBox, retryBox] = await Promise.all([
+        bar.boundingBox(),
+        sign.boundingBox(),
+        retry.boundingBox(),
+      ])
+      const middle = barBox!.x + barBox!.width / 2
+      expect(Math.abs(signBox!.x + signBox!.width / 2 - middle)).toBeLessThan(2)
+      expect(Math.abs(retryBox!.x + retryBox!.width / 2 - middle)).toBeLessThan(2)
+      expect(retryBox!.y).toBeGreaterThan(signBox!.y + signBox!.height)
       // Loading：等了 500ms 才出骨架；数据到了换成内容。
       const wait = area.locator('[data-gallery-toggle]')
       await expect(area.locator('.k-loading-wait').last().locator('.k-loading-line').first()).toBeVisible()

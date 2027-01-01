@@ -238,7 +238,7 @@ export function BranchGraph({
                 data-inspected={id === inspecting?.id || undefined}
                 role="option"
                 aria-selected={id === current}
-                aria-label={[
+                title={[
                   node.label,
                   tag,
                   detail,
@@ -267,6 +267,12 @@ export function BranchGraph({
                 {detail && <span className="k-branch-detail">{detail}</span>}
                 {value && <span className="k-branch-value">{value}</span>}
                 {time && <span className="k-branch-time">{time}</span>}
+                {(node.description || parents.length > 0) && (
+                  <span className="sr-only">
+                    {' '}
+                    {[node.description, parents.length ? '↳ ' + parents.join(', ') : null].filter(Boolean).join(' · ')}
+                  </span>
+                )}
               </div>
             )
           })}
