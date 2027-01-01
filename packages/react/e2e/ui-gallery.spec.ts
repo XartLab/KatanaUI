@@ -8681,8 +8681,12 @@ for (const theme of THEMES) {
       await slot('ticket-stop-loss').fill('60500')
       await expect(slot('ticket-submit', 'buy')).toBeDisabled()
       await expect(slot('ticket-submit', 'buy')).toHaveAttribute('title', /profit side/)
+      // 止盈还在做多那一边，做空也拦着（一下单就会触发）；改到入场价下面才放开。
+      await expect(slot('ticket-submit', 'sell')).toBeDisabled()
+      await slot('ticket-take-profit').fill('59400')
       await expect(slot('ticket-submit', 'sell')).toBeEnabled()
       await expect(slot('ticket-issue')).toHaveCount(0)
+      await slot('ticket-take-profit').fill('60600')
       await slot('ticket-stop-loss').fill('59700')
       await expect(slot('ticket-submit', 'buy')).toBeEnabled()
       await expect(slot('ticket-submit', 'sell')).toBeDisabled()
