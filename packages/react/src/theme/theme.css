@@ -327,10 +327,15 @@
   outline: none;
 }
 
+/* 右边给对勾留位，不压文字也不贴边。 */
+[data-slot='select-item'] {
+  padding-inline-end: 20px;
+}
+
 [data-slot='select-item'][data-state='checked']::after {
   content: '✓' / '';
   position: absolute;
-  inset-inline-end: 0;
+  inset-inline-end: 7px;
   width: 8px;
   font-size: 8px;
   text-align: center;

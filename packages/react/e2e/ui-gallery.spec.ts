@@ -1421,7 +1421,9 @@ for (const theme of THEMES) {
       expect(await css(other, ['border-top-left-radius'])).toEqual([await radius(page, '--radius-inner')])
       expect(await colorOf(other)).toBe(await token(page, '--ink-300'))
       const current = page.getByRole('option', { name: '折线' })
-      expect(await bg(current)).toMatch(/0\.09\)$/)
+      // 打开时停在当前项：停留底是实色中性灰，跟别的行分得开（具体对比由 readability 测试管）。
+      expect(await bg(current)).toMatch(/^color\(srgb (\S+) \1 \1\)$/)
+      expect(await bg(current)).not.toBe(await bg(other))
       expect(await colorOf(current)).toBe(await token(page, '--ink-100'))
       expect((await css(current, ['font-weight']))[0]).toBe('600')
       // 悬停（:325-327）：5% 白。
