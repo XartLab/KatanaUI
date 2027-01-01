@@ -55,11 +55,20 @@ function SelectTrigger({ className, children, ...props }: ComponentProps<typeof 
 }
 
 // 列表贴在触发器下面（popper 定位，离触发器 8px，#382），不是 Radix 默认的「盖住当前项」：改前 Base UI 也是 alignItemWithTrigger=false。
-function SelectContent({ className, children, ref, ...props }: ComponentProps<typeof SelectPrimitive.Content>) {
+function SelectContent({
+  className,
+  children,
+  container,
+  ref,
+  ...props
+}: ComponentProps<typeof SelectPrimitive.Content> & {
+  /** Optional portal container; defaults to nearest ancestor `<dialog>` when inside one, otherwise `document.body`. */
+  container?: ComponentProps<typeof SelectPrimitive.Portal>['container']
+}) {
   const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>(ref)
   const fade = useOverflowFade<HTMLDivElement>()
   return (
-    <OverlayPortal portal={SelectPrimitive.Portal}>
+    <OverlayPortal portal={SelectPrimitive.Portal} container={container}>
       <SelectPrimitive.Content
         data-slot="select-content"
         position="popper"

@@ -746,8 +746,17 @@ function SparkChart({
           {[extremes.max, extremes.min].map((i, k) => {
             const p = px(points[i])
             if (!p) return null
-            const text = extremeLabels?.[k]
-            const place = text ? labelPlacement(p[0], measureText(text, font), w) : null
+            const rawText = extremeLabels?.[k]
+            // 末点本身就是极值且右侧已画相同末值字时，不重复叠字（保留极值点标记）；
+            // 其余情况把极值字限制在末值/右轴留白左侧，避免与 k-spark-last 或右轴相撞。
+            const duplicateLast = showLastLabel && i === lastIdx && rawText === lastLabel
+            const text = duplicateLast ? undefined : rawText
+            const extremeBoxW = showLastLabel
+              ? Math.max(0, w - lastLabelW - LABEL_GAP)
+              : rightAxis
+                ? Math.max(0, w - axisW - LABEL_GAP)
+                : w
+            const place = text ? labelPlacement(p[0], measureText(text, font), extremeBoxW) : null
             return (
               <g key={k} data-extreme={k === 0 ? 'max' : 'min'}>
                 <circle className="k-spark-extreme" cx={p[0]} cy={p[1]} r={1} />

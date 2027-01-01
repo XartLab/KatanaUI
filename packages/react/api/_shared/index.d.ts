@@ -759,7 +759,10 @@ declare const selectItemClass = "k-text-caption relative flex cursor-pointer ite
 declare function Select(props: ComponentProps<typeof Select$1.Root>): import("react").JSX.Element;
 declare function SelectValue(props: ComponentProps<typeof Select$1.Value>): import("react").JSX.Element;
 declare function SelectTrigger({ className, children, ...props }: ComponentProps<typeof Select$1.Trigger>): import("react").JSX.Element;
-declare function SelectContent({ className, children, ref, ...props }: ComponentProps<typeof Select$1.Content>): import("react").JSX.Element;
+declare function SelectContent({ className, children, container, ref, ...props }: ComponentProps<typeof Select$1.Content> & {
+  /** Optional portal container; defaults to nearest ancestor `<dialog>` when inside one, otherwise `document.body`. */
+  container?: ComponentProps<typeof Select$1.Portal>['container'];
+}): import("react").JSX.Element;
 declare function SelectItem({ className, leading, children, ...props }: ComponentProps<typeof Select$1.Item> & {
   /**
    * Content before the label (a color swatch, say); it is not shown in the trigger value.

@@ -71466,7 +71466,14 @@
     "SelectContent": {
       "kind": "component",
       "source": "src/primitives/select.tsx",
-      "props": []
+      "props": [
+        {
+          "name": "container",
+          "type": "ComponentProps<typeof SelectPrimitive.Portal>['container']",
+          "required": false,
+          "description": "Optional portal container; defaults to nearest ancestor `<dialog>` when inside one, otherwise `document.body`."
+        }
+      ]
     },
     "SelectItem": {
       "kind": "component",
