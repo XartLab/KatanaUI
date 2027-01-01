@@ -227,7 +227,7 @@ export const EmbossSurface = ({
         </svg>
       ) : null}
       <Tag
-        className={cn('text-ink', className)}
+        className={cn('text-(color:--k-content-primary-foreground)', className)}
         onPointerLeave={tracksPointer ? handlePointerLeave : undefined}
         onPointerMove={tracksPointer ? handlePointerMove : undefined}
         style={style}

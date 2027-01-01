@@ -97,8 +97,8 @@ export function NotificationBell({
       aria-label={label}
       className={cn(
         'k-press-flat',
-        'relative inline-grid size-7 flex-none cursor-pointer place-items-center rounded-[var(--radius-control)] border-0 bg-transparent p-0 text-ink-3',
-        'transition-[color,background-color] duration-(--dur-hover) ease-(--ease-hover) hover:bg-(--k-actionable-subtle-background-hover) hover:text-ink [&_svg]:size-[15px]',
+        'relative inline-grid size-7 flex-none cursor-pointer place-items-center rounded-[var(--radius-control)] border-0 bg-transparent p-0 text-(color:--k-content-secondary-foreground)',
+        'transition-[color,background-color] duration-(--dur-hover) ease-(--ease-hover) hover:bg-(--k-actionable-subtle-background-hover) hover:text-(color:--k-content-primary-foreground) [&_svg]:size-[15px]',
         focusRing,
         className,
       )}

@@ -44,7 +44,7 @@
   padding: 4px 8px;
   background: none;
   border: 0;
-  border-bottom: 1px solid var(--alpha-white-6);
+  border-bottom: 1px solid var(--k-container-subtle-borderColor);
   color: var(--k-content-body-foreground);
   font: inherit;
   text-align: left;
@@ -71,7 +71,7 @@
   flex: none;
   padding: 0 6px;
   background: var(--k-container-tertiary-background);
-  border: 1px solid var(--alpha-white-8);
+  border: 1px solid var(--k-container-bold-borderColor);
   border-radius: var(--radius-pill);
   color: var(--k-content-body-foreground);
   white-space: nowrap;
@@ -107,7 +107,7 @@
   gap: 8px;
   padding: 10px 12px 12px 28px;
   background: var(--k-container-tertiary-background);
-  border-bottom: 1px solid var(--alpha-white-6);
+  border-bottom: 1px solid var(--k-container-subtle-borderColor);
 }
 .k-hl-label {
   color: var(--k-content-body-foreground);
@@ -116,7 +116,7 @@
 .k-hl-failure {
   margin: 0;
   padding: 6px 8px;
-  border: 1px solid var(--alpha-white-8);
+  border: 1px solid var(--k-container-bold-borderColor);
   border-radius: var(--radius-control);
   color: var(--k-content-primary-foreground);
 }
@@ -139,7 +139,7 @@
   gap: 4px 8px;
   padding: 6px 8px;
   background: var(--k-container-tertiary-background);
-  border: 1px solid var(--alpha-white-8);
+  border: 1px solid var(--k-container-bold-borderColor);
   border-radius: var(--radius-overlay);
 }
 .k-hl-stance {

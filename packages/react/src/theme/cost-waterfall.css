@@ -152,8 +152,8 @@
 }
 .k-cw-fill {
   position: absolute;
-  top: 2px;
-  bottom: 2px;
+  top: var(--space-hair);
+  bottom: var(--space-hair);
   border-radius: var(--radius-sm);
 }
 .k-cw-row[data-kind='agent'] .k-cw-fill {

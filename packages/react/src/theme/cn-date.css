@@ -7,8 +7,8 @@
   gap: 1px;
   height: 26px;
   border: var(--hairline);
-  background: var(--bg-200);
-  color: var(--ink-100);
+  background: var(--k-container-secondary-background);
+  color: var(--k-content-primary-foreground);
   font: var(--text-data) var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
@@ -28,7 +28,7 @@
 .k-tdp-step {
   flex: none;
   padding: 0 var(--space-1);
-  color: var(--ink-200);
+  color: var(--k-content-body-foreground);
 }
 /* 窄栏（#499）：日期与占位字不折行、不截断（日期要比对），图标与两个按钮不被压扁；件按内容宽（约 160px），比它还窄的容器里整件溢出，不一字一行。 */
 .k-tdp-pick > svg {
@@ -46,7 +46,7 @@
 .k-tdp-step:hover:not(:disabled),
 .k-tdp-pick:hover:not(:disabled),
 .k-tdp-pick[aria-expanded='true'] {
-  background: var(--alpha-white-8);
+  background: var(--k-container-bold-borderColor);
 }
 .k-tdp-step:disabled {
   color: var(--ink-400);

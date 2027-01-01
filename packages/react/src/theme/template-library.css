@@ -56,7 +56,7 @@
 .k-tpl-row[data-selected] {
   background: var(--k-container-secondary-background);
   box-shadow:
-    inset 2px 0 0 var(--k-content-primary-foreground),
+    inset var(--space-hair) 0 0 var(--k-content-primary-foreground),
     inset 0 0 0 1px var(--k-container-borderColor);
   color: var(--k-content-primary-foreground);
 }

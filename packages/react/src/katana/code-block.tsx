@@ -46,10 +46,10 @@ function CopyButton({ code, labels, floating }: { code: string; labels: CodeBloc
       aria-label={copied ? labels.copied : labels.copy}
       onClick={() => void copy(code)}
       className={cn(
-        'relative grid size-7 flex-none cursor-pointer place-items-center rounded-[var(--radius-control)] text-ink-3',
-        'k-press-flat hover:bg-(--k-actionable-background-hover) hover:text-ink',
+        'relative grid size-7 flex-none cursor-pointer place-items-center rounded-[var(--radius-control)] text-(color:--k-content-secondary-foreground)',
+        'k-press-flat hover:bg-(--k-actionable-background-hover) hover:text-(color:--k-content-primary-foreground)',
         copied && 'text-(--cb-accent) hover:text-(--cb-accent)',
-        floating && 'absolute top-2 right-2 z-10 border border-line bg-surface-3',
+        floating && 'absolute top-2 right-2 z-10 border border-line bg-(color:--k-surface-raised-background)',
         focusRing,
       )}
     >
@@ -139,9 +139,13 @@ export function CodeBlock({
       {showHeader ? (
         <div
           data-slot="code-block-header"
-          className="flex h-9 flex-none items-center gap-3 border-b border-line bg-surface-2 pr-1.5 pl-3"
+          className="flex h-9 flex-none items-center gap-3 border-b border-line bg-(color:--k-container-secondary-background) pr-1.5 pl-3"
         >
-          <span data-slot="code-block-name" className="k-text-caption min-w-0 flex-1 truncate text-ink-3" style={MONO}>
+          <span
+            data-slot="code-block-name"
+            className="k-text-caption min-w-0 flex-1 truncate text-(color:--k-content-secondary-foreground)"
+            style={MONO}
+          >
             {name}
           </span>
           {showCopyButton ? <CopyButton code={source} labels={labels} /> : null}
@@ -175,7 +179,7 @@ export function CodeBlock({
                 <span
                   aria-hidden="true"
                   data-slot="code-block-gutter"
-                  className="mr-3 flex-none text-right text-ink-3 select-none"
+                  className="mr-3 flex-none text-right text-(color:--k-content-secondary-foreground) select-none"
                   style={{ width: `${gutterWidth(lines.length)}ch` }}
                 >
                   {row + 1}

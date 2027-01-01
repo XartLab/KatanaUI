@@ -373,7 +373,7 @@ export function DitherChart({
     <figure
       data-slot="dither-chart"
       data-variant={variant}
-      className={cn('m-0 inline-flex flex-col gap-(--space-2) text-ink', className)}
+      className={cn('m-0 inline-flex flex-col gap-(--space-2) text-(color:--k-content-primary-foreground)', className)}
     >
       <canvas
         ref={canvas}

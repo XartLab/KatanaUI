@@ -34,14 +34,14 @@
 .k-tg-period {
   flex: 0 100 auto;
   margin-left: var(--space-1);
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }
 .k-tg-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }
 .k-tg-gap {
   color: var(--k-content-primary-foreground);

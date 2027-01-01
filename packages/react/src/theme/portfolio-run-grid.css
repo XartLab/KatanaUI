@@ -28,15 +28,15 @@
 /* 暂停：琥珀底加左条，整行字退一档到 body（不再开新单的提示；退到 ink-300 压在琥珀底上只有 4.4:1，console，axe #190），「平掉」仍是原样可点。 */
 .k-prg-row.is-paused {
   background: var(--k-status-warn-background);
-  box-shadow: inset 2px 0 0 var(--k-status-warn-foreground);
+  box-shadow: inset var(--space-hair) 0 0 var(--k-status-warn-foreground);
   color: var(--k-content-body-foreground);
 }
 .k-prg-row.is-noNewEntries {
-  box-shadow: inset 2px 0 0 var(--accent);
+  box-shadow: inset var(--space-hair) 0 0 var(--accent);
 }
 .k-prg-row.is-disconnected {
   background: var(--k-status-danger-background);
-  box-shadow: inset 2px 0 0 var(--k-status-danger-foreground);
+  box-shadow: inset var(--space-hair) 0 0 var(--k-status-danger-foreground);
 }
 
 @media (max-width: 560px) {

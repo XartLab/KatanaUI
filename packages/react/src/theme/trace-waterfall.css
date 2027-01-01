@@ -158,8 +158,8 @@
 }
 .k-tw-bar {
   position: absolute;
-  top: 2px;
-  bottom: 2px;
+  top: var(--space-hair);
+  bottom: var(--space-hair);
   border-radius: var(--radius-sm);
 }
 .k-tw-row[data-status='failed'] .k-tw-bar {

@@ -95,7 +95,7 @@ export function TiltCard({
       <motion.div
         ref={host}
         data-slot="tilt-card"
-        className="relative overflow-hidden rounded-[var(--radius-overlay)] border border-alpha-white-6 bg-surface-3"
+        className="relative overflow-hidden rounded-[var(--radius-overlay)] border border-(color:--k-container-subtle-borderColor) bg-(color:--k-surface-raised-background)"
         style={{ rotateX, rotateY, scale: scaleValue, transformStyle: 'preserve-3d' }}
         {...(fine
           ? {

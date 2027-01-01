@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* OpStatus（#485，来自 KATANAview 1083262 的 .k-opstatus，同一作者）：一行字加一行 2px 细进度条，两行一直占着。
+/* OpStatus（#485，来自 宿主工作台 1083262 的 .k-opstatus，同一作者）：一行字加一行 2px 细进度条，两行一直占着。
    高 = 1lh（caption 档 16px）+ 2px 间隔 + 2px 条 = 20px，五种语气一样高：原件进度条出现时整件从 18px 长到 22px，下面的内容跟着挪。
    颜色只读 characteristics：空闲次级墨色，进行中与完成主墨色（完成不染绿：cn 下绿色是跌，好坏写在字里），警示 warn，失败 danger（状态色不随 data-updown 对调）。 */
 .k-op-status {

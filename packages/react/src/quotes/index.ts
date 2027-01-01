@@ -153,7 +153,7 @@ export {
   type CompanyProfileLabels,
   type CompanyProfileProps,
 } from './company-profile.tsx'
-// 涨 / 平 / 跌三段占比条（KatanaUI #484，来自 KATANAview c094a44 的 .kc-bs-split，同一作者以 MIT 收进来）。
+// 涨 / 平 / 跌三段占比条（KatanaUI #484，来自 宿主工作台 c094a44 的 .kc-bs-split，同一作者以 MIT 收进来）。
 export {
   UpFlatDownBar,
   defaultUpFlatDownBarLabels,

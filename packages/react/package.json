@@ -117,6 +117,7 @@
     "build": "tsc -p tsconfig.build.json",
     "prepare": "pnpm run build",
     "a2ui:catalog": "node scripts/a2ui-catalog.mjs",
+    "fix:all": "node scripts/fix-all.mjs",
     "fast": "node scripts/fast.mjs",
     "full": "pnpm test && vp test run -c vitest.browser.config.ts && pnpm memleak && pnpm vr && playwright test --workers=2"
   },

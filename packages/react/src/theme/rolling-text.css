@@ -32,7 +32,7 @@
 .k-roll-slot[data-from]::before {
   display: inline-block;
   /* 弹簧缓动（tokens 里 snappy 的 linear() 曲线）；转 1 格 140ms，每多一格加 20ms，最远 9 格 300ms：行情密时不拖。 */
-  animation-duration: calc(120ms + 20ms * var(--roll-steps, 1));
+  animation-duration: calc(var(--dur-hover) + 20ms * var(--roll-steps, 1));
   animation-timing-function: var(--ease-snappy);
   animation-fill-mode: both;
   /* stagger：变了的位错开起转（个位先动）；没给 stagger 就是 0。 */

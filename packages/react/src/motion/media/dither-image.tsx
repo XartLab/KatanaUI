@@ -332,7 +332,10 @@ export const DitherImage = ({
 
   return (
     <div
-      className={cn('relative isolate overflow-hidden rounded-[var(--radius-md)] bg-surface-0', className)}
+      className={cn(
+        'relative isolate overflow-hidden rounded-[var(--radius-md)] bg-(color:--k-surface-sunken-background)',
+        className,
+      )}
       ref={containerRef}
       style={{ height, width }}
     >

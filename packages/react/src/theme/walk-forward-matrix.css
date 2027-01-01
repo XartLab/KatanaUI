@@ -114,7 +114,7 @@
   width: 12px;
   height: 12px;
   margin-right: 4px;
-  vertical-align: -2px;
+  vertical-align: calc(-1 * var(--space-hair));
 }
 .k-wf-result[data-state='pass'] {
   color: var(--k-status-ok-foreground);

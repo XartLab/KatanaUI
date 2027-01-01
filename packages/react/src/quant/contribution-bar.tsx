@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // 分段贡献条（KatanaUI #484）：一根横条的全长对应满分，每段长 = 这一项贡献的分 ÷ 满分，颜色由调用方按项给（token）。
-// 来自 KATANAview c094a44 的 src/analysis/adapters/ContributionBar.tsx 与 board-strength.css 的 .kc-cb*（同一作者，按 KatanaUI #316 的先例以 MIT 收进来）。
+// 来自 宿主工作台 c094a44 的 src/analysis/adapters/ContributionBar.tsx 与 board-strength.css 的 .kc-cb*（同一作者，按 KatanaUI #316 的先例以 MIT 收进来）。
 // 收进来时改了：
 //   - 几何挪到 contribution-model.ts（纯函数，有单测）：超满分截在末端并记 data-overflow，负贡献画成从末端往回盖的斜纹（实心部分 = 净分）；
 //   - 读屏名带上各段的数（原件只念整根的名字）；

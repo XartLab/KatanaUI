@@ -16,19 +16,19 @@
   min-width: 32px;
   height: 6px;
   margin-bottom: 3px;
-  background: var(--alpha-white-8);
+  background: var(--k-container-bold-borderColor);
 }
 .k-abc-fill {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 0;
-  background: var(--ink-300);
+  background: var(--k-selectable-thumb-background);
 }
 .k-abc-mark {
   position: absolute;
-  top: -2px;
-  bottom: -2px;
+  top: calc(-1 * var(--space-hair));
+  bottom: calc(-1 * var(--space-hair));
   width: 0;
   border-left: 1px solid var(--k-content-primary-foreground);
 }
@@ -42,7 +42,7 @@
 .k-abc-text {
   flex: none;
   min-width: 4.5em;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   text-align: right;
 }
 .k-abc-text[data-above] {

@@ -94,7 +94,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 6px;
-  margin-top: 2px;
+  margin-top: var(--space-hair);
 }
 .k-srec-accepted {
   display: inline-flex;
@@ -239,7 +239,7 @@
   display: none;
   width: max-content;
   max-width: 280px;
-  margin-top: 2px;
+  margin-top: var(--space-hair);
   padding: 4px 8px;
   border: var(--hairline);
   border-radius: var(--radius-md);
@@ -279,7 +279,7 @@
   grid-column: 1 / -1;
   margin: 0;
   padding: 4px 8px;
-  border-left: 2px solid var(--accent);
+  border-left: var(--space-hair) solid var(--accent);
   color: var(--k-content-secondary-foreground);
 }
 .k-dtree-empty,

@@ -3,7 +3,7 @@
 // 搬自 KATANAview #2995 的 src/analysis/adapters/AuctionRuleTip.tsx 与 auction-score.css 的 .kc-as-tip*（同一作者，按 KatanaUI #537 以 MIT 收进来）；
 // 收进来时改了：note、basis 改成可选，缺的（含空串）不画；名字与文案都由调用方传；side 可选（默认 bottom）；卡上给一句 aria-label，读屏按「名字, 原文, 说明, 口径」读，不把几段粘成一串。
 // 为什么不用 Tooltip 的一行字：四样东西挤成一行读不清。底座就是 primitives/tooltip（同一套 500ms 延时、放不下自动择边、Esc 收起、键盘聚焦即出），只把内容排成竖的几行。
-// 保留 k-tip 钩子类：KATANAview 的浏览器测试按 .k-tip 找提示框。皮肤在 ../theme/rule-tip.css。
+// 保留 k-tip 钩子类：宿主工作台 的浏览器测试按 .k-tip 找提示框。皮肤在 ../theme/rule-tip.css。
 import type { ReactElement } from 'react'
 import { cn } from '../lib/cn.ts'
 import { EnsureTooltipProvider, Tooltip, TooltipContent, TooltipTrigger } from '../primitives/tooltip.tsx'

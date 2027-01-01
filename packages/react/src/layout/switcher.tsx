@@ -7,7 +7,7 @@ import type { CSSProperties, HTMLAttributes } from 'react'
 import { cn } from '../lib/cn.ts'
 import { spaceVar, type LayoutTag, type SpaceStep } from './space.ts'
 
-/** 容器窄于多少 px 时整体变竖排。待定：起始值，看 KATANAview 样板时量（#115 的实现决定第 4 条）。 */
+/** 容器窄于多少 px 时整体变竖排。待定：起始值，看 宿主工作台 样板时量（#115 的实现决定第 4 条）。 */
 export const SWITCHER_THRESHOLD = 480
 
 export type SwitcherProps = HTMLAttributes<HTMLElement> & {

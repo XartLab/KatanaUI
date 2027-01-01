@@ -58,7 +58,7 @@
   padding: 7px 10px;
   border: 0;
   border-bottom: var(--hairline);
-  border-left: 2px solid transparent;
+  border-left: var(--space-hair) solid transparent;
   background: transparent;
   color: inherit;
   font: inherit;

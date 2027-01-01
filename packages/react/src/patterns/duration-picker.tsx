@@ -107,10 +107,10 @@ function Field({
       transition={snappy}
       style={{ width: `${Math.max(1, shown.length || 1) + (editing ? 2 : 0.4)}ch` }}
       className={cn(
-        'k-text-body h-full min-w-0 border-0 bg-transparent p-0 text-center text-ink tabular-nums',
-        'placeholder:text-ink-3',
+        'k-text-body h-full min-w-0 border-0 bg-transparent p-0 text-center text-(color:--k-content-primary-foreground) tabular-nums',
+        'placeholder:text-(color:--k-content-secondary-foreground)',
         editing
-          ? 'cursor-text rounded-[var(--radius-inner)] bg-surface-1 outline-0 focus-visible:outline-2 focus-visible:outline-(--k-focused-outlineColor)'
+          ? 'cursor-text rounded-[var(--radius-inner)] bg-(color:--k-surface-base-background) outline-0 focus-visible:outline-2 focus-visible:outline-(--k-focused-outlineColor)'
           : 'cursor-default outline-0',
       )}
     />
@@ -205,7 +205,8 @@ export function DurationPicker({
 
   const seam = editing ? 6 : 0
   const inner = editing ? RADIUS : '0px'
-  const segment = 'flex h-8 items-center gap-1.5 border border-line bg-surface-3 text-ink-3'
+  const segment =
+    'flex h-8 items-center gap-1.5 border border-line bg-(color:--k-surface-raised-background) text-(color:--k-content-secondary-foreground)'
   return (
     <motion.div
       data-slot="duration-picker"
@@ -274,7 +275,7 @@ export function DurationPicker({
           segment,
           'w-8 flex-none cursor-pointer justify-center border-l-0 px-0 transition-colors duration-(--dur-hover) ease-(--ease-hover)',
           editing && 'border-l',
-          'not-disabled:hover:bg-surface-4 not-disabled:hover:text-ink disabled:cursor-not-allowed',
+          'not-disabled:hover:bg-(color:--k-surface-overlay-background) not-disabled:hover:text-(color:--k-content-primary-foreground) disabled:cursor-not-allowed',
           focusRing,
         )}
         initial={false}

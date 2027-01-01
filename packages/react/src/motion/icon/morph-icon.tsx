@@ -163,7 +163,7 @@ const CheckGlyph = ({ active, color, transition }: { active: boolean; color: str
         pathLength: active ? 1 : 0,
       }}
       d="M7 12.5 L10.5 16 L17 8"
-      stroke="var(--bg-000)"
+      stroke="var(--k-surface-sunken-background)"
       transition={transition}
     />
   </>

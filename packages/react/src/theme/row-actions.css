@@ -43,7 +43,7 @@
     color var(--dur-hover) var(--ease-hover);
 }
 .k-row-action:hover:not(:disabled) {
-  background: var(--alpha-white-9);
+  background: var(--k-actionable-background-active);
   color: var(--k-content-primary-foreground);
 }
 .k-row-action:focus-visible {

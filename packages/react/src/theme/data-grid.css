@@ -133,7 +133,7 @@
 }
 .k-grid-resize:hover,
 .k-grid-resize:active {
-  background: linear-gradient(90deg, transparent 3px, var(--ink-100) 3px 4px, transparent 4px);
+  background: linear-gradient(90deg, transparent 3px, var(--k-actionable-bold-background) 3px 4px, transparent 4px);
 }
 .k-grid-rows {
   position: relative;
@@ -142,7 +142,7 @@
   position: absolute;
   inset-inline: 0;
   color: var(--k-content-primary-foreground);
-  box-shadow: inset 2px 0 0 transparent;
+  box-shadow: inset var(--space-hair) 0 0 transparent;
   scroll-margin-top: 27px;
   --dt-tint: transparent;
 }
@@ -170,7 +170,7 @@
   pointer-events: none;
 }
 .k-grid-row.is-opened {
-  box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
+  box-shadow: inset var(--space-hair) 0 0 var(--k-content-primary-foreground);
 }
 /* 正开着的行指上去不退回悬停的浅底：一直亮着。 */
 .k-grid-row.is-opened:not(.is-selected),
@@ -189,7 +189,7 @@
 }
 /* 粘住的第一列盖住了行左边的强调色，自己再画一道。 */
 .k-grid-row.is-opened .k-grid-cell.is-fixed-first {
-  box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
+  box-shadow: inset var(--space-hair) 0 0 var(--k-content-primary-foreground);
 }
 /* 作废行（isVoided，#460）：整行降到次级字色并划掉。格子里自带颜色的读数（涨跌、标签）一起降灰，不再表态；
    划线用 text-decoration，跟着字走、不穿过格间空白，颜色同字色。选中、悬停、打开的底色与左线照常叠加。 */
@@ -286,8 +286,8 @@
   height: 16px;
   padding: 0 6px;
   border-radius: var(--radius-pill);
-  background: var(--alpha-white-6);
-  color: var(--ink-200);
+  background: var(--k-container-subtle-background);
+  color: var(--k-content-body-foreground);
   font: var(--text-caption) var(--font-sans);
   line-height: 1;
   white-space: nowrap;
@@ -312,7 +312,7 @@
   justify-content: center;
   background: none;
   box-shadow: inset 0 0 0 1px var(--line-200);
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   cursor: default;
 }
 /* progress 列（#109）：分子 / 分母写在前，后面一条 3px 细条（分母不是正数不画填充）；比例用 ink-100，不用涨跌色。 */
@@ -325,13 +325,13 @@
   min-width: 24px;
   height: 3px;
   border-radius: var(--radius-sm);
-  background: var(--alpha-white-7);
+  background: var(--k-container-track-background);
   overflow: hidden;
 }
 .k-grid-progress > i {
   position: absolute;
   inset: 0 auto 0 0;
-  background: var(--ink-100);
+  background: var(--k-actionable-bold-background);
 }
 /* 强度底色（#109）：列声明 heat 后，格子按值深浅铺涨 / 跌色的淡底；--heat 是 0 到 1，最深 25%（再深，涨跌色的字压在底色上对比度不到 4.5:1，axe 过不了；跟 fill 的 22% 同一套 color-mix 写法）。
    名次小字在格子右上角，绝对定位，不占行高行宽。 */
@@ -351,7 +351,7 @@
   position: absolute;
   top: 1px;
   right: 3px;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans);
   line-height: 1;
   pointer-events: none;
@@ -371,7 +371,7 @@
 .k-grid-more {
   flex: none;
   padding: 2px 8px 0;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   font: var(--text-data) var(--font-sans);
 }
 .k-grid-foot {
@@ -418,8 +418,8 @@
 }
 .k-grid-col.is-drop::before {
   position: absolute;
-  top: 2px;
-  bottom: 2px;
+  top: var(--space-hair);
+  bottom: var(--space-hair);
   left: 0;
   z-index: 3;
   width: 2px;
@@ -536,7 +536,7 @@
   gap: 4px;
   width: max-content;
   padding: 0 4px;
-  background: var(--bg-100);
+  background: var(--k-surface-base-background);
   transform: translateX(-100%);
 }
 .k-grid-cols-toggle {
@@ -549,15 +549,15 @@
   border-radius: var(--radius-pill);
   background: none;
   box-shadow: inset 0 0 0 1px var(--line-200);
-  color: var(--ink-200);
+  color: var(--k-content-body-foreground);
   font: var(--text-caption) var(--font-sans);
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
 }
 .k-grid-cols-toggle:hover {
-  background: var(--alpha-white-6);
-  color: var(--ink-100);
+  background: var(--k-container-subtle-background);
+  color: var(--k-content-primary-foreground);
 }
 .k-grid-cols-toggle:focus-visible {
   outline: 2px solid var(--focus-ring);

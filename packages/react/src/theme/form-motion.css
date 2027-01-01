@@ -154,7 +154,7 @@
   width: 8px;
   height: 16px;
   border-radius: var(--radius-pill);
-  background: var(--signal-orange);
+  background: var(--poc);
   clip-path: inset(4px 0 round 4px);
   transition: clip-path var(--dur-snappy) var(--ease-snappy);
 }

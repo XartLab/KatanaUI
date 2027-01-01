@@ -51,7 +51,10 @@ export function AiResponse({ text, citations, isStreaming = false, locale, class
     <p
       data-slot="ai-response"
       data-streaming={isStreaming || undefined}
-      className={cn('k-text-body m-0 text-pretty text-ink leading-relaxed', className)}
+      className={cn(
+        'k-text-body m-0 text-pretty text-(color:--k-content-primary-foreground) leading-relaxed',
+        className,
+      )}
     >
       {tokens.map((token, index) => {
         const isNew = index >= firstNew

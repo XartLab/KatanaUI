@@ -19,7 +19,7 @@
 .k-peers-compare {
   margin-right: 4px;
   padding: 4px 10px;
-  border: 1px solid var(--alpha-white-9);
+  border: 1px solid var(--k-selectable-track-borderColor);
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--k-content-primary-foreground);
@@ -27,14 +27,14 @@
   cursor: pointer;
 }
 .k-peers-compare:hover {
-  background: var(--alpha-white-5);
+  background: var(--k-content-kbd-background);
 }
 .k-peers-arrow {
   width: 24px;
   height: 24px;
   border: 0;
   border-radius: 50%;
-  background: var(--alpha-white-5);
+  background: var(--k-content-kbd-background);
   color: var(--k-content-primary-foreground);
   font: 500 16px/22px var(--font-sans);
   cursor: pointer;
@@ -69,13 +69,13 @@
   padding: 10px 36px 10px 10px;
   border: 1px solid var(--k-separable-secondary-borderColor);
   border-radius: var(--radius-overlay);
-  background: var(--alpha-white-2);
+  background: var(--k-editable-bold-background);
   color: var(--k-content-primary-foreground);
   text-align: left;
   cursor: pointer;
 }
 .k-peers-main:hover {
-  background: var(--alpha-white-5);
+  background: var(--k-content-kbd-background);
 }
 .k-peers-main > .k-symbol-mark {
   grid-area: logo;
@@ -123,6 +123,6 @@
   cursor: pointer;
 }
 .k-peers-add:hover {
-  background: var(--alpha-white-7);
+  background: var(--k-container-track-background);
   color: var(--k-content-primary-foreground);
 }

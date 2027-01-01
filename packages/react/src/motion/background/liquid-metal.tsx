@@ -517,7 +517,10 @@ export const LiquidMetal = ({
 
   return (
     <div
-      className={cn('relative isolate overflow-hidden rounded-[var(--radius-panel)] bg-surface-0', className)}
+      className={cn(
+        'relative isolate overflow-hidden rounded-[var(--radius-panel)] bg-(color:--k-surface-sunken-background)',
+        className,
+      )}
       ref={(node) => {
         wrapperRef.current = node
       }}

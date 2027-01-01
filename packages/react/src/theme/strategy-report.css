@@ -178,7 +178,7 @@
   width: 8px;
   height: 18px;
   border-radius: var(--radius-sm);
-  background: var(--ink-400);
+  background: var(--k-content-tertiary-foreground);
 }
 .k-sr-streak[data-result='win'] {
   background: var(--div-pos-200);
@@ -199,7 +199,7 @@
   height: 8px;
   margin-right: 6px;
   border-radius: var(--radius-sm);
-  background: var(--ink-400);
+  background: var(--k-content-tertiary-foreground);
   content: '';
 }
 .k-sr-legend [data-result='win']::before {

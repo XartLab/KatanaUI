@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* ContributionBar（#484）：来自 KATANAview c094a44 board-strength.css 的 .kc-cb*（同一作者，MIT 收进来）。
+/* ContributionBar（#484）：来自 宿主工作台 c094a44 board-strength.css 的 .kc-cb*（同一作者，MIT 收进来）。
    一根 8px 高、2px 圆角的条，轨道 --k-container-track-background；段按 left / width 的百分比绝对定位（几何在 contribution-model.ts），
    比 flex 排的好处是超满分时截短最后一段不会把后面的挤出去。段与段之间 1px 用容器底色隔开（--k-cb-gap，默认 --k-container-primary-background；
    放在别的底上时在外层改这个变量），画成段左边缘内侧的 1px 阴影，不占长度，所以段宽像素比例 = 分值比例。

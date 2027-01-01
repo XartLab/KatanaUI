@@ -552,7 +552,7 @@ export function OrderTicket({
     <div
       data-slot="order-ticket"
       className={cn(
-        'k-text-data box-border flex w-full min-w-0 flex-col bg-surface-1 px-4 pt-3 pb-[10px] font-normal',
+        'k-text-data box-border flex w-full min-w-0 flex-col bg-(color:--k-surface-base-background) px-4 pt-3 pb-[10px] font-normal',
         // 本件的三档灰（盘子里的框、格、分组底）：Graphite 的 editable 底（4% 白）比 OKX 的框（约 13% 白）浅得多，这里取最近的现成 token，集中在这三个变量，要换成专门的 token 只改这里。
         '[--ticket-field-hover:var(--k-selectable-bold-background)] [--ticket-field:var(--k-selectable-background-selected)] [--ticket-group:var(--k-container-subtle-background)] [--ticket-cell:var(--k-selectable-bold-background)]',
         className,
@@ -572,7 +572,7 @@ export function OrderTicket({
             <ToggleGroupItem
               key={value}
               value={value}
-              className="k-text-body h-full rounded-[var(--radius-inner)] font-normal text-ink-3 data-[state=on]:bg-(--pnl-up) data-[state=on]:font-medium data-[state=on]:text-(color:--k-surface-sunken-background)"
+              className="k-text-body h-full rounded-[var(--radius-inner)] font-normal text-(color:--k-content-secondary-foreground) data-[state=on]:bg-(--pnl-up) data-[state=on]:font-medium data-[state=on]:text-(color:--k-surface-sunken-background)"
             >
               {labels.actions[value]}
             </ToggleGroupItem>
@@ -594,7 +594,7 @@ export function OrderTicket({
               <SelectTrigger
                 data-slot="ticket-margin-mode"
                 aria-label={labels.marginMode}
-                className="k-text-body h-full min-w-0 justify-center rounded-none border-0 bg-(--ticket-cell) px-2 font-normal text-ink"
+                className="k-text-body h-full min-w-0 justify-center rounded-none border-0 bg-(--ticket-cell) px-2 font-normal text-(color:--k-content-primary-foreground)"
               >
                 <SelectValue />
               </SelectTrigger>
@@ -616,12 +616,12 @@ export function OrderTicket({
                 data-slot="ticket-leverage-cell"
                 aria-label={`${labels.leverage} ${leverage}×`}
                 className={cn(
-                  'k-press-flat k-text-body flex h-full min-w-0 cursor-pointer items-center justify-center gap-1.5 border-0 bg-(--ticket-cell) px-2 font-normal text-ink tabular-nums',
+                  'k-press-flat k-text-body flex h-full min-w-0 cursor-pointer items-center justify-center gap-1.5 border-0 bg-(--ticket-cell) px-2 font-normal text-(color:--k-content-primary-foreground) tabular-nums',
                   focusRing,
                 )}
               >
                 {leverage}×
-                <ChevronDown aria-hidden="true" className="size-[10px] text-ink-3" />
+                <ChevronDown aria-hidden="true" className="size-[10px] text-(color:--k-content-secondary-foreground)" />
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-56" align="end">
@@ -664,7 +664,7 @@ export function OrderTicket({
               <TabsTrigger
                 key={value}
                 value={value}
-                className="k-text-data h-full rounded-none px-0 font-normal text-ink-3 data-[state=active]:font-normal"
+                className="k-text-data h-full rounded-none px-0 font-normal text-(color:--k-content-secondary-foreground) data-[state=active]:font-normal"
               >
                 {labels.orderTypes[value]}
               </TabsTrigger>
@@ -676,7 +676,7 @@ export function OrderTicket({
               aria-label={labels.help}
               onClick={onOpenHelp}
               className={cn(
-                'k-press-flat absolute inset-y-0 right-0 my-auto flex size-4 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-ink-3 hover:text-ink',
+                'k-press-flat absolute inset-y-0 right-0 my-auto flex size-4 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-(color:--k-content-secondary-foreground) hover:text-(color:--k-content-primary-foreground)',
                 focusRing,
               )}
             >
@@ -721,7 +721,7 @@ export function OrderTicket({
                 >
                   <SelectTrigger
                     aria-label={labels.sizingMode}
-                    className="k-text-data h-4 min-w-0 justify-start gap-1 rounded-none border-0 bg-transparent px-0 font-normal text-ink-2"
+                    className="k-text-data h-4 min-w-0 justify-start gap-1 rounded-none border-0 bg-transparent px-0 font-normal text-(color:--k-content-body-foreground)"
                   >
                     <SelectValue>
                       {labels.sizingModes[mode]} ({amountUnit})
@@ -775,7 +775,7 @@ export function OrderTicket({
                     aria-label={labels.transfer}
                     onClick={onTransfer}
                     className={cn(
-                      'k-press-flat flex size-4 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-ink hover:text-ink-2',
+                      'k-press-flat flex size-4 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-(color:--k-content-primary-foreground) hover:text-(color:--k-content-body-foreground)',
                       focusRing,
                     )}
                   >
@@ -808,7 +808,10 @@ export function OrderTicket({
           className="mt-[14px] flex flex-col border-t border-(color:--k-separable-bold-borderColor) pt-[10px]"
         >
           <div className="flex h-7 items-center justify-between gap-2">
-            <label htmlFor={exitsSwitchId} className="k-text-data cursor-pointer font-semibold text-ink">
+            <label
+              htmlFor={exitsSwitchId}
+              className="k-text-data cursor-pointer font-semibold text-(color:--k-content-primary-foreground)"
+            >
               {labels.exits}
             </label>
             <div className="flex items-center gap-1">
@@ -816,7 +819,7 @@ export function OrderTicket({
                 <Select value={templateId} onValueChange={applyTemplate}>
                   <SelectTrigger
                     aria-label={labels.exitTemplate}
-                    className="k-text-data h-6 w-auto min-w-0 gap-1 rounded-none border-0 bg-transparent px-1 font-normal text-ink-3"
+                    className="k-text-data h-6 w-auto min-w-0 gap-1 rounded-none border-0 bg-transparent px-1 font-normal text-(color:--k-content-secondary-foreground)"
                   >
                     <SelectValue placeholder={labels.exitTemplate} />
                   </SelectTrigger>
@@ -887,7 +890,7 @@ export function OrderTicket({
                           <SelectTrigger
                             aria-label={`${kind === 'tp' ? labels.takeProfit : labels.stopLoss} · ${labels.exitUnit ?? labels.exits}`}
                             data-slot={`ticket-${kind}-unit`}
-                            className="k-text-data h-6 w-auto min-w-0 gap-1 rounded-none border-0 bg-transparent px-0 font-normal text-ink-2"
+                            className="k-text-data h-6 w-auto min-w-0 gap-1 rounded-none border-0 bg-transparent px-0 font-normal text-(color:--k-content-body-foreground)"
                           >
                             <SelectValue />
                           </SelectTrigger>
@@ -924,7 +927,7 @@ export function OrderTicket({
                   {shown ? (
                     <div
                       data-slot={`ticket-${kind}-readout`}
-                      className="k-text-caption grid grid-cols-2 gap-2 tabular-nums text-ink-3"
+                      className="k-text-caption grid grid-cols-2 gap-2 tabular-nums text-(color:--k-content-secondary-foreground)"
                     >
                       {estimates.map(({ side, price: exitPrice }) => (
                         <span key={side} className={cn('truncate', side === 'sell' && 'text-right')}>
@@ -943,7 +946,7 @@ export function OrderTicket({
                   <SelectTrigger
                     aria-label={labels.triggerPrice}
                     data-slot="ticket-trigger-price"
-                    className="k-text-data h-5 w-auto min-w-0 gap-1 rounded-none border-0 bg-transparent px-0 font-normal text-ink-3"
+                    className="k-text-data h-5 w-auto min-w-0 gap-1 rounded-none border-0 bg-transparent px-0 font-normal text-(color:--k-content-secondary-foreground)"
                   >
                     <span>{labels.triggerPrice}</span>
                     <SelectValue />
@@ -964,7 +967,9 @@ export function OrderTicket({
                 data-custody={stopCustody}
                 className={cn(
                   'k-text-data',
-                  stopCustody === 'venue' ? 'text-ink-3' : 'text-(color:--k-status-warn-foreground)',
+                  stopCustody === 'venue'
+                    ? 'text-(color:--k-content-secondary-foreground)'
+                    : 'text-(color:--k-status-warn-foreground)',
                 )}
               >
                 {labels.custody[stopCustody]}
@@ -1108,7 +1113,7 @@ export function OrderTicket({
         ) : null}
       </div>
 
-      <div className="k-text-data mt-[10px] flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1 font-normal text-ink-3 tabular-nums">
+      <div className="k-text-data mt-[10px] flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1 font-normal text-(color:--k-content-secondary-foreground) tabular-nums">
         <span data-slot="ticket-fee-rate" className="whitespace-nowrap">
           <span className={dashedLabel}>{labels.feeRate}</span> {percentFormat.format(account.fees.open)} /{' '}
           {percentFormat.format(account.fees.close)}
@@ -1118,7 +1123,7 @@ export function OrderTicket({
             type="button"
             onClick={onOpenCalculator}
             className={cn(
-              'k-press-flat flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-ink hover:text-ink-2 whitespace-nowrap',
+              'k-press-flat flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-(color:--k-content-primary-foreground) hover:text-(color:--k-content-body-foreground) whitespace-nowrap',
               focusRing,
             )}
           >
@@ -1131,7 +1136,7 @@ export function OrderTicket({
             type="button"
             onClick={onOpenPositionBuilder}
             className={cn(
-              'k-press-flat flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-ink hover:text-ink-2 whitespace-nowrap',
+              'k-press-flat flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-(color:--k-content-primary-foreground) hover:text-(color:--k-content-body-foreground) whitespace-nowrap',
               focusRing,
             )}
           >
@@ -1176,7 +1181,7 @@ function TicketDetails({
     if (cells.every((item) => item === undefined)) return null
     return (
       <Fragment key={key}>
-        <dt className="text-ink-3">
+        <dt className="text-(color:--k-content-secondary-foreground)">
           {label}
           {note ? <span className="ml-1">{note}</span> : null}
         </dt>
@@ -1186,8 +1191,8 @@ function TicketDetails({
             data-slot={slot}
             data-side={side}
             className={cn(
-              'm-0 text-right tabular-nums text-ink-2',
-              cells[index]?.strong && 'text-ink',
+              'm-0 text-right tabular-nums text-(color:--k-content-body-foreground)',
+              cells[index]?.strong && 'text-(color:--k-content-primary-foreground)',
               cells[index]?.tone === 'up' && 'text-(color:--pnl-up)',
               cells[index]?.tone === 'down' && 'text-(color:--pnl-down)',
             )}
@@ -1205,7 +1210,7 @@ function TicketDetails({
     >
       <span />
       {sides.map((side) => (
-        <span key={side} className="text-right text-ink-3">
+        <span key={side} className="text-right text-(color:--k-content-secondary-foreground)">
           {labels[side]}
         </span>
       ))}

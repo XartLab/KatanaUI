@@ -30,7 +30,7 @@ export const MOVE_TYPE_TONES: Readonly<Record<string, MoveTone>> = {
   // 加密市场的异动（OKX 市场异动：「5 分钟涨幅 / 跌幅」，2026-11-26 读，#245）；别的窗口（15 分钟、1 小时）用 types 自定。
   rise5m: 'up',
   fall5m: 'down',
-  // KATANAview 看板「监控通知」的三种（#468）：回封、板块异动（只认上涨）、价格告警。
+  // 宿主工作台 看板「监控通知」的三种（#468）：回封、板块异动（只认上涨）、价格告警。
   resealed: 'up',
   sectorSurge: 'up',
   priceAlert: 'alert',

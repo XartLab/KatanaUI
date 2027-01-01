@@ -24,9 +24,9 @@
   height: 30px;
   /* 右边让出按键提示：Mac 的 ⌘K 窄，别处的 Ctrl+K 宽一些。 */
   padding: 0 52px 0 10px;
-  border: 1px solid var(--alpha-white-8);
+  border: 1px solid var(--k-container-bold-borderColor);
   border-radius: var(--radius-control);
-  background: var(--alpha-white-2);
+  background: var(--k-editable-bold-background);
   color: var(--k-content-primary-foreground);
   font: var(--text-data) var(--font-sans);
   outline: none;
@@ -66,7 +66,7 @@
   mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
 }
 .k-sidenav-scroll:hover {
-  scrollbar-color: var(--alpha-white-13) transparent;
+  scrollbar-color: var(--k-separable-primary-borderColor) transparent;
 }
 .k-sidenav-title {
   display: flex;

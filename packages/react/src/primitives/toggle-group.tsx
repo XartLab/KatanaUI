@@ -29,7 +29,7 @@ const toggleGroupVariants = cva('inline-flex max-w-[100%] min-w-0 gap-0.5', {
 const splitItemVariants = cva([
   'k-text-body relative inline-flex h-(--k-size-base) min-w-0 max-w-[100%] cursor-pointer items-center justify-center rounded-[var(--radius-control)] border px-3 font-semibold whitespace-nowrap',
   'transition-[background-color,color] duration-(--dur-hover) ease-(--ease-hover) disabled:cursor-not-allowed disabled:opacity-[0.28] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[0.28]',
-  'border-line bg-transparent text-ink-3 not-data-pressed:enabled:hover:bg-(--k-actionable-background-hover) not-data-pressed:enabled:hover:text-ink',
+  'border-line bg-transparent text-(color:--k-content-secondary-foreground) not-data-pressed:enabled:hover:bg-(--k-actionable-background-hover) not-data-pressed:enabled:hover:text-(color:--k-content-primary-foreground)',
   'data-pressed:border-transparent data-pressed:bg-(--seg-on-bg) data-pressed:text-(--seg-on-ink)',
   focusRing,
 ])

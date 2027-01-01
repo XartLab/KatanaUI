@@ -163,7 +163,7 @@ export function ThemeSelector({
               className={cn(
                 'k-press',
                 'group relative block aspect-[4/3] w-36 max-w-full cursor-pointer rounded-[var(--radius-overlay)]',
-                'border border-line bg-surface-2 transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:border-ink-4',
+                'border border-line bg-(color:--k-container-secondary-background) transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:border-(color:--k-content-tertiary-foreground)',
                 focusRing,
               )}
             >
@@ -176,7 +176,7 @@ export function ThemeSelector({
                   layoutDependency={selected} // 只在换主题时滑；父级改宽、挪位的重渲染直接落位（#503）
                   data-slot="theme-selector-ring"
                   transition={snappy}
-                  className="pointer-events-none absolute -inset-[4px] rounded-[calc(var(--radius-overlay)+3px)] border-2 border-ink"
+                  className="pointer-events-none absolute -inset-[4px] rounded-[calc(var(--radius-overlay)+3px)] border-2 border-(color:--k-content-primary-foreground)"
                 />
               ) : null}
             </button>
@@ -186,7 +186,9 @@ export function ThemeSelector({
                 data-slot="theme-selector-label"
                 className={cn(
                   'k-text-caption transition-colors duration-(--dur-hover) ease-(--ease-hover)',
-                  active ? 'text-ink' : 'text-ink-3',
+                  active
+                    ? 'text-(color:--k-content-primary-foreground)'
+                    : 'text-(color:--k-content-secondary-foreground)',
                 )}
               >
                 {theme.label}

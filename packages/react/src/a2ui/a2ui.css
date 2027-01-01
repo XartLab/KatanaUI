@@ -4,26 +4,26 @@
    只重设基础件读的变量，不动 Katana 件（它们本来就吃 token）。 */
 :root {
   /* 底色与字色：卡片放在 bg-200 上，跟 Panel 同一层。 */
-  --a2ui-color-background: var(--bg-100);
-  --a2ui-color-on-background: var(--ink-100);
-  --a2ui-color-surface: var(--bg-200);
-  --a2ui-color-on-surface: var(--ink-100);
-  --a2ui-text-color-text: var(--ink-100);
-  --a2ui-text-caption-color: var(--ink-300);
+  --a2ui-color-background: var(--k-surface-base-background);
+  --a2ui-color-on-background: var(--k-actionable-bold-background);
+  --a2ui-color-surface: var(--k-container-secondary-background);
+  --a2ui-color-on-surface: var(--k-content-primary-foreground);
+  --a2ui-text-color-text: var(--k-content-primary-foreground);
+  --a2ui-text-caption-color: var(--k-content-secondary-foreground);
 
   /* 强调：Graphite 没有品牌蓝，选中与主操作用最亮的墨色。 */
-  --a2ui-color-primary: var(--ink-100);
-  --a2ui-color-primary-light: var(--ink-200);
-  --a2ui-color-primary-dark: var(--ink-300);
-  --a2ui-color-primary-hover: var(--ink-200);
-  --a2ui-color-on-primary: var(--bg-000);
-  --a2ui-color-secondary: var(--bg-300);
-  --a2ui-color-secondary-light: var(--bg-400);
-  --a2ui-color-secondary-dark: var(--bg-200);
-  --a2ui-color-secondary-hover: var(--bg-400);
-  --a2ui-color-on-secondary: var(--ink-200);
-  --a2ui-color-input: var(--bg-300);
-  --a2ui-color-on-input: var(--ink-100);
+  --a2ui-color-primary: var(--k-content-primary-foreground);
+  --a2ui-color-primary-light: var(--k-content-body-foreground);
+  --a2ui-color-primary-dark: var(--k-content-secondary-foreground);
+  --a2ui-color-primary-hover: var(--k-content-body-foreground);
+  --a2ui-color-on-primary: var(--k-surface-sunken-background);
+  --a2ui-color-secondary: var(--k-container-primary-background);
+  --a2ui-color-secondary-light: var(--k-surface-overlay-background);
+  --a2ui-color-secondary-dark: var(--k-container-secondary-background);
+  --a2ui-color-secondary-hover: var(--k-surface-overlay-background);
+  --a2ui-color-on-secondary: var(--k-content-body-foreground);
+  --a2ui-color-input: var(--k-container-primary-background);
+  --a2ui-color-on-input: var(--k-content-primary-foreground);
 
   /* 线与圆角：与 Panel、Card 一致，1px 细线，控件圆角 6、面板圆角 0。 */
   --a2ui-color-border: var(--line-100);
@@ -47,15 +47,15 @@
   --a2ui-line-height-body: 1.5;
 
   /* 各件自己的变量：卡片贴一圈细线、不投影；标签页选中态用墨色下线。 */
-  --a2ui-card-background: var(--bg-200);
+  --a2ui-card-background: var(--k-container-secondary-background);
   --a2ui-card-border-radius: var(--radius-panel);
   --a2ui-card-box-shadow: 0 0 0 1px var(--line-100);
   --a2ui-card-padding: var(--space-3);
   --a2ui-card-margin: 0;
   --a2ui-list-padding: 0;
   --a2ui-tabs-border: 1px solid var(--line-100);
-  --a2ui-tabs-header-color: var(--ink-300);
-  --a2ui-tabs-header-color-active: var(--ink-100);
+  --a2ui-tabs-header-color: var(--k-content-secondary-foreground);
+  --a2ui-tabs-header-color-active: var(--k-content-primary-foreground);
   --a2ui-divider-spacing: var(--space-3);
 }
 
@@ -64,7 +64,7 @@
   padding: 0 var(--space-1);
   border: 1px solid var(--line-100);
   border-radius: var(--radius-control);
-  color: var(--ink-200);
+  color: var(--k-content-body-foreground);
   font: var(--text-caption) var(--font-sans-small);
 }
 

@@ -50,7 +50,7 @@ export function GlowHoverCard({
       onPointerLeave={() => ref.current?.style.setProperty('--glow-o', '0')}
       style={style}
       className={cn(
-        'relative overflow-hidden rounded-[var(--radius-overlay)] border border-alpha-white-6 bg-surface-3 p-5',
+        'relative overflow-hidden rounded-[var(--radius-overlay)] border border-(color:--k-container-subtle-borderColor) bg-(color:--k-surface-raised-background) p-5',
         className,
       )}
     >

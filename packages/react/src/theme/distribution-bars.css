@@ -10,7 +10,7 @@
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-  color: var(--ink-200);
+  color: var(--k-content-body-foreground);
   font: var(--text-caption) var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
@@ -45,7 +45,7 @@
 }
 .k-dist-count {
   height: 16px;
-  color: var(--ink-200);
+  color: var(--k-content-body-foreground);
   line-height: 16px;
   white-space: nowrap;
   /* 家数标签跟着柱顶走：柱区满高 --k-dist-h 固定不动，标签按 (1 − --fill) 往下平移（kubai Vibe Design Tips 011，#251）。 */
@@ -102,7 +102,7 @@
   flex-direction: column-reverse;
   width: 100%;
   height: var(--k-dist-h, 0px);
-  background: var(--ink-400);
+  background: var(--k-content-tertiary-foreground);
   transform-origin: bottom;
   scale: 1 var(--fill, 0);
   transition: scale var(--dur-snappy) var(--ease-snappy);
@@ -114,13 +114,13 @@
   background: var(--pnl-down);
 }
 .k-dist-col[data-tone='accent'] .k-dist-fill {
-  background: var(--ink-100);
+  background: var(--k-actionable-bold-background);
 }
 .k-dist-label {
   display: -webkit-box;
   min-width: 0;
   overflow: hidden;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   line-height: 1.25;
   text-align: center;
   text-overflow: ellipsis;
@@ -149,15 +149,15 @@
   flex-wrap: wrap;
   gap: 0 6px;
   margin: 0;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }
 .k-dist-totals > span + span::before {
   margin-right: 6px;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   content: '/';
 }
 .k-dist-totals b {
-  color: var(--ink-100);
+  color: var(--k-content-primary-foreground);
   font-weight: 600;
 }
 .k-dist-totals > span[data-tone='up'] b {
@@ -168,7 +168,7 @@
 }
 .k-dist-empty {
   margin: 0;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }
 
 /* 窄档共用柱区内一行读数，不让首尾两档的文字探出图外。 */

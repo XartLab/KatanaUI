@@ -30,7 +30,7 @@
   from,
   50% {
     background-color: color-mix(in srgb, var(--k-status-info-foreground) 14%, var(--k-live-base, transparent));
-    box-shadow: inset 2px 0 0 var(--k-status-info-foreground);
+    box-shadow: inset var(--space-hair) 0 0 var(--k-status-info-foreground);
   }
 }
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // 涨 / 平 / 跌三段占比条（KatanaUI #484）：一根 4px 的细条，按家数占比从左到右画涨、平、跌。
-// 来自 KATANAview c094a44 src/analysis/adapters/BoardStrengthView.tsx 两榜每行的 .kc-bs-split 与 board-strength.css（同一作者，按 KatanaUI #316 的先例以 MIT 收进来）。
+// 来自 宿主工作台 c094a44 src/analysis/adapters/BoardStrengthView.tsx 两榜每行的 .kc-bs-split 与 board-strength.css（同一作者，按 KatanaUI #316 的先例以 MIT 收进来）。
 // 收进来时改了：
 //   - 颜色读 characteristics 的涨跌色调（--k-tone-up / down / flat-foreground，lib/tone.ts），跟着 data-updown 换红绿；原件直接读 --pnl-* 与 --ink-400；
 //   - 原件 aria-hidden，读屏什么都听不到；这里默认 role="img"，读屏名带三个数与占比（文字由 labels 写，默认英文）；旁边已经写了数的地方传 variant="decorative" 关掉；

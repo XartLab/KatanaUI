@@ -5,9 +5,9 @@
 .k-fr {
   min-width: 0;
   padding: var(--space-3);
-  background: var(--bg-200);
+  background: var(--k-container-secondary-background);
   border: var(--hairline);
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
@@ -28,7 +28,7 @@
 }
 .k-fr-zero,
 .k-fr-lunch {
-  stroke: var(--ink-400);
+  stroke: var(--k-content-tertiary-foreground);
   stroke-dasharray: 3 3;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
@@ -38,7 +38,7 @@
 }
 .k-fr-line {
   fill: none;
-  stroke: var(--ink-300);
+  stroke: var(--k-content-secondary-foreground);
   stroke-linejoin: round;
   stroke-width: 1.25;
   vector-effect: non-scaling-stroke;
@@ -63,8 +63,8 @@
   white-space: nowrap;
   left: 0;
   padding-left: 2px;
-  background: var(--bg-200);
-  color: var(--ink-300);
+  background: var(--k-container-secondary-background);
+  color: var(--k-content-secondary-foreground);
 }
 .k-fr-scale-hi {
   top: 0;
@@ -86,14 +86,14 @@
   align-items: center;
   gap: var(--space-1);
   padding: 0 var(--space-1);
-  color: var(--ink-200);
+  color: var(--k-content-body-foreground);
   cursor: default;
   white-space: nowrap;
 }
 .k-fr-label[data-current],
 .k-fr-label:hover {
-  background: var(--alpha-white-8);
-  color: var(--ink-100);
+  background: var(--k-container-bold-borderColor);
+  color: var(--k-content-primary-foreground);
 }
 .k-fr-label:focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -102,7 +102,7 @@
 .k-fr-no {
   flex: none;
   width: 1.2em;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }
 .k-fr-name {
   flex: 1;

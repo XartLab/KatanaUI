@@ -357,7 +357,7 @@ const ToolPalette = ({ brush, colorIndex, labels, onSelectBrush, onSelectColor, 
                 <motion.span
                   animate={{ opacity: 1, scale: 1 }}
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-full ring-2 ring-ink ring-offset-2 ring-offset-surface-0"
+                  className="absolute inset-0 rounded-full ring-2 ring-(color:--k-content-primary-foreground) ring-offset-2 ring-offset-surface-0"
                   initial={{ opacity: 0, scale: 0.6 }}
                   transition={HALO_SPRING}
                 />
@@ -371,7 +371,7 @@ const ToolPalette = ({ brush, colorIndex, labels, onSelectBrush, onSelectColor, 
           out of it, which reads instantly at this size without any fill. */}
       <fieldset
         aria-label={labels.tools}
-        className="m-0 flex items-center gap-0.5 rounded-[var(--radius-md)] border-0 bg-surface-2 p-1"
+        className="m-0 flex items-center gap-0.5 rounded-[var(--radius-md)] border-0 bg-(color:--k-container-secondary-background) p-1"
       >
         {BRUSH_OPTIONS.map((option) => {
           const isActive = option.value === brush
@@ -384,7 +384,9 @@ const ToolPalette = ({ brush, colorIndex, labels, onSelectBrush, onSelectColor, 
                 'k-text-caption relative cursor-pointer rounded-[var(--radius-sm)] px-2.5 py-1.5 outline-none',
                 'transition-colors duration-(--dur-hover) ease-(--ease-hover)',
                 'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-surface-0',
-                isActive ? 'text-ink' : 'text-ink-3 hover:text-ink',
+                isActive
+                  ? 'text-(color:--k-content-primary-foreground)'
+                  : 'text-(color:--k-content-secondary-foreground) hover:text-(color:--k-content-primary-foreground)',
               )}
               key={option.value}
               onClick={() => onSelectBrush(option.value)}
@@ -393,7 +395,7 @@ const ToolPalette = ({ brush, colorIndex, labels, onSelectBrush, onSelectColor, 
               {isActive && (
                 <motion.span
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-[var(--radius-sm)] bg-surface-4 shadow-[0_0_0_1px_var(--line-200)]"
+                  className="absolute inset-0 rounded-[var(--radius-sm)] bg-(color:--k-surface-overlay-background) shadow-[0_0_0_1px_var(--line-200)]"
                   layoutId={brushIndicatorId}
                   layoutDependency={brush} // 只在换工具时滑；换颜色、父级改宽的重渲染直接落位（#503）
                   transition={snappy}
@@ -767,7 +769,7 @@ export const PixelBrushCanvas = ({
 
   return (
     <div className={cn('inline-flex flex-col gap-3', className)}>
-      <div className="inline-block rounded-[var(--radius-md)] border border-line bg-surface-2 p-2">
+      <div className="inline-block rounded-[var(--radius-md)] border border-line bg-(color:--k-container-secondary-background) p-2">
         {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: role="application" is the keyboard-operable pixel grid; no semantic element models 2D arrow-key navigation */}
         <div
           aria-label={labels.canvas}

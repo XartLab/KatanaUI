@@ -32,7 +32,7 @@
   position: relative;
   height: 6px;
   border-radius: var(--radius-sm);
-  background: var(--alpha-white-7);
+  background: var(--k-container-track-background);
   overflow: hidden;
 }
 .k-gauge-fill {
@@ -52,7 +52,7 @@
 .k-gauge-seg {
   flex: 0 1 0;
   min-width: 0;
-  background: var(--ink-400);
+  background: var(--k-content-tertiary-foreground);
   transition: flex-grow var(--dur-snappy) var(--ease-snappy);
 }
 .k-gauge-seg[data-tone='up'] {
@@ -62,7 +62,7 @@
   background: var(--pnl-down);
 }
 .k-gauge-seg[data-tone='accent'] {
-  background: var(--ink-100);
+  background: var(--k-actionable-bold-background);
 }
 .k-gauge-legend {
   display: flex;
@@ -71,7 +71,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans);
   font-variant-numeric: tabular-nums;
   line-height: 16px;
@@ -83,7 +83,7 @@
   color: var(--pnl-down);
 }
 .k-gauge-legend li[data-tone='accent'] {
-  color: var(--ink-100);
+  color: var(--k-content-primary-foreground);
 }
 .k-gauge-note {
   margin: 0;

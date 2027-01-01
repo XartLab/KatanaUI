@@ -72,7 +72,7 @@ export function PowerOffSlide({
   }
   return (
     <div data-slot="power-off-slide" data-busy={busy || undefined} className={cn('w-56', className)}>
-      <div className="relative h-14 overflow-hidden rounded-full border border-line-strong bg-surface-3">
+      <div className="relative h-14 overflow-hidden rounded-full border border-line-strong bg-(color:--k-surface-raised-background)">
         <motion.div style={{ opacity: fade }} className="absolute inset-0 left-8 z-0 flex items-center justify-center">
           <span className="k-shimmer k-text-data relative w-full select-none text-center">{label}</span>
         </motion.div>
@@ -81,7 +81,7 @@ export function PowerOffSlide({
           role="status"
           data-slot="power-off-slide-busy"
           className={cn(
-            'k-text-data pointer-events-none absolute inset-y-0 right-14 left-0 z-0 m-0 flex items-center justify-center text-ink',
+            'k-text-data pointer-events-none absolute inset-y-0 right-14 left-0 z-0 m-0 flex items-center justify-center text-(color:--k-content-primary-foreground)',
             'transition-opacity duration-(--dur-hover) ease-(--ease-hover)',
             busy ? 'opacity-100' : 'opacity-0',
           )}
@@ -105,7 +105,7 @@ export function PowerOffSlide({
           style={{ x }}
           data-slot="power-off-slide-knob"
           className={cn(
-            'absolute top-1 left-1 z-10 flex size-12 items-center justify-center rounded-full bg-surface-0 text-(--signal-red) shadow-[var(--plate)]',
+            'absolute top-1 left-1 z-10 flex size-12 items-center justify-center rounded-full bg-(color:--k-surface-sunken-background) text-(--signal-red) shadow-[var(--plate)]',
             disabled
               ? 'cursor-not-allowed opacity-50'
               : busy

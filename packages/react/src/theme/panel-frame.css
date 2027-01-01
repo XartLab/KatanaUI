@@ -27,7 +27,7 @@
   min-width: 0;
   height: 32px;
   padding: 0 var(--inset-x);
-  border-bottom: 1px solid var(--alpha-white-5);
+  border-bottom: 1px solid var(--k-separable-subtle-borderColor);
   background: var(--k-surface-raised-background);
   cursor: default;
 }

@@ -248,7 +248,10 @@ export const AsciiRender = ({
 
   return (
     <div
-      className={cn('relative isolate overflow-hidden rounded-[var(--radius-md)] bg-surface-0', className)}
+      className={cn(
+        'relative isolate overflow-hidden rounded-[var(--radius-md)] bg-(color:--k-surface-sunken-background)',
+        className,
+      )}
       ref={containerRef}
     >
       {sourceType === 'video' ? (
@@ -279,7 +282,7 @@ export const AsciiRender = ({
         aria-hidden="true"
         className={cn(
           'm-0 select-none whitespace-pre',
-          color === 'mono' ? 'text-ink' : 'text-transparent',
+          color === 'mono' ? 'text-(color:--k-content-primary-foreground)' : 'text-transparent',
           isFallback ? 'hidden' : 'block',
         )}
         ref={preRef}

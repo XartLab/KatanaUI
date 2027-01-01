@@ -91,7 +91,7 @@ export function FloatingNavbar({
       transition={hidden ? exit : snappy}
       style={hidden ? { pointerEvents: 'none' } : undefined}
       className={cn(
-        'absolute inset-x-0 z-50 mx-auto flex w-fit items-center gap-1 rounded-[var(--radius-pill)] border border-alpha-white-8 bg-surface-3 shadow-[0_16px_48px_rgba(0,0,0,0.45)] backdrop-blur-md transition-[padding] duration-(--dur-snappy) ease-(--ease-snappy)', // motion-ok: 单个浮条低频收紧，缩放会连字一起缩，宁可过渡 padding
+        'absolute inset-x-0 z-50 mx-auto flex w-fit items-center gap-1 rounded-[var(--radius-pill)] border border-(color:--k-container-bold-borderColor) bg-(color:--k-surface-raised-background) shadow-[0_16px_48px_rgba(0,0,0,0.45)] backdrop-blur-md transition-[padding] duration-(--dur-snappy) ease-(--ease-snappy)', // motion-ok: 单个浮条低频收紧，缩放会连字一起缩，宁可过渡 padding
         position === 'top' ? 'top-4' : 'bottom-4',
         shrunk ? 'px-1.5 py-1' : 'px-2 py-1.5',
         className,
@@ -103,7 +103,9 @@ export function FloatingNavbar({
           const active = item.id === activeId
           const cls = cn(
             'k-text-data relative z-10 inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-pill)] px-3 py-1.5 whitespace-nowrap no-underline transition-colors duration-(--dur-hover) ease-(--ease-hover)',
-            active ? 'text-ink' : 'text-ink-3 hover:text-ink',
+            active
+              ? 'text-(color:--k-content-primary-foreground)'
+              : 'text-(color:--k-content-secondary-foreground) hover:text-(color:--k-content-primary-foreground)',
             focusRing,
           )
           const content = (
@@ -138,7 +140,7 @@ export function FloatingNavbar({
                   layoutId={pill}
                   layoutDependency={activeId} // 只在换项时滑；滚动收紧、容器改宽的重渲染直接落位（#503）
                   transition={snappy}
-                  className="absolute inset-0 rounded-[var(--radius-pill)] bg-alpha-white-8"
+                  className="absolute inset-0 rounded-[var(--radius-pill)] bg-(color:--k-container-bold-borderColor)"
                 />
               ) : null}
             </li>

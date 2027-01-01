@@ -1,20 +1,8 @@
-'use strict'
 // SPDX-License-Identifier: MIT
-// 原样搬自 XartLab/design-pipeline 的 skill/tools/design-lint/selector-cost.cjs（MIT，design-pipeline#570）。规则改那边，这里整份换。
-
-// Selectors that make a small change restyle the whole page, found from the source text.
-//   invalidation: `:has()`, `:hover`, `:focus-*` or `:active` before a last part that names nothing
-//     (`> *`, `:not(…)`, and after `:has()` a bare tag). Any insert or hover then restyles every such element.
-//   ancestor-list: a list of substring tests on one attribute (`:is([data-slot^='a'], [data-slot^='b'])`)
-//     before a `*` or bare tag. Every element walks up its ancestors and runs the whole list at each step.
-// The second has a rewrite that selects the same elements with the same specificity: ask for the attribute
-// first (`:where([data-slot]):is(…)`), so a step without it is dropped after one test.
-// Measured cost of both: openspec/changes/lint-selector-cost/design.md.
-
+// 选择器分析改自 XartLab/design-pipeline 的 skill/tools/design-lint/selector-cost.cjs（MIT）。
+import { rewriteCss } from '../scripts/rule-ast.mjs'
+import { selectorHits, cssRules } from '../scripts/rule-find.mjs'
 const STATE = /:(?:hover|focus|focus-within|focus-visible|active)(?![\w-])/
-// Only where a declaration can start, and never the prelude of a nested rule.
-const SNAP = /(?<=(?:^|[{};])\s*)scroll-snap-type\s*:(?!\s*none\b)[^;{}]+(?:;|(?=\})|$)/g
-const STRING = /"(?:\\[^]|[^"\\])*"|'(?:\\[^]|[^'\\])*'/g
 const SUBSTRING = /^\[\s*([\w-]+)\s*[\^*$]=[^\]]*\]$/
 
 function splitTop(text, isBreak) {
@@ -135,44 +123,6 @@ function reasonOf(selector) {
   return null
 }
 
-const nest = (parents, own) =>
-  parents.length
-    ? own.flatMap((one) => parents.map((p) => (one.includes('&') ? one.replaceAll('&', p) : `${p} ${one}`)))
-    : own
-
-// Rule preludes of one CSS region: { start, end, text, selectors } with nesting resolved. Comments are already blank.
-function rules(css) {
-  const out = [],
-    stack = []
-  let from = 0,
-    quote = null
-  for (let i = 0; i < css.length; i += 1) {
-    const c = css[i]
-    if (quote) {
-      if (c === '\\') i += 1
-      else if (c === quote) quote = null
-      continue
-    }
-    if (c === '"' || c === "'") quote = c
-    else if (c === '{') {
-      const raw = css.slice(from, i),
-        start = from + (raw.length - raw.trimStart().length),
-        text = raw.trim()
-      const outer = stack.at(-1) || { selectors: [], keyframes: false }
-      const at = text.startsWith('@')
-      const keyframes = outer.keyframes || /^@(-\w+-)?keyframes/.test(text)
-      const selectors = at ? outer.selectors : nest(outer.selectors, alternatives(text.replace(/\s+/g, ' ')))
-      stack.push({ selectors, keyframes })
-      if (!at && !keyframes) out.push({ start, end: start + text.length, text, selectors })
-      from = i + 1
-    } else if (c === '}') {
-      stack.pop()
-      from = i + 1
-    } else if (c === ';') from = i + 1
-  }
-  return out
-}
-
 // Put the attribute test in front of every unguarded list. `:where()` keeps the specificity; a type selector stays first.
 function guard(text) {
   let out = ''
@@ -190,40 +140,35 @@ function guard(text) {
   return out
 }
 
-function check(css) {
-  const found = []
-  for (const rule of rules(css)) {
-    let hit = null,
-      selector = null
-    for (const one of rule.selectors) {
-      hit = reasonOf(one)
-      if (hit) {
-        selector = one
-        break
-      }
+function find(input) {
+  const hits = []
+  for (const node of cssRules(input)) {
+    for (const selector of node.selectors) {
+      const reason = reasonOf(selector)
+      if (!reason) continue
+      const edit = reason.shape === 'ancestor-list' && guard(node.raw) !== node.raw
+      hits.push({ index: node.index, selector, ...reason, edit })
+      break
     }
-    if (!hit) continue
-    const rewritten = hit.shape === 'ancestor-list' ? guard(rule.text) : rule.text
-    found.push({
-      index: rule.start,
-      selector,
-      ...hit,
-      ...(rewritten !== rule.text ? { edit: { start: rule.start, end: rule.end, guard: true } } : {}),
-    })
   }
-  return found
+  return selectorHits(input, 'selector-cost', hits)
 }
-
-// The declaration goes with its line when it has the line to itself.
-const snaps = (css) =>
-  [...css.replace(STRING, (text) => ' '.repeat(text.length)).matchAll(SNAP)].map((m) => {
-    const end = m.index + m[0].length,
-      lead = /\n[ \t]*$/.exec(css.slice(0, m.index))
-    return {
-      index: m.index,
-      value: m[0].trim(),
-      edit: { start: lead && /^[ \t]*\r?(?:\n|$)/.test(css.slice(end)) ? lead.index : m.index, end },
-    }
-  })
-
-module.exports = { check, snaps, guard, reasonOf }
+export default {
+  id: 'selector-cost',
+  why: '限制全页重算样式的选择器',
+  find,
+  fix(input, hits = find(input)) {
+    return rewriteCss(input, (root) =>
+      root.walkRules((node) => {
+        if (
+          hits.some((h) => h.edit && h.index === node.source.start.offset) &&
+          !node.raws.selector &&
+          !node.selector.includes('\\')
+        )
+          node.selector = guard(node.selector)
+      }),
+    )
+  },
+  bad: ':is([a^="a"],[a^="b"]) *{}',
+  good: ':where([a]):is([a^="a"],[a^="b"]) *{}',
+}

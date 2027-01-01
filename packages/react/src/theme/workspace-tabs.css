@@ -10,7 +10,7 @@
   height: var(--rail-h, 48px);
   overflow: hidden;
   background: var(--k-surface-raised-background);
-  box-shadow: inset 0 1px 0 var(--alpha-white-4);
+  box-shadow: inset 0 1px 0 var(--k-actionable-subtle-background-hover);
 }
 .k-wtabs-list {
   position: relative;
@@ -45,7 +45,7 @@
   color: var(--k-content-primary-foreground);
 }
 .k-wtab[data-over] {
-  box-shadow: inset 2px 0 0 var(--k-content-body-foreground);
+  box-shadow: inset var(--space-hair) 0 0 var(--k-content-body-foreground);
 }
 .k-wtab-name {
   min-width: 0;

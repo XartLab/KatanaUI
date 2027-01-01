@@ -143,14 +143,14 @@ export function ReadoutRow({
 }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-ink-3">
+      <dt className="text-(color:--k-content-secondary-foreground)">
         {label}
-        {note ? <span className="ml-1 text-ink-3">{note}</span> : null}
+        {note ? <span className="ml-1 text-(color:--k-content-secondary-foreground)">{note}</span> : null}
       </dt>
       <dd
         data-slot={slot}
         className={cn(
-          'm-0 text-right tabular-nums text-ink-2',
+          'm-0 text-right tabular-nums text-(color:--k-content-body-foreground)',
           tone === 'up' && 'text-(color:--pnl-up)',
           tone === 'down' && 'text-(color:--pnl-down)',
         )}

@@ -290,7 +290,9 @@ export function PanelTabs({
                     'k-press-flat',
                     'relative flex h-full cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-[12px] leading-none font-medium whitespace-nowrap',
                     'after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-(--k-content-primary-foreground) after:opacity-0 aria-selected:after:opacity-100',
-                    selected ? 'text-ink' : 'text-ink-3 hover:text-ink-2',
+                    selected
+                      ? 'text-(color:--k-content-primary-foreground)'
+                      : 'text-(color:--k-content-secondary-foreground) hover:text-(color:--k-content-body-foreground)',
                     focusRingInset,
                   )}
                 >
@@ -306,12 +308,17 @@ export function PanelTabs({
                   {tab.icon}
                   {tab.name}
                   {selected && tab.context ? (
-                    <span data-slot="panel-tab-context" className="font-normal text-ink-3">
+                    <span
+                      data-slot="panel-tab-context"
+                      className="font-normal text-(color:--k-content-secondary-foreground)"
+                    >
                       {tab.context}
                     </span>
                   ) : null}
                   {tab.badge ? (
-                    <span className="font-(family-name:--font-num) text-[11px] text-ink-3">{tab.badge}</span>
+                    <span className="font-(family-name:--font-num) text-[11px] text-(color:--k-content-secondary-foreground)">
+                      {tab.badge}
+                    </span>
                   ) : null}
                 </button>
                 {closable ? (
@@ -323,7 +330,7 @@ export function PanelTabs({
                     data-slot="panel-tab-close"
                     aria-label={(labels?.close ?? '').replace('{name}', tab.name)}
                     onClick={() => onClose?.(tab.id)}
-                    className="absolute top-0.5 -right-2.5 grid size-3.5 cursor-pointer place-items-center rounded-full border-0 bg-surface-4 p-0 text-ink-2 opacity-0 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100 hover:text-ink [&_svg]:size-2.5 k-press"
+                    className="absolute top-0.5 -right-2.5 grid size-3.5 cursor-pointer place-items-center rounded-full border-0 bg-(color:--k-surface-overlay-background) p-0 text-(color:--k-content-body-foreground) opacity-0 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100 hover:text-(color:--k-content-primary-foreground) [&_svg]:size-2.5 k-press"
                   >
                     <X aria-hidden="true" />
                   </button>

@@ -5,7 +5,7 @@ import type { CSSProperties, HTMLAttributes } from 'react'
 import { cn } from '../lib/cn.ts'
 import { spaceVar, type LayoutTag, type SpaceStep } from './space.ts'
 
-/** 每格最小宽（px）：KATANAview design/katana-console/project/layout.md「面板最小 240 × 160」（读于 2026-11-21）。 */
+/** 每格最小宽（px）：宿主工作台 design/katana-console/project/layout.md「面板最小 240 × 160」（读于 2026-11-21）。 */
 export const GRID_MIN = 240
 
 export type GridProps = HTMLAttributes<HTMLElement> & {

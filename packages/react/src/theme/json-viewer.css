@@ -23,7 +23,7 @@
 }
 .k-json-search:focus-within {
   /* 聚焦时的边：没有 18% 白的用途变量，先留调色层刻度。 */
-  border-color: var(--alpha-white-11);
+  border-color: var(--k-selectable-track-background-hover);
 }
 .k-json-input {
   flex: 1;
@@ -118,7 +118,7 @@
 }
 .k-json-hit {
   /* 命中的底：characteristics 里没有「查找命中」的用途变量，先读调色层的 25% 白（回报里列出）。 */
-  background: var(--alpha-white-13);
+  background: var(--k-separable-primary-borderColor);
   border-radius: var(--radius-sm);
   color: inherit;
 }

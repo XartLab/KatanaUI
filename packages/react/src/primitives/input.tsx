@@ -88,7 +88,7 @@ function Input({
         )}
       >
         {typeof caption === 'string' ? (
-          <label htmlFor={inputId} className="k-text-caption shrink-0 text-ink-3">
+          <label htmlFor={inputId} className="k-text-caption shrink-0 text-(color:--k-content-secondary-foreground)">
             {caption}
           </label>
         ) : (
@@ -107,7 +107,9 @@ function Input({
           )}
           {...props}
         />
-        {unit ? <span className="k-text-caption shrink-0 text-ink-3">{unit}</span> : null}
+        {unit ? (
+          <span className="k-text-caption shrink-0 text-(color:--k-content-secondary-foreground)">{unit}</span>
+        ) : null}
       </span>
     )
   }

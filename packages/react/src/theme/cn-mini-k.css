@@ -22,9 +22,9 @@
   box-sizing: border-box;
   width: 100%;
   padding: var(--space-2);
-  background: var(--bg-200);
+  background: var(--k-container-secondary-background);
   border: var(--hairline);
-  color: var(--ink-200);
+  color: var(--k-content-body-foreground);
   font: var(--text-caption) var(--font-sans);
   font-variant-numeric: tabular-nums;
   text-align: left;
@@ -33,7 +33,7 @@ button.k-mink-card {
   cursor: pointer;
 }
 button.k-mink-card:hover {
-  background: var(--bg-300);
+  background: var(--k-container-primary-background);
 }
 button.k-mink-card:focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -48,13 +48,13 @@ button.k-mink-card:focus-visible {
 .k-mink-name {
   min-width: 0;
   overflow: hidden;
-  color: var(--ink-100);
+  color: var(--k-content-primary-foreground);
   font: var(--text-data) var(--font-sans);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .k-mink-code {
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }
 .k-mink-chart {
   display: block;
@@ -77,12 +77,12 @@ button.k-mink-card:focus-visible {
   stroke: var(--series-4);
 }
 .k-mink-candle line {
-  stroke: var(--ink-300);
+  stroke: var(--k-content-secondary-foreground);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 .k-mink-candle rect {
-  fill: var(--ink-300);
+  fill: var(--k-content-secondary-foreground);
 }
 .k-mink-candle[data-tone='up'] line {
   stroke: var(--pnl-up);
@@ -102,7 +102,7 @@ button.k-mink-card:focus-visible {
   justify-content: center;
   aspect-ratio: 120 / 56;
   margin: 0;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }
 .k-mink-foot {
   display: flex;
@@ -112,7 +112,7 @@ button.k-mink-card:focus-visible {
   justify-content: space-between;
 }
 .k-mink-price {
-  color: var(--ink-100);
+  color: var(--k-content-primary-foreground);
 }
 .k-mink-card[data-tone='up'] .k-mink-change {
   color: var(--pnl-up);
@@ -122,7 +122,7 @@ button.k-mink-card:focus-visible {
 }
 .k-mink-empty {
   margin: 0;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans);
 }
 /* 选中与打开（#435，DataGrid 卡片视图共用表格的选择）：选中卡换成「可选」的选中底，打开的那张左边一道 2px 一级字色线（跟表格打开的行 .is-opened 同一个做法），不加动效。 */
@@ -130,5 +130,5 @@ button.k-mink-card:focus-visible {
   background: var(--k-selectable-background-selected);
 }
 .k-mink-card[data-active] {
-  box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
+  box-shadow: inset var(--space-hair) 0 0 var(--k-content-primary-foreground);
 }

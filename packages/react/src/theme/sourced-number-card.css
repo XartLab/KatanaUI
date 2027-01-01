@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* 带出处的数字卡（katana/sourced-number-card.tsx，#469；搬自 KATANAview 59f47056 src/ui/ui.css 的 .kc-numcard*，同一作者以 MIT 收进来）。
+/* 带出处的数字卡（katana/sourced-number-card.tsx，#469；搬自 宿主工作台 59f47056 src/ui/ui.css 的 .kc-numcard*，同一作者以 MIT 收进来）。
    宽度定死 360（换格时卡不忽宽忽窄），窄屏让出 16px；名字左、值右（等宽数字），下面「名：值」两栏，补充小一档、淡一档，块与块之间靠细线和留白，不加框。
    卡自己不画底：放在弹层里，材质由弹层给（数据卡用 appearance.material="solid"，见 materials.css）。字色只读 characteristics。
    次一级的字（名字、行名、补充、卡底小字）用正文色 --k-content-body-foreground，不用原件的二级色：Console 的二级色对浮层底只有 4.49，

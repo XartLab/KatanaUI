@@ -73,7 +73,7 @@ function TaskRow({
       className={cn(
         'k-press',
         'flex w-full cursor-pointer items-start gap-2.5 k-mat-inset px-3 py-2 text-left',
-        'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-surface-3 active:bg-surface-3',
+        'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-(color:--k-surface-raised-background) active:bg-(color:--k-surface-raised-background)',
         focusRing,
       )}
     >
@@ -83,7 +83,7 @@ function TaskRow({
           data-slot="task-list-label"
           className={cn(
             'transition-colors duration-(--dur-hover) ease-(--ease-hover)',
-            done ? 'text-ink-3' : 'text-ink',
+            done ? 'text-(color:--k-content-secondary-foreground)' : 'text-(color:--k-content-primary-foreground)',
           )}
           style={{
             backgroundImage: 'linear-gradient(currentColor, currentColor)',

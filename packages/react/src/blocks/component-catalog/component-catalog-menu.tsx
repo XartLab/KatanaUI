@@ -50,7 +50,10 @@ export function CatalogMenu({
         className={cn('k-text-body flex w-full min-w-[200px] flex-col gap-1', className)}
       >
         {groups.length === 0 ? (
-          <p data-slot="catalog-empty" className="k-text-caption m-0 px-2 py-3 text-center text-ink-3">
+          <p
+            data-slot="catalog-empty"
+            className="k-text-caption m-0 px-2 py-3 text-center text-(color:--k-content-secondary-foreground)"
+          >
             {labels.empty}
           </p>
         ) : null}
@@ -68,7 +71,7 @@ export function CatalogMenu({
                   onClick={() => toggle(group.id)}
                   className={cn(
                     'k-press-flat',
-                    'k-text-caption flex w-full cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border-0 bg-transparent px-2 py-1.5 text-left text-ink-3 hover:text-ink',
+                    'k-text-caption flex w-full cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border-0 bg-transparent px-2 py-1.5 text-left text-(color:--k-content-secondary-foreground) hover:text-(color:--k-content-primary-foreground)',
                     focusRingInset,
                   )}
                 >
@@ -96,10 +99,10 @@ export function CatalogMenu({
                       }}
                       className={cn(
                         'k-press-flat',
-                        'flex min-h-8 w-full items-center justify-between gap-3 rounded-[var(--radius-control)] border-0 bg-transparent px-2 py-1.5 text-left text-ink',
+                        'flex min-h-8 w-full items-center justify-between gap-3 rounded-[var(--radius-control)] border-0 bg-transparent px-2 py-1.5 text-left text-(color:--k-content-primary-foreground)',
                         reason === undefined
                           ? 'cursor-pointer hover:bg-(--k-actionable-subtle-background-hover)'
-                          : 'cursor-not-allowed text-ink-3 opacity-60',
+                          : 'cursor-not-allowed text-(color:--k-content-secondary-foreground) opacity-60',
                         focusRingInset,
                       )}
                     >

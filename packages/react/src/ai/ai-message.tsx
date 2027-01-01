@@ -129,20 +129,24 @@ export function AiMessage({
         <div
           data-slot="ai-message-body"
           className={cn(
-            'k-text-body w-fit max-w-prose leading-relaxed text-ink',
+            'k-text-body w-fit max-w-prose leading-relaxed text-(color:--k-content-primary-foreground)',
             bubble && 'border border-line px-3.5 py-2.5',
             bubble && 'rounded-[var(--radius-overlay)]',
             bubble &&
               (isUser
-                ? 'rounded-br-[var(--radius-inner)] bg-surface-4'
-                : 'rounded-bl-[var(--radius-inner)] bg-surface-2'),
+                ? 'rounded-br-[var(--radius-inner)] bg-(color:--k-surface-overlay-background)'
+                : 'rounded-bl-[var(--radius-inner)] bg-(color:--k-container-secondary-background)'),
           )}
         >
           {children}
         </div>
         <div className={cn('flex items-center gap-1 px-1', isUser ? 'flex-row-reverse' : 'flex-row')}>
           {/* 时间戳排在最前，钉在气泡锚着的那一边；让常驻（只是透明）的动作位排在它前面，会把它推到行中间，读起来像飘着。 */}
-          {timestamp ? <span className="k-text-caption text-ink-3 tabular-nums">{timestamp}</span> : null}
+          {timestamp ? (
+            <span className="k-text-caption text-(color:--k-content-secondary-foreground) tabular-nums">
+              {timestamp}
+            </span>
+          ) : null}
           {actions.map((action, index) => {
             const Icon = action.icon
             return (
@@ -161,7 +165,7 @@ export function AiMessage({
                   isUser ? 'translate-x-1.5' : '-translate-x-1.5',
                   'scale-90 group-focus-within/msg:translate-x-0 group-focus-within/msg:scale-100 group-focus-within/msg:opacity-100',
                   'group-hover/msg:translate-x-0 group-hover/msg:scale-100 group-hover/msg:opacity-100',
-                  action.active && 'text-ink',
+                  action.active && 'text-(color:--k-content-primary-foreground)',
                 )}
               >
                 <Icon aria-hidden="true" size={14} className={cn(action.key === 'copy' && copied && 'k-ai-pop')} />

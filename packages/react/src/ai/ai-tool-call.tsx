@@ -39,7 +39,7 @@ function StatusRing({ status }: { status: AiToolCallStatus }) {
   const color = RING_COLOR[status]
   return (
     <span
-      className="relative flex size-5 shrink-0 items-center justify-center text-ink-3"
+      className="relative flex size-5 shrink-0 items-center justify-center text-(color:--k-content-secondary-foreground)"
       data-slot="ai-tool-call-ring"
     >
       <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 overflow-visible">
@@ -129,7 +129,7 @@ export function AiToolCall({
 }: AiToolCallProps) {
   const [isOpen, setIsOpen] = useState(defaultOpen)
   const hasDetail = Boolean(args || result)
-  const heading = 'k-text-micro m-0 mb-1 text-ink-3 uppercase'
+  const heading = 'k-text-micro m-0 mb-1 text-(color:--k-content-secondary-foreground) uppercase'
   return (
     // 展开收起是全库一套的 Collapsible 测量高度（#353，theme/motion.css）：可中途掉头、键盘触发直接到位、箭头 --dur-snappy。
     <Collapsible
@@ -146,23 +146,27 @@ export function AiToolCall({
         className={cn(
           'k-press-flat',
           'flex w-full items-center gap-2.5 px-3 py-2 text-left enabled:cursor-pointer',
-          'transition-colors duration-(--dur-hover) ease-(--ease-hover) enabled:hover:bg-surface-2',
+          'transition-colors duration-(--dur-hover) ease-(--ease-hover) enabled:hover:bg-(color:--k-container-secondary-background)',
           focusRing,
         )}
       >
         <StatusRing status={status} />
         <span
-          className="k-text-data min-w-0 flex-1 truncate font-mono font-semibold text-ink"
+          className="k-text-data min-w-0 flex-1 truncate font-mono font-semibold text-(color:--k-content-primary-foreground)"
           data-slot="ai-tool-call-name"
         >
           {name}
         </span>
-        {summary ? <span className="k-text-caption shrink-0 text-ink-3 tabular-nums">{summary}</span> : null}
+        {summary ? (
+          <span className="k-text-caption shrink-0 text-(color:--k-content-secondary-foreground) tabular-nums">
+            {summary}
+          </span>
+        ) : null}
         <span className="sr-only">{labels.status[status]}</span>
         {hasDetail ? (
           <span
             aria-hidden="true"
-            className="k-expand-chevron flex size-4 shrink-0 items-center justify-center text-ink-3"
+            className="k-expand-chevron flex size-4 shrink-0 items-center justify-center text-(color:--k-content-secondary-foreground)"
           >
             <ChevronRight size={14} />
           </span>
@@ -174,13 +178,13 @@ export function AiToolCall({
             {args ? (
               <div>
                 <p className={heading}>{labels.args}</p>
-                <div className="overflow-x-auto font-mono text-ink">{args}</div>
+                <div className="overflow-x-auto font-mono text-(color:--k-content-primary-foreground)">{args}</div>
               </div>
             ) : null}
             {result ? (
               <div>
                 <p className={heading}>{labels.result}</p>
-                <div className="overflow-x-auto text-ink">{result}</div>
+                <div className="overflow-x-auto text-(color:--k-content-primary-foreground)">{result}</div>
               </div>
             ) : null}
           </div>

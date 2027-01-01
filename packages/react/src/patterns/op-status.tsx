@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// 来自 KATANAview 1083262 的 src/ui/OpStatus.tsx，同一作者（#485，照 #316 的先例以 MIT 收进本包）。
+// 来自 宿主工作台 1083262 的 src/ui/OpStatus.tsx，同一作者（#485，照 #316 的先例以 MIT 收进本包）。
 // 收进来时改了：行高在五种语气下都一样（原件进行中多出进度条那一行，整件长 4px）；长文本只在真被截断时补 title；
 // 颜色读 characteristics（原件读 --signal-*），完成不染绿（A 股红涨绿跌下绿色会被读成跌，见文档站 op-status 页）。
 import { cn } from '../lib/cn.ts'

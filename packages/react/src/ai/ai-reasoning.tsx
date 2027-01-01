@@ -94,8 +94,8 @@ export function AiReasoning({
         slot="ai-reasoning-trigger"
         className={cn(
           'k-press-flat',
-          'k-text-data flex w-full cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] py-1 text-left text-ink-3',
-          'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:text-ink',
+          'k-text-data flex w-full cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] py-1 text-left text-(color:--k-content-secondary-foreground)',
+          'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:text-(color:--k-content-primary-foreground)',
           focusRing,
         )}
       >
@@ -109,7 +109,9 @@ export function AiReasoning({
       </CollapsibleTrigger>
       <CollapsibleContent bare>
         {/* 左边那条线兼作缩进：推理读起来是旁白，不是回答的一部分。 */}
-        <div className="k-text-data mt-1 ml-[7px] border-l border-line pl-4 leading-relaxed text-ink-3">{children}</div>
+        <div className="k-text-data mt-1 ml-[7px] border-l border-line pl-4 leading-relaxed text-(color:--k-content-secondary-foreground)">
+          {children}
+        </div>
       </CollapsibleContent>
     </Collapsible>
   )

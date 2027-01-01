@@ -9,7 +9,7 @@
 }
 .k-cal-dots {
   position: absolute;
-  bottom: 2px;
+  bottom: var(--space-hair);
   left: 50%;
   display: inline-flex;
   gap: 2px;

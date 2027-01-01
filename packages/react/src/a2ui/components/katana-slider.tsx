@@ -39,7 +39,7 @@ export const KatanaSlider = createComponentImplementation(KatanaSliderApi, ({ pr
       <Field>
         <div className="flex items-baseline justify-between gap-2">
           <FieldLabel>{props.label}</FieldLabel>
-          <span className="k-text-data text-ink-2 tabular-nums">{value}</span>
+          <span className="k-text-data text-(color:--k-content-body-foreground) tabular-nums">{value}</span>
         </div>
         <Slider
           thumbLabels={[props.label ?? '']}

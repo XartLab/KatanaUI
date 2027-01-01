@@ -142,12 +142,22 @@ export function ExposureSlider({
   return (
     <div
       data-slot="exposure-slider"
-      className={cn('flex w-full max-w-[500px] flex-col items-center gap-(--space-6) text-ink', className)}
+      className={cn(
+        'flex w-full max-w-[500px] flex-col items-center gap-(--space-6) text-(color:--k-content-primary-foreground)',
+        className,
+      )}
     >
       {showIndicator && (
         <div className="relative flex size-[75px] items-center justify-center">
           <svg aria-hidden="true" className="absolute inset-0 size-full" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="48" fill="var(--bg-300)" stroke="var(--line-200)" strokeWidth="3" />
+            <circle
+              cx="50"
+              cy="50"
+              r="48"
+              fill="var(--k-container-primary-background)"
+              stroke="var(--line-200)"
+              strokeWidth="3"
+            />
             <circle
               cx="50"
               cy="50"

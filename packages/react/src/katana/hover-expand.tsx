@@ -104,8 +104,8 @@ export function HoverExpand({
             }}
             onKeyDown={(event) => onKey(event, index)}
             className={cn(
-              'relative min-h-0 min-w-0 cursor-pointer overflow-hidden k-mat-card p-(--space-3) text-left text-ink',
-              open && 'border-line-strong bg-surface-2',
+              'relative min-h-0 min-w-0 cursor-pointer overflow-hidden k-mat-card p-(--space-3) text-left text-(color:--k-content-primary-foreground)',
+              open && 'border-line-strong bg-(color:--k-container-secondary-background)',
               focusRing,
             )}
           >
@@ -124,7 +124,7 @@ export function HoverExpand({
               }
             >
               <span className="k-text-data font-semibold">{item.title}</span>
-              {open && <div className="k-text-caption text-ink-2">{item.children}</div>}
+              {open && <div className="k-text-caption text-(color:--k-content-body-foreground)">{item.children}</div>}
             </motion.div>
           </motion.button>
         )

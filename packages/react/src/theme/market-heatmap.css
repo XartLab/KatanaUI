@@ -341,7 +341,7 @@
   gap: 8px;
   min-width: 0;
   padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--alpha-white-5);
+  border-bottom: 1px solid var(--k-separable-subtle-borderColor);
 }
 .k-mheat-card-code {
   font-weight: 600;
@@ -408,7 +408,7 @@
   cursor: pointer;
 }
 .k-mheat-fullscreen:hover {
-  background: var(--alpha-white-5);
+  background: var(--k-content-kbd-background);
   color: var(--k-content-primary-foreground);
 }
 .k-mheat-fullscreen:focus-visible {

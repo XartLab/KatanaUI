@@ -73,8 +73,8 @@
 }
 .k-meter-mark {
   position: absolute;
-  top: -2px;
-  bottom: -2px;
+  top: calc(-1 * var(--space-hair));
+  bottom: calc(-1 * var(--space-hair));
   width: 2px;
   margin-left: -1px;
   background: var(--k-status-warn-foreground);
@@ -86,8 +86,8 @@
    越硬限条体红色脉冲一次：动画名跟 warn 那条不同，从 warn 走到 breach 才会再播。 */
 .k-meter-limit {
   position: absolute;
-  top: -2px;
-  bottom: -2px;
+  top: calc(-1 * var(--space-hair));
+  bottom: calc(-1 * var(--space-hair));
 }
 .k-meter-limit.is-warn {
   width: 1px;

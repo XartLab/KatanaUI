@@ -2,7 +2,7 @@
 // 同业对比表（CompsTable，KATANAview #2395）的纯函数：中位数、相对中位数的偏离、本公司置顶的排序。
 // 功能参照 Koyfin Comps 与 Bloomberg RV（只取「本公司置顶、底部中位数与均值、按相对中位数着色」这几样），实现原创。
 
-/** 越高越好、越低越好；不写就不着色（字段语义推不出的不自动给方向，KATANAview invariants「数据」）。 */
+/** 越高越好、越低越好；不写就不着色（字段语义推不出的不自动给方向，宿主工作台 invariants「数据」）。 */
 export type CompsBetter = 'higher' | 'lower'
 
 export type CompsRow = {

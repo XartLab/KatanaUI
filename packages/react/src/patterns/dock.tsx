@@ -114,8 +114,8 @@ function Tile({
         onFocus={() => setHot(true)}
         onBlur={() => setHot(false)}
         className={cn(
-          'flex cursor-pointer items-center justify-center rounded-[var(--radius-overlay)] border border-alpha-white-6 bg-surface-3 text-ink-2',
-          'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-surface-4 hover:text-ink',
+          'flex cursor-pointer items-center justify-center rounded-[var(--radius-overlay)] border border-(color:--k-container-subtle-borderColor) bg-(color:--k-surface-raised-background) text-(color:--k-content-body-foreground)',
+          'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-(color:--k-surface-overlay-background) hover:text-(color:--k-content-primary-foreground)',
           focusRing,
         )}
         style={{ width: size, height: size, y: vertical ? 0 : bounce, x: vertical ? bounce : 0 }}
@@ -126,7 +126,7 @@ function Tile({
         <span
           aria-hidden="true"
           className={cn(
-            'absolute size-1 rounded-full bg-ink-3',
+            'absolute size-1 rounded-full bg-(color:--k-content-secondary-foreground)',
             vertical ? '-right-2 top-1/2 -translate-y-1/2' : '-bottom-2 left-1/2 -translate-x-1/2',
           )}
         />
@@ -134,7 +134,7 @@ function Tile({
       <span
         aria-hidden="true"
         className={cn(
-          'k-text-caption pointer-events-none absolute z-10 rounded-[var(--radius-control)] border border-alpha-white-6 bg-surface-4 px-2 py-1 whitespace-nowrap text-ink-2 transition-[opacity,scale] duration-(--dur-snappy) ease-(--ease-snappy)',
+          'k-text-caption pointer-events-none absolute z-10 rounded-[var(--radius-control)] border border-(color:--k-container-subtle-borderColor) bg-(color:--k-surface-overlay-background) px-2 py-1 whitespace-nowrap text-(color:--k-content-body-foreground) transition-[opacity,scale] duration-(--dur-snappy) ease-(--ease-snappy)',
           vertical ? 'top-1/2 left-full ml-3 -translate-y-1/2' : 'bottom-full left-1/2 mb-3 -translate-x-1/2',
           hot ? 'scale-100 opacity-100' : 'scale-95 opacity-0',
         )}
@@ -171,7 +171,7 @@ export function Dock({
       aria-orientation={orientation}
       data-slot="dock"
       className={cn(
-        'inline-flex items-end rounded-[var(--radius-overlay)] border border-alpha-white-6 bg-surface-2 p-2',
+        'inline-flex items-end rounded-[var(--radius-overlay)] border border-(color:--k-container-subtle-borderColor) bg-(color:--k-container-secondary-background) p-2',
         vertical ? 'flex-col items-center' : 'flex-row',
         className,
       )}

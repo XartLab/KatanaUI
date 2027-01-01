@@ -5,9 +5,9 @@
   container-type: inline-size;
   min-width: 0;
   padding: var(--space-3);
-  background: var(--bg-200);
+  background: var(--k-container-secondary-background);
   border: var(--hairline);
-  color: var(--ink-200);
+  color: var(--k-content-body-foreground);
   font: var(--text-caption) var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
@@ -23,7 +23,7 @@
 }
 .k-seat-title {
   margin: 0 0 var(--space-1);
-  color: var(--ink-100);
+  color: var(--k-content-primary-foreground);
   font: var(--text-data) var(--font-sans);
 }
 .k-seat-table {
@@ -41,11 +41,11 @@
   white-space: nowrap;
 }
 .k-seat-table thead th {
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }
 .k-seat-table .k-seat-rank {
   width: 20px;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }
 .k-seat-name-text {
   display: inline-block;
@@ -64,10 +64,10 @@
   text-align: right;
 }
 .k-seat-table td.k-seat-num {
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }
 .k-seat-table td.k-seat-num[data-main] {
-  color: var(--ink-100);
+  color: var(--k-content-primary-foreground);
 }
 .k-seat-table .k-seat-net[data-tone='up'] {
   color: var(--pnl-up);
@@ -78,7 +78,7 @@
 .k-seat-table tfoot th,
 .k-seat-table tfoot td {
   border-bottom: 0;
-  color: var(--ink-100);
+  color: var(--k-content-primary-foreground);
 }
 .k-seat-table tfoot td.k-seat-net[data-tone='up'] {
   color: var(--pnl-up);
@@ -91,7 +91,7 @@
   justify-content: flex-end;
   gap: var(--space-2);
   margin: var(--space-2) 0 0;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }
 .k-seat-spread strong {
   font-weight: 500;
@@ -104,7 +104,7 @@
 }
 .k-seat-empty {
   margin: 0;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }
 /* 席位类别（#435）：芯片行在两表上方；筛中某类时其余席位整行退成三级灰（数字与净额色一起退），不隐藏、不改名次与合计。
    类别胶囊的字色：机构、北向用二级灰，游资、量化、其他用一级（标签本身不带涨跌色，涨跌色只给净额）。 */

@@ -62,7 +62,7 @@
 }
 .k-depth-midlabel {
   position: absolute;
-  top: 2px;
+  top: var(--space-hair);
   transform: translateX(-50%);
   padding: 0 4px;
   color: var(--k-content-secondary-foreground);

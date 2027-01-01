@@ -86,7 +86,7 @@ const hasContent = (node: ReactNode): boolean => node !== null && node !== undef
 /** 虚拟滚动给没量过的子行的估高（像素）；量到以后以真实高度为准。 */
 const SUBROW_ESTIMATE = 96
 
-/** compact 分量（#115）只留表的前几行；待定：起始值，看 KATANAview 样板时量。 */
+/** compact 分量（#115）只留表的前几行；待定：起始值，看 宿主工作台 样板时量。 */
 const COMPACT_ROW_LIMIT = 5
 
 /** compact 分量（#117）里没有列标 `compact: true` 时留几个可见列：名称加一个主数。 */
@@ -346,7 +346,7 @@ export function DataGrid<Row extends object>({
   }
   const originalOf = new Map(sortedRows.map((row) => [row.id, row.original]))
   const modelRows = compact ? shownRows.slice(0, COMPACT_ROW_LIMIT) : shownRows
-  // 不静默截断（KATANAview 决策记录 0030）：被 compact 截掉的行数写在表下面（收起的节藏的行不算，标题上写着个数）。
+  // 不静默截断（宿主工作台 决策记录 0030）：被 compact 截掉的行数写在表下面（收起的节藏的行不算，标题上写着个数）。
   const hiddenRows = shownRows.length - modelRows.length
   // 适应内容按排好序的前若干行量。
   const fitColumns = (ids: readonly string[]) =>

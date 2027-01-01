@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* OptionsChain 期权 T 型报价（#104，照 KATANAview 设计稿 OptionsChain）：行权价居中凹陷一列，左认购右认沽；
+/* OptionsChain 期权 T 型报价（#104，照 宿主工作台 设计稿 OptionsChain）：行权价居中凹陷一列，左认购右认沽；
    平值行加亮并在行权价上写「平值」；实值区（认购在平值之下、认沽在平值之上）铺淡底。设计稿「不用涨跌色」沿用：认购认沽靠位置与表头区分。 */
 .k-opt {
   display: flex;
@@ -68,7 +68,7 @@
   align-items: center;
   justify-content: center;
   padding: 4px 8px;
-  background: var(--alpha-white-2);
+  background: var(--k-editable-bold-background);
   font-weight: 700;
   color: var(--k-content-primary-foreground);
 }
@@ -129,7 +129,7 @@
   color: var(--k-content-body-foreground);
   font: var(--text-micro) var(--font-sans);
   line-height: 1;
-  margin-top: 2px;
+  margin-top: var(--space-hair);
 }
 .k-opt-empty {
   margin: 0;

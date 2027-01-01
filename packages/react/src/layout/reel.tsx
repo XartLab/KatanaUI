@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Reel：一行横向滚动（一排题材卡、一排报价卡），子节点不缩、不换行。滚动条照 KATANAview 已定的 4px、平时不可见，悬停或键盘聚焦时才显出来。
+// Reel：一行横向滚动（一排题材卡、一排报价卡），子节点不缩、不换行。滚动条照 宿主工作台 已定的 4px、平时不可见，悬停或键盘聚焦时才显出来。
 // 自己是可聚焦的滚动区（方向键能滚），所以要用 aria-label 给它一个名字。只管位置与间距。
 // 模式取自 Every Layout 的 Reel（every-layout.dev/layouts/reel，2026-11-21 读目录页；站点没写明代码许可证，只借模式，代码自己写）。
 import type { CSSProperties, HTMLAttributes } from 'react'

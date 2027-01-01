@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// 来自 KATANAview 1083262 的 src/ui/InlineConfirm.tsx，同一作者（#485，照 #316 的先例以 MIT 收进本包）。
+// 来自 宿主工作台 1083262 的 src/ui/InlineConfirm.tsx，同一作者（#485，照 #316 的先例以 MIT 收进本包）。
 // 收进来时改了：加可选的 open，展开收起走全库那一套测量高度（Collapsible，theme/motion.css「折叠」），键盘打开的直接到位；
 // 关上（open 变 false 或卸载）时焦点还给打开前拿着它的元素；读屏名经 aria-labelledby 取标题（原件 title 不是字符串时退成按钮字），
 // 影响与末句经 aria-describedby 读；颜色读 characteristics（原件读 --signal-red / --signal-amber）。

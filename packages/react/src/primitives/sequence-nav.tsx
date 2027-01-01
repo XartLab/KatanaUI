@@ -4,7 +4,7 @@
 // 件只管第几个、一共几个，调用方拿位置换成自己的东西。思路参照 TSP 的 NavPager（tick-stock-panel，MIT，提交 51f0929，2026-12-06 读）：两个钮夹着计数；
 // 跟它不同的是到头停住、那一边的钮禁用，不循环（KATANAview #2720 的实现决定）。
 // 跟 Pagination 分开：Pagination 列页码、底块滑动，是翻页；这里只有前后两个钮和一个计数，放在面板头上一条细行里，计数是高频变的读数，不加动效。
-// 快捷键（KATANAview 用 [ 与 ]）由调用方在自己那一格里接，件只在钮的提示里写出来（labels.previousHint / nextHint）。所有文字由调用方传。
+// 快捷键（宿主工作台 用 [ 与 ]）由调用方在自己那一格里接，件只在钮的提示里写出来（labels.previousHint / nextHint）。所有文字由调用方传。
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'

@@ -32,7 +32,7 @@
   min-width: 32px;
   height: 4px;
   border-radius: var(--radius-sm);
-  background: var(--alpha-white-7);
+  background: var(--k-container-track-background);
   /* 标记的位置用 translate 画，百分比要量轨宽：轨是容器，标记取 cqw（kubai Vibe Design Tips 011，#251）。 */
   container-type: inline-size;
 }
@@ -107,7 +107,7 @@
   height: 4px;
   margin-top: 4px;
   border-radius: var(--radius-sm);
-  background: var(--alpha-white-5);
+  background: var(--k-content-kbd-background);
 }
 .k-compare-fill {
   display: block;

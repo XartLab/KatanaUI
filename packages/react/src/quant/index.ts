@@ -429,7 +429,7 @@ export {
   type DonutSelection,
 } from './donut-chart.tsx'
 export type { DonutItem } from './donut-model.ts'
-// 分段贡献条与拆解悬停卡（KatanaUI #484，来自 KATANAview c094a44 的 ContributionBar 与 LeaderCard，同一作者以 MIT 收进来）；分类色跟涨跌色放在一起时的取色顺序。
+// 分段贡献条与拆解悬停卡（KatanaUI #484，来自 宿主工作台 c094a44 的 ContributionBar 与 LeaderCard，同一作者以 MIT 收进来）；分类色跟涨跌色放在一起时的取色顺序。
 export { ContributionBar, type ContributionBarProps } from './contribution-bar.tsx'
 export {
   defaultContributionBarLabels,
