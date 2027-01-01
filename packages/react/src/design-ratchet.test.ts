@@ -71,7 +71,7 @@ describe('检查器自己能红：每一类的坏写法都数得出来，好写�
       '.k-foo-btn { background: linear-gradient(var(--k-a), var(--k-b)); }',
     ],
     exit: [
-      '.k-pop[data-closed] { animation: out 120ms; }\n.k-pop[data-open] { animation: in 120ms; }',
+      '.k-pop[data-closed] { animation: out 120ms; }\n.k-wrap .k-pop.is-in { animation: in 120ms; }',
       "[data-slot='popover-content'][data-closed] { animation: out 120ms; }\n" +
         ".wrap [data-slot='popover-content'] { animation: in 120ms; }",
     ],
