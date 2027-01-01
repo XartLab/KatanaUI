@@ -61,12 +61,21 @@ describe('第 5 项：SymbolSearch 两段式 Esc 与 Alt+←/→ 切分段', () 
     expect(input.value).toBe('BTC')
     expect(host.dataset.open).toBe('true')
 
+    const segGroup = document.querySelector<HTMLElement>('[data-slot="symbol-search-segments"]')!
+    const segButtons = () => [...segGroup.querySelectorAll<HTMLButtonElement>('button')]
+    expect(segButtons()[0]!.getAttribute('aria-pressed')).toBe('true')
+    expect(segButtons()[1]!.getAttribute('aria-pressed')).toBe('false')
+
     await userEvent.keyboard('{Alt>}{ArrowRight}{/Alt}')
     expect(host.dataset.segment).toBe('stock')
+    expect(segButtons()[0]!.getAttribute('aria-pressed')).toBe('false')
+    expect(segButtons()[1]!.getAttribute('aria-pressed')).toBe('true')
     expect(document.activeElement).toBe(input)
 
     await userEvent.keyboard('{Alt>}{ArrowLeft}{/Alt}')
     expect(host.dataset.segment).toBe('all')
+    expect(segButtons()[0]!.getAttribute('aria-pressed')).toBe('true')
+    expect(segButtons()[1]!.getAttribute('aria-pressed')).toBe('false')
     expect(document.activeElement).toBe(input)
 
     await userEvent.keyboard('{Escape}')

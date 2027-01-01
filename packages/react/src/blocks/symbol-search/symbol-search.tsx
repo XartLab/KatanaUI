@@ -116,6 +116,15 @@ const memoryStorage = (): StorageLike => {
   }
 }
 
+const clearedOnEscape = new WeakSet<Event>()
+
+function originalEventOf(event: Event): Event | undefined {
+  const detail = (event as unknown as { detail?: unknown }).detail
+  if (typeof detail !== 'object' || detail === null || !('originalEvent' in detail)) return undefined
+  const original = (detail as { originalEvent?: unknown }).originalEvent
+  return original instanceof Event ? original : undefined
+}
+
 type Fetch = { status: 'idle' | 'done' | 'error'; items: readonly SymbolSearchItem[]; for: string }
 
 /** 命中段：字重加亮度区分，不加底色、不用品牌色（品牌橙只给焦点角括号）。 */
@@ -306,6 +315,7 @@ export function SymbolSearch({
     if (event.key === 'Escape' && query) {
       event.preventDefault()
       event.stopPropagation()
+      clearedOnEscape.add(event.nativeEvent)
       setQuery('')
       inputRef.current?.focus()
       return
@@ -428,13 +438,14 @@ export function SymbolSearchDialog({
           input.setSelectionRange(input.value.length, input.value.length)
         }}
         onEscapeKeyDown={(event) => {
-          const original = (event as { detail?: { originalEvent?: Event } }).detail?.originalEvent
-          if (original?.defaultPrevented) {
+          const original = originalEventOf(event)
+          if (original && clearedOnEscape.has(original)) {
             event.preventDefault()
             return
           }
           const target = event.target instanceof HTMLElement ? event.target : null
-          const input = target?.closest('[data-slot="symbol-search"]')?.querySelector<HTMLInputElement>('[cmdk-input]')
+          const dialog = target?.closest('[data-slot="symbol-search-dialog"]')
+          const input = dialog?.querySelector<HTMLInputElement>('[cmdk-input]')
           if (input?.value) event.preventDefault()
         }}
         data-slot="symbol-search-dialog"

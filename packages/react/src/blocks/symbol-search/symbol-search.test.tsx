@@ -82,8 +82,11 @@ describe('SymbolSearch 统一时钟与键盘契约（改坏会红）', () => {
     expect(src).not.toMatch(/(?<!\.)\bsetTimeout\s*\(/)
   })
 
-  it('有字时 Esc 先清空不关浮层，Alt+←/→ 支持不离框切分段', () => {
+  it('有字时 Esc 先清空不关浮层（空词再按 Esc 必须正常关闭），Alt+←/→ 支持不离框切分段', () => {
     expect(src).toContain("event.key === 'Escape' && query")
+    expect(src).toContain('clearedOnEscape.add(event.nativeEvent)')
+    expect(src).toContain('clearedOnEscape.has(original)')
+    expect(src).not.toContain('original?.defaultPrevented')
     expect(src).toContain('onEscapeKeyDown')
     expect(src).toContain("event.key === 'ArrowRight' || event.key === 'ArrowLeft'")
   })
