@@ -36,7 +36,7 @@ import { CompareBar, QuoteStrip } from '../src/index'
 import { RefreshControlUsage } from '../gallery/usage/RefreshControlUsage.tsx'
 import { TickerTapeUsage } from '../gallery/usage/TickerTapeUsage.tsx'
 import { mount } from './render.tsx'
-import { settled } from './settle.ts'
+import { settled, withFakeIntervals } from './settle.ts'
 
 const items: Record<string, React.ReactNode> = {
   'change-text': <ChangeTextUsage />,
@@ -111,9 +111,10 @@ const items: Record<string, React.ReactNode> = {
 const settle: Record<string, number> = { 'page-preloader': 1500 }
 
 // Freeze the clock (Date only, so timers still run): today/relative-time cells must not drift between days.
+const NOW = new Date('2026-11-17T09:00:00')
 beforeAll(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
-  vi.setSystemTime(new Date('2026-11-17T09:00:00'))
+  vi.setSystemTime(NOW)
 })
 afterAll(() => vi.useRealTimers())
 
@@ -122,20 +123,24 @@ for (const theme of ['graphite', 'console'] as const) {
     for (const [name, node] of Object.entries(items)) {
       test(name, async () => {
         await page.viewport(960, 1800)
-        await mount(
-          <div
-            style={{
-              width: 720,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 8,
-            }}
-          >
-            {node}
-          </div>,
-          theme,
-        )
-        await new Promise((r) => setTimeout(r, settle[name] ?? 250)) // let measuring / enter transitions finish
+        const render = async () => {
+          await mount(
+            <div
+              style={{
+                width: 720,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+              }}
+            >
+              {node}
+            </div>,
+            theme,
+          )
+          await new Promise((r) => setTimeout(r, settle[name] ?? 250)) // let measuring / enter transitions finish
+        }
+        if (name === 'refresh-control') await withFakeIntervals(NOW, render)
+        else await render()
         await settled()
         await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-quotes-${name}`)
       })
