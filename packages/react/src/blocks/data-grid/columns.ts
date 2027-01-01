@@ -704,6 +704,7 @@ export function sortComparator(type: ColumnType | undefined, locale: string | un
   const numeric = type !== undefined && SORT_NUMERIC.has(type)
   const collator = new Intl.Collator(locale, { numeric: true })
   return (a: unknown, b: unknown): number => {
+    if (type === 'custom' && typeof a === 'number' && typeof b === 'number') return a - b
     if (numeric) {
       if (typeof a === 'string' || typeof b === 'string') return compareDecimal(a, b)
       return Number(a) - Number(b)

@@ -61,7 +61,7 @@
   padding: var(--space-2);
 }
 :root:is(:not([data-theme]), [data-theme='graphite']) .k-pop-item {
-  height: 32px;
+  height: calc(var(--k-size-base) + 2px);
   padding: 0 var(--space-3);
 }
 /* 带第二行说明的 Combobox 行（#193）：放开写死的行高与竖向内距，让它按两行长高（Console 没有这条规则，件里的 h-auto py-1.5 就够）。 */

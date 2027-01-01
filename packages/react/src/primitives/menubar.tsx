@@ -37,7 +37,7 @@ function Menubar({
       value={value}
       onValueChange={change}
       className={cn(
-        'flex h-[30px] items-center gap-0.5 rounded-[var(--radius-control)] border border-(color:--k-container-subtle-borderColor) bg-(--k-surface-base-background) p-0.5',
+        'flex h-(--k-size-base) items-center gap-0.5 rounded-[var(--radius-control)] border border-(color:--k-container-subtle-borderColor) bg-(--k-surface-base-background) p-0.5',
         className,
       )}
       {...props}
@@ -54,7 +54,7 @@ function MenubarTrigger({ className, ...props }: ComponentProps<typeof MenubarPr
     <MenubarPrimitive.Trigger
       data-slot="menubar-trigger"
       className={cn(
-        'k-text-data inline-flex h-[24px] cursor-pointer items-center rounded-[var(--radius-md)] px-2 text-(color:--k-content-body-foreground) select-none',
+        'k-text-data inline-flex h-[calc(var(--k-size-base)-6px)] cursor-pointer items-center rounded-[var(--radius-md)] px-2 text-(color:--k-content-body-foreground) select-none',
         'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-(--k-selectable-background-hover) hover:text-(color:--k-content-primary-foreground) data-[state=open]:bg-(--k-selectable-background-active) data-[state=open]:text-(color:--k-content-primary-foreground)',
         focusRingInset,
         className,

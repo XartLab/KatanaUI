@@ -99,7 +99,8 @@ export function RollingText({
   resize?: boolean
 }) {
   // 减少动态效果（MotionPreference / data-motion）时不滚、直接换字（motion.md §6）；默认 full 照旧滚。
-  const animate = animateProp && !useMotionReduced()
+  const motionReduced = useMotionReduced()
+  const animate = animateProp && !motionReduced
   const [roll, setRoll] = useState<Roll>({
     text,
     value,

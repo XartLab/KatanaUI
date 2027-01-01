@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { useCallback, useEffect, useMemo, useState, type RefObject } from 'react'
-import { isImeKey } from './ime'
+import { isImeKey } from './ime.ts'
 import { clockWallNow } from './motion-driver/timers.ts'
 
 // 撤销 / 重做栈（#77 第 4 条，#22 G10）：存的是整份快照（不是补丁），值由调用方定、件只当不透明。用于「拖错了」的恢复：列布局、行序、分组、白板。不进存档。

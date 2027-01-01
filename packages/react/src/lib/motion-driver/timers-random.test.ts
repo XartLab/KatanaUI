@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
-import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createClock, installClock, type FrameSource } from './clock.ts'
+import { connectAllEngines } from './control.ts'
 import { clockRandom, createRandom, resetRandom, seedRandom } from './random.ts'
 import { clockFrame, clockInterval, clockNow, clockTimeout, clockWallNow, setWallTime } from './timers.ts'
 
@@ -165,6 +166,59 @@ describe('统一定时器与墙上时钟（#589 A1）', () => {
     clock.step(16)
     expect(seen).toEqual(['f1', 'f2'])
   })
+
+  it('假定时器环境下残留的未取消条目，切回真定时器后不再被模式切换复活', async () => {
+    const fake = fakeSource(0)
+    const clock = createClock(fake.source)
+    cleanups.push(installClock(clock))
+
+    let fired = 0
+    vi.useFakeTimers()
+    try {
+      clockTimeout(() => {
+        fired += 1
+      }, 20)
+    } finally {
+      vi.useRealTimers()
+    }
+
+    clock.manual()
+    clock.auto()
+    await new Promise((resolve) => setTimeout(resolve, 60))
+    expect(fired).toBe(0)
+  })
+
+  it('切换全局时钟后，旧时钟上登记的定时器不会被新时钟重挂或触发', () => {
+    const clockA = createClock(fakeSource(0).source)
+    cleanups.push(installClock(clockA))
+    clockA.manual()
+    let firedA = 0
+    cleanups.push(
+      clockTimeout(() => {
+        firedA += 1
+      }, 50),
+    )
+
+    const clockB = createClock(fakeSource(0).source)
+    cleanups.push(installClock(clockB))
+    clockB.manual()
+    clockB.step(200)
+    expect(firedA).toBe(0)
+  })
+
+  it('connectAllEngines 会接上统一定时器，定格步进按整数倍精确推进周期定时器', () => {
+    const clock = createClock(fakeSource(0).source)
+    cleanups.push(installClock(clock))
+    connectAllEngines().manual()
+    let ticks = 0
+    cleanups.push(
+      clockInterval(() => {
+        ticks += 1
+      }, 200),
+    )
+    for (let i = 0; i < 8; i += 1) clock.step(200)
+    expect(ticks).toBe(8)
+  })
 })
 
 describe('统一随机源（#589 A1）', () => {
@@ -192,4 +246,5 @@ describe('统一随机源（#589 A1）', () => {
     expect(live).toBeGreaterThanOrEqual(0)
     expect(live).toBeLessThan(1)
   })
+
 })

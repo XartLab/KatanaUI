@@ -149,7 +149,7 @@ else if (lintable.length)
 // 类型检查、发包检查、受影响的单测与组件截图互不依赖，并行跑（#401：原来依次跑约 80 秒）；先在这里列步骤，截图挑完件后一起起。
 // 发包这一面（#398）：改到公开源码、发包配置或这几道检查自己的文件时才跑，四项在 package-gates.mjs 里再并行（约 10 秒）。
 const packageGates = changed.some((f) =>
-  /^(src\/(?!.*\.test\.tsx?$)|api\/|type-tests\/|skills\/|llms\.txt$|package\.json$|tsconfig(\.build)?\.json$|vite\.config\.ts$|size-budget\.json$|scripts\/(api-report|size|package-gates|package-gates-lib|check-skills)\.mjs$)/.test(
+  /^(src\/(?!.*\.test\.tsx?$)|api\/|type-tests\/|skills\/|llms\.txt$|package\.json$|tsconfig(\.build)?\.json$|vite\.config\.ts$|size-budget\.json$|scripts\/(api-report|size|package-gates|package-gates-lib|pack-smoke|check-skills)\.mjs$)/.test(
     f,
   ),
 )

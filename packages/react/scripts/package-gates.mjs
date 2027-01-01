@@ -39,6 +39,7 @@ const steps = [
   ],
   ['包体积', process.execPath, ['scripts/size.mjs']],
   ['随包技能', process.execPath, ['scripts/check-skills.mjs']],
+  ['打包冒烟', process.execPath, ['scripts/pack-smoke.mjs', '--skip-deps-build']],
 ]
 
 const results = await Promise.all(

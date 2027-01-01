@@ -5,11 +5,18 @@
 import { connectEngine, motionClock, type ClockMode, type MotionClock } from './clock.ts'
 
 type Entry = {
+  clock: MotionClock
   fn: () => void
+  origin: number
+  ticks: number
   due: number
   interval: number | null
   timeoutId: ReturnType<typeof setTimeout> | null
   intervalId: ReturnType<typeof setInterval> | null
+  clearTimeoutFn: typeof clearTimeout | null
+  clearIntervalFn: typeof clearInterval | null
+  armedWithTimeout: typeof setTimeout | null
+  armedWithInterval: typeof setInterval | null
   cancelled: boolean
 }
 
@@ -27,13 +34,22 @@ let pinnedMono = 0
 const safeDelay = (ms: number) => (Number.isFinite(ms) && ms > 0 ? ms : 0)
 const nowOf = (clock: MotionClock) => manualCursor ?? clock.now()
 
+function isStaleNative(entry: Entry) {
+  return (
+    (entry.armedWithTimeout !== null && entry.armedWithTimeout !== globalThis.setTimeout) ||
+    (entry.armedWithInterval !== null && entry.armedWithInterval !== globalThis.setInterval)
+  )
+}
+
 function clearNative(entry: Entry) {
   if (entry.timeoutId !== null) {
-    globalThis.clearTimeout(entry.timeoutId)
+    const clear = entry.clearTimeoutFn ?? globalThis.clearTimeout
+    clear.call(globalThis, entry.timeoutId)
     entry.timeoutId = null
   }
   if (entry.intervalId !== null) {
-    globalThis.clearInterval(entry.intervalId)
+    const clear = entry.clearIntervalFn ?? globalThis.clearInterval
+    clear.call(globalThis, entry.intervalId)
     entry.intervalId = null
   }
 }
@@ -45,23 +61,35 @@ function armNative(entry: Entry, clock: MotionClock, initial = false, initialDel
     const period = entry.interval
     const onTick = () => {
       if (entry.cancelled || mode !== 'raf') return
-      entry.due = clock.now() + period
+      entry.origin = clock.now()
+      entry.ticks = 1
+      entry.due = entry.origin + period
       entry.fn()
     }
     if (initial) {
+      entry.armedWithInterval = globalThis.setInterval
+      entry.clearIntervalFn = globalThis.clearInterval
       entry.intervalId = globalThis.setInterval(onTick, period)
     } else {
       const wait = Math.max(0, entry.due - clock.now())
+      entry.armedWithTimeout = globalThis.setTimeout
+      entry.clearTimeoutFn = globalThis.clearTimeout
       entry.timeoutId = globalThis.setTimeout(() => {
         entry.timeoutId = null
         if (entry.cancelled || mode !== 'raf') return
         onTick()
-        if (!entry.cancelled && mode === 'raf') entry.intervalId = globalThis.setInterval(onTick, period)
+        if (!entry.cancelled && mode === 'raf') {
+          entry.armedWithInterval = globalThis.setInterval
+          entry.clearIntervalFn = globalThis.clearInterval
+          entry.intervalId = globalThis.setInterval(onTick, period)
+        }
       }, wait)
     }
     return
   }
   const wait = initial && initialDelay !== undefined ? initialDelay : Math.max(0, entry.due - clock.now())
+  entry.armedWithTimeout = globalThis.setTimeout
+  entry.clearTimeoutFn = globalThis.clearTimeout
   entry.timeoutId = globalThis.setTimeout(() => {
     entry.timeoutId = null
     if (entry.cancelled || mode !== 'raf') return
@@ -70,19 +98,23 @@ function armNative(entry: Entry, clock: MotionClock, initial = false, initialDel
   }, wait)
 }
 
-function flushManual(now: number) {
+function flushManual(clock: MotionClock, now: number) {
   let guard = 0
   while (guard < MAX_MANUAL_STEPS) {
     let next: Entry | null = null
     for (const entry of entries) {
-      if (entry.cancelled || entry.due > now) continue
+      if (entry.cancelled || entry.clock !== clock || entry.due > now) continue
       if (next === null || entry.due < next.due) next = entry
     }
     if (next === null) break
     guard += 1
     const due = next.due
-    if (next.interval !== null) next.due += next.interval
-    else entries.delete(next)
+    if (next.interval !== null) {
+      next.ticks += 1
+      next.due = next.origin + next.ticks * next.interval
+    } else {
+      entries.delete(next)
+    }
     const prevCursor = manualCursor
     manualCursor = due
     try {
@@ -103,12 +135,28 @@ function attach(clock: MotionClock) {
       monoShifted = true
       frozenMono = clock.now()
       frozenWall = pinnedWall !== null ? pinnedWall + (frozenMono - pinnedMono) : Date.now()
-      for (const entry of entries) clearNative(entry)
-      untick ??= clock.onTick((t) => flushManual(t))
+      for (const entry of [...entries]) {
+        if (entry.clock !== clock) continue
+        if (isStaleNative(entry)) {
+          entry.cancelled = true
+          entries.delete(entry)
+          continue
+        }
+        clearNative(entry)
+      }
+      untick ??= clock.onTick((t) => flushManual(clock, t))
     } else {
       untick?.()
       untick = undefined
-      for (const entry of entries) armNative(entry, clock)
+      for (const entry of [...entries]) {
+        if (entry.cancelled || entry.clock !== clock) continue
+        if (isStaleNative(entry)) {
+          entry.cancelled = true
+          entries.delete(entry)
+          continue
+        }
+        if (entry.timeoutId === null && entry.intervalId === null) armNative(entry, clock)
+      }
     }
   }
   const unmode = clock.onMode(onMode)
@@ -175,19 +223,27 @@ export function clockTimeout(fn: () => void, ms = 0): () => void {
   connectTimers()
   const clock = motionClock()
   const delay = safeDelay(ms)
+  const origin = nowOf(clock)
   const entry: Entry = {
+    clock,
     fn,
-    due: nowOf(clock) + delay,
+    origin,
+    ticks: 1,
+    due: origin + delay,
     interval: null,
     timeoutId: null,
     intervalId: null,
+    clearTimeoutFn: null,
+    clearIntervalFn: null,
+    armedWithTimeout: null,
+    armedWithInterval: null,
     cancelled: false,
   }
   entries.add(entry)
   if (mode === 'raf') armNative(entry, clock, true, delay)
   return () => {
     entry.cancelled = true
-    clearNative(entry)
+    if (!isStaleNative(entry)) clearNative(entry)
     entries.delete(entry)
   }
 }
@@ -197,19 +253,27 @@ export function clockInterval(fn: () => void, ms: number): () => void {
   connectTimers()
   const clock = motionClock()
   const period = Math.max(1, safeDelay(ms))
+  const origin = nowOf(clock)
   const entry: Entry = {
+    clock,
     fn,
-    due: nowOf(clock) + period,
+    origin,
+    ticks: 1,
+    due: origin + period,
     interval: period,
     timeoutId: null,
     intervalId: null,
+    clearTimeoutFn: null,
+    clearIntervalFn: null,
+    armedWithTimeout: null,
+    armedWithInterval: null,
     cancelled: false,
   }
   entries.add(entry)
   if (mode === 'raf') armNative(entry, clock, true)
   return () => {
     entry.cancelled = true
-    clearNative(entry)
+    if (!isStaleNative(entry)) clearNative(entry)
     entries.delete(entry)
   }
 }

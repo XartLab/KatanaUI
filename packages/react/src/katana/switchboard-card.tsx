@@ -98,11 +98,11 @@ export function SwitchboardCard({
   useEffect(() => {
     if (!wandering || paused) return
     return clockInterval(() => {
+      const count = Math.floor(total * ANIMATED_SHARE)
+      const picks = Array.from({ length: count }, () => Math.floor(rng() * total))
       setLights((previous) => {
         const next = [...previous]
-        const count = Math.floor(total * ANIMATED_SHARE)
-        for (let i = 0; i < count; i += 1) {
-          const index = Math.floor(rng() * total)
+        for (const index of picks) {
           // 灭 → 中（过渡）→ 亮 → 灭（亮直接灭，不经过中）。
           next[index] = previous[index] === 'off' ? 'medium' : previous[index] === 'medium' ? 'high' : 'off'
         }
