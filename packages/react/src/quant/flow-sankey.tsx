@@ -107,7 +107,7 @@ export function FlowSankey({
     above: boolean | null
   } | null>(null)
   const [tab, setTab] = useState<string | null>(null)
-  const flowColors = ['var(--series-2)', 'var(--series-4)', 'var(--series-6)']
+  const flowColors = ['blue', 'purple', 'cyan']
   const sourceColors = new Map<string, string>()
   for (const link of links) {
     if (link.kind !== 'revaluation' && !sourceColors.has(link.source)) {
@@ -328,13 +328,7 @@ export function FlowSankey({
         >
           <defs>
             <pattern id={pattern} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <line
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="6"
-                style={{ stroke: 'var(--k-content-body-foreground)', strokeWidth: 2 }}
-              />
+              <line x1="0" y1="0" x2="0" y2="6" strokeWidth={2} />
             </pattern>
           </defs>
           {columnLabels !== undefined &&
@@ -354,12 +348,13 @@ export function FlowSankey({
                 data-slot="flow-link"
                 data-id={link.id}
                 data-kind={link.kind}
+                data-series={link.kind === 'flow' ? sourceColors.get(link.source) : undefined}
                 data-lit={lit?.links.has(link.id) ? '' : undefined}
                 data-dim={lit !== null && !lit.links.has(link.id) ? '' : undefined}
                 d={link.d}
                 style={{
                   strokeWidth: Math.max(1, link.width),
-                  stroke: link.kind === 'revaluation' ? `url(#${pattern})` : sourceColors.get(link.source),
+                  stroke: link.kind === 'revaluation' ? `url(#${pattern})` : undefined,
                 }}
                 onPointerEnter={(event) => {
                   setHover({ kind: 'link', id: link.id })

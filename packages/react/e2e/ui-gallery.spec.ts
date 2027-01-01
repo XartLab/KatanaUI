@@ -613,11 +613,13 @@ for (const theme of THEMES) {
       expect(item['transition-duration']).toBe('0.12s')
       expect(item.color).toBe(await token(page, '--ink-200'))
 
-      // 悬停：[data-highlighted]（:503）4% 白底、字色 --ink-100（:504-505）。
+      // 停留行用中性灰底，文字提到主色，不描边。
       await row.hover()
       await expect(row).toHaveAttribute('data-highlighted', '')
       await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
-      expect(await rgba(page, await bg(row))).toEqual(await rgba(page, 'rgba(255, 255, 255, 0.04)'))
+      const [red, green, blue, alpha] = await colorAt(page, row, 'background-color')
+      expect([red, green, alpha]).toEqual([blue, blue, 1])
+      await expect(row).toHaveCSS('outline-width', '0px')
       await expect(row).toHaveCSS('color', await token(page, '--ink-100'))
 
       // 禁用：[data-disabled]（:522）opacity .6 · 字色 --ink-300 · 手形 default（:523-526）。
@@ -6100,12 +6102,17 @@ for (const theme of THEMES) {
     const links = chart.locator('[data-slot="flow-link"]')
     await expect(nodes).toHaveCount(16)
     await expect(links).toHaveCount(26)
-    // 交易流量是中性灰的实色带，价格重估是斜纹（图案描边），两者带宽都按值画出来。
+    // 交易流量按来源分三色，价格重估是斜纹（图案描边），两者带宽都按值画出来。
     const flow = chart.locator('[data-slot="flow-link"][data-kind="flow"]')
     const reval = chart.locator('[data-slot="flow-link"][data-kind="revaluation"]')
     await expect(flow).toHaveCount(24)
     await expect(reval).toHaveCount(2)
-    expect(await colorAt(page, flow.first(), 'stroke')).toEqual(await rgba(page, await token(page, '--ink-300')))
+    expect(await flow.evaluateAll((links) => new Set(links.map((link) => getComputedStyle(link).stroke)).size)).toBe(3)
+    const label = chart.locator('.k-fsk-label').first()
+    await expect(label).toHaveCSS('stroke', 'none')
+    expect(await colorAt(page, label, 'fill')).toEqual(
+      await rgba(page, await token(page, '--k-content-primary-foreground')),
+    )
     expect(await reval.first().evaluate((e) => getComputedStyle(e).stroke)).toMatch(/^url\(/)
     expect(parseFloat(await flow.first().evaluate((e) => getComputedStyle(e).strokeWidth))).toBeGreaterThan(2)
     expect((await rect('assets').boundingBox())!.height).toBeGreaterThan(15)

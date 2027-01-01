@@ -14,7 +14,7 @@ import { FlowSankey } from './quant/flow-sankey.tsx'
 import { QuantileLayers } from './quant/quantile-layers.tsx'
 import { ParamSurfaceHeatmap } from './quant/param-surface-heatmap.tsx'
 import { ValuationBand } from './quant/valuation-band.tsx'
-import { sequentialColor, sequentialInk, divergingColor } from './quant/research-color.ts'
+import { SEQUENTIAL_GRADIENT, sequentialColor, heatInk, divergingColor } from './quant/research-color.ts'
 import { RangeHistogramSlider } from './patterns/range-histogram-slider.tsx'
 import { HEAT_STOPS, contourPaths, rasterPixels, type Rgba } from './patterns/marginal-plot-draw.ts'
 
@@ -132,7 +132,7 @@ it('B03 最小化与最大化指标按相反顺序取色', () => {
     for (const [i, css] of styles.entries()) {
       const t = goal === 'min' ? 1 - i / 100 : i / 100
       expect(css).toContain('background:' + sequentialColor(t))
-      expect(css).toContain('color:' + sequentialInk(t))
+      expect(css).toContain('color:' + heatInk(sequentialColor(t)))
     }
   }
 })
@@ -187,16 +187,31 @@ it('B06 打开和批选的四种组合各自可见', () => {
   expect(new Set(marks).size).toBe(4)
 })
 
-it('B07 执行目标有独立焦点框', () => {
-  for (const target of [
-    "[cmdk-item][aria-selected='true']",
-    '.k-tagcb-option[data-active]',
-    "[data-slot='select-item'][data-highlighted]",
-    "[data-slot='multi-select-option']:focus-visible",
+it('B06 选中标记限在首列左内边距里，不能盖住 *ST', () => {
+  const padding = parseFloat(property('.k-grid-cell', 'padding').split(' ')[1]!)
+  for (const marker of [
+    '.k-grid-row.is-selected:not(:has(.is-fixed-first))::before',
+    '.k-grid-row.is-selected .is-fixed-first::before',
   ]) {
-    expect(property(target, 'outline'), target).toContain('--k-focused-outlineColor')
+    expect(property(marker, 'content')).toBe("''")
+    const start = parseFloat(property(marker, 'inset-inline-start'))
+    const width = parseFloat(property(marker, 'width'))
+    expect(start).toBeGreaterThanOrEqual(2)
+    expect(width).toBeGreaterThan(0)
+    expect(start + width).toBeLessThan(padding)
+    expect(property(marker, 'background')).toBe('var(--series-2)')
   }
 })
+
+const activeRows = [
+  "[cmdk-item][aria-selected='true']",
+  '.k-tagcb-option[data-active]',
+  "[data-slot='select-item'][data-highlighted][data-state]",
+  "[data-slot='multi-select-option'][data-state]:hover",
+  "[data-slot='multi-select-option']:focus-visible",
+  '.k-pop-item[data-highlighted]',
+  '.k-omnibox-list .k-proximity-highlight',
+]
 
 it('B09 换手缺值、零和低值分档', () => {
   const activity = render(
@@ -314,7 +329,24 @@ for (const [theme, over] of Object.entries(themes))
   describe(theme, () => {
     const vars: Record<string, string> = { ...base, ...over }
     for (const i of [0, ...levels]) vars['--k-heat-' + i] = property('.k-hstrip', '--k-heat-' + i)
+    const themed = (selector: string, key: string) =>
+      property(`:root[data-theme='${theme}'] ${selector}`, key) || property(selector, key)
+    for (const name of ['ground', 'blue', 'purple', 'cyan']) {
+      const token = '--k-fsk-' + name
+      vars[token] = themed('.k-fsk', token)
+    }
     function rgb(expr: string, under?: RGB): RGB {
+      const gray = /^color\(\s*from (.+) srgb g g g\s*\)$/.exec(expr)
+      if (gray) return Array(3).fill(rgb(gray[1]!)[1])
+      if (expr.startsWith('color(from ')) {
+        const [fill, channels] = expr.slice(11, -1).split(' srgb-linear ')
+        const [r, g, b] = rgb(fill!).map((x) => (x <= 10 ? x / 3294.6 : ((x / 255 + 0.055) / 1.055) ** 2.4))
+        const ink = [...channels!.matchAll(/round\(up, ([\d.]+) - ([\d.]+) \* r - ([\d.]+) \* g - ([\d.]+) \* b, 1\)/g)]
+        expect(ink).toHaveLength(3)
+        return ink.map(
+          ([, t, a, c, d]) => 255 * Math.ceil(Number(t) - Number(a) * r! - Number(c) * g! - Number(d) * b!),
+        )
+      }
       const ref = /^var\((--[\w-]+)\)$/.exec(expr)
       if (ref) return rgb(vars[ref[1]!], under)
       if (expr === 'transparent') return under ?? rgb(surface)
@@ -407,13 +439,50 @@ for (const [theme, over] of Object.entries(themes))
         '热力条',
       )
     })
+    it('B07 停留行只用中性灰底，普通行与停留行差到 1.3，文字达到 4.5', () => {
+      for (const target of activeRows) {
+        expect(property(target, 'outline'), target).toBe('none')
+        const fill = rgb(property(target, '--k-selectable-subtle-background-hover'))
+        expect(new Set(fill).size).toBe(1)
+        for (const layer of ['base', 'raised', 'overlay']) {
+          contrast(fill, rgb('var(--k-surface-' + layer + '-background)'), 1.3, target + layer)
+        }
+        const selected = rgb('var(--k-selectable-background-selected)', rgb('var(--k-surface-overlay-background)'))
+        contrast(fill, selected, 1.3, target + ' 与已勾选但没停留的行')
+        for (const prop of [
+          'color',
+          '--k-content-secondary-foreground',
+          '--k-content-body-foreground',
+          '--k-status-neutral-foreground',
+        ])
+          contrast(rgb(property(target, prop)), fill, 4.5, target + prop)
+      }
+    })
+    it('B03 相邻色阶没有跳变，图例与格子沿同一组色标插值', () => {
+      const stops = Array.from({ length: 6 }, (_, i) => 'var(--k-heat-' + i + ')')
+      expect(SEQUENTIAL_GRADIENT).toBe('linear-gradient(90deg in srgb, ' + stops.join(', ') + ')')
+      let prev = rgb(sequentialColor(0))
+      for (let i = 0; i <= 1000; i++) {
+        const fill = rgb(sequentialColor(i / 1000))
+        if (i % 200 === 0) expect(fill).toEqual(rgb(stops[i / 200]!))
+        expect(Math.max(...fill.map((c, j) => Math.abs(c - prev[j]!))), '相邻色差 ' + i).toBeLessThanOrEqual(1)
+        prev = fill
+      }
+    })
     it('B03 正反色阶各101格数字达到4.5', () => {
       for (const reverse of [false, true])
         for (let i = 0; i <= 100; i++) {
           const share = (reverse ? 100 - i : i) / 100
-          contrast(rgb(sequentialInk(share) ?? primary), rgb(sequentialColor(share)), 4.5, '顺序 ' + share)
+          const fill = rgb(sequentialColor(share))
+          const ink = rgb(heatInk(sequentialColor(share)))
+          contrast(ink, fill, 4.5, '顺序 ' + share)
+          expect(ratio(ink, fill)).toBe(Math.max(ratio([0, 0, 0], fill), ratio([255, 255, 255], fill)))
         }
-      for (let i = -100; i <= 100; i++) contrast(rgb(primary), rgb(divergingColor(i / 100)), 4.5, '正负 ' + i)
+      for (let i = -100; i <= 100; i++) {
+        const fill = divergingColor(i / 100)
+        contrast(rgb(primary), rgb(fill), 4.5, '正负 ' + i)
+        contrast(rgb(heatInk(fill)), rgb(fill), 4.5, '正负数字 ' + i)
+      }
     })
     it('B05 每档选中框可辨，缺值有纹理', () => {
       for (const cell of ['.k-mh-cell', '.k-theme-heat-cell']) {
@@ -496,6 +565,23 @@ for (const [theme, over] of Object.entries(themes))
       for (const line of lines)
         for (const ground of [bg, inside]) contrast(rgb(line.split(';')[0]!.slice(7)), ground, 3, line)
     })
+    it('B12 最低正值贴近底色，热力区从低到高单调远离底色', () => {
+      const stops = HEAT_STOPS.map((c) => [...rgb(c), 255] as Rgba)
+      const values = Float64Array.from({ length: 256 }, (_, i) => i + 1)
+      const pixels = rasterPixels(values, { min: 1, max: 256 }, stops)
+      let previous = 1
+      for (const i of values.keys()) {
+        const distance = ratio(Array.from(pixels.slice(i * 4, i * 4 + 3)), bg)
+        if (i < 2) expect(distance).toBeLessThan(1.15)
+        expect(distance, '密度 ' + i).toBeGreaterThanOrEqual(previous)
+        previous = distance
+      }
+      expect(previous).toBeGreaterThan(4.5)
+      const bars = rgb(property('.k-mplot-bars', 'fill'))
+      expect(bars[2]).toBeGreaterThan(bars[0])
+      expect(bars[2]! - bars[0]!).toBeLessThan(rgb('var(--series-2)')[2]! - rgb('var(--series-2)')[0]!)
+      contrast(bars, bg, 3, '边缘密度')
+    })
     it('B12 百与十双峰的次峰和外围轮廓可见', () => {
       const values = new Float64Array(35)
       values[16] = 100
@@ -539,12 +625,26 @@ for (const [theme, over] of Object.entries(themes))
           },
         }),
       )
-      const strokes = tags(html, 'k-fsk-link').map(
-        (t) => /stroke:([^;"]+)/.exec(style(t))?.[1] ?? property('.k-fsk-link', 'stroke'),
-      )
+      const strokes = tags(html, 'k-fsk-link').map((tag) => {
+        const series = /data-series="([^"]+)"/.exec(tag)?.[1]
+        return property(".k-fsk-link[data-series='" + series + "']", 'stroke')
+      })
       expect(new Set(strokes.slice(0, 3).map((c) => rgb(c).join())).size).toBe(3)
       expect(strokes[3]).toBe(strokes[4])
-      for (const stroke of strokes)
-        contrast(mix(rgb(stroke), bg, Number(property('.k-fsk-link', 'stroke-opacity') || 1)), bg, 3, stroke)
+      expect(property('.k-fsk-label', 'stroke')).toBe('')
+      expect(property('.k-fsk-amount', 'fill')).toBe('')
+      expect(property('.k-fsk-label[data-dim]', 'fill')).toBe('')
+      const label = rgb(themed('.k-fsk-label', 'fill'))
+      for (const key of ['blue', 'purple', 'cyan']) {
+        const amount = Number(/ ([0-9.]+)%/.exec(vars['--k-fsk-' + key]!)?.[1])
+        expect(amount).toBeGreaterThanOrEqual(35)
+        expect(amount).toBeLessThanOrEqual(50)
+      }
+      for (const stroke of strokes) {
+        const fill = mix(rgb(stroke), bg, Number(property('.k-fsk-link', 'stroke-opacity') || 1))
+        contrast(fill, bg, 3, stroke)
+        contrast(label, fill, 4.5, stroke + ' 标签与金额')
+        contrast(label, rgb(stroke), 4.5, stroke + ' 高亮时的标签与金额')
+      }
     })
   })

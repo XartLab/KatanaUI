@@ -298,7 +298,7 @@
   margin: 0;
 }
 
-/* 蓝色中间有一段与两种字色都不够 4.5，第四档跨过这段再换字色。 */
+/* 离散格用六档，参数曲面在相邻两档间连续插值。 */
 :where(.k-hstrip, .k-heat, .k-mh, .k-theme-heat, .k-ad-activity, .k-ps, .k-mplot) {
   --k-heat-0: color-mix(in srgb, var(--k-content-primary-foreground) 6%, var(--k-surface-base-background));
   --k-heat-1: color-mix(in srgb, var(--series-2) 32%, var(--k-surface-base-background));
@@ -308,10 +308,31 @@
   --k-heat-5: color-mix(in srgb, var(--k-content-primary-foreground) 68%, var(--series-2));
 }
 
+/* 停留底只给列表行。Omnibox 仍由滑动层画底，说明与快捷键在灰底上跟主文字同色。 */
 [cmdk-item][aria-selected='true'],
 .k-tagcb-option[data-active],
-[data-slot='select-item'][data-highlighted],
-[data-slot='multi-select-option']:focus-visible {
-  outline: 2px solid var(--k-focused-outlineColor);
-  outline-offset: -2px;
+[data-slot='select-item'][data-highlighted][data-state],
+[data-slot='multi-select-option'][data-state]:hover,
+[data-slot='multi-select-option']:focus-visible,
+.k-pop-item[data-highlighted],
+.k-omnibox-list .k-proximity-highlight {
+  --k-selectable-subtle-background-hover: color(
+    from color-mix(in srgb, var(--k-content-primary-foreground) 21%, var(--k-surface-overlay-background)) srgb g g g
+  );
+  --k-content-secondary-foreground: var(--k-content-primary-foreground);
+  --k-content-body-foreground: var(--k-content-primary-foreground);
+  --k-status-neutral-foreground: var(--k-content-primary-foreground);
+  background-color: var(--k-selectable-subtle-background-hover);
+  color: var(--k-content-primary-foreground);
+  outline: none;
+}
+
+[data-slot='select-item'][data-state='checked']::after {
+  content: '✓' / '';
+  position: absolute;
+  inset-inline-end: 0;
+  width: 8px;
+  font-size: 8px;
+  text-align: center;
+  pointer-events: none;
 }

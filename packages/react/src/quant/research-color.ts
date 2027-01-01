@@ -25,19 +25,26 @@ export function divergingColor(share: number): string {
 
 export const DIVERGING_GRADIENT = `linear-gradient(90deg, ${divergingColor(-1)}, ${divergingColor(-0.5)}, var(--div-mid), ${divergingColor(0.5)}, ${divergingColor(1)})`
 
-export const SEQUENTIAL_DARK_INK = 0.6
+const stops = [
+  'var(--k-heat-0)',
+  'var(--k-heat-1)',
+  'var(--k-heat-2)',
+  'var(--k-heat-3)',
+  'var(--k-heat-4)',
+  'var(--k-heat-5)',
+]
 
 export function sequentialColor(share: number): string {
-  const size = Math.min(1, Math.max(0, share))
-  if (size === 0) return 'var(--k-heat-0)'
-  if (size < SEQUENTIAL_DARK_INK) {
-    return `color-mix(in srgb, var(--k-heat-3) ${Math.round((size / SEQUENTIAL_DARK_INK) * 100)}%, var(--k-heat-1))`
-  }
-  return `color-mix(in srgb, var(--k-heat-5) ${Math.round(((size - SEQUENTIAL_DARK_INK) / (1 - SEQUENTIAL_DARK_INK)) * 100)}%, var(--k-heat-4))`
+  const pos = Math.min(1, Math.max(0, share)) * (stops.length - 1)
+  const i = Math.min(Math.floor(pos), stops.length - 2)
+  return `color-mix(in srgb, ${stops[i + 1]} ${Number(((pos - i) * 100).toFixed(4))}%, ${stops[i]})`
 }
 
-export function sequentialInk(share: number): string {
-  return share >= SEQUENTIAL_DARK_INK ? 'var(--k-heat-fg-high)' : 'var(--k-heat-fg-low)'
+// 线性 sRGB 下的 WCAG 相对亮度。黑白对比相等时 L = √(1.05 × 0.05) − 0.05。
+// 在浏览器里用实际底色算，每个通道向上取整到 0 或 1，切换主题也无需重新渲染。
+export function heatInk(fill: string): string {
+  const channel = 'round(up, 0.179128785 - 0.2126 * r - 0.7152 * g - 0.0722 * b, 1)'
+  return `color(from ${fill} srgb-linear ${channel} ${channel} ${channel})`
 }
 
-export const SEQUENTIAL_GRADIENT = `linear-gradient(90deg, var(--k-heat-0), var(--k-heat-1) 1%, var(--k-heat-3) ${SEQUENTIAL_DARK_INK * 100}%, var(--k-heat-4) ${SEQUENTIAL_DARK_INK * 100}%, var(--k-heat-5))`
+export const SEQUENTIAL_GRADIENT = `linear-gradient(90deg in srgb, ${stops.join(', ')})`

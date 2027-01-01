@@ -57,7 +57,7 @@
   overflow: visible;
 }
 .k-mplot-bars {
-  fill: var(--series-2);
+  fill: color-mix(in srgb, var(--series-2) 85%, var(--k-content-primary-foreground));
 }
 .k-mplot-bar-on {
   fill: var(--k-content-primary-foreground);

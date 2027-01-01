@@ -5,6 +5,7 @@ import { usageOf } from '../gallery/usage'
 import { expect, test } from 'vite-plus/test'
 import { userEvent } from 'vite-plus/test/browser'
 import { Command, CommandInput, CommandItem, CommandList } from '../src/primitives/command.tsx'
+import { Tag } from '../src/katana/tag.tsx'
 import { DataGrid } from '../src/blocks/data-grid/data-grid.tsx'
 import { mount } from './render.tsx'
 import { AiContextMeterUsage } from '../gallery/usage/AiContextMeterUsage.tsx'
@@ -22,11 +23,13 @@ import { CodeBlockUsage } from '../gallery/usage/CodeBlockUsage.tsx'
 import { GooeyPopoverUsage } from '../gallery/usage/GooeyPopoverUsage.tsx'
 
 import { contrastRatio, luminance } from '../src/lib/liquid-glass-model.ts'
+import { heatInk, sequentialColor } from '../src/quant/research-color.ts'
+import { FlowSankeyUsage } from '../gallery/usage/FlowSankeyUsage.tsx'
 import { MatrixHeat } from '../src/quant/matrix-heat.tsx'
 import { ThemeHeatMatrix } from '../src/quant/theme-heat-matrix.tsx'
 
 const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
-function contrast(el: Element) {
+function background(el: Element) {
   const chain: Element[] = []
   for (let p: Element | null = el; p; p = p.parentElement) chain.unshift(p)
   ctx.clearRect(0, 0, 1, 1)
@@ -43,7 +46,10 @@ function contrast(el: Element) {
     const pill = p.previousElementSibling
     if (pill?.matches('[data-slot="toggle-group-pill"]')) paint(getComputedStyle(pill).backgroundColor)
   }
-  const bg = sample()
+  return { bg: sample(), paint, sample }
+}
+function contrast(el: Element) {
+  const { bg, paint, sample } = background(el)
   const style = getComputedStyle(el)
   const inks = style.backgroundClip === 'text' ? (style.backgroundImage.match(/rgba?\([^)]+\)/g) ?? []) : [style.color]
   expect(inks.length).toBeGreaterThan(0)
@@ -197,39 +203,76 @@ test('B05 两种矩阵逐格选中，缺值、零和五档数字各自可辨', a
   }
 })
 
-test('B06 打开行与普通行各自加选和取消，打开标记保留', async () => {
+test('B03 各主题的连续色阶逐格读实际字色和底色', async () => {
   const frame = await mount(
-    <div style={{ width: 320, height: 180 }}>
-      <DataGrid
-        columns={[{ id: 'v', type: 'number', value: (row) => row.v }]}
-        rows={[{ v: 1 }, { v: 2 }]}
-        rowId={(row) => String(row.v)}
-        rowState={{ isOpened: (row) => row.v === 1 }}
-        layout={[{ id: 'v', label: '值', width: 100, visible: true, fixed: true }]}
-        label="表格"
-        interactive
-        fit
-      />
+    <div className="k-ps">
+      {Array.from({ length: 1001 }, (_, i) => {
+        const fill = sequentialColor(i / 1000)
+        return (
+          <span key={i} style={{ background: fill, color: heatInk(fill) }}>
+            {i}
+          </span>
+        )
+      })}
     </div>,
   )
-  const rows = frame.querySelectorAll<HTMLElement>('.k-grid-row')
-  expect(rows.length).toBe(2)
-  for (const [i, row] of rows.entries()) {
-    const opened = () => getComputedStyle(row.querySelector('.k-grid-cell')!).boxShadow
-    const before = opened()
-    expect(before !== 'none').toBe(i === 0)
-    for (const selected of [true, false]) {
-      await userEvent.click(row, { modifiers: ['Control'] })
-      expect(getComputedStyle(row.querySelector('.is-fixed-first') ?? row, '::before').content.includes('✓')).toBe(
-        selected,
-      )
-      expect(row.getAttribute('aria-selected')).toBe(String(selected))
-      expect(opened()).toBe(before)
+  for (const theme of themes) {
+    document.documentElement.dataset.theme = theme
+    const ratios = [...frame.querySelectorAll('span')].map(contrast)
+    expect(Math.min(...ratios), theme).toBeGreaterThanOrEqual(4.5)
+  }
+})
+
+test('B06 打开和批选保留各自标记，不遮挡 *ST 或改尺寸', async () => {
+  for (const fixed of [false, true]) {
+    const frame = await mount(
+      <div style={{ width: 320, height: 180 }}>
+        <DataGrid
+          columns={[{ id: 'v', type: 'text', value: (row) => row.v }]}
+          rows={[{ v: '*ST 华微' }, { v: '*ST 华微二' }]}
+          rowId={(row) => String(row.v)}
+          rowState={{ isOpened: (row) => row.v === '*ST 华微' }}
+          layout={[{ id: 'v', label: '值', width: 100, visible: true, fixed }]}
+          label="表格"
+          interactive
+          fit
+        />
+      </div>,
+    )
+    const rows = frame.querySelectorAll<HTMLElement>('.k-grid-row')
+    expect(rows.length).toBe(2)
+    for (const [i, row] of rows.entries()) {
+      const cell = row.querySelector('.k-grid-cell')!
+      const host = fixed ? cell : row
+      const opened = () => getComputedStyle(host).boxShadow
+      const size = () => [cell.getBoundingClientRect().width, row.getBoundingClientRect().height]
+      const initial = size()
+      const before = opened()
+      expect(before !== 'none' && !before.includes('rgba(0, 0, 0, 0)')).toBe(i === 0)
+      for (const selected of [true, false]) {
+        await userEvent.click(row, { modifiers: ['Control'] })
+        const marker = getComputedStyle(host, '::before')
+        expect(marker.content !== 'none').toBe(selected)
+        expect(size()).toEqual(initial)
+        if (selected) {
+          const range = document.createRange()
+          const text = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT).nextNode()!
+          expect(text.textContent).toMatch(/^[*]ST/)
+          range.setStart(text, 0)
+          range.setEnd(text, 1)
+          expect(range.getBoundingClientRect().width).toBeGreaterThan(0)
+          const right = host.getBoundingClientRect().left + parseFloat(marker.left) + parseFloat(marker.width)
+          expect(right).toBeLessThan(range.getBoundingClientRect().left)
+          expect(marker.backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
+        }
+        expect(row.getAttribute('aria-selected')).toBe(String(selected))
+        expect(opened()).toBe(before)
+      }
     }
   }
 })
 
-test('B07 每次移动后只有回车执行的行带焦点框', async () => {
+test('B07 鼠标和键盘移动后只有回车执行的行有停留底，无描边', async () => {
   const executed: string[] = []
   const frame = await mount(
     <Command label="命令">
@@ -238,19 +281,77 @@ test('B07 每次移动后只有回车执行的行带焦点框', async () => {
         {['甲', '乙', '丙'].map((item) => (
           <CommandItem key={item} value={item} onSelect={() => executed.push(item)}>
             {item}
+            <Tag size="sm" outlined>
+              股票
+            </Tag>
           </CommandItem>
         ))}
       </CommandList>
     </Command>,
   )
   frame.querySelector('input')!.focus()
-  for (const key of ['ArrowDown', 'ArrowDown', 'ArrowUp']) {
-    await userEvent.keyboard('{' + key + '}')
-    const outlined = [...frame.querySelectorAll<HTMLElement>('[cmdk-item]')].filter(
-      (row) => parseFloat(getComputedStyle(row).outlineWidth) >= 2 && row.checkVisibility() && row.offsetHeight > 0,
+  const rows = [...frame.querySelectorAll<HTMLElement>('[cmdk-item]')]
+  expect(rows).toHaveLength(3)
+  for (const key of ['ArrowDown', 'ArrowDown', 'ArrowUp', 'pointer']) {
+    if (key === 'pointer') await userEvent.hover(rows[0]!)
+    else await userEvent.keyboard('{' + key + '}')
+    await Promise.all(
+      frame
+        .getAnimations({ subtree: true })
+        .filter((a) => a instanceof CSSTransition)
+        .map((a) => a.finished),
     )
-    expect(outlined).toHaveLength(1)
+    const active = rows.filter((row) => getComputedStyle(row).backgroundColor !== 'rgba(0, 0, 0, 0)')
+    expect(active).toHaveLength(1)
+    const item = active[0]!
+    expect(item.checkVisibility() && item.offsetHeight > 0).toBe(true)
+    expect(getComputedStyle(item).outlineWidth).toBe('0px')
+    expect(contrastRatio(background(item).bg, background(rows.find((row) => row !== item)!).bg)).toBeGreaterThanOrEqual(
+      1.3,
+    )
+    expect(contrast(item)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(item.querySelector('.k-tag')!)).toBeGreaterThanOrEqual(4.5)
     await userEvent.keyboard('{Enter}')
-    expect(executed.pop()).toBe(outlined[0]!.textContent)
+    expect(executed.pop()).toBe(item.dataset.value)
+  }
+})
+
+test('B14 不描边的桑基图标签和金额在三种来源的色带上都达到 4.5', async () => {
+  const frame = await mount(
+    <div style={{ width: 800 }}>
+      <FlowSankeyUsage />
+    </div>,
+  )
+  await Promise.all(
+    frame
+      .getAnimations({ subtree: true })
+      .filter((a) => a instanceof CSSTransition)
+      .map((a) => a.finished),
+  )
+  const links = [...frame.querySelectorAll('.k-fsk-link')]
+  expect(links.length).toBeGreaterThan(0)
+  const label = getComputedStyle(frame.querySelector('.k-fsk-label')!)
+  const amount = getComputedStyle(frame.querySelector('.k-fsk-amount')!)
+  for (const theme of themes) {
+    document.documentElement.dataset.theme = theme
+    expect(label.stroke).toBe('none')
+    expect(amount.fill).toBe(label.fill)
+    const readings = links.map((link) => {
+      const { bg, paint, sample } = background(link)
+      const style = getComputedStyle(link)
+      ctx.globalAlpha = Number(style.strokeOpacity)
+      paint(style.stroke)
+      ctx.globalAlpha = 1
+      const fill = sample()
+      paint(label.fill)
+      const ink = sample()
+      paint(style.stroke)
+      expect(contrastRatio(sample(), ink), theme + ' 高亮').toBeGreaterThanOrEqual(4.5)
+      return [contrastRatio(bg, fill), contrastRatio(fill, ink)] as const
+    })
+    for (const [band, text] of readings) {
+      expect(band, theme).toBeGreaterThanOrEqual(3)
+      expect(text, theme).toBeGreaterThanOrEqual(4.5)
+    }
   }
 })

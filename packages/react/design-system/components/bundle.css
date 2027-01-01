@@ -6041,9 +6041,33 @@
   }
 }
 
-[cmdk-item][aria-selected="true"], .k-tagcb-option[data-active], [data-slot="select-item"][data-highlighted], [data-slot="multi-select-option"]:focus-visible {
-  outline: 2px solid var(--k-focused-outlineColor);
-  outline-offset: -2px;
+[cmdk-item][aria-selected="true"], .k-tagcb-option[data-active], [data-slot="select-item"][data-highlighted][data-state], [data-slot="multi-select-option"][data-state]:hover, [data-slot="multi-select-option"]:focus-visible, .k-pop-item[data-highlighted], .k-omnibox-list .k-proximity-highlight {
+  --k-selectable-subtle-background-hover: color(from var(--k-content-primary-foreground) srgb g g g);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  [cmdk-item][aria-selected="true"], .k-tagcb-option[data-active], [data-slot="select-item"][data-highlighted][data-state], [data-slot="multi-select-option"][data-state]:hover, [data-slot="multi-select-option"]:focus-visible, .k-pop-item[data-highlighted], .k-omnibox-list .k-proximity-highlight {
+    --k-selectable-subtle-background-hover: color(from color-mix(in srgb, var(--k-content-primary-foreground) 21%, var(--k-surface-overlay-background)) srgb g g g);
+  }
+}
+
+[cmdk-item][aria-selected="true"], .k-tagcb-option[data-active], [data-slot="select-item"][data-highlighted][data-state], [data-slot="multi-select-option"][data-state]:hover, [data-slot="multi-select-option"]:focus-visible, .k-pop-item[data-highlighted], .k-omnibox-list .k-proximity-highlight {
+  --k-content-secondary-foreground: var(--k-content-primary-foreground);
+  --k-content-body-foreground: var(--k-content-primary-foreground);
+  --k-status-neutral-foreground: var(--k-content-primary-foreground);
+  background-color: var(--k-selectable-subtle-background-hover);
+  color: var(--k-content-primary-foreground);
+  outline: none;
+}
+
+[data-slot="select-item"][data-state="checked"]:after {
+  content: "✓" / "";
+  text-align: center;
+  pointer-events: none;
+  width: 8px;
+  font-size: 8px;
+  position: absolute;
+  inset-inline-end: 0;
 }
 
 [data-k-restyling], [data-k-restyling] *, [data-k-restyling] :before, [data-k-restyling] :after {
@@ -10350,12 +10374,86 @@ button.k-news-title:hover, a.k-news-title:hover {
 }
 
 .k-fsk {
+  --k-fsk-ground: var(--k-content-primary-foreground);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .k-fsk {
+    --k-fsk-ground: color-mix(in srgb, var(--k-content-primary-foreground) 31.5%, var(--k-surface-base-background));
+  }
+}
+
+.k-fsk {
+  --k-fsk-blue: var(--series-2);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .k-fsk {
+    --k-fsk-blue: color-mix(in srgb, var(--series-2) 40%, var(--k-fsk-ground));
+  }
+}
+
+.k-fsk {
+  --k-fsk-purple: var(--series-4);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .k-fsk {
+    --k-fsk-purple: color-mix(in srgb, var(--series-4) 40%, var(--k-fsk-ground));
+  }
+}
+
+.k-fsk {
+  --k-fsk-cyan: var(--series-6);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .k-fsk {
+    --k-fsk-cyan: color-mix(in srgb, var(--series-6) 35%, var(--k-fsk-ground));
+  }
+}
+
+.k-fsk {
   flex-direction: column;
   gap: 6px;
   min-width: 0;
   margin: 0;
   padding-inline: 8px;
   display: flex;
+}
+
+:root[data-theme="console"] .k-fsk {
+  --k-fsk-ground: var(--k-content-primary-foreground);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-theme="console"] .k-fsk {
+    --k-fsk-ground: color-mix(in srgb, var(--k-content-primary-foreground) 29.5%, var(--k-surface-base-background));
+  }
+}
+
+:root[data-theme="paper"] .k-fsk {
+  --k-fsk-ground: var(--k-content-primary-foreground);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-theme="paper"] .k-fsk {
+    --k-fsk-ground: color-mix(in srgb, var(--k-content-primary-foreground) 40%, var(--k-surface-base-background));
+  }
+}
+
+:root[data-theme="dim"] .k-fsk {
+  --k-fsk-ground: var(--k-content-primary-foreground);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-theme="dim"] .k-fsk {
+    --k-fsk-ground: color-mix(in srgb, var(--k-content-primary-foreground) 34%, var(--k-surface-base-background));
+  }
+}
+
+:root[data-theme="dim"] .k-fsk-label {
+  fill: var(--k-color-white);
 }
 
 .k-fsk-stage {
@@ -10375,8 +10473,24 @@ button.k-news-title:hover, a.k-news-title:hover {
 
 .k-fsk-link {
   fill: none;
-  stroke-opacity: .94;
+  stroke-opacity: .98;
   transition: stroke-opacity var(--dur-snappy) var(--ease-snappy);
+}
+
+.k-fsk-link[data-series="blue"] {
+  stroke: var(--k-fsk-blue);
+}
+
+.k-fsk-link[data-series="purple"] {
+  stroke: var(--k-fsk-purple);
+}
+
+.k-fsk-link[data-series="cyan"] {
+  stroke: var(--k-fsk-cyan);
+}
+
+.k-fsk-svg pattern line {
+  stroke: var(--k-fsk-ground);
 }
 
 .k-fsk-link[data-kind="revaluation"] {
@@ -10415,19 +10529,10 @@ button.k-news-title:hover, a.k-news-title:hover {
   fill: var(--k-content-primary-foreground);
   font: var(--text-caption) var(--font-sans-small);
   font-size: var(--text-data-size);
-  paint-order: stroke;
-  stroke: var(--k-surface-base-background);
-  stroke-width: 3px;
-  stroke-linejoin: round;
   pointer-events: none;
 }
 
-.k-fsk-label[data-dim] {
-  fill: var(--k-content-secondary-foreground);
-}
-
 .k-fsk-amount {
-  fill: var(--k-content-secondary-foreground);
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
 }
@@ -10502,14 +10607,14 @@ button.k-news-title:hover, a.k-news-title:hover {
 }
 
 .k-fsk-key i {
-  background: linear-gradient(90deg, var(--series-2) 33%, var(--series-4) 33% 67%, var(--series-6) 67%);
+  background: linear-gradient(90deg, var(--k-fsk-blue) 33%, var(--k-fsk-purple) 33% 67%, var(--k-fsk-cyan) 67%);
   width: 18px;
   height: 8px;
   display: inline-block;
 }
 
 .k-fsk-key[data-kind="revaluation"] i {
-  background: repeating-linear-gradient(135deg, var(--k-content-body-foreground) 0 2px, transparent 2px 5px);
+  background: repeating-linear-gradient(135deg, var(--k-fsk-ground) 0 2px, transparent 2px 5px);
 }
 
 .k-fsk-badge {
@@ -14783,40 +14888,36 @@ button.k-sysmon-link-body:focus-visible {
   background: var(--dt-tint);
 }
 
-.k-grid-row.is-selected {
+.k-grid-row.is-selected, .k-grid-row.is-interactive.is-selected:hover {
   --dt-tint: var(--series-2);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .k-grid-row.is-selected {
+  .k-grid-row.is-selected, .k-grid-row.is-interactive.is-selected:hover {
     --dt-tint: color-mix(in srgb, var(--series-2) 16%, transparent);
   }
 }
 
-.k-grid-row.is-selected {
+.k-grid-row.is-selected, .k-grid-row.is-interactive.is-selected:hover {
   background: var(--dt-tint);
 }
 
 .k-grid-row.is-selected:not(:has(.is-fixed-first)):before, .k-grid-row.is-selected .is-fixed-first:before {
-  content: "✓";
+  content: "";
   z-index: 1;
-  height: fit-content;
-  color: var(--k-content-primary-foreground);
-  font: 700 8px/1 var(--font-sans);
+  background: var(--series-2);
   pointer-events: none;
-  margin-block: auto;
+  width: 2px;
   position: absolute;
   inset-block: 0;
   inset-inline-start: 2px;
 }
 
 .k-grid-row.is-opened {
-  --dt-tint: var(--k-selectable-background-active);
-  background: var(--dt-tint);
   box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
 }
 
-.k-grid-row.is-interactive.is-opened:hover, .k-grid-row.is-interactive:active {
+.k-grid-row.is-opened:not(.is-selected), .k-grid-row.is-interactive.is-opened:not(.is-selected):hover, .k-grid-row.is-interactive:active {
   --dt-tint: var(--k-selectable-background-active);
   background: var(--dt-tint);
 }
@@ -29540,6 +29641,12 @@ button.k-sm-head:focus-visible {
 
 .k-mplot-bars {
   fill: var(--series-2);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .k-mplot-bars {
+    fill: var(--ds-c-nff7ul);
+  }
 }
 
 .k-mplot-bar-on {
@@ -45326,7 +45433,7 @@ button.k-rb-status:focus-visible {
   padding: 0 8px;
 }
 
-.k-omnibox-panel .k-omnibox-row[data-slot="command-item"][data-selected="true"] {
+.k-omnibox-panel .k-omnibox-row[cmdk-item][data-selected="true"] {
   background: none;
 }
 
@@ -49189,6 +49296,7 @@ button.k-rb-status:focus-visible {
   --ds-c-1ou24lw: color-mix(in oklab, var(--ard-tone) 16%, transparent);
   --ds-c-15lylxx: color-mix(in oklab, var(--ard-tone) 80%, transparent);
   --ds-c-7c79iv: color-mix(in oklab, var(--ard-tone) 55%, transparent);
+  --ds-c-nff7ul: color-mix(in srgb, var(--series-2) 85%, var(--k-content-primary-foreground));
   --ds-c-uumw93: color(from var(--div-pos-200) srgb clamp(0, calc((.44 - (.2126 * r + .7152 * g + .0722 * b)) * 1000), 1) clamp(0, calc((.44 - (.2126 * r + .7152 * g + .0722 * b)) * 1000), 1) clamp(0, calc((.44 - (.2126 * r + .7152 * g + .0722 * b)) * 1000), 1));
   --ds-c-vhsycv: color(from var(--div-neg-200) srgb clamp(0, calc((.44 - (.2126 * r + .7152 * g + .0722 * b)) * 1000), 1) clamp(0, calc((.44 - (.2126 * r + .7152 * g + .0722 * b)) * 1000), 1) clamp(0, calc((.44 - (.2126 * r + .7152 * g + .0722 * b)) * 1000), 1));
   --ds-c-224217: color-mix(in srgb, var(--k-content-primary-foreground) 16%, transparent);

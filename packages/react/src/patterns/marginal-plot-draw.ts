@@ -40,8 +40,8 @@ function rampLut(stops: readonly Rgba[]): Uint32Array {
   const bytes = new Uint8ClampedArray(lut.buffer)
   const last = stops.length - 1
   for (let k = 0; k < LUT_SIZE; k += 1) {
-    // 零单独占底色，最小正密度也要能看出轮廓。
-    const p = k === 0 ? 0 : 1 + ((k - 1) / (LUT_SIZE - 2)) * (last - 1)
+    // 反双曲正弦在零附近近似线性，只在建表时算，低端从面板底色起，十分之一高度的次峰仍到达中间蓝。
+    const p = (Math.asinh((50 * k) / (LUT_SIZE - 1)) / Math.asinh(50)) * last
     const i = Math.min(last - 1, Math.floor(p))
     const t = p - i
     for (let ch = 0; ch < 4; ch += 1) bytes[k * 4 + ch] = stops[i]![ch]! + (stops[i + 1]![ch]! - stops[i]![ch]!) * t
@@ -64,8 +64,7 @@ export function rasterPixels(
     for (let k = 0; k < values.length; k += 1) {
       const v = values[k]!
       if (v - v !== 0) continue // NaN 与 ±Infinity
-      out[k] =
-        span === 0 ? flat : lut[Math.min(LUT_SIZE - 1, Math.max(v > 0 ? 1 : 0, Math.round((v - range.min) * scale)))]!
+      out[k] = span === 0 ? flat : lut[Math.min(LUT_SIZE - 1, Math.max(0, Math.round((v - range.min) * scale)))]!
     }
   }
   return new Uint8ClampedArray(out.buffer)

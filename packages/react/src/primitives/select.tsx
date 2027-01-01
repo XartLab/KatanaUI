@@ -12,7 +12,7 @@ import { focusRing } from '../lib/focus.ts'
 
 // 下拉：照 OpenMarket combo-box（2026-10-05 实测）。
 // 触发 30 高 · 圆角 control · 2.4% 白底 · 9% 白边 · 字 12px 500 · 10px 箭头开时翻转；
-// 列表 4px 内边 · 圆角 7 · 9% 白边 · 0 8 24 阴影，选项 6px 8px · 圆角 inner · 11px，悬停 5% 白，当前 9% 白 + 600，不打勾。
+// 列表 4px 内边 · 圆角 7 · 9% 白边 · 0 8 24 阴影，选项 6px 8px · 圆角 inner · 11px，停留底与勾选标记见 theme.css。
 const selectTriggerVariants = cva([
   'k-text-data box-border inline-flex h-[30px] min-w-[120px] cursor-pointer items-center justify-between gap-1.5',
   'rounded-[var(--radius-control)] border border-(color:--k-editable-subtle-borderColor) bg-(--k-editable-subtle-background) px-2 leading-none whitespace-nowrap text-(color:--k-content-primary-foreground)',

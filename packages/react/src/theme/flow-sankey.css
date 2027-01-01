@@ -1,12 +1,30 @@
 /* SPDX-License-Identifier: MIT */
 /* 汇合后的流量没有上游分摊数据，颜色只对应当前链路的直接来源。 */
+/* 先把底色推到能分辨流量的位置，再混来源色。交叉处不叠加透明度。 */
 .k-fsk {
+  --k-fsk-ground: color-mix(in srgb, var(--k-content-primary-foreground) 31.5%, var(--k-surface-base-background));
+  --k-fsk-blue: color-mix(in srgb, var(--series-2) 40%, var(--k-fsk-ground));
+  --k-fsk-purple: color-mix(in srgb, var(--series-4) 40%, var(--k-fsk-ground));
+  --k-fsk-cyan: color-mix(in srgb, var(--series-6) 35%, var(--k-fsk-ground));
   display: flex;
   flex-direction: column;
   gap: 6px;
   margin: 0;
   min-width: 0;
   padding-inline: 8px;
+}
+:root[data-theme='console'] .k-fsk {
+  --k-fsk-ground: color-mix(in srgb, var(--k-content-primary-foreground) 29.5%, var(--k-surface-base-background));
+}
+:root[data-theme='paper'] .k-fsk {
+  --k-fsk-ground: color-mix(in srgb, var(--k-content-primary-foreground) 40%, var(--k-surface-base-background));
+}
+:root[data-theme='dim'] .k-fsk {
+  --k-fsk-ground: color-mix(in srgb, var(--k-content-primary-foreground) 34%, var(--k-surface-base-background));
+}
+/* Dim 主文字和底色只有 12.4:1，不能同时容纳色带 3:1 与标签 4.5:1。 */
+:root[data-theme='dim'] .k-fsk-label {
+  fill: var(--k-color-white);
 }
 .k-fsk-stage {
   position: relative;
@@ -22,8 +40,20 @@
 }
 .k-fsk-link {
   fill: none;
-  stroke-opacity: 0.94;
+  stroke-opacity: 0.98;
   transition: stroke-opacity var(--dur-snappy) var(--ease-snappy);
+}
+.k-fsk-link[data-series='blue'] {
+  stroke: var(--k-fsk-blue);
+}
+.k-fsk-link[data-series='purple'] {
+  stroke: var(--k-fsk-purple);
+}
+.k-fsk-link[data-series='cyan'] {
+  stroke: var(--k-fsk-cyan);
+}
+.k-fsk-svg pattern line {
+  stroke: var(--k-fsk-ground);
 }
 .k-fsk-link[data-kind='revaluation'] {
   stroke-opacity: 0.75;
@@ -58,17 +88,9 @@
   fill: var(--k-content-primary-foreground);
   font: var(--text-caption) var(--font-sans-small);
   font-size: var(--text-data-size);
-  paint-order: stroke;
-  stroke: var(--k-surface-base-background);
-  stroke-width: 3px;
-  stroke-linejoin: round;
   pointer-events: none;
 }
-.k-fsk-label[data-dim] {
-  fill: var(--k-content-secondary-foreground);
-}
 .k-fsk-amount {
-  fill: var(--k-content-secondary-foreground);
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
 }
@@ -134,10 +156,10 @@
   display: inline-block;
   width: 18px;
   height: 8px;
-  background: linear-gradient(90deg, var(--series-2) 33%, var(--series-4) 33% 67%, var(--series-6) 67%);
+  background: linear-gradient(90deg, var(--k-fsk-blue) 33%, var(--k-fsk-purple) 33% 67%, var(--k-fsk-cyan) 67%);
 }
 .k-fsk-key[data-kind='revaluation'] i {
-  background: repeating-linear-gradient(135deg, var(--k-content-body-foreground) 0 2px, transparent 2px 5px);
+  background: repeating-linear-gradient(135deg, var(--k-fsk-ground) 0 2px, transparent 2px 5px);
 }
 .k-fsk-badge {
   margin-left: auto;
