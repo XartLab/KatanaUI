@@ -430,6 +430,7 @@ export function ToastStack({
   // 计时在展开、指针在上面、键盘焦点在条里、外部要求暂停时停，走开后接着剩下的时间（不是从头）。
   // 鼠标点按钮留下的焦点不算：不然点完「撤销」、指针走开了，结果态因为焦点还在关闭钮上永远不收。
   const [hover, setHover] = useState(false)
+  const trustedHover = useRef(false)
   const [keyboardFocus, setKeyboardFocus] = useState(false)
   // 触屏没有悬停：点一下收拢的叠层（点在钮上不算，那是要按钮）展开，点叠层外收回。
   const [touchOpen, setTouchOpen] = useState(false)
@@ -438,14 +439,31 @@ export function ToastStack({
   const paused = pausedProp || hidden || hover || keyboardFocus || touchOpen || expandedProp === true
 
   // 指针底下的钮被换掉（点「撤销」）又马上移开时，浏览器不给叠层发 pointerleave，会一直当指针还在、提示永远不收：
-  // 指针进到叠层外的任何东西就算走开了。
+  // 真实指针触发的悬停挂载时先复核 :hover（合成 pointerover 不建 :hover，不误清，#564），随后监听 pointerover / pointermove。
   useEffect(() => {
     if (!hover) return
+    let cancelled = false
+    if (trustedHover.current && region.current && !region.current.matches(':hover')) {
+      queueMicrotask(() => {
+        if (!cancelled && trustedHover.current && region.current && !region.current.matches(':hover')) {
+          trustedHover.current = false
+          setHover(false)
+        }
+      })
+    }
     const away = (event: PointerEvent) => {
-      if (!region.current?.contains(event.target as Node)) setHover(false)
+      if (!region.current?.contains(event.target as Node)) {
+        trustedHover.current = false
+        setHover(false)
+      }
     }
     document.addEventListener('pointerover', away)
-    return () => document.removeEventListener('pointerover', away)
+    document.addEventListener('pointermove', away)
+    return () => {
+      cancelled = true
+      document.removeEventListener('pointerover', away)
+      document.removeEventListener('pointermove', away)
+    }
   }, [hover])
 
   // 条目清空时把指针与触屏的展开状态放掉：最后一条被鼠标点掉后区域高度成 0，指针不动就不会发 pointerleave，
@@ -552,9 +570,15 @@ export function ToastStack({
       data-expanded={expanded ? '' : undefined}
       className={cn(inline && 'relative inset-auto', className)}
       onPointerEnter={(event) => {
-        if (event.pointerType !== 'touch') setHover(true)
+        if (event.pointerType !== 'touch') {
+          trustedHover.current = event.nativeEvent.isTrusted
+          setHover(true)
+        }
       }}
-      onPointerLeave={() => setHover(false)}
+      onPointerLeave={() => {
+        trustedHover.current = false
+        setHover(false)
+      }}
       onPointerDown={(event) => {
         if (event.pointerType === 'touch' && !(event.target as Element).closest('button')) setTouchOpen(true)
       }}

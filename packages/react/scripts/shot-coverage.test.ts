@@ -231,39 +231,43 @@ describe('5：认不出名字的文件整个跑', () => {
   })
 })
 
+const runGit = (cwd: string, ...args: string[]) =>
+  spawnSync('git', ['-c', 'commit.gpgsign=false', '-c', 'core.fsync=none', ...args], { cwd, encoding: 'utf8' })
+
 describe('2：gitDiffOf 不受用户的 git 配置影响', () => {
-  const git = (cwd: string, ...args: string[]) => spawnSync('git', args, { cwd, encoding: 'utf8' })
-  const repo = () => {
+  let sharedRepo = ''
+  const ensureRepo = () => {
+    if (sharedRepo) return sharedRepo
     const d = tmp()
-    git(d, 'init', '-q')
-    git(d, 'config', 'user.email', 't@t')
-    git(d, 'config', 'user.name', 't')
+    runGit(d, 'init', '-q')
+    runGit(d, 'config', 'user.email', 't@t')
+    runGit(d, 'config', 'user.name', 't')
     writeFileSync(join(d, 'a.txt'), 'one\ntwo\n')
-    git(d, 'add', '-A')
-    git(d, 'commit', '-qm', 'i')
+    runGit(d, 'add', '-A')
+    runGit(d, 'commit', '-qm', 'i')
+    sharedRepo = d
     return d
   }
   it('color.diff=always 与 diff.external 配了也能解析出行号', () => {
-    const d = repo()
-    git(d, 'config', 'color.diff', 'always')
-    git(d, 'config', 'diff.external', 'true') // 一个什么也不输出的外部 diff
+    const d = ensureRepo()
+    runGit(d, 'config', 'color.diff', 'always')
+    runGit(d, 'config', 'diff.external', 'true') // 一个什么也不输出的外部 diff
     writeFileSync(join(d, 'a.txt'), 'one\nTWO\n')
     const diff = gitDiffOf(d, 'HEAD')('a.txt')
     expect(diff).not.toBeNull()
     expect([...changedLines(diff)]).toEqual([2])
   })
   it('git 非 0 退出（坏的 base）→ null', () => {
-    expect(gitDiffOf(repo(), 'no-such-ref')('a.txt')).toBeNull()
+    expect(gitDiffOf(ensureRepo(), 'no-such-ref')('a.txt')).toBeNull()
   })
 })
 
 describe('8：shotExternalChanged（tokens 包、pixelgate-cli / playwright 版本）', () => {
-  const git = (cwd: string, ...args: string[]) => spawnSync('git', args, { cwd, encoding: 'utf8' })
-  const repo = () => {
+  const makeRepo = () => {
     const d = tmp()
-    git(d, 'init', '-q')
-    git(d, 'config', 'user.email', 't@t')
-    git(d, 'config', 'user.name', 't')
+    runGit(d, 'init', '-q')
+    runGit(d, 'config', 'user.email', 't@t')
+    runGit(d, 'config', 'user.name', 't')
     mkdirSync(join(d, 'packages/react'), { recursive: true })
     writeFileSync(join(d, 'package.json'), '{"name":"r"}\n')
     writeFileSync(
@@ -271,24 +275,31 @@ describe('8：shotExternalChanged（tokens 包、pixelgate-cli / playwright 版�
       '{"devDependencies":{"pixelgate-cli":"1.0.0","react":"19.0.0"}}\n',
     )
     writeFileSync(join(d, 'pnpm-lock.yaml'), 'pixelgate-cli: 1.0.0\nreact: 19.0.0\n')
-    git(d, 'add', '-A')
-    git(d, 'commit', '-qm', 'i')
+    runGit(d, 'add', '-A')
+    runGit(d, 'commit', '-qm', 'i')
     return d
   }
-  it('没改 → false', () => expect(shotExternalChanged(repo(), 'HEAD', [])).toBe(false))
+  let cleanRepo = ''
+  const readOnlyRepo = () => {
+    if (!cleanRepo) cleanRepo = makeRepo()
+    return cleanRepo
+  }
+  it('没改 → false', () => expect(shotExternalChanged(readOnlyRepo(), 'HEAD', [])).toBe(false))
   it('tokens 包改了 → true', () =>
-    expect(shotExternalChanged(repo(), 'HEAD', ['packages/tokens/src/tokens.css'])).toBe(true))
+    expect(shotExternalChanged(readOnlyRepo(), 'HEAD', ['packages/tokens/src/tokens.css'])).toBe(true))
   it('pixelgate-cli 版本变了 → true', () => {
-    const d = repo()
+    const d = makeRepo()
     writeFileSync(join(d, 'pnpm-lock.yaml'), 'pixelgate-cli: 1.1.0\nreact: 19.0.0\n')
     expect(shotExternalChanged(d, 'HEAD', [])).toBe(true)
   })
   it('别的依赖变了不算', () => {
-    const d = repo()
+    const d = makeRepo()
     writeFileSync(join(d, 'pnpm-lock.yaml'), 'pixelgate-cli: 1.0.0\nreact: 19.1.0\n')
     expect(shotExternalChanged(d, 'HEAD', [])).toBe(false)
   })
-  it('git 取不到（坏的 base）→ 按变了算', () => expect(shotExternalChanged(repo(), 'no-such-ref', [])).toBe(true))
+  it('git 取不到（坏的 base）→ 按变了算', () => {
+    expect(shotExternalChanged(readOnlyRepo(), 'no-such-ref', [])).toBe(true)
+  })
 })
 
 describe('真实的 13 个截图测试文件都解析得出来', () => {

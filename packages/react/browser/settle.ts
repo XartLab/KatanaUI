@@ -14,17 +14,20 @@ const originalNow = performance.now
 const nowIsOwn = Object.hasOwn(performance, 'now')
 const realNow = originalNow.bind(performance)
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
-// 页面被挤得喘不过气时 rAF 可能迟迟不来：100ms 兜底，整体另有截止时间。
-const nextFrame = () =>
-  new Promise<void>((resolve) => {
+// 页面被挤得喘不过气时 rAF 可能超过 100ms（#566）：等真正的绘制帧到达才算静默一帧，
+// 避免 setTimeout(100) 连续抢跑三次绕过真实绘制；整体仍受 settled 的 timeout 截止时间保护。
+const nextFrame = (maxWait = 1000) =>
+  new Promise<boolean>((resolve) => {
     let done = false
-    const finish = () => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const finish = (painted: boolean) => {
       if (done) return
       done = true
-      resolve()
+      if (timer !== undefined) clearTimeout(timer)
+      resolve(painted)
     }
-    nativeFrame(finish)
-    setTimeout(finish, 100)
+    nativeFrame(() => finish(true))
+    timer = setTimeout(() => finish(false), Math.max(0, maxWait))
   })
 
 // Radix 的定位外壳在算出位置之前停在 translate(0, -200%)，位置一出才开始入场动画：只看动画会在「还没定位」那几帧里误以为已经静了。
@@ -56,11 +59,11 @@ export async function settled({ frames = 3, freezeInfinite = false, timeout = 80
   const left = () => Math.max(0, deadline - realNow())
   let quiet = 0
   for (;;) {
-    await nextFrame()
+    const painted = await nextFrame(Math.min(1000, Math.max(100, left())))
     const running = document.getAnimations().filter(unfinished)
     const loading = document.fonts.status !== 'loaded'
     const images = [...document.images].filter((image) => !image.complete)
-    if (running.length === 0 && !loading && images.length === 0 && !positioning()) {
+    if (painted && running.length === 0 && !loading && images.length === 0 && !positioning()) {
       quiet += 1
       if (quiet >= frames) break
       continue
@@ -68,6 +71,7 @@ export async function settled({ frames = 3, freezeInfinite = false, timeout = 80
     quiet = 0
     if (left() === 0) {
       const waiting = [
+        ...(!painted ? ['animation frame'] : []),
         ...running.map(nameOf),
         ...(loading ? ['fonts loading'] : []),
         ...images.map((image) => `image ${image.src.slice(0, 40)}`),
@@ -76,13 +80,15 @@ export async function settled({ frames = 3, freezeInfinite = false, timeout = 80
       throw new Error(`settled: still not done after ${timeout}ms: ${waiting.join(', ')}`)
     }
     // 等有限动画走完（或截止时间到）；图片的 decode 同理。
-    await Promise.race([
-      Promise.all([
-        ...running.map((animation) => animation.finished.catch(() => undefined)),
-        ...images.map((image) => image.decode().catch(() => undefined)),
-      ]),
-      sleep(left()),
-    ])
+    if (running.length > 0 || images.length > 0) {
+      await Promise.race([
+        Promise.all([
+          ...running.map((animation) => animation.finished.catch(() => undefined)),
+          ...images.map((image) => image.decode().catch(() => undefined)),
+        ]),
+        sleep(left()),
+      ])
+    }
   }
   // 解码完再确认一遍已经 complete 的图（data URI 解码在下一帧才上屏）。
   await Promise.all([...document.images].map((image) => image.decode().catch(() => undefined)))
