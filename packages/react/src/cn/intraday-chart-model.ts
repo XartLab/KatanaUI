@@ -146,6 +146,32 @@ export function symmetricAxis(
   return { low: base - half, high: base + half, limited }
 }
 
+/** 自适应纵轴：包含昨收与全部有效点（昨收线总在图里），不强制上下对称，适合表格行内小图把高度用满；全平时给 ±1%（或 ±1）。 */
+export function autoAxis(base: number, values: readonly number[]): { low: number; high: number; limited: boolean } {
+  let low = base
+  let high = base
+  for (const value of values) {
+    if (!finite(value)) continue
+    low = Math.min(low, value)
+    high = Math.max(high, value)
+  }
+  if (!(high > low)) {
+    const pad = Math.abs(base) * 0.01 || 1
+    return { low: base - pad, high: base + pad, limited: false }
+  }
+  return { low, high, limited: false }
+}
+
+function intradayAxis(
+  base: number | null,
+  values: readonly number[],
+  limits: IntradayLimits | 'auto' | null | undefined,
+): { low: number; high: number; limited: boolean } {
+  if (base === null) return dataAxis(values)
+  if (limits === 'auto') return autoAxis(base, values)
+  return symmetricAxis(base, values, limits)
+}
+
 /** 没有昨收时按数据最小/最大值定纵轴；全平时给 ±1%（或 ±1）留白。 */
 function dataAxis(values: readonly number[]): { low: number; high: number; limited: boolean } {
   let low = Infinity
@@ -364,7 +390,7 @@ function runsOf(points: readonly IntradayPlotPoint[]): IntradayPlotPoint[][] {
 export function intradayShape(input: {
   minutes: readonly IntradayMinute[]
   base: number | null
-  limits?: IntradayLimits | null
+  limits?: IntradayLimits | 'auto' | null
   width: number
   height: number
   variant: IntradayVariant
@@ -375,7 +401,8 @@ export function intradayShape(input: {
   const { all, valid } = placeMinutes(minutes, base, auction)
   if (valid.length === 0) return null
   const values = valid.flatMap((point) => (point.avg === null ? [point.close] : [point.close, point.avg]))
-  const axis = base === null ? dataAxis(values) : symmetricAxis(base, values, limits)
+  const bounds = limits === 'auto' ? null : limits
+  const axis = intradayAxis(base, values, limits)
   const frame = intradayFrame(width, height, variant)
   const y = (price: number) => priceY(price, axis, frame)
   const px = (x: number) => x * width
@@ -437,7 +464,7 @@ export function intradayShape(input: {
     axis,
     auction,
     baseY: baseY === null ? null : snapLine(baseY),
-    limits: axis.limited && limits ? { upY: snapLine(y(limits.up)), downY: snapLine(y(limits.down)) } : null,
+    limits: axis.limited && bounds ? { upY: snapLine(y(bounds.up)), downY: snapLine(y(bounds.down)) } : null,
     line: lineRuns.map((run) => pathOf(run)).join(''),
     average: avgRuns.map((run) => pathOf(run.map((point) => [px(point.x), y(point.value!)] as const))).join(''),
     averagePoints: avgRuns.reduce((sum, run) => sum + run.length, 0),

@@ -1757,8 +1757,8 @@ type IntradayChartProps = {
   minutes: readonly IntradayMinute[];
   /** Previous close: the baseline and the centre of the symmetric price axis; pass null when unavailable. 昨收；传 null 时只画价格线、不画基准线。 */
   base: number | null;
-  /** Limit-up / limit-down prices: the axis then reaches at least to them and both lines are drawn. 涨跌停价。 */
-  limits?: IntradayLimits | null;
+  /** Limit-up / limit-down prices (symmetric axis reaching them with limit lines), 'auto' to fit the axis to data and base, or omit/null for a symmetric axis around base. 涨跌停价（对称轴并画涨跌停线）；传 'auto' 时按数据与昨收自适应纵轴；不传或 null 时以昨收对称。 */
+  limits?: IntradayLimits | 'auto' | null;
   /** default: readout, volume, edge prices and time ticks; compact: a 24–32px in-row chart without them. */
   variant?: IntradayVariant;
   /** Total height in px, time ticks included; 240 by default, 28 for compact. */

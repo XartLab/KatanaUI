@@ -10,6 +10,7 @@ import {
 import { IntradayChart } from './intraday-chart.tsx'
 import {
   TICK_GAP_PX,
+  autoAxis,
   chartTicks,
   hasAuction,
   intradayShape,
@@ -62,6 +63,21 @@ describe('纵轴与上下沿', () => {
     expect(symmetricAxis(10, [12], { up: 11, down: 9 }).high).toBe(12)
     expect(symmetricAxis(10, [10, 10], null)).toMatchObject({ low: 9.9, high: 10.1 })
     expect(symmetricAxis(0, [0], null)).toMatchObject({ low: -1, high: 1 })
+  })
+  it('limits="auto" 时按数据与昨收自适应，单边走势占满纵轴；传涨跌停对象仍按涨跌停对称', () => {
+    expect(autoAxis(10, [9.5, 9.8])).toEqual({ low: 9.5, high: 10, limited: false })
+    expect(autoAxis(10, [10, 10])).toEqual({ low: 9.9, high: 10.1, limited: false })
+    const below = [
+      { time: '09:30', close: 12.1 },
+      { time: '09:31', close: 12.0 },
+    ]
+    const auto = shapeOf(below, { limits: 'auto' })
+    expect(auto.axis).toEqual({ low: 12.0, high: BASE, limited: false })
+    expect(auto.limits).toBeNull()
+    const limited = shapeOf(below, { limits: LIMITS })
+    expect(limited.axis.limited).toBe(true)
+    expect(limited.axis.high).toBeCloseTo(LIMITS.up)
+    expect(limited.axis.low).toBeCloseTo(LIMITS.down)
   })
 
   // 上下沿各留 14px 的带写字：价格线、均价线的每个点都落在带外，字不被线压。涨停一字板与跌停封板是贴边最狠的两种。

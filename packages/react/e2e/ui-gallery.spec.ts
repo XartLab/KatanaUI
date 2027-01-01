@@ -4379,7 +4379,49 @@ for (const theme of THEMES) {
       await expect(player).toHaveAttribute('data-playing', 'true')
       const fill =
         '[data-gallery-player] [data-slot="step-player-step"][data-state="active"] [data-slot="step-player-fill"]'
-      const run = await sample(page, { kind: 'width', selector: fill }, 300)
+      // 步长 700ms：保证在单一步骤内采样 250ms（若刚启动就已过半则等下一步开头再采），避免跨步切回 0 宽误报（#505）。
+      const run = await page.evaluate(
+        (selector) =>
+          new Promise<number[]>((resolve) => {
+            const out: number[] = []
+            let step: Element | null = null
+            let start = 0
+            const deadline = performance.now() + 2000
+            const tick = () => {
+              const active = document.querySelector(selector)
+              const parent = active?.closest('[data-slot="step-player-step"]') ?? null
+              const now = performance.now()
+              if (active && parent) {
+                const width = Math.round(active.getBoundingClientRect().width * 10) / 10
+                const track = parent.getBoundingClientRect().width
+                if (step === null) {
+                  if (track > 0 && width < track * 0.45) {
+                    step = parent
+                    start = now
+                    out.push(width)
+                  }
+                } else if (parent === step) {
+                  out.push(width)
+                  if (now - start >= 250) {
+                    resolve(out)
+                    return
+                  }
+                } else {
+                  resolve(out)
+                  return
+                }
+              }
+              if (now >= deadline) {
+                resolve(out)
+                return
+              }
+              requestAnimationFrame(tick)
+            }
+            tick()
+          }),
+        fill,
+      )
+      expect(run.length, '单步内至少采到两帧').toBeGreaterThanOrEqual(2)
       expect(run.at(-1)!, '填充在变宽').toBeGreaterThan(run[0]! + 3)
       for (let i = 1; i < run.length; i++) expect(run[i]!).toBeGreaterThanOrEqual(run[i - 1]! - 0.5)
       await player.getByRole('button', { name: '暂停' }).click()
@@ -5517,11 +5559,18 @@ for (const theme of THEMES) {
     await expect(page.locator('.k-status-pop').getByText('QUIET')).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.locator('.k-status-pop')).toHaveCount(0)
-    // 条里放得下的项都没溢出条
-    const box = (await bar.boundingBox())!
-    for (const shown of await bar.locator('.k-status-item:not(.k-status-ruler *)').all()) {
-      const rect = (await shown.boundingBox())!
-      expect(rect.x + rect.width).toBeLessThanOrEqual(box.x + box.width + 1)
+    // 条里放得下的项都没溢出条：同帧原子量完所有可见项，避免多次 IPC 之间重排把项移走导致超时（#490）。
+    const layout = await bar.evaluate((node) => {
+      const box = node.getBoundingClientRect()
+      const items = [...node.querySelectorAll('.k-status-item:not(.k-status-ruler *)')].map((el) => {
+        const rect = el.getBoundingClientRect()
+        return rect.x + rect.width
+      })
+      return { right: box.x + box.width, items }
+    })
+    expect(layout.items.length).toBeGreaterThan(0)
+    for (const right of layout.items) {
+      expect(right).toBeLessThanOrEqual(layout.right + 1)
     }
   })
 

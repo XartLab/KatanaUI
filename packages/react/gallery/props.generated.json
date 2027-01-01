@@ -38761,9 +38761,9 @@
         },
         {
           "name": "limits",
-          "type": "IntradayLimits | null",
+          "type": "IntradayLimits | 'auto' | null",
           "required": false,
-          "description": "Limit-up / limit-down prices: the axis then reaches at least to them and both lines are drawn."
+          "description": "Limit-up / limit-down prices (symmetric axis reaching them with limit lines), 'auto' to fit the axis to data and base, or omit/null for a symmetric axis around base."
         },
         {
           "name": "variant",
@@ -38888,9 +38888,9 @@
         },
         {
           "name": "limits",
-          "type": "IntradayLimits | null",
+          "type": "IntradayLimits | 'auto' | null",
           "required": false,
-          "description": "Limit-up / limit-down prices: the axis then reaches at least to them and both lines are drawn."
+          "description": "Limit-up / limit-down prices (symmetric axis reaching them with limit lines), 'auto' to fit the axis to data and base, or omit/null for a symmetric axis around base."
         },
         {
           "name": "variant",
