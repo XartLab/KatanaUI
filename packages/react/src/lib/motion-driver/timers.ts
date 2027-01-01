@@ -135,7 +135,7 @@ function attach(clock: MotionClock) {
       monoShifted = true
       frozenMono = clock.now()
       frozenWall = pinnedWall !== null ? pinnedWall + (frozenMono - pinnedMono) : Date.now()
-      for (const entry of [...entries]) {
+      for (const entry of entries) {
         if (entry.clock !== clock) continue
         if (isStaleNative(entry)) {
           entry.cancelled = true
@@ -148,7 +148,7 @@ function attach(clock: MotionClock) {
     } else {
       untick?.()
       untick = undefined
-      for (const entry of [...entries]) {
+      for (const entry of entries) {
         if (entry.cancelled || entry.clock !== clock) continue
         if (isStaleNative(entry)) {
           entry.cancelled = true

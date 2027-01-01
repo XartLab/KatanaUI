@@ -53,7 +53,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date('2026-11-17T09:30:00Z'))
 })
 afterEach(() => {
-  for (const root of [...roots]) {
+  for (const root of roots) {
     roots.delete(root)
     act(() => root.unmount())
   }
