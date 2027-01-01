@@ -91,10 +91,59 @@ describe('统一定时器与墙上时钟（#589 A1）', () => {
     clock.step(50)
     expect(hits).toEqual([])
     clock.step(300)
-    expect(hits).toHaveLength(3)
+    expect(hits).toEqual([100, 200, 300])
     stop()
     clock.step(500)
     expect(hits).toHaveLength(3)
+  })
+
+  it('单次 step 跨过多级链式定时器时，回调读到自身到期时间且链条完整触发', () => {
+    const fake = fakeSource(0)
+    const clock = createClock(fake.source)
+    cleanups.push(installClock(clock))
+    cleanups.push(setWallTime(1_700_000_000_000))
+    clock.manual()
+
+    const log: string[] = []
+    cleanups.push(
+      clockTimeout(() => {
+        log.push(`t1@${clockNow()}:${clockWallNow() - 1_700_000_000_000}`)
+        cleanups.push(
+          clockTimeout(() => {
+            log.push(`t2@${clockNow()}:${clockWallNow() - 1_700_000_000_000}`)
+            cleanups.push(clockTimeout(() => log.push(`t3@${clockNow()}`), 40))
+          }, 50),
+        )
+      }, 100),
+    )
+
+    clock.step(200)
+    expect(log).toEqual(['t1@100:100', 't2@150:150', 't3@190'])
+    expect(clockNow()).toBe(200)
+  })
+
+  it('冻结、推进、恢复自动模式、再次冻结全程保持同一条连续单调时间轴', () => {
+    const fake = fakeSource(100)
+    const clock = createClock(fake.source)
+    cleanups.push(installClock(clock))
+
+    expect(clockNow()).toBe(100)
+    clock.manual()
+    fake.advance(10_000)
+    clock.step(100)
+    expect(clockNow()).toBe(200)
+
+    clock.auto()
+    expect(clockNow()).toBe(200)
+    fake.advance(50)
+    expect(clockNow()).toBe(250)
+
+    clock.manual()
+    expect(clockNow()).toBe(250)
+    fake.advance(5_000)
+    expect(clockNow()).toBe(250)
+    clock.step(25)
+    expect(clockNow()).toBe(275)
   })
 
   it('clockFrame 冻结时不触发，嵌套调度推迟到下一帧而非同一帧', () => {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // 统一定时器、单帧调度与墙上时钟（#589 A1）：全库组件不再直接调 setTimeout / setInterval / requestAnimationFrame / performance.now / Date.now。
 // raf 模式下透传浏览器原生定时器与 Date.now()（不改变运行时手感，vi.useFakeTimers / page.clock 也继续透明生效）；
-// manual 模式（freezeMotion / motionClock().manual()）下所有定时器、单帧回调与墙上时间一并冻结，仅在 step / seek 时按时间顺序推进。
+// manual 模式（freezeMotion / motionClock().manual()）下所有定时器、单帧回调与墙上时间一并冻结，仅在 step / seek 时按到期时间顺序推进。
 import { connectEngine, motionClock, type ClockMode, type MotionClock } from './clock.ts'
 
 type Entry = {
@@ -16,12 +16,16 @@ type Entry = {
 const MAX_MANUAL_STEPS = 10_000
 const entries = new Set<Entry>()
 let mode: ClockMode = 'raf'
+let defaultClock: MotionClock | null = null
+let monoShifted = false
+let manualCursor: number | null = null
 let frozenWall = 0
 let frozenMono = 0
 let pinnedWall: number | null = null
 let pinnedMono = 0
 
 const safeDelay = (ms: number) => (Number.isFinite(ms) && ms > 0 ? ms : 0)
+const nowOf = (clock: MotionClock) => manualCursor ?? clock.now()
 
 function clearNative(entry: Entry) {
   if (entry.timeoutId !== null) {
@@ -76,17 +80,27 @@ function flushManual(now: number) {
     }
     if (next === null) break
     guard += 1
+    const due = next.due
     if (next.interval !== null) next.due += next.interval
     else entries.delete(next)
-    next.fn()
+    const prevCursor = manualCursor
+    manualCursor = due
+    try {
+      next.fn()
+    } finally {
+      manualCursor = prevCursor
+    }
   }
 }
 
 function attach(clock: MotionClock) {
+  defaultClock ??= clock
+  monoShifted = clock !== defaultClock || clock.mode() === 'manual'
   let untick: (() => void) | undefined
   const onMode = (nextMode: ClockMode) => {
     mode = nextMode
     if (nextMode === 'manual') {
+      monoShifted = true
       frozenMono = clock.now()
       frozenWall = pinnedWall !== null ? pinnedWall + (frozenMono - pinnedMono) : Date.now()
       for (const entry of entries) clearNative(entry)
@@ -110,16 +124,17 @@ export function connectTimers(): void {
   connectEngine('timers', attach)
 }
 
-/** 单调时钟（毫秒），替代 performance.now()；manual 模式下随 step / seek 推进。 */
+/** 单调时钟（毫秒），替代 performance.now()；冻结后及恢复自动模式均保持同一条连续单调时间轴。 */
 export function clockNow(): number {
   connectTimers()
-  return mode === 'manual' ? motionClock().now() : performance.now()
+  if (manualCursor !== null) return manualCursor
+  return monoShifted ? motionClock().now() : performance.now()
 }
 
 /** 墙上时钟（epoch 毫秒），替代 Date.now() / new Date()；manual 模式或 setWallTime 下可定住。 */
 export function clockWallNow(): number {
   connectTimers()
-  const now = motionClock().now()
+  const now = nowOf(motionClock())
   if (mode === 'manual') return frozenWall + (now - frozenMono)
   if (pinnedWall !== null) return pinnedWall + (now - pinnedMono)
   return Date.now()
@@ -132,7 +147,7 @@ export function setWallTime(epochMs: number | null): () => void {
   const prevMono = pinnedMono
   const prevFrozenWall = frozenWall
   const prevFrozenMono = frozenMono
-  const now = motionClock().now()
+  const now = nowOf(motionClock())
   if (epochMs === null) {
     pinnedWall = null
     if (mode === 'manual') {
@@ -162,7 +177,7 @@ export function clockTimeout(fn: () => void, ms = 0): () => void {
   const delay = safeDelay(ms)
   const entry: Entry = {
     fn,
-    due: clock.now() + delay,
+    due: nowOf(clock) + delay,
     interval: null,
     timeoutId: null,
     intervalId: null,
@@ -184,7 +199,7 @@ export function clockInterval(fn: () => void, ms: number): () => void {
   const period = Math.max(1, safeDelay(ms))
   const entry: Entry = {
     fn,
-    due: clock.now() + period,
+    due: nowOf(clock) + period,
     interval: period,
     timeoutId: null,
     intervalId: null,
