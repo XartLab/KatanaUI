@@ -51,7 +51,7 @@ const toggleItemVariants = cva(
       size: {
         md: 'h-6 rounded-[var(--radius-inner)] px-3 transition-[color,background-color] duration-(--dur-hover) ease-(--ease-hover) data-pressed:bg-(--seg-on-bg) data-pressed:font-bold data-pressed:text-(--seg-on-ink)',
         // sm 的过渡与按下都在 theme/press.css 的 k-press-flat（颜色 120ms、下沉 snappy 回弹），这里不再写 transition-* 盖掉它。
-        sm: 'k-press-flat h-7 rounded-[var(--radius-control)] px-2 data-pressed:font-medium data-pressed:text-(--seg-on-ink)',
+        sm: 'k-press-flat h-(--k-size-row) rounded-[var(--radius-control)] px-2 data-pressed:font-medium data-pressed:text-(--seg-on-ink)',
       },
     },
     defaultVariants: { size: 'md' },

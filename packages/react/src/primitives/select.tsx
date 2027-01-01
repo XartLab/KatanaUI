@@ -14,7 +14,7 @@ import { focusRing } from '../lib/focus.ts'
 // 触发 30 高 · 圆角 control · 2.4% 白底 · 9% 白边 · 字 12px 500 · 10px 箭头开时翻转；
 // 列表 4px 内边 · 圆角 7 · 9% 白边 · 0 8 24 阴影，选项 6px 8px · 圆角 inner · 11px，悬停 5% 白，当前 9% 白 + 600，不打勾。
 const selectTriggerVariants = cva([
-  'k-text-data box-border inline-flex h-[30px] min-w-[min(120px,100%)] max-w-full cursor-pointer items-center justify-between gap-1.5 [&_[data-slot=select-value]]:min-w-0 [&_[data-slot=select-value]]:truncate [&_[data-slot=select-value]]:-my-[2px] [&_[data-slot=select-value]]:py-[2px]',
+  'k-text-data box-border inline-flex h-(--k-size-base) min-w-[min(120px,100%)] max-w-full cursor-pointer items-center justify-between gap-1.5 [&_[data-slot=select-value]]:min-w-0 [&_[data-slot=select-value]]:truncate [&_[data-slot=select-value]]:-my-[2px] [&_[data-slot=select-value]]:py-[2px]',
   'rounded-[var(--radius-control)] border border-(color:--k-editable-subtle-borderColor) bg-(--k-editable-subtle-background) px-2 leading-none whitespace-nowrap text-(color:--k-content-primary-foreground)',
   'transition-[background-color] duration-(--dur-hover) ease-(--ease-hover)',
   'disabled:cursor-not-allowed disabled:opacity-45',
