@@ -17,6 +17,7 @@
 
 ### Fixed
 
+- 菜单、下拉、右键菜单不再在触发钮旁边留一个隐藏节点：之前它会让使用方的 `:last-child` 选错元素，窄屏上按钮会消失。
 - LimitLadder、DataGrid、TwoWayRank 可点的行按下时底色亮一档、不位移；DataGrid 正开着的行（rowState.isOpened）除了左边强调条也加底色。
 - LimitLadder 放在 560px 以下的窄处时收起开板与行业两列，不再左右滚。
 - TurnoverForecast 的序列没给昨日同时刻时不画「比昨日同时刻」那一段。点多于 60 个时只画选中的圆点，不再连成一条粗线。
