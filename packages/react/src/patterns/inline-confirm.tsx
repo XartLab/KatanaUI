@@ -5,6 +5,7 @@
 // 影响与末句经 aria-describedby 读；颜色读 characteristics（原件读 --signal-red / --signal-amber）。
 import { useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
+import { clockFrame } from '../lib/motion-driver/timers.ts'
 import { keyboardInstant } from '../lib/continuity.ts'
 import { isImeKey } from '../lib/ime.ts'
 import { Button } from '../primitives/button.tsx'
@@ -78,7 +79,7 @@ function InlineConfirm({
         if (returnTo?.isConnected && lost()) returnTo.focus()
       }
       give()
-      requestAnimationFrame(give)
+      clockFrame(give)
     }
   }, [open, focusOnOpen])
 

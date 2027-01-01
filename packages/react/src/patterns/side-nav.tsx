@@ -12,6 +12,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
 import { useHotkeyRegistry, useHotkeys } from './hotkeys.tsx'
 import { comboKeys, normalizeCombo } from './hotkeys-model.ts'
 import { isImeKey } from '../lib/ime.ts'
+import { safeHref } from '../lib/safe-href.ts'
 
 export type SideNavItem = {
   id: string
@@ -110,7 +111,7 @@ function Group({ group, current }: { group: SideNavGroup; current?: string }) {
           {group.items.map((item) => (
             <li key={item.id}>
               <a
-                href={item.href}
+                href={safeHref(item.href)}
                 className="k-sidenav-link"
                 data-nav-id={item.id}
                 aria-current={item.id === current ? 'page' : undefined}

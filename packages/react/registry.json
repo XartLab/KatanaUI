@@ -1928,6 +1928,19 @@
       ]
     },
     {
+      "name": "safe-href",
+      "type": "registry:lib",
+      "title": "Safe Href",
+      "description": "链接协议消毒（safeHref）：仅放行 http / https / mailto / tel 与相对路径，拦截 javascript:/data:/vbscript: 与控制字符混淆；全库运行期 <a> 共用，源码扫描测试守着不绕过。",
+      "files": [
+        {
+          "path": "src/lib/safe-href.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/safe-href.ts"
+        }
+      ]
+    },
+    {
       "name": "scaled-decimal",
       "type": "registry:lib",
       "title": "Scaled Decimal",
@@ -2170,6 +2183,22 @@
           "path": "src/lib/truncation-title.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/truncation-title.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-clock-frame",
+      "type": "registry:lib",
+      "title": "Use Clock Frame",
+      "description": "经统一时钟（motion-driver/timers.ts 的 clockFrame）调度一次性单帧回调并在组件卸载时自动取消未触发帧，避免卸载后 setState 或残留 DOM 操作。",
+      "registryDependencies": [
+        "@katana/motion-driver"
+      ],
+      "files": [
+        {
+          "path": "src/lib/use-clock-frame.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/use-clock-frame.ts"
         }
       ]
     },
@@ -2787,7 +2816,8 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/focus",
-        "@katana/motion"
+        "@katana/motion",
+        "@katana/safe-href"
       ],
       "files": [
         {
@@ -4052,7 +4082,8 @@
       "registryDependencies": [
         "@katana/copy-image",
         "@katana/severity",
-        "@katana/toast"
+        "@katana/toast",
+        "@katana/use-clock-frame"
       ],
       "files": [
         {
@@ -4501,7 +4532,8 @@
         "radix-ui@1.10.1"
       ],
       "registryDependencies": [
-        "@katana/cn"
+        "@katana/cn",
+        "@katana/safe-href"
       ],
       "files": [
         {
@@ -5371,7 +5403,8 @@
         "@katana/cn",
         "@katana/color-picker-model",
         "@katana/motion",
-        "@katana/popover"
+        "@katana/popover",
+        "@katana/use-clock-frame"
       ],
       "files": [
         {
@@ -5470,7 +5503,8 @@
       ],
       "registryDependencies": [
         "@katana/calendar-events",
-        "@katana/cn"
+        "@katana/cn",
+        "@katana/use-clock-frame"
       ],
       "files": [
         {
@@ -5654,7 +5688,8 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/focus",
-        "@katana/motion"
+        "@katana/motion",
+        "@katana/use-clock-frame"
       ],
       "files": [
         {
@@ -5777,7 +5812,8 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/focus",
-        "@katana/motion"
+        "@katana/motion",
+        "@katana/safe-href"
       ],
       "files": [
         {
@@ -5874,7 +5910,8 @@
         "@katana/cn",
         "@katana/collapsible",
         "@katana/continuity",
-        "@katana/ime"
+        "@katana/ime",
+        "@katana/motion-driver"
       ],
       "files": [
         {
@@ -6256,7 +6293,8 @@
         "@katana/cn",
         "@katana/overlay",
         "@katana/overlay-room",
-        "@katana/radix-compat"
+        "@katana/radix-compat",
+        "@katana/safe-href"
       ],
       "files": [
         {
@@ -6349,7 +6387,8 @@
       "registryDependencies": [
         "@katana/hotkeys",
         "@katana/hotkeys-model",
-        "@katana/ime"
+        "@katana/ime",
+        "@katana/safe-href"
       ],
       "files": [
         {
@@ -8929,7 +8968,8 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/drag-ripple-model",
-        "@katana/live"
+        "@katana/live",
+        "@katana/use-clock-frame"
       ],
       "files": [
         {
@@ -10483,6 +10523,7 @@
         "@katana/event-calendar-regions",
         "@katana/event-calendar-types",
         "@katana/row-actions",
+        "@katana/safe-href",
         "@katana/select"
       ],
       "files": [
@@ -12428,6 +12469,7 @@
         "@katana/cn-value",
         "@katana/hover-card",
         "@katana/roving-rows",
+        "@katana/safe-href",
         "@katana/sparkline"
       ],
       "files": [
@@ -12985,7 +13027,8 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/dropdown-menu",
-        "@katana/text-measure"
+        "@katana/text-measure",
+        "@katana/use-clock-frame"
       ],
       "files": [
         {
@@ -13021,6 +13064,7 @@
         "@katana/popover",
         "@katana/quant-format",
         "@katana/row-actions",
+        "@katana/safe-href",
         "@katana/skeleton",
         "@katana/symbol-mark",
         "@katana/text-measure",
@@ -13105,6 +13149,7 @@
         "@katana/hold-to-confirm",
         "@katana/led",
         "@katana/measured-skeleton",
+        "@katana/safe-href",
         "@katana/severity",
         "@katana/skeleton",
         "@katana/toggle-group"
@@ -13135,6 +13180,7 @@
         "@katana/cn",
         "@katana/led",
         "@katana/measured-skeleton",
+        "@katana/safe-href",
         "@katana/severity",
         "@katana/skeleton",
         "@katana/toggle-group"
@@ -13245,6 +13291,7 @@
         "@katana/cn",
         "@katana/hypothesis-ledger",
         "@katana/num",
+        "@katana/safe-href",
         "@katana/text-measure"
       ],
       "files": [
@@ -13434,6 +13481,7 @@
         "@katana/dropdown-menu",
         "@katana/focus",
         "@katana/text-measure",
+        "@katana/use-clock-frame",
         "@katana/workspace-tabs"
       ],
       "files": [
@@ -14047,7 +14095,8 @@
         "@katana/row-actions",
         "@katana/sparkline",
         "@katana/toolbar",
-        "@katana/transmission-chain"
+        "@katana/transmission-chain",
+        "@katana/use-clock-frame"
       ],
       "files": [
         {

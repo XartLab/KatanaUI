@@ -3,6 +3,7 @@
  * Side panel of TransmissionChain: the selected edge's evidence and failure condition, or a node's upstream and downstream edges.
  * TransmissionChain 的右侧详情（体检 §7 从 transmission-chain.tsx 拆出）；证据行与假说账同一套标记（k-hl-ev）。
  */
+import { safeHref } from '../../lib/safe-href.ts'
 import { Check, CircleDashed, Contrast, ExternalLink, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { HypothesisEvidence } from '../hypothesis-ledger/hypothesis-ledger-model.ts'
@@ -84,7 +85,7 @@ function EvidenceRow({ item, labels }: { item: HypothesisEvidence; labels: Trans
       <time className="k-hl-time" dateTime={new Date(item.publishedAt).toISOString()}>
         {labels.date(item.publishedAt)}
       </time>
-      <a className="k-hl-source" href={item.href} target="_blank" rel="noreferrer">
+      <a className="k-hl-source" href={safeHref(item.href)} target="_blank" rel="noreferrer">
         <ExternalLink size={11} aria-hidden />
         {item.source}
       </a>

@@ -10,6 +10,7 @@ import { GripVerticalIcon } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { cn } from '../../lib/cn.ts'
+import { useClockFrame } from '../../lib/use-clock-frame.ts'
 import {
   DRAG_THRESHOLD,
   dragShifts,
@@ -128,6 +129,7 @@ export function DragRipple<T>({
   const instructions = labels?.instructions ?? (handleName ? HANDLE_INSTRUCTIONS : texts.instructions)
   const vertical = orientation === 'vertical'
   const [own, setOwn] = useState<readonly T[]>(defaultValue ?? [])
+  const scheduleFrame = useClockFrame()
   const items = value ?? own
   const keys = items.map(getKey)
   const nameOf = (i: number) => (getLabel ?? getKey)(items[i]!)
@@ -168,7 +170,7 @@ export function DragRipple<T>({
       setFocus(k)
       setAnnounce(say(nameOf(from), k + 1, items.length))
     })
-    requestAnimationFrame(() => list?.removeAttribute('data-settling'))
+    scheduleFrame(() => list?.removeAttribute('data-settling'))
     const moved = list?.querySelectorAll<HTMLElement>(':scope > [data-live-id]')[k]
     // 换顺序会挪 DOM 节点，焦点可能丢：抓手模式下还给挪动的那一项的抓手。
     if (handleName) moved?.querySelector<HTMLElement>(':scope > [data-drag-handle]')?.focus()
