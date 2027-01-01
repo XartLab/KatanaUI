@@ -98,6 +98,7 @@
     "api": "node scripts/api-report.mjs",
     "type-tests": "tsc -p type-tests/tsconfig.json",
     "size": "node scripts/size.mjs",
+    "pack:smoke": "node scripts/pack-smoke.mjs",
     "memleak": "vp test run -c vitest.memleak.config.ts",
     "explore": "node scripts/explore.mjs",
     "typecheck": "vp run tsc",
