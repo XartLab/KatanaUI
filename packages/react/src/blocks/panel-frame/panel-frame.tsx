@@ -123,6 +123,7 @@ export function PanelFrameHeader({
   classNames = {},
   className,
   children,
+  onDoubleClick,
   ...rest
 }: PanelFrameHeaderProps) {
   const frame = useContext(Frame)
@@ -132,6 +133,13 @@ export function PanelFrameHeader({
       {...rest}
       data-slot="panel-frame-header"
       className={cn('k-panel-header', toolbar && 'has-toolbar', classNames.header, className)}
+      onDoubleClick={(event) => {
+        onDoubleClick?.(event)
+        if (event.defaultPrevented || !collapsible || !frame) return
+        const hit = event.target instanceof Element ? event.target : null
+        if (hit?.closest('button, a, input, select, textarea, [role="button"], [role="tab"]')) return
+        frame.toggle()
+      }}
     >
       {collapsible && frame && (
         <button

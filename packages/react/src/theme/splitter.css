@@ -22,6 +22,10 @@
   left: calc(50% - 0.5px);
   width: 1px;
   background: var(--line-100);
+  transform-origin: center;
+  transition:
+    transform calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover),
+    opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
 }
 :where(.k-splitter[data-axis='column'])::before {
   top: calc(50% - 0.5px);
@@ -55,14 +59,10 @@
 :where(.k-splitter[data-dragging])::before {
   background: var(--ink-200);
   box-shadow: 0 0 6px var(--ink-200);
-  width: 2px;
-  left: calc(50% - 1px);
+  transform: scaleX(2);
 }
 :where(.k-splitter[data-dragging][data-axis='column'])::before {
-  width: auto;
-  height: 2px;
-  left: 0;
-  top: calc(50% - 1px);
+  transform: scaleY(2);
 }
 :where(.k-splitter[data-dragging] .k-splitter-grip) {
   background: var(--ink-200);
