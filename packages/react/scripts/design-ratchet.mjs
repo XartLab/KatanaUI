@@ -92,8 +92,6 @@ const CONTROL_STATE =
   /:(hover|active|focus[\w-]*|checked)|\.(on|sel|active|cur|selected|pressed)\b|\[aria-|\[data-(?:state|active|selected|checked|pressed|highlighted|over)/
 
 const CLOSING_RE = /\.closing(?![\w-])|\[data-closed\]|\[data-state=['"]?closed['"]?\]|\[data-ending-style\]/
-const EXIT_ANY_RE =
-  /\.(?:closing|leaving)(?![\w-])|\[data-closed\]|\[data-state=['"]?closed['"]?\]|\[data-ending-style\]/
 
 const hits = (line, re) => (line.match(re) ?? []).length
 
