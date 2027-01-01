@@ -364,7 +364,7 @@ describe('Collapsible / Accordion / Tabs', () => {
     expect(active()?.textContent).toBe('丙')
   })
 
-  test('Tabs：orientation="vertical" 走上下方向键跳过禁用项，左右键不误切（B4-15）', async () => {
+  test('Tabs：orientation=vertical 走上下方向键跳过禁用项，左右键不误切（B4-15）', async () => {
     await mount(
       <Tabs defaultValue="a" orientation="vertical">
         <TabsList aria-label="竖排分组">
