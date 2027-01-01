@@ -226,7 +226,7 @@
   border-radius: var(--radius-inner);
   padding: 0 8px;
 }
-.k-omnibox-panel .k-omnibox-row[data-slot='command-item'][data-selected='true'] {
+.k-omnibox-panel .k-omnibox-row[cmdk-item][data-selected='true'] {
   background: transparent;
 }
 .k-omnibox-icon {

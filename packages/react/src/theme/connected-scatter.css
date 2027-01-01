@@ -60,7 +60,8 @@
   stroke-linejoin: round;
 }
 .k-scatter-arrow {
-  fill: var(--k-scatter-color);
+  pointer-events: none;
+  fill: var(--k-content-primary-foreground);
 }
 .k-scatter-dot {
   fill: var(--k-dot, var(--k-scatter-color));

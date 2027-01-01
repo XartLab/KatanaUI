@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // 连线散点图：每个点是一个时刻的 (x, y)，按时间顺序连成轨迹，看一个对象在两个量之间怎么走（如策略的波动 vs 收益按月的路径，风格漂移）。
-// 时间方向三路表达，不靠颜色：起点是空心圈、终点是实心圈加箭头，点越靠后越不透明。多条轨迹按次序取 series-1..7，第 8 条起是 series-other（dataviz §2：
+// 时间方向三路表达，不靠颜色：起点是空心圈、终点是实心圈加箭头，中间点沿时间变色。多条轨迹按次序取 series-1..7，第 8 条起是 series-other（dataviz §2：
 //   固定顺序、永不循环，KatanaUI #165），悬停或聚焦一个点其余轨迹变暗。
 // 功能参照 Arc Connected scatter（uiarc.dev，2026-11-14 读，范例是 CAC vs LTV 随时间的路径），实现原创。文字全由 props 传。
 // 图表契约（#281，接入 2 #289）：三种状态盖在绘图区上（chart-state）；给了 legend 用共用图例（点一条隐去、Alt 加点或长按只看它、超过 7 条折进「其他」可点开），
@@ -20,9 +20,15 @@ import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
 import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
-import { assignSeries, seqColor } from '../lib/chart/chart-kit/series-colors.ts'
+import { assignSeries } from '../lib/chart/chart-kit/series-colors.ts'
 import { chartTierParts, useChartTier, useElementSize } from '../lib/chart/chart-kit/use-chart-tier.ts'
-import { moveScatter, scatterLayout, type ScatterFrame, type ScatterSeries } from '../lib/chart/scatter-model.ts'
+import {
+  arrowHead,
+  moveScatter,
+  scatterLayout,
+  type ScatterFrame,
+  type ScatterSeries,
+} from '../lib/chart/scatter-model.ts'
 
 const FRAME: ScatterFrame = { width: 640, height: 360, left: 52, top: 14, right: 18, bottom: 40 }
 const colorOf = (color: string | undefined): CSSProperties => ({ '--k-scatter-color': color }) as CSSProperties
@@ -208,6 +214,15 @@ export function ConnectedScatter({
                 className="k-scatter-path"
                 points={mapped.points.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ')}
               />
+              {n > 5 &&
+                mapped.points.slice(1, -1).map((point, i) => {
+                  const from = mapped.points[i]!
+                  const dx = point.x - from.x
+                  const dy = point.y - from.y
+                  if (Math.hypot(dx, dy) < 20) return null
+                  const arrow = arrowHead({ x: from.x + dx * 0.6, y: from.y + dy * 0.6 }, dx, dy, 7)
+                  return arrow && <polygon key={i} className="k-scatter-arrow" points={arrow.join(' ')} />
+                })}
               {mapped.arrow && (
                 <polygon
                   className="k-scatter-arrow"
@@ -227,7 +242,9 @@ export function ConnectedScatter({
                   cx={mapped.points[i]!.x}
                   cy={mapped.points[i]!.y}
                   r={i === 0 || i === n - 1 ? 5 : 3.5}
-                  style={{ ['--k-dot' as string]: seqColor(n > 1 ? (4 * i) / (n - 1) : 4) }}
+                  style={{
+                    ['--k-dot' as string]: `color-mix(in srgb, var(--k-content-primary-foreground) ${(75 * i) / Math.max(1, n - 1)}%, var(--series-2))`,
+                  }}
                   role="img"
                   aria-label={point.label}
                   tabIndex={stop[0] === s && stop[1] === i ? 0 : -1}
@@ -245,7 +262,10 @@ export function ConnectedScatter({
       </svg>
       {activeItem && activePoint && activeAt && (
         <LcdTooltip
-          style={{ left: `${(activeAt.x / frame.width) * 100}%`, top: `${(activeAt.y / frame.height) * 100}%` }}
+          style={{
+            left: `${(activeAt.x / frame.width) * 100}%`,
+            top: `${(activeAt.y / frame.height) * 100}%`,
+          }}
           side={activeAt.x > frame.width / 2 ? 'left' : 'right'}
           title={activeItem.label}
           rows={[
@@ -256,7 +276,10 @@ export function ConnectedScatter({
       )}
       <ChartState
         tier={tier}
-        {...{ state, ...chartStatus({ loading, error, loadingText, emptyText, emptyDescription }, false).overlay }}
+        {...{
+          state,
+          ...chartStatus({ loading, error, loadingText, emptyText, emptyDescription }, false).overlay,
+        }}
       />
     </div>
   )

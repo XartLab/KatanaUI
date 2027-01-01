@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* AgentDrawer 与 AgentActivity（#225）：Agent 档案抽屉。颜色只用语义 token；热力格用 --k-heat-0…5（中性灰浓度，不用蓝）。
+/* AgentDrawer 与 AgentActivity（#225）：Agent 档案抽屉。颜色只用语义 token；热力格用 --k-heat-0…5。
    「在跑」与「进行中」是中性亮色（--k-content-primary-foreground），不用 accent：Graphite 下 accent 是橙，色弱下与失败红分不出（#211）；在动靠转圈图标与状态词。
    布局：头、可滚的中段（属性区、页签）、底部动作条；容器查询按抽屉自己的宽度排指标卡（窄于 280px 一列）。 */
 
@@ -319,6 +319,10 @@
 .k-ad-cell {
   outline: 0;
   transition: box-shadow var(--dur-flash) var(--ease-snappy);
+}
+.k-ad-cell[data-missing] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--k-content-secondary-foreground);
 }
 .k-ad-cell:hover {
   box-shadow: 0 0 0 1px var(--k-content-primary-foreground);

@@ -4,12 +4,8 @@
 // 键盘与角色照 WAI-ARIA APG 的 Multi-Thumb Slider：两个 role=slider，各自带 aria-valuemin / max / now / valuetext，
 // 方向键一步、PageUp / PageDown 十步、Home / End 去端点，两个把手不交叉。文字全由 props 传。
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
-import { seqColor } from '../lib/chart/chart-kit/series-colors.ts'
 import { moveThumb, nearestThumb, ratioOf, snapValue, stepValue, valueAt, type Thumb } from './range-histogram-model.ts'
 import { ariaNumber } from '../lib/aria-number.ts'
-
-// 箱的高度越高颜色越亮（数据浓度档 --k-heat-1..5，dataviz §2；seq 橙不给数据用，#50）：取 lib/chart 的 seqColor（0..4 档）。
-const SEQ_TOP = 4
 
 /** Texts of RangeHistogramSlider (the package ships no text). */
 export type RangeHistogramSliderLabels = {
@@ -131,10 +127,10 @@ export function RangeHistogramSlider({
                 // 箱数固定，下标就是箱的身份。
                 key={index}
                 className="k-range-hist-bar"
+                data-empty={count === 0 || undefined}
                 data-in={center >= lowRatio && center <= highRatio ? 'true' : 'false'}
                 style={{
                   height: `${(count / peak) * 100}%`,
-                  background: seqColor((count / peak) * SEQ_TOP),
                 }}
               />
             )

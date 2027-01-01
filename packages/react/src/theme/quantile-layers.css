@@ -1,8 +1,11 @@
 /* SPDX-License-Identifier: MIT */
-/* QuantileLayers（#1918）：因子分层，线色 seq 序数色阶，多空差是点阵面。颜色只用语义 token。 */
 
-/* 因子分层（QuantileLayers）：线色 seq 序数色阶，多空差是点阵面；涨跌色不出现。 */
 .k-ql {
+  --k-heat-1: var(--series-2);
+  --k-heat-2: var(--series-4);
+  --k-heat-3: var(--series-6);
+  --k-heat-4: color-mix(in srgb, var(--k-content-primary-foreground) 48%, var(--series-4));
+  --k-heat-5: color-mix(in srgb, var(--k-content-primary-foreground) 60%, var(--series-2));
   display: flex;
   flex-direction: column;
   gap: 8px;
