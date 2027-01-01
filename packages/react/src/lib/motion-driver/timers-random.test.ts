@@ -246,5 +246,4 @@ describe('统一随机源（#589 A1）', () => {
     expect(live).toBeGreaterThanOrEqual(0)
     expect(live).toBeLessThan(1)
   })
-
 })
