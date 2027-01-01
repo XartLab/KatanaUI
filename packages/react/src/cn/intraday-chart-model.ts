@@ -391,12 +391,13 @@ export function intradayShape(input: {
   const { all, valid } = placeMinutes(minutes, base, auction)
   if (valid.length === 0) return null
   const values = valid.flatMap((point) => (point.avg === null ? [point.close] : [point.close, point.avg]))
+  const bounds = limits === 'auto' ? null : limits
   const axis =
     base === null
       ? dataAxis(values)
       : limits === 'auto'
         ? autoAxis(base, values)
-        : symmetricAxis(base, values, limits)
+        : symmetricAxis(base, values, bounds)
   const frame = intradayFrame(width, height, variant)
   const y = (price: number) => priceY(price, axis, frame)
   const px = (x: number) => x * width
@@ -458,10 +459,7 @@ export function intradayShape(input: {
     axis,
     auction,
     baseY: baseY === null ? null : snapLine(baseY),
-    limits:
-      axis.limited && limits && limits !== 'auto'
-        ? { upY: snapLine(y(limits.up)), downY: snapLine(y(limits.down)) }
-        : null,
+    limits: axis.limited && bounds ? { upY: snapLine(y(bounds.up)), downY: snapLine(y(bounds.down)) } : null,
     line: lineRuns.map((run) => pathOf(run)).join(''),
     average: avgRuns.map((run) => pathOf(run.map((point) => [px(point.x), y(point.value!)] as const))).join(''),
     averagePoints: avgRuns.reduce((sum, run) => sum + run.length, 0),
