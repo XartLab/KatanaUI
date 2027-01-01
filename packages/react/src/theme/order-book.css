@@ -28,7 +28,7 @@
 .k-book-cols {
   height: 22px;
   color: var(--k-content-secondary-foreground);
-  font: 500 11px/14px var(--font-sans);
+  font: 400 11px/14px var(--font-sans);
 }
 .k-book-cols span:not(:first-child) {
   text-align: right;
@@ -130,7 +130,7 @@ button.k-book-row:focus-visible {
   margin: var(--space-2) var(--inset-x) var(--space-3);
   overflow: hidden;
   border-radius: var(--radius-sm);
-  font: 500 11px/20px var(--font-sans);
+  font: 400 11px/20px var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 /* 两段各铺满整条：clip-path 裁出自己的占比（--fill，0 到 1），字留在原位、条长变化不重排。

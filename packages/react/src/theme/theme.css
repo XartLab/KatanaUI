@@ -298,6 +298,13 @@
   margin: 0;
 }
 
+/* 强调只有 600 一档：浏览器给 b、strong 的是 700，同一屏会多出一种粗细。 */
+@layer base {
+  :where(b, strong, th) {
+    font-weight: 600;
+  }
+}
+
 /* 离散格用六档，参数曲面在相邻两档间连续插值。 */
 :where(.k-hstrip, .k-heat, .k-mh, .k-theme-heat, .k-ad-activity, .k-ps, .k-mplot) {
   --k-heat-0: color-mix(in srgb, var(--k-content-primary-foreground) 6%, var(--k-surface-base-background));

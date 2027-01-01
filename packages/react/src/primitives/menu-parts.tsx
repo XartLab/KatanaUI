@@ -68,7 +68,7 @@ export const menuRowClass = cn(
 /** 单选 / 勾选行：勾选列在左，文字靠左（快捷键与提示由里面的 ml-auto 推到右端）。 */
 export const menuCheckRowClass = cn(
   menuRowClass,
-  'justify-start data-[state=checked]:font-medium data-[state=checked]:text-(color:--k-content-primary-foreground)',
+  'justify-start data-[state=checked]:font-semibold data-[state=checked]:text-(color:--k-content-primary-foreground)',
 )
 
 /** 分组小标题：是文字，用 ink-200（10px 的 ink-300 落在弹层底 bg-400 上是 4.45:1，过不了 axe 的 4.5，#1832）。 */
@@ -125,7 +125,7 @@ export function MenuShortcut({ className, ...props }: ComponentProps<'kbd'>) {
     <kbd
       data-slot="menu-shortcut"
       className={cn(
-        'k-kbd k-text-caption ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-[var(--radius-md)] border border-(color:--k-content-kbd-borderColor) bg-(--k-content-kbd-background) px-1 leading-none font-medium text-(color:--k-content-body-foreground)',
+        'k-kbd k-text-caption ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-[var(--radius-md)] border border-(color:--k-content-kbd-borderColor) bg-(--k-content-kbd-background) px-1 leading-none font-normal text-(color:--k-content-body-foreground)',
         className,
       )}
       {...props}

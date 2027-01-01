@@ -20,7 +20,7 @@
   margin: 0;
   color: var(--k-content-primary-foreground);
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
 }
 .k-sysmon-body {
   display: flex;
@@ -118,7 +118,7 @@ button.k-sysmon-link-body:focus-visible {
 }
 .k-sysmon-table thead th {
   color: var(--k-content-secondary-foreground);
-  font-weight: 500;
+  font-weight: 400;
   background: var(--k-container-secondary-background);
 }
 .k-sysmon-table .num {

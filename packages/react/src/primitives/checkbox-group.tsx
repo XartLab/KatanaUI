@@ -120,7 +120,7 @@ function CheckboxGroupItem({
         className={cn(
           'k-text-body cursor-pointer text-(color:--k-content-primary-foreground)',
           off && 'cursor-not-allowed opacity-45',
-          parent && 'font-medium',
+          parent && 'font-normal',
         )}
       >
         {children}

@@ -120,7 +120,7 @@
 }
 .k-sx-kv b {
   color: var(--k-content-primary-foreground);
-  font-weight: 500;
+  font-weight: 400;
 }
 .k-sx-kv i {
   color: var(--k-content-secondary-foreground);

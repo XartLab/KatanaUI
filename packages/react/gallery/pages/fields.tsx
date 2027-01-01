@@ -130,7 +130,7 @@ const LABELS: LoadingLabels = {
   retry: '重试',
   loading: (name, source) => (source ? `加载 ${name} · ${source}` : `加载 ${name}`),
   slow: (source) => (source ? `仍在加载 · ${source}` : '仍在加载'),
-  timeout: (source) => (source ? `点重试 · ${source} 10 秒无回应` : '点重试 · 10 秒无回应'),
+  timeout: (source) => (source ? `${source}还没回应` : '还没回应'),
 }
 
 export function SkeletonDemo() {
@@ -170,6 +170,11 @@ export function LoadingDemo() {
       <Row name="timeout">
         <div className="gal-wide">
           <Loading phase="timeout" labels={LABELS} source="本机服务" onRetry={() => {}} />
+        </div>
+      </Row>
+      <Row name="timeout 撑满">
+        <div className="gal-wide" style={{ height: 240 }}>
+          <Loading phase="timeout" fill labels={LABELS} source="本机服务" onRetry={() => {}} />
         </div>
       </Row>
       <Row name="等数据">

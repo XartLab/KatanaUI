@@ -288,7 +288,7 @@ export function PanelTabs({
                   }}
                   className={cn(
                     'k-press-flat',
-                    'relative flex h-full cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-[12px] leading-none font-medium whitespace-nowrap',
+                    'relative flex h-full cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-[12px] leading-none font-normal whitespace-nowrap',
                     'after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-(--k-content-primary-foreground) after:opacity-0 aria-selected:after:opacity-100',
                     selected ? 'text-ink' : 'text-ink-3 hover:text-ink-2',
                     focusRingInset,

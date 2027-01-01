@@ -22,7 +22,7 @@
 .k-netbuy-columns {
   height: 22px;
   color: var(--k-content-secondary-foreground);
-  font: 500 11px/14px var(--font-sans);
+  font: 400 11px/14px var(--font-sans);
 }
 .k-netbuy-columns .is-num {
   text-align: right;
@@ -151,7 +151,7 @@
 .k-netbuy-seats-title {
   margin-bottom: 4px;
   color: var(--k-content-body-foreground);
-  font: 500 11px/14px var(--font-sans);
+  font: 400 11px/14px var(--font-sans);
 }
 .k-netbuy-seats ol {
   display: flex;

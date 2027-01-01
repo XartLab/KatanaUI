@@ -8,24 +8,27 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
+  /* 没选中的芯片没有底，字要跟下面的内容左对齐，所以把内距让出去。 */
+  margin-inline-start: -8px;
 }
 .k-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 24px;
-  padding: 0 10px;
-  background: var(--k-actionable-background);
-  border: 1px solid var(--k-actionable-borderColor);
-  border-radius: var(--radius-pill);
+  padding: 0 8px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
   color: var(--k-content-body-foreground);
   font: var(--text-data) var(--font-sans);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1;
   white-space: nowrap;
   min-width: 0;
-  max-width: min(100%, var(--k-chip-max-width, 16em));
+  /* 一排往左让了 8px，宽要减回来，不然超长的那片会伸出容器。 */
+  max-width: min(100% - 8px, var(--k-chip-max-width, 16em));
   cursor: pointer;
   /* 过渡与按下（下沉 2px、顶边高光消失）在共用的 theme/press.css（芯片带 k-press 类）。 */
 }
@@ -40,9 +43,8 @@
 }
 .k-chip[data-state='on'] {
   background: var(--seg-on-bg);
-  border-color: transparent;
   color: var(--seg-on-ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 .k-chip:disabled,
 .k-chip[data-disabled] {
@@ -74,7 +76,7 @@
   padding: 0;
   background: transparent;
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   color: var(--k-content-secondary-foreground);
   cursor: pointer;
 }

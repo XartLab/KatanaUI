@@ -25,7 +25,7 @@
   height: 20px;
   align-items: center;
   color: var(--k-content-secondary-foreground);
-  font: 500 11px/14px var(--font-sans);
+  font: 400 11px/14px var(--font-sans);
 }
 .k-theme-heat-date {
   text-align: center;
@@ -83,7 +83,7 @@
   position: absolute;
   top: 1px;
   right: 3px;
-  font: 500 9px/11px var(--font-sans);
+  font: 400 9px/11px var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 /* 窄面板（< 480px）里格子只有 30 来 px 宽，角上的名次压到只数上：不画名次，名次仍在格子的读屏名里（#289 最坏情况，360px 宽十天）。 */

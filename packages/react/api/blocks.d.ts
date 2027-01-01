@@ -2907,7 +2907,6 @@ type SizingResult = {
   after?: HeldPosition;
   issue?: SizingIssue;
 };
-/** 向下取整到步长：10 U 只能买 0.0159 张时给 0.01，不给 0.02，否则实际占用会超过用户填的数。 */
 export declare function floorToStep(value: number, step: number): number;
 /** Net profit of closing `contracts` at `exit`, after both fees. */
 export declare function exitPnl(side: OrderSide$1, entry: number, exit: number, contracts: number, spec: InstrumentSpec, fees: FeeRates): number;
@@ -3913,10 +3912,7 @@ export declare const canCancel: (order: Pick<Order, 'status'>) => boolean;
 export declare const canAmend: (order: Pick<Order, 'type' | 'price' | 'status'>) => boolean;
 /** Orders that "cancel all" would cancel. */
 export declare const cancellable: (orders: readonly Order[]) => Order[];
-/**
- * Parses what the user typed in the price box: a positive finite number; a comma as decimal or thousands separator and a full-width minus are tolerated.
- * 改价框里的字 → 价格：正的有限数；逗号当千分位去掉。空、非数、零、负数是 null。
- */
+/** 单个逗号后三位既可能是千分组也可能是小数，无法判定时不发改单。 */
 export declare function parseAmendPrice(text: string): number | null;
 type AmendDecision = {
   kind: 'submit';

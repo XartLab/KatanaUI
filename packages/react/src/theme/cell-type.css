@@ -37,7 +37,7 @@
 .k-num-unit {
   color: var(--k-content-secondary-foreground);
   font: var(--text-micro) var(--font-sans);
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0;
 }
 

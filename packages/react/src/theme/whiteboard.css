@@ -133,7 +133,7 @@
 .k-wb-title {
   color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans-small);
-  font-weight: 700;
+  font-weight: 600;
 }
 .k-wb-metric-row {
   display: flex;
@@ -206,7 +206,7 @@
   left: 10px;
   color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans-small);
-  font-weight: 700;
+  font-weight: 600;
 }
 .k-wb .k-wb-resize-handle {
   width: 7px;

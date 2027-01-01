@@ -25,8 +25,9 @@ function Toggle({
       data-size={size}
       className={cn(
         buttonVariants({ variant: 'default', size }),
-        'data-[state=on]:border-transparent data-[state=on]:bg-(--seg-on-bg) data-[state=on]:font-bold data-[state=on]:text-(color:--seg-on-ink)',
-        'not-disabled:data-[state=on]:hover:bg-(--seg-on-bg) not-disabled:data-[state=on]:hover:text-(color:--seg-on-ink)',
+        // 没开时只有字，开了才有底：跟分段、芯片同一条规则。
+        'data-[state=off]:bg-transparent data-[state=off]:shadow-none data-[state=on]:bg-(--seg-on-bg) data-[state=on]:font-semibold data-[state=on]:text-(color:--seg-on-ink)',
+        'not-disabled:data-[state=off]:hover:bg-(--k-actionable-background-hover) not-disabled:data-[state=on]:hover:bg-(--seg-on-bg) not-disabled:data-[state=on]:hover:text-(color:--seg-on-ink)',
         className,
       )}
       {...props}

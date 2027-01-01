@@ -144,7 +144,7 @@ export function AnimatedStepper({
                 whileTap={allowClickNavigation ? { scale: 0.9 } : undefined}
                 transition={SPRING}
                 className={cn(
-                  'k-text-data relative flex size-8 shrink-0 items-center justify-center rounded-full border-2 font-medium tabular-nums',
+                  'k-text-data relative flex size-8 shrink-0 items-center justify-center rounded-full border-2 font-normal tabular-nums',
                   focusRing,
                   isActive || done
                     ? 'border-(--accent) bg-(--accent) text-(--accent-ink)'

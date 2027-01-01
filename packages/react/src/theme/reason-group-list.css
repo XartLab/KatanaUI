@@ -38,7 +38,7 @@
 .k-reason-count,
 .k-reason-highest {
   color: var(--k-content-body-foreground);
-  font: 500 12px/16px var(--font-sans);
+  font: 400 12px/16px var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 .k-reason-stock {

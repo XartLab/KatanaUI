@@ -110,7 +110,11 @@ test('下单面板：开平切换整宽、委托类型页签下划线与切换�
   // 选中的一格填 --pnl-up（OKX 也是绿的）。
   await expect
     .poll(() =>
-      action.getByRole('button', { name: 'Open', exact: true }).evaluate((el) => getComputedStyle(el).backgroundColor),
+      // 底是滑过来的那一块，画在按钮里面。
+      action
+        .getByRole('button', { name: 'Open', exact: true })
+        .locator('[data-slot="toggle-group-pill"]')
+        .evaluate((el) => getComputedStyle(el).backgroundColor),
     )
     .not.toBe('rgba(0, 0, 0, 0)')
   const type = ticket.locator('[data-slot="ticket-type"]')

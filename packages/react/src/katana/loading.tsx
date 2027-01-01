@@ -8,7 +8,7 @@
  * - 给 phase：钉在某一段（loading / slow / timeout）直接画，不计时、不挂 children；文档站、测试与截图用（原来要直接用 LoadingView）。
  * 文字全在 labels（原 texts，留一个版本作兼容）。fill：内容要撑满父级（面板主体）时给，骨架行数按容器高度量；嵌在流里的用 lines。
  * what / source：caption「加载 <内容> · <来源>」的两段（来源没有就省）；header：已经知道的真表头，骨架只占它下面。
- * 等了 2s 说「仍在加载」，10s 转琥珀条；给了 onRetry 条上才有「重试」。Loading 只管显示，不管取数，也不会中止它：晚到的数据照样替换掉错误态。
+ * 等了 2s 说「仍在加载」，10s 没到就把话浮在正中；给了 onRetry 才有「重试」。Loading 只管显示，不管取数，也不会中止它：晚到的数据照样替换掉错误态。
  * 最短停留（#251 批 A，kubai Vibe Design Tips 017）：骨架出了以后至少留 500ms（LOADING_MIN_SHOWN_MS）再交出内容，510ms 到的数据骨架留到 1000ms；500ms 内到的不出骨架。
  * 只管 pending 模式：Suspense 模式的骨架是 React 在 promise 落定时自己摘的，这里拦不住，没有最短停留。
  * 搬自 src/ui/Loading.tsx 与 LoadingBoundary.tsx（#1860）。

@@ -114,7 +114,7 @@ function OtpField({
               data-filled={char ? '' : undefined}
               data-active={focused && index === active ? '' : undefined}
               className={cn(
-                'k-text-body relative box-border grid h-(--k-size-base) shrink-0 place-items-center rounded-[var(--radius-control)] border border-(color:--k-editable-borderColor) bg-(--k-editable-background) font-medium text-(color:--k-content-primary-foreground) tabular-nums',
+                'k-text-body relative box-border grid h-(--k-size-base) shrink-0 place-items-center rounded-[var(--radius-control)] border border-(color:--k-editable-borderColor) bg-(--k-editable-background) font-normal text-(color:--k-content-primary-foreground) tabular-nums',
                 'transition-[border-color,background-color] duration-(--dur-hover) ease-(--ease-hover) data-[filled]:border-(color:--k-editable-borderColor-filled) data-[filled]:bg-(--k-editable-background-filled)',
                 invalid &&
                   'border-(color:--k-status-danger-foreground) data-[filled]:border-(color:--k-status-danger-foreground)',

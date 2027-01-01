@@ -25,7 +25,7 @@
 .k-lcd .v {
   font-size: var(--text-lcd-size);
   line-height: 20px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--lcd-fg);
 }
 .k-lcd .n {

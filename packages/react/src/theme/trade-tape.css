@@ -20,7 +20,7 @@
 .k-tape-cols {
   height: 22px;
   color: var(--k-content-secondary-foreground);
-  font: 500 11px/14px var(--font-sans);
+  font: 400 11px/14px var(--font-sans);
 }
 .k-tape-cols span:not(:first-child) {
   text-align: right;
@@ -62,7 +62,7 @@
   --k-large-tone: var(--k-tone-down-foreground);
 }
 .k-tape-row.is-large .k-tape-size {
-  font-weight: 700;
+  font-weight: 600;
 }
 /* 大单行铺着 12% 的涨跌色底，时间的 ink-300 只有 3.9 / 4.2:1（console，axe #190），用 body。 */
 .k-tape-row.is-large .k-tape-time {

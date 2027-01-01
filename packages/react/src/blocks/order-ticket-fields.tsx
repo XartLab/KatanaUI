@@ -24,7 +24,7 @@ export function BoxLabel({
   className?: string
 }) {
   return (
-    <label htmlFor={htmlFor} className={cn('k-text-data flex h-5 items-center gap-1 font-medium text-ink', className)}>
+    <label htmlFor={htmlFor} className={cn('k-text-data flex h-5 items-center gap-1 font-normal text-ink', className)}>
       {children}
     </label>
   )

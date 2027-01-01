@@ -362,6 +362,11 @@ for (const theme of ['graphite', 'console'] as const) {
         const delta = Math.abs(parseFloat(getComputedStyle(dot).left) - parseFloat(getComputedStyle(own).left))
         expect(delta).toBeLessThan(0.5)
       })
+      // 十字线滑过后 Chromium 只补画它扫过的一块，补画处的折线边缘深浅每次不同。换到新合成层再换回来，整块重画一遍再拍。
+      for (const layer of ['transform', '']) {
+        ;(frame as HTMLElement).style.willChange = layer
+        await settled()
+      }
       await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-chart-contract-use-chart-crosshair`)
       // 反过来：指针在水下回撤上，权益曲线跟着。
       await userEvent.hover(document.body, { position: { x: 0, y: 0 }, force: true })

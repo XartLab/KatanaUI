@@ -88,14 +88,26 @@ export function resolveColor(byName, name, theme, seen = new Set()) {
 
 const fmt = (n) => n.toFixed(2)
 
+/** 底色压平：不透明的就是它自己；半透明的（rgba）在每一层底色上各叠一遍，都要过线。 */
+function flatten(byName, value, theme) {
+  const solid = parseHex(value)
+  if (solid) return [solid]
+  const m = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(value.trim())
+  if (!m) return null
+  const alpha = Number(m[4])
+  return GROUNDS.map((name) =>
+    parseHex(resolveColor(byName, name, theme)).map((c, i) => (Number(m[i + 1]) / 255) * alpha + c * (1 - alpha)),
+  )
+}
+
 /** 量一对：在每个主题里都得过线才算过。返回最低的那个比值。 */
 function measure(byName, fg, bg) {
   let worst = Infinity
   for (const { id } of THEMES) {
     const a = parseHex(resolveColor(byName, fg, id))
-    const b = parseHex(resolveColor(byName, bg, id))
-    if (!a || !b) return null
-    worst = Math.min(worst, ratio(a, b))
+    const grounds = flatten(byName, resolveColor(byName, bg, id), id)
+    if (!a || !grounds) return null
+    for (const b of grounds) worst = Math.min(worst, ratio(a, b))
   }
   return worst
 }

@@ -94,7 +94,7 @@
   color: var(--ink-300);
 }
 .k-seat-spread strong {
-  font-weight: 500;
+  font-weight: 400;
 }
 .k-seat-spread[data-tone='up'] strong {
   color: var(--pnl-up);

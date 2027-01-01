@@ -102,7 +102,7 @@
   gap: var(--space-1);
   color: var(--k-content-primary-foreground);
   font: var(--text-caption) var(--font-sans-small);
-  font-weight: 500;
+  font-weight: 400;
 }
 .k-ad-status {
   padding: 2px var(--space-2) 2px 6px;

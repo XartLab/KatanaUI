@@ -74339,8 +74339,9 @@
         {
           "name": "lines",
           "type": "number",
-          "required": true,
-          "description": "How many lines to draw."
+          "required": false,
+          "default": "1",
+          "description": "How many rows, cards or names to draw; the other shapes ignore it."
         },
         {
           "name": "rows",
@@ -74348,8 +74349,27 @@
           "required": false,
           "default": "false",
           "description": "Fill the panel body with one table row height per line."
+        },
+        {
+          "name": "shape",
+          "type": "SkeletonShape",
+          "required": false,
+          "default": "'rows'",
+          "description": "The silhouette to draw; rows by default."
+        },
+        {
+          "name": "motion",
+          "type": "'play' | 'still'",
+          "required": false,
+          "default": "'play'",
+          "description": "still: draw it without motion, for all but one of several waiting areas."
         }
       ]
+    },
+    "SkeletonShape": {
+      "kind": "type",
+      "source": "src/katana/skeleton.tsx",
+      "props": []
     },
     "SlashWipe": {
       "kind": "component",

@@ -67,11 +67,20 @@ describe('设计系统包的 tokens.json', () => {
     for (const { text, on, min } of out.contrast) {
       for (const { id } of THEMES) {
         for (const ground of on) {
-          const r = ratio(
-            parseHex(resolveColor(byName as never, text, id))!,
-            parseHex(resolveColor(byName as never, ground, id))!,
-          )
-          expect(r, `${text} on ${ground} (${id})`).toBeGreaterThanOrEqual(min)
+          const ink = parseHex(resolveColor(byName as never, text, id))!
+          const fill = resolveColor(byName as never, ground, id)
+          const [r = 0, g = 0, b = 0, alpha = 1] = (fill.match(/[\d.]+/g) ?? []).map(Number)
+          // 半透明的底：压在五层底色上，每一层都要过。
+          const under = ['bg-000', 'bg-100', 'bg-200', 'bg-300', 'bg-400']
+          const flats = fill.startsWith('rgba')
+            ? under.map((name) =>
+                parseHex(resolveColor(byName as never, name, id))!.map(
+                  (c, i) => ([r, g, b][i]! / 255) * alpha + c * (1 - alpha),
+                ),
+              )
+            : [parseHex(fill)!]
+          for (const flat of flats)
+            expect(ratio(ink, flat as never), `${text} on ${ground} (${id})`).toBeGreaterThanOrEqual(min)
         }
       }
     }
