@@ -121,7 +121,7 @@ function ComboboxItem({
         'data-[checked]:font-medium data-[checked]:text-(color:--k-content-primary-foreground)',
         // 带第二行说明时行自己长高（不然 30 高放不下两行）；不带就还是 30 高，跟以前一样。
         // Graphite 的 .k-pop-item 规则（theme/graphite.css）把高写死 32、竖向内距 0；带说明的行在那个文件里用 :has() 放开，这里不用 ! 去压。
-        description ? 'h-auto min-h-[30px] py-1.5' : undefined,
+        description ? 'h-auto min-h-(--k-size-base) py-1.5' : undefined,
         className,
       )}
       {...props}

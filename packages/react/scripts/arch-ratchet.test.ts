@@ -2,6 +2,8 @@
 // 架构棘轮（#461 M2）：分层、props 个数、布尔管外观、相似件，逐项只许比 arch-baseline.json 少。规则见 scripts/arch-ratchet.mjs 文件头。
 import { describe, expect, it } from 'vite-plus/test'
 import {
+  appNameCodeViolations,
+  appNameViolations,
   archRatchetNeeded,
   compare,
   isAppearanceBool,
@@ -94,7 +96,7 @@ describe('相似件', () => {
 })
 
 describe('对账', () => {
-  const empty = { layer: {}, props: {}, bool: {}, similar: {} }
+  const empty = { layer: {}, props: {}, bool: {}, similar: {}, appname: {} }
 
   it('新件不在基线里就算多；比基线少要收紧', () => {
     const { over, under } = compare({ ...empty, props: { Old: 10, New: 9 } }, { ...empty, props: { Old: 12 } })
@@ -117,6 +119,9 @@ describe('接进快速模式（#466 Codex 审查）', () => {
     expect(archRatchetNeeded(['scripts/arch-baseline.json'])).toBe(true)
     expect(archRatchetNeeded(['gallery/props.generated.json'])).toBe(true)
     expect(archRatchetNeeded(['scripts/docs-props.mjs'])).toBe(true)
+    expect(archRatchetNeeded(['skills/katana-ui/SKILL.md'])).toBe(true)
+    expect(archRatchetNeeded(['llms.txt'])).toBe(true)
+    expect(archRatchetNeeded(['package.json'])).toBe(true)
     expect(archRatchetNeeded(['gallery/pages/x.tsx', 'browser/x.browser.test.tsx', 'e2e/x.spec.ts'])).toBe(false)
   })
 
@@ -126,5 +131,24 @@ describe('接进快速模式（#466 Codex 审查）', () => {
     const now = scan({ exports: { ZzFresh: { kind: 'component', source: 'src/quant/zz.tsx', props } } })
     expect(now.props).toEqual({ ZzFresh: 10 })
     expect(now.bool).toEqual({ ZzFresh: 1 })
+  })
+})
+
+describe('包边界应用名（#528 / #589 A5）', () => {
+  const app = ['KATANA', 'view'].join('')
+
+  it('大小写、连字符与下划线写法都能抓到，无关单词不误报', () => {
+    expect(appNameViolations(`// 搬自 ${app}`)).toBe(1)
+    expect(appNameViolations(`${app.toLowerCase()} / katana-view / katana_view`)).toBe(3)
+    expect(appNameViolations('KatanaUI @katana-ui/react k-view')).toBe(0)
+  })
+
+  it('代码/样式里的应用名与历史出处注释分开判：注释豁免代码检查，字符串/标识符/CSS/技能文档直接抓出', () => {
+    expect(appNameCodeViolations(`// 搬自 ${app}\nexport const ok = 1`, 'src/x.ts')).toBe(0)
+    expect(appNameCodeViolations(`/* 搬自 ${app} */\n.k-x { color: red; }`, 'src/x.css')).toBe(0)
+    expect(appNameCodeViolations(`export const host = '${app}'`, 'src/x.ts')).toBe(1)
+    expect(appNameCodeViolations(`.${app.toLowerCase()}-box { color: red; }`, 'src/x.css')).toBe(1)
+    expect(appNameCodeViolations(`使用 ${app} 约定`, 'skills/demo/SKILL.md')).toBe(1)
+    expect(appNameCodeViolations(`{"name": "${app.toLowerCase()}"}`, 'package.json')).toBe(1)
   })
 })

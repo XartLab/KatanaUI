@@ -78,7 +78,7 @@ function Slider({
       step={step}
       disabled={disabled}
       className={cn(
-        'relative flex h-7 w-full touch-none items-center select-none',
+        'relative flex h-(--k-size-row) w-full touch-none items-center select-none',
         'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40',
         className,
       )}

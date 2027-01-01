@@ -53,7 +53,7 @@ export const menuContainerClass =
  * 行的皮肤（不含禁用态）：cmdk 在可用的行上也写 data-disabled="false"，`data-[disabled]` 会把每一行都画成禁用（命令面板的行因此只有 2.67:1，G1 修），所以禁用态分开写。
  */
 export const menuRowBaseClass = cn(
-  'k-pop-item relative flex h-[30px] cursor-pointer items-center justify-between gap-3 rounded-[var(--radius-inner)] px-2 whitespace-nowrap text-(color:--k-content-body-foreground) select-none',
+  'k-pop-item relative flex h-(--k-size-base) cursor-pointer items-center justify-between gap-3 rounded-[var(--radius-inner)] px-2 whitespace-nowrap text-(color:--k-content-body-foreground) select-none',
   'transition-[background-color,color] duration-(--dur-hover) ease-(--ease-hover) data-[highlighted]:bg-(--k-selectable-subtle-background-hover) data-[highlighted]:text-(color:--k-content-primary-foreground)',
   '[&_svg]:shrink-0',
   focusRingInset,

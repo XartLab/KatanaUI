@@ -8,6 +8,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 
 const IMPORT = /(?:import|export)[^'"]*?from\s*['"](\.[^'"]+)['"]|import\s*['"](\.[^'"]+)['"]/g
 
+const rel = (from, to) => relative(from, to).replaceAll('\\', '/')
 const listFiles = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? listFiles(join(dir, e.name)) : [join(dir, e.name)],
@@ -36,7 +37,7 @@ export function shotTargets(pkgDir) {
             .split(/\s+as\s+/)
             .at(-1),
         ))
-          if (/^[A-Z]\w*$/.test(name) && !declared.has(name)) declared.set(name, relative(pkgDir, f))
+          if (/^[A-Z]\w*$/.test(name) && !declared.has(name)) declared.set(name, rel(pkgDir, f))
   const out = new Set()
   const seen = new Set()
   // 截图测试常直接引 gallery 的 *Usage.tsx 演示：穿过 browser/ 与 gallery/ 的文件，落到 src 的第一个文件就是被截的件。
@@ -59,7 +60,7 @@ export function shotTargets(pkgDir) {
     for (const raw of importsOf(file)) {
       const t = [raw, `${raw}.tsx`, `${raw}.ts`].find((c) => existsSync(c) && /\.(tsx?|mts)$/.test(c))
       if (!t || basename(t).startsWith('index.')) continue
-      if (t.startsWith(srcDir)) out.add(relative(pkgDir, t))
+      if (t.startsWith(srcDir)) out.add(rel(pkgDir, t))
       else if (t.startsWith(join(pkgDir, 'gallery')) || t.startsWith(dir)) walk(t)
     }
   }
@@ -89,10 +90,10 @@ export function shotPlan(pkgDir, changed) {
   const src = listFiles(join(pkgDir, 'src')).filter((f) => /\.(tsx?|mts)$/.test(f) && !/\.test\.tsx?$/.test(f))
   const dependents = new Map()
   for (const f of src) {
-    const from = relative(pkgDir, f)
+    const from = rel(pkgDir, f)
     if (basename(f).startsWith('index.') || from.startsWith('src/a2ui/')) continue
     for (const t of importsOf(f)) {
-      const to = relative(pkgDir, t)
+      const to = rel(pkgDir, t)
       dependents.set(to, [...(dependents.get(to) ?? []), from])
     }
   }
