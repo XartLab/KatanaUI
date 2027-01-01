@@ -87,20 +87,36 @@ test('单组件 PR（toast-stack）：精准命中对应截图与 E2E，不起�
   assert.equal(scope.e2e_mode, 'scoped')
   assert.deepEqual(scope.e2e_shards, [1])
   assert.ok(scope.e2e_files.includes('e2e/toast-stack.spec.ts'))
+  assert.equal(scope.e2e_a11y_grep, '文档站(?:外壳)? (?:toast-stack)（')
   assert.equal(scope.run_memleak, false)
 })
 
-test('无组件截图覆盖的组件（funding-rate）：命中对应 visual 页面而非跳过', () => {
+test('无组件截图覆盖的独立组件（sunburst）：命中对应 visual 与 a11y 页面而非跳过', () => {
+  const scope = computeCiScope({
+    repoRoot,
+    event: 'pull_request',
+    changed: ['packages/react/src/blocks/sunburst/sunburst.tsx'],
+  })
+  assert.equal(scope.mode, 'scoped')
+  assert.equal(scope.run_visual, true)
+  assert.equal(scope.visual_mode, 'scoped')
+  assert.ok(scope.visual_main_only.includes('graphite--sunburst'))
+  assert.ok(scope.visual_main_only.includes('console--sunburst'))
+  assert.equal(scope.run_e2e, true)
+  assert.equal(scope.e2e_mode, 'scoped')
+  assert.equal(scope.e2e_a11y_grep, '文档站(?:外壳)? (?:sunburst)（')
+})
+
+test('大扇出页面组件（funding-rate 经 chart-adopt-bl 影响超阈值）：保守回退全量', () => {
   const scope = computeCiScope({
     repoRoot,
     event: 'pull_request',
     changed: ['packages/react/src/blocks/funding-rate/funding-rate.tsx'],
   })
-  assert.equal(scope.mode, 'scoped')
-  assert.equal(scope.run_visual, true)
-  assert.equal(scope.visual_mode, 'scoped')
-  assert.ok(scope.visual_main_only.includes('graphite--funding-rate'))
-  assert.ok(scope.visual_main_only.includes('console--funding-rate'))
+  assert.equal(scope.mode, 'full')
+  assert.equal(scope.visual_mode, 'full')
+  assert.equal(scope.e2e_mode, 'full')
+  assert.deepEqual(scope.e2e_shards, FULL_E2E_SHARDS)
 })
 
 test('memleak 覆盖的组件（intraday-chart）变动必须触发 memleak', () => {
@@ -125,4 +141,5 @@ test('仅改单个 E2E 用例：只跑该用例且不跑 shots / visual / memlea
   assert.equal(scope.run_e2e, true)
   assert.equal(scope.e2e_mode, 'scoped')
   assert.equal(scope.e2e_files, 'e2e/toast-stack.spec.ts')
+  assert.equal(scope.e2e_a11y_grep, '')
 })

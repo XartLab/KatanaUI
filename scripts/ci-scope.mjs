@@ -285,6 +285,7 @@ const fullScope = (event, reason, workspacePackages = ['all']) => ({
   e2e_shards: FULL_E2E_SHARDS,
   e2e_files: '',
   e2e_gallery_grep: '',
+  e2e_a11y_grep: '',
   // main 上原有设计不重复跑 visual（PR 已过）；workflow_dispatch 与 pull_request 跑全量 visual。
   run_visual: event !== 'push',
   visual_mode: 'full',
@@ -332,6 +333,7 @@ export function computeCiScope({ repoRoot, event, changed, forceFull = false }) 
       e2e_shards: [1],
       e2e_files: '',
       e2e_gallery_grep: '',
+      e2e_a11y_grep: '',
       run_visual: false,
       visual_mode: 'none',
       visual_main_only: '',
@@ -457,19 +459,23 @@ export function computeCiScope({ repoRoot, event, changed, forceFull = false }) 
   let e2e_shards = [1]
   let e2e_files = ''
   let e2e_gallery_grep = ''
+  let e2e_a11y_grep = ''
 
   if (isSharedRuntime || touchedMegaSpec || affectedPageIds.length > MAX_SCOPED_E2E_PAGES) {
     run_e2e = true
     e2e_mode = 'full'
     e2e_shards = FULL_E2E_SHARDS
   } else {
-    const matched = affectedPageIds.length > 0 ? matchE2eForPages(pkgDir, affectedPageIds) : { dedicatedFiles: [], galleryTitles: [] }
+    const matched =
+      affectedPageIds.length > 0 ? matchE2eForPages(pkgDir, affectedPageIds) : { dedicatedFiles: [], galleryTitles: [] }
     const specFiles = [...new Set([...directE2eSpecs, ...matched.dedicatedFiles])].sort()
+    const a11yGrep =
+      affectedPageIds.length > 0 ? `文档站(?:外壳)? (?:${affectedPageIds.map(escapeRegex).join('|')})（` : ''
     if (matched.galleryTitles.length > MAX_SCOPED_GALLERY_TITLES) {
       run_e2e = true
       e2e_mode = 'full'
       e2e_shards = FULL_E2E_SHARDS
-    } else if (specFiles.length > 0 || matched.galleryTitles.length > 0) {
+    } else if (specFiles.length > 0 || matched.galleryTitles.length > 0 || a11yGrep) {
       run_e2e = true
       e2e_mode = 'scoped'
       e2e_shards = [1]
@@ -477,6 +483,7 @@ export function computeCiScope({ repoRoot, event, changed, forceFull = false }) 
       e2e_gallery_grep = matched.galleryTitles
         .map((title) => title.split(/\$\{[^}]*\}/).map(escapeRegex).join('.*'))
         .join('|')
+      e2e_a11y_grep = a11yGrep
     }
   }
 
@@ -507,6 +514,7 @@ export function computeCiScope({ repoRoot, event, changed, forceFull = false }) 
     e2e_shards,
     e2e_files,
     e2e_gallery_grep,
+    e2e_a11y_grep,
     run_visual,
     visual_mode,
     visual_main_only,
@@ -557,6 +565,7 @@ if (isMain) {
       `e2e_shards=${JSON.stringify(scope.e2e_shards)}`,
       `e2e_files=${scope.e2e_files}`,
       `e2e_gallery_grep=${scope.e2e_gallery_grep}`,
+      `e2e_a11y_grep=${scope.e2e_a11y_grep}`,
       `run_visual=${scope.run_visual}`,
       `visual_mode=${scope.visual_mode}`,
       `visual_main_only=${scope.visual_main_only}`,

@@ -39,6 +39,7 @@ jobs:
       e2e_shards: ${{ steps.calc.outputs.e2e_shards }}
       e2e_files: ${{ steps.calc.outputs.e2e_files }}
       e2e_gallery_grep: ${{ steps.calc.outputs.e2e_gallery_grep }}
+      e2e_a11y_grep: ${{ steps.calc.outputs.e2e_a11y_grep }}
       run_visual: ${{ steps.calc.outputs.run_visual }}
       visual_mode: ${{ steps.calc.outputs.visual_mode }}
       visual_main_only: ${{ steps.calc.outputs.visual_main_only }}
@@ -83,6 +84,9 @@ jobs:
     needs: scope
     if: needs.scope.outputs.run_shots == 'true'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     container:
       image: mcr.microsoft.com/playwright:v1.56.1-noble
     strategy:
@@ -130,6 +134,9 @@ jobs:
     needs: scope
     if: needs.scope.outputs.run_memleak == 'true'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     container:
       image: mcr.microsoft.com/playwright:v1.56.1-noble
     steps:
@@ -152,6 +159,9 @@ jobs:
     needs: scope
     if: needs.scope.outputs.run_e2e == 'true'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     container:
       image: mcr.microsoft.com/playwright:v1.56.1-noble
     strategy:
@@ -173,17 +183,23 @@ jobs:
           E2E_MODE: ${{ needs.scope.outputs.e2e_mode }}
           E2E_FILES: ${{ needs.scope.outputs.e2e_files }}
           E2E_GALLERY_GREP: ${{ needs.scope.outputs.e2e_gallery_grep }}
+          E2E_A11Y_GREP: ${{ needs.scope.outputs.e2e_a11y_grep }}
           SHARD: ${{ matrix.shard }}
         run: |
           PORT=$((5330 + SHARD))
           if [ "$E2E_MODE" = "scoped" ]; then
+            code=0
             if [ -n "$E2E_FILES" ]; then
               read -ra files <<< "$E2E_FILES"
-              PLAYWRIGHT_JUNIT_OUTPUT_NAME="test-results/junit-e2e-scoped.xml" E2E_PORT="$PORT" pnpm exec playwright test "${files[@]}"
+              PLAYWRIGHT_JUNIT_OUTPUT_NAME="test-results/junit-e2e-scoped.xml" E2E_PORT="$PORT" pnpm exec playwright test "${files[@]}" || code=$?
             fi
             if [ -n "$E2E_GALLERY_GREP" ]; then
-              PLAYWRIGHT_JUNIT_OUTPUT_NAME="test-results/junit-e2e-gallery.xml" E2E_PORT="$PORT" pnpm exec playwright test e2e/ui-gallery.spec.ts -g "$E2E_GALLERY_GREP"
+              PLAYWRIGHT_JUNIT_OUTPUT_NAME="test-results/junit-e2e-gallery.xml" E2E_PORT="$PORT" pnpm exec playwright test e2e/ui-gallery.spec.ts -g "$E2E_GALLERY_GREP" || code=$?
             fi
+            if [ -n "$E2E_A11Y_GREP" ]; then
+              PLAYWRIGHT_JUNIT_OUTPUT_NAME="test-results/junit-e2e-a11y.xml" E2E_PORT="$PORT" pnpm exec playwright test e2e/ui-gallery-a11y.spec.ts -g "$E2E_A11Y_GREP" || code=$?
+            fi
+            exit "$code"
           else
             PLAYWRIGHT_JUNIT_OUTPUT_NAME="test-results/junit-e2e-${SHARD}.xml" E2E_PORT="$PORT" pnpm exec playwright test --shard="${SHARD}/8"
           fi
@@ -197,6 +213,9 @@ jobs:
     needs: scope
     if: needs.scope.outputs.run_visual == 'true'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     container:
       image: mcr.microsoft.com/playwright:v1.56.1-noble
     steps:
