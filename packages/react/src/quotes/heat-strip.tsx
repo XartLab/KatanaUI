@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 // 行内热力条（XartLab/KatanaUI A 股分析格子模式页补的通用件）：一行等宽小格，一格一天（或一期），格的深浅是这一天的量。
 // 放在表格的一格里看「近 20 日热度」这类节奏：哪几天热、热到什么程度、今天在哪；比迷你线更适合「有几天是零」「一天一个强度」的计数类数据。
-// 颜色照设计稿 dataviz.md §2「颜色的四种工作」：大小用中性前景色的五档浓度 --k-heat-1..5（暗 → 亮，低值接近面板色；不用橙 seq-*，橙只给焦点，#50），有正负用发散色 --div-*（跟 data-updown 换红绿）；
 // 量用格子深浅分五档（不是连续色），五档在 domain 里等分（对数刻度可选，照 dataviz.md「热度、成交量映射用对数」）。缺的那天（停牌、没数据）只画空心格，不当成 0。
 // 最后一格是「今天」，顶上一道 2px 标记（不改它的颜色）。件不交互：一行一根时扫读归表格，悬停一格给原生提示（cellTitle）。数与文字都由调用方给，包里不带语言。
 import { cn } from '../lib/cn.ts'
@@ -12,7 +11,7 @@ export type HeatStripProps = {
   /** Accessible sentence for the whole strip (role=img), written by the caller. 整条的读屏名（调用方写，如「近 20 日热度，今天 7」）。 */
   label: string
   /**
-   * 'sequential' (default): magnitude, five neutral steps --k-heat-1..5. 'diverging': sign, --div-neg / --div-pos around zero (follows data-updown).
+   * 'sequential' (default): magnitude, five blue steps --k-heat-1..5. 'diverging': sign, --div-neg / --div-pos around zero (follows data-updown).
    * 顺序（默认，大小）或发散（正负，跟 data-updown）。
    */
   mode?: 'sequential' | 'diverging'

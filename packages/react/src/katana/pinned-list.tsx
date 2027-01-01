@@ -14,7 +14,10 @@ import { gentle, snappy } from '../lib/motion.ts'
 const ENTER_SPRING = snappy
 const LAUNCH_SPRING = gentle
 const PIN_SPRING = snappy
-const EXIT_TRANSITION = { duration: 0.15, ease: [0.23, 1, 0.32, 1] as [number, number, number, number] }
+const EXIT_TRANSITION = {
+  duration: 0.15,
+  ease: [0.23, 1, 0.32, 1] as [number, number, number, number],
+}
 // 补位的行依次落定，不是一整块动：每行晚 0.025 秒，最多 0.1 秒。
 const STAGGER_STEP = 0.025
 const MAX_STAGGER = 0.1
@@ -110,7 +113,6 @@ function Row({
         tabIndex={focused ? 0 : -1}
         aria-pressed={pinned}
         aria-disabled={disabled || undefined}
-        aria-label={pinned ? labels.unpin(item.title) : labels.pin(item.title)}
         initial={false}
         animate={{ scale: just ? POP_SCALE : 1 }}
         transition={{ duration: POP_DURATION, ease: [0.23, 1, 0.32, 1], times: POP_TIMES }}
@@ -134,6 +136,7 @@ function Row({
           className="absolute top-1/2 left-0 h-5 w-[3px] rounded-r-full bg-(--accent)"
           style={{ y: '-50%' }}
         />
+        <span className="sr-only">{pinned ? labels.unpin(item.title) : labels.pin(item.title)} </span>
         <div className="min-w-0 flex-1">
           {renderItem ? (
             renderItem(item, pinned)

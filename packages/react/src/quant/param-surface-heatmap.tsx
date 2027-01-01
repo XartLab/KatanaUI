@@ -34,7 +34,7 @@ import {
   divergingColor,
   divergingShare,
   sequentialColor,
-  sequentialInk,
+  heatInk,
 } from './research-color.ts'
 
 export type SurfaceParam = {
@@ -187,11 +187,11 @@ export function ParamSurfaceHeatmap({
   const styleOf = (value: number): CSSProperties | undefined => {
     if (range === null) return undefined
     const flip = metric.goal === 'min' ? -1 : 1
-    if (crossesZero) return { background: divergingColor(flip * divergingShare(value, limit)) }
     const span = range.max - range.min
     const share = span === 0 ? 0.5 : (value - range.min) / span
     const position = metric.goal === 'min' ? 1 - share : share
-    return { background: sequentialColor(position), color: sequentialInk(position) }
+    const background = crossesZero ? divergingColor(flip * divergingShare(value, limit)) : sequentialColor(position)
+    return { background, color: heatInk(background) }
   }
   // 色条两端的数要跟着色一致：发散按 ±上限对称着色，顺序按 min..max；goal 为 min 时颜色反着来，两端对调（色条左差右好）。
   const flipSign = metric.goal === 'min' ? -1 : 1

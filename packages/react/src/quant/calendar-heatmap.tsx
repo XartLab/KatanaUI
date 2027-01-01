@@ -2,7 +2,7 @@
 // 日历（组件卡 Calendar，2026-11-14 读 design/katana-console/project/components/Calendar）：月历格，底色是收益（或换手）的低饱和发散热力，
 // 格内日期左上、数值右下，左下点阵事件点（≤ 3 个，更多写 +n）；休市日 bg-100 加「休」；今天强调色描边；周标 W40；格 34px。
 // 收益色：div-pos / div-neg 的 -100 档是大多数，-200 档只给 |收益| 超月内 80 分位的格，全饱和不出现（涨跌色不上面积）。
-// 视图：pnl（收益，发散）/ turnover（换手，序数 --k-heat-1…5 中性灰）/ events（格子不着色，事件按类别列出）。mode="year" 是整年的格子（一周一列、一天一格，格只有色没有字）。
+// 视图：pnl（收益，发散）/ turnover（换手，零与五档蓝色）/ events（格子不着色，事件按类别列出）。mode="year" 是整年的格子（一周一列、一天一格，格只有色没有字）。
 // 功能参照 Arc 的 Activity heatmap（uiarc.dev/components/charts，2026-11-14 读，只取功能）；样子与内容照 Calendar 卡，实现原创。
 // 交互：指针悬停或键盘选中一天，LCD tooltip 列这一天的数值与事件；点或 Enter 触发 onSelect（写联动 range）。键盘：←→ 前后一天、↑↓ 前后一周、Home / End、Esc。
 // 并入 SmoothUI contribution-graph（2026-11-17 读，MIT，© 2024 Eduardo Calvo；https://github.com/educlopez/smoothui ）里更好的几处，都是 CSS 与可选 prop，现有 API 与外观不变：
@@ -11,7 +11,7 @@
 // 原件的 53 周 GitHub 版式、月份表头、5 档品牌色我们不要：我们的年视图是 svg、色是发散 / 序数色，且已有周标、休市、事件点。
 // 右上角三件：表格视图（总有）、导出与全屏（回调由调用方给）。文字（休、周标、月份、数值）都从 props 来。
 // 图表契约（#281，接入 2 #289）：三种状态（chart-state）盖在格子区上（加载与出错时月历照画空格，不画假数）；色例换成共用的色标图例（chart-scale-legend）：
-// 收益视图是五档发散色，写这段时间的最小值、0、最大值，两端仍是调用方的「跌 / 涨」；换手视图是五档顺序灰（--k-heat-1…5），写 0、一半、最大值（以前换手视图也画发散色例，是错的）；
+// 收益视图是五档发散色，写这段时间的最小值、0、最大值，两端仍是调用方的「跌 / 涨」；换手视图是零与五档蓝色（--k-heat-1…5），写 0、一半、最大值（以前换手视图也画发散色例，是错的）；
 // 事件视图格子不着色，不画色例。提示框本来就是 LcdTooltip。格是 34px 定尺寸的日历（年视图按宽度缩放），高度由周数定，不按外框分档。
 import { useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
@@ -55,7 +55,7 @@ const MAX_DOTS = 3
 /** 进场时相邻两列（年视图）与两天（月历）之间的间隔，毫秒：年视图 53 列约 0.5 秒播完，月历一个月约 0.4 秒。 */
 const REVEAL_COL_MS = 10
 const REVEAL_DAY_MS = 12
-/** 色例的五档：收益是发散色（跟格子的 data-tone 同一套 token），换手是顺序灰 --k-heat-1…5（跟 data-seq 同一套）。 */
+/** 色例的五档：收益是发散色（跟格子的 data-tone 同一套 token），换手是蓝色顺序档（跟 data-seq 同一套）。 */
 const DIV_STEPS = [
   ['neg2', 'var(--div-neg-200)'],
   ['neg1', 'var(--div-neg-100)'],
@@ -64,6 +64,7 @@ const DIV_STEPS = [
   ['pos2', 'var(--div-pos-200)'],
 ] as const
 const SEQ_STEPS = [
+  'var(--k-heat-0)',
   'var(--k-heat-1)',
   'var(--k-heat-2)',
   'var(--k-heat-3)',
@@ -173,7 +174,7 @@ export function CalendarHeatmap({
   const range = days.filter((day) => inRange(day.date))
   // 月内（年视图是区间内）|值| 的 80 分位：超过它的格才用 -200 档。
   const hot = divHotThreshold(range.map((day) => day.value).filter((v): v is number => v !== null))
-  const turnoverMax = range.reduce((m, day) => Math.max(m, Math.abs(day.value ?? 0)), 0)
+  const turnoverMax = range.reduce((m, day) => (Number.isFinite(day.value) ? Math.max(m, Math.abs(day.value!)) : m), 0)
   const state = chartStatus(
     { error, loading },
     !(emptyText !== undefined && !range.some((day) => day.value !== null || (day.events?.length ?? 0) > 0)),
@@ -186,16 +187,33 @@ export function CalendarHeatmap({
 
   const toneOf = (day: CalendarDay | undefined): CalendarTone => {
     if (!ready) return 'none'
-    if (view === 'events' || view === 'level' || !day || day.open === false || futureOf(day.date)) return 'none'
+    if (
+      view === 'turnover' ||
+      view === 'events' ||
+      view === 'level' ||
+      !day ||
+      day.open === false ||
+      futureOf(day.date)
+    )
+      return 'none'
     return calendarTone(day.value, hot)
   }
   const levelOf = (day: CalendarDay | undefined): number | undefined => {
     if (!ready || view !== 'level' || !day || day.open === false || futureOf(day.date)) return undefined
     return typeof day.level === 'number' ? day.level : undefined
   }
-  const seqOf = (day: CalendarDay | undefined): number | undefined => {
-    if (!ready || view !== 'turnover' || !day || day.value === null || !(turnoverMax > 0) || day.open === false)
+  const seqOf = (day: CalendarDay | undefined): number | 'zero' | undefined => {
+    if (
+      !ready ||
+      view !== 'turnover' ||
+      !day ||
+      day.value === null ||
+      !Number.isFinite(day.value) ||
+      futureOf(day.date) ||
+      day.open === false
+    )
       return undefined
+    if (day.value === 0) return 'zero'
     return Math.min(4, Math.floor((Math.abs(day.value) / turnoverMax) * 5))
   }
 
@@ -236,13 +254,17 @@ export function CalendarHeatmap({
                 },
               ]
             : []),
-          ...(day?.events ?? []).map((event, i) => ({ key: `e${i}`, label: event.kind ?? '', value: event.label })),
+          ...(day?.events ?? []).map((event, i) => ({
+            key: `e${i}`,
+            label: event.kind ?? '',
+            value: event.label,
+          })),
         ]}
       />
     )
   }
 
-  // 色例：收益视图五档发散（最小值 · 0 · 最大值），换手视图五档顺序灰（0 · 一半 · 最大值）。没有数就不画。
+  // 色例：收益视图五档发散（最小值 · 0 · 最大值），换手视图零与五档蓝色（0 · 一半 · 最大值）。没有数就不画。
   const values = range.map((day) => day.value).filter((v): v is number => v !== null && Number.isFinite(v))
   const scale =
     values.length === 0
@@ -250,7 +272,11 @@ export function CalendarHeatmap({
       : view === 'turnover'
         ? {
             steps: SEQ_STEPS.map((color, i) => ({ key: String(i), color })),
-            ticks: { min: formatValue(0), mid: formatValue(turnoverMax / 2), max: formatValue(turnoverMax) },
+            ticks: {
+              min: formatValue(0),
+              mid: formatValue(turnoverMax / 2),
+              max: formatValue(turnoverMax),
+            },
           }
         : {
             steps: DIV_STEPS.map(([key, color]) => ({ key, color })),
@@ -369,6 +395,9 @@ export function CalendarHeatmap({
                   data-date={date}
                   data-tone={toneOf(day)}
                   data-seq={seqOf(day)}
+                  data-missing={
+                    (ready && view === 'turnover' && !closed && !future && !Number.isFinite(day?.value)) || undefined
+                  }
                   data-sentiment-level={levelOf(day)}
                   data-closed={closed ? 'true' : undefined}
                   data-today={date === today ? 'true' : undefined}

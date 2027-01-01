@@ -35791,7 +35791,7 @@
           "type": "'sequential' | 'diverging'",
           "required": false,
           "default": "'sequential'",
-          "description": "'sequential' (default): magnitude, five neutral steps --k-heat-1..5."
+          "description": "'sequential' (default): magnitude, five blue steps --k-heat-1..5."
         },
         {
           "name": "max",
@@ -35861,7 +35861,7 @@
           "name": "mode",
           "type": "'sequential' | 'diverging'",
           "required": false,
-          "description": "'sequential' (default): magnitude, five neutral steps --k-heat-1..5."
+          "description": "'sequential' (default): magnitude, five blue steps --k-heat-1..5."
         },
         {
           "name": "max",

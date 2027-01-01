@@ -14,15 +14,37 @@ const FLASH_MS = LIVE_FLASH_MS
 
 type Rect = { l: number; t: number; w: number; h: number }
 
+/** WCAG 2.1 对称对比度比值，不假设两色谁明谁暗（浅色主题下底色亮于字色同样成立）。 */
+export function contrastRatio(a: number, b: number): number {
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+}
+
+/** 从面板底色与主文字色里挑对格底色对比度更高的一个变量。 */
+export function pickHeatmapInk(base: number, bg: number, fg: number): string {
+  return contrastRatio(base, bg) > contrastRatio(base, fg)
+    ? 'var(--k-surface-base-background)'
+    : 'var(--k-content-primary-foreground)'
+}
+
 /** 底色的相对亮度（WCAG），画一个 1 像素的画布把任何写法的颜色（color-mix 解出来的也行）读成 sRGB。 */
 function luminanceOf(css: string): number | null {
+  const raw = css.trim()
+  if (!raw) return null
   const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
   if (!ctx) return null
+  // 画布对认不出的颜色不报错、保留上一个 fillStyle：用黑白两个起点探一下，结果不同说明未解析。
+  const probe = (start: string) => {
+    ctx.fillStyle = start
+    ctx.fillStyle = raw
+    return ctx.fillStyle
+  }
+  if (probe('black') !== probe('white')) return null
   ctx.canvas.width = ctx.canvas.height = 1
   ctx.clearRect(0, 0, 1, 1)
-  ctx.fillStyle = css
+  ctx.fillStyle = raw
   ctx.fillRect(0, 0, 1, 1)
-  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
+  const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data
+  if (a === 0) return null
   const lin = (c: number) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4)
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
 }
@@ -71,25 +93,24 @@ export function useDrillFocus(figure: RefObject<HTMLElement | null>, drill: stri
 
 /** 字色按底色亮度现算黑白，写成容器上的 --mheat-ink-0…6；换主题、涨跌色互换时重读。 */
 export function useInkContrast(figure: RefObject<HTMLElement | null>, scheme: HeatmapScheme) {
-  // 字色按底色亮度现算黑白：读图例七块色的真实底色，在 bg-100（深字）与 ink-100（浅字）里挑对比度高的，写成容器上的变量 --mheat-ink-0…6；
-  // 换主题、涨跌色互换（data-theme、data-updown，后者可在任意子树上切，所以连根下面的变化也听）时重读。
+  // 字色按底色亮度现算对比度：优先直接读容器上已解出的 --mheat-0…6（不依赖图例是否渲染，换主题时也不受色块过渡动画拖延），
+  // 读不到时再退回读图例色块，用对称 WCAG 比值在底色与主文字色里选对比度更高的那个，写成 --mheat-ink-0…6。
   useLayoutEffect(() => {
     const root = figure.current
     if (!root) return
     const apply = () => {
       const style = getComputedStyle(root)
-      const dark = luminanceOf(style.getPropertyValue('--k-surface-base-background'))
-      const light = luminanceOf(style.getPropertyValue('--k-content-primary-foreground'))
-      if (dark === null || light === null) return
-      for (const swatch of root.querySelectorAll<HTMLElement>('[data-slot="heatmap-swatch"]')) {
-        const base = luminanceOf(getComputedStyle(swatch).backgroundColor)
+      const bg = luminanceOf(style.getPropertyValue('--k-surface-base-background'))
+      const fg = luminanceOf(style.getPropertyValue('--k-content-primary-foreground'))
+      if (bg === null || fg === null) return
+      for (let index = 0; index < 7; index++) {
+        let base = luminanceOf(style.getPropertyValue(`--mheat-${index}`))
+        if (base === null) {
+          const swatch = root.querySelector<HTMLElement>(`[data-slot="heatmap-swatch"][data-step="${index - 3}"]`)
+          if (swatch) base = luminanceOf(getComputedStyle(swatch).backgroundColor)
+        }
         if (base === null) continue
-        const withDark = (base + 0.05) / (dark + 0.05)
-        const withLight = (light + 0.05) / (base + 0.05)
-        root.style.setProperty(
-          `--mheat-ink-${Number(swatch.dataset.step) + 3}`,
-          withDark > withLight ? 'var(--k-surface-base-background)' : 'var(--k-content-primary-foreground)',
-        )
+        root.style.setProperty(`--mheat-ink-${index}`, pickHeatmapInk(base, bg, fg))
       }
     }
     apply()

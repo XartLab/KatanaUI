@@ -153,17 +153,28 @@
   --dt-tint: var(--alpha-white-2_5);
   background: var(--dt-tint);
 }
-.k-grid-row.is-selected {
-  --dt-tint: var(--alpha-white-6_5);
+.k-grid-row.is-selected,
+.k-grid-row.is-interactive.is-selected:hover {
+  --dt-tint: color-mix(in srgb, var(--series-2) 16%, transparent);
   background: var(--dt-tint);
 }
+.k-grid-row.is-selected:not(:has(.is-fixed-first))::before,
+.k-grid-row.is-selected .is-fixed-first::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 2px;
+  inset-block: 0;
+  width: 2px;
+  background: var(--series-2);
+  pointer-events: none;
+}
 .k-grid-row.is-opened {
-  --dt-tint: var(--k-selectable-background-active);
-  background: var(--dt-tint);
   box-shadow: inset var(--space-hair) 0 0 var(--k-content-primary-foreground);
 }
 /* 正开着的行指上去不退回悬停的浅底：一直亮着。 */
-.k-grid-row.is-interactive.is-opened:hover {
+.k-grid-row.is-opened:not(.is-selected),
+.k-grid-row.is-interactive.is-opened:not(.is-selected):hover {
   --dt-tint: var(--k-selectable-background-active);
   background: var(--dt-tint);
 }
@@ -195,8 +206,8 @@
   text-decoration-color: currentColor;
 }
 .k-grid-body:focus-visible .k-grid-row.is-cursor {
-  outline: 1px solid var(--k-separable-bold-borderColor);
-  outline-offset: -1px;
+  outline: 2px dashed var(--k-focused-outlineColor);
+  outline-offset: -2px;
 }
 .k-grid-cell {
   display: flex;

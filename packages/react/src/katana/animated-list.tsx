@@ -119,7 +119,6 @@ export function AnimatedList({
                 {onItemClick ? (
                   <button
                     type="button"
-                    aria-label={item.label}
                     onClick={() => onItemClick(item.id)}
                     className={cn(
                       'k-press-flat',
@@ -127,6 +126,7 @@ export function AnimatedList({
                       focusRing,
                     )}
                   >
+                    {item.label ? <span className="sr-only">{item.label} </span> : null}
                     {item.content}
                   </button>
                 ) : (

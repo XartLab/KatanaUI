@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // 估值带（KATANAview #2395）：价格线叠估值分位带（PE / PB Band）。带线 = 当期每股盈利 × 历史分位倍数（valuation-band-model.ts），
-// 最外两档之间垫一层很淡的面（不盖住价格线），带线是 1px 中性灰浓度（越近中位越亮），价格线是 2px 主墨色；标题行右侧读出当前分位与当前倍数。
+// 最外两档之间垫一层很淡的面（不盖住价格线），价格线是 2px 主墨色；标题行右侧读出当前分位与当前倍数。
 // 负倍数（亏损期）不进分布、那一段带线断开。坐标、十字线、LCD 读数、表格视图复用 QuantileLayers 那套（series-geometry、chart-kit、useScrubber）。
 // 参照理杏仁、Wind 的 PE Band（只取画法，待核对）。颜色只用语义 token，不用涨跌色与橙。文字全由 props 传。
 import { useState, type ReactNode } from 'react'
@@ -10,7 +10,6 @@ import { ChartActions, type ChartActionsLabels } from '../lib/chart/chart-kit/ch
 import { ChartValue, type ChartValueText } from '../lib/chart/chart-kit/chart-value.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { PlotGrid, PlotYAxis } from '../lib/chart/chart-kit/plot-axes.tsx'
-import { seqColor } from '../lib/chart/chart-kit/series-colors.ts'
 import { extent, linePath, makePlot, pct, PLOT_W, type Plot } from '../lib/chart/series-geometry.ts'
 import { bandLine, bandMultiples, currentPercentile, DEFAULT_BAND_QUANTILES } from './valuation-band-model.ts'
 
@@ -70,11 +69,12 @@ function betweenPath(upper: readonly number[], lower: readonly number[], plot: P
   return d
 }
 
-/** 带线的灰度：离中位越近越亮（中位最亮，两端最暗）。 */
-const bandLevel = (index: number, count: number) => {
-  if (count <= 1) return 4
-  const mid = (count - 1) / 2
-  return 4 - (Math.abs(index - mid) / mid) * 3
+function bandStyle(q: number) {
+  if (q === 0.5) return { stroke: 'var(--k-content-primary-foreground)', strokeDasharray: '6 3' }
+  return {
+    stroke: q < 0.5 ? 'var(--series-2)' : 'var(--series-4)',
+    strokeDasharray: Math.abs(q - 0.5) > 0.25 ? '2 2' : undefined,
+  }
 }
 
 const DASH = '—'
@@ -160,7 +160,7 @@ export function ValuationBand({
                 className="k-vb-band"
                 data-slot="valuation-band-line"
                 d={linePath(line, plot)}
-                style={{ stroke: seqColor(bandLevel(index, bands.length)) }}
+                style={bandStyle(quantiles[index]!)}
               />
             ))}
             <path className="k-vb-price" data-slot="valuation-band-price" d={linePath(price, plot)} />
@@ -213,7 +213,7 @@ export function ValuationBand({
                     key: String(quantiles[index]),
                     label: labels.band(quantiles[index]!, levels[index] ?? null),
                     value: Number.isFinite(line[at]) ? <ChartValue text={formatPrice(line[at]!)} /> : DASH,
-                    swatch: seqColor(bandLevel(index, bands.length)),
+                    swatch: bandStyle(quantiles[index]!).stroke,
                   }
                 }),
               ]}

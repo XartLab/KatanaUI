@@ -3,10 +3,20 @@
 // 拷进来以后归我们改：样子（尺寸、颜色、动效）按 OpenMarket 实测样式与我们的 token 重写（决策记录 0049）。
 import { cva, type VariantProps } from 'class-variance-authority'
 import { Tabs as TabsRoot, TabsList as TabsListRoot, TabsPanel, TabsTab } from '@ui-sdk/react/tabs'
-import { createContext, use, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import {
+  createContext,
+  use,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react'
 import { cn } from '../lib/cn.ts'
 import { part, legacyState } from '../lib/legacy-attrs.ts'
 import { rovingKeys } from '../lib/roving-keys.ts'
+import { mergeRefs } from './menu-parts.tsx'
 import type { SlotOverride } from '../lib/slot-name.ts'
 import { focusRingInset } from '../lib/focus.ts'
 import { stableWeight } from '../lib/stable-weight.tsx'
@@ -22,8 +32,11 @@ const instant = keyboardInstant('*')
 // line 变体没有底块，选中项底下一道强调色的线（tabs-line，跟底块一样量出来、滑过去）。只做横排。
 // 内容切换带方向：往右边的页签走，新内容从右边 8px 滑进来，往左反之（theme/sui-motion.css，读 UI SDK 的 data-activation-direction）；方向键切换不播（data-instant）。
 /** bare：不带间距，样子全由调用方的类名给（应用里自带皮肤的页签条，#1797 把 Base UI 的 Tabs 换过来时外观原样保留）。 */
-// 页签列要知道是不是自动激活：方向键走到的页签自动选中（默认），或只移焦点（manual）。
-const ActivationContext = createContext<'automatic' | 'manual'>('automatic')
+// 页签列要知道是不是自动激活与排列方向：方向键走到的页签自动选中（默认）或只移焦点（manual），竖排走上下键。
+const TabsContext = createContext<{ activation: 'automatic' | 'manual'; orientation: 'horizontal' | 'vertical' }>({
+  activation: 'automatic',
+  orientation: 'horizontal',
+})
 
 function Tabs({
   className,
@@ -46,8 +59,15 @@ function Tabs({
   /** automatic (default): arrow keys select as they move; manual: they only move focus, Enter or Space selects. */
   activationMode?: 'automatic' | 'manual'
 } & SlotOverride) {
+  const tabsContext = useMemo(
+    () => ({
+      activation: activationMode ?? ('automatic' as const),
+      orientation: props.orientation === 'vertical' ? ('vertical' as const) : ('horizontal' as const),
+    }),
+    [activationMode, props.orientation],
+  )
   return (
-    <ActivationContext value={activationMode ?? 'automatic'}>
+    <TabsContext value={tabsContext}>
       <TabsRoot
         render={part('div', { slot })}
         // 键盘切换即时：捕获阶段记下是键盘还是指针（UI SDK 在页签上处理方向键，冒泡不一定到得了列表）。
@@ -60,7 +80,7 @@ function Tabs({
         className={cn(!bare && 'flex flex-col gap-2', className)}
         {...props}
       />
-    </ActivationContext>
+    </TabsContext>
   )
 }
 
@@ -93,8 +113,10 @@ function TabsList({
     /** The tab triggers. */
     children?: ReactNode
   }) {
+  const { ref, ...rest } = props
   const list = useRef<HTMLDivElement>(null)
-  const activation = use(ActivationContext)
+  const mergedRef = useMemo(() => mergeRefs(list, ref), [ref])
+  const { activation, orientation } = use(TabsContext)
   // 当前页签的位置与大小：量出来给底块用。换页签时页签上的 aria-selected 跟着变，所以盯着这个属性；列表变宽变窄也重量。
   const [pill, setPill] = useState<Pill | null>(null)
   useLayoutEffect(() => {
@@ -124,20 +146,25 @@ function TabsList({
   }, [])
   return (
     <TabsListRoot
-      ref={list}
+      ref={mergedRef}
       render={part('div', { slot, extra: (p) => ({ 'aria-orientation': p['data-orientation'] }) })}
       data-variant={variant}
       onKeyDown={(event) => {
         onKeyDown?.(event)
         if (event.defaultPrevented) return
+        const resolved =
+          list.current?.getAttribute('aria-orientation') ?? list.current?.dataset.orientation ?? orientation
         rovingKeys(list.current, event, {
-          items: (root) => [...root.querySelectorAll<HTMLElement>('[role="tab"]')],
-          axis: 'horizontal',
+          items: (root) =>
+            [...root.querySelectorAll<HTMLElement>('[role="tab"]')].filter(
+              (tab) => tab.closest('[role="tablist"]') === root,
+            ),
+          axis: resolved === 'vertical' ? 'vertical' : 'horizontal',
           activate: activation === 'automatic',
         })
       }}
       className={cn(tabsListVariants({ variant }), className)}
-      {...props}
+      {...rest}
     >
       {variant === 'default' && pill ? (
         <span
