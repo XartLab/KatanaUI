@@ -78,6 +78,35 @@ describe('#556 RollingText 动态切换 animate', () => {
 })
 
 describe('#542 原生 <dialog>.showModal() 内的 Select 与 DropdownMenu', () => {
+  test('没打开时不在触发钮旁边留多余节点，使用方的 :last-child 还指着触发钮', async () => {
+    const frame = await mount(
+      <>
+        <footer>
+          <DropdownMenu>
+            <DropdownMenuTrigger>设置</DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem>甲</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </footer>
+        <section>
+          <ContextMenu>
+            <ContextMenuTrigger asChild>
+              <button type="button">右键</button>
+            </ContextMenuTrigger>
+            <ContextMenuContent>
+              <ContextMenuItem>乙</ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
+        </section>
+      </>,
+    )
+    await settle()
+    for (const box of ['footer', 'section']) {
+      expect(frame.querySelector(`${box} > :last-child`)?.tagName, box).toBe('BUTTON')
+    }
+  })
+
   test('鼠标点选与键盘选择 Select 选项生效，且不触发 <dialog> 遮罩关闭', async () => {
     function DialogHarness() {
       const dialogRef = useRef<HTMLDialogElement>(null)
