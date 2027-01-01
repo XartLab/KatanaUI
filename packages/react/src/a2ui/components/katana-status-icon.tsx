@@ -4,7 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
 import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { z } from 'zod'
-import { StatusIcon } from '../../index.ts'
+import { StatusIcon } from '../../katana/status-icon.tsx'
 import { Cell, weightSchema } from '../support.tsx'
 
 const TONES = ['ok', 'warn', 'danger', 'neutral', 'info', 'pending'] as const

@@ -5,7 +5,7 @@ import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { useMemo } from 'react'
 import { z } from 'zod'
-import { WebSearch, type WebSource } from '../../index.ts'
+import { WebSearch, type WebSource } from '../../katana/web-search.tsx'
 import { Cell, actionSchema, fill, parseList, weightSchema } from '../support.tsx'
 
 const sourceSchema = z

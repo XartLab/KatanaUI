@@ -13,7 +13,7 @@ import {
   CommandItem,
   CommandList,
   CommandShortcut,
-} from '../../index.ts'
+} from '../../primitives/command.tsx'
 import { Cell, actionSchema, parseList, weightSchema } from '../support.tsx'
 
 const itemSchema = z

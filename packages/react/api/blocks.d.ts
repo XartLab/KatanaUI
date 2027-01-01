@@ -2,14 +2,15 @@
 import { CSSProperties, ComponentProps, HTMLAttributes, KeyboardEvent, ReactElement, ReactNode, Ref, RefObject } from "react";
 import { RowAction } from "./_shared/rating-text.js";
 import { AiInsightCard, AiInsightCardProps, CellEnv, ColumnFormat, ColumnType, DataFields, DataPoint, DataSelection, GridColumn, GridHeat, GridPillTone, GridSide, GridTone, InsightDriver, InsightMetric, LedState, LinkGroup, LinkGroupProvider, MetricInsight, PillValue, PortfolioRunFormat, PortfolioRunGrid, PortfolioRunGridProps, PortfolioRunLabels, PortfolioRunRow, PortfolioRunSummary, ProgressValue, RangeValue, ReplayTransport, ReplayTransportLabels, ReplayTransportProps, ResolvedCell, RunMode, RunModeBadge, RunModeBadgeProps, RunStatus, SymbolPart, SymbolValue, UptimeBars, UptimeBarsProps, UptimeCell, UptimeStatus, ViewOption, bindData, createLinkHub, dataField, dataPoint, linkedRows, nextDataSelection, uptimeShare, useDataLink } from "./_shared/ai-insight-card.js";
-import { ChartErrorInfo, ChartStatusProps, Domain, GapMode, Severity, SeverityExt } from "./_shared/series-geometry.js";
+import { Severity, SeverityExt } from "./_shared/severity.js";
 import { SparkTileProps } from "./_shared/spark-tile.js";
+import { ChartErrorInfo, ChartStatusProps, Domain, GapMode } from "./_shared/series-geometry.js";
 import { ChartActionsLabels, ChartViewProps, SeriesTableViewProps } from "./_shared/chart-table.js";
 import { AnnotationTrackProps, BrushLabels, BrushWindow, ChartLegendLabels, ChartThresholdSpec, ConsensusBlock, ConsensusBlockProps, ConsensusParty, ConsensusState, ConsensusVerdict, EquityCurveLabels, FlowCellState, FlowDivergenceGauge, FlowDomGauge, FlowGaugeData, FlowGauges, FlowGaugesLabels, FlowGaugesProps, FlowSignedGauge, LcdTooltipRow, Meter, MeterDisplay, MeterProps, MeterTone, RegimeBand, RegimeBandProps, RegimeStrip, RegimeStripLabels, RegimeStripProps, countConsensus } from "./_shared/consensus-block.js";
 import { Tone } from "./_shared/tone.js";
 import { StorageLike } from "./_shared/use-persisted-state.js";
 import { RegimeColor, RegimeSegment, RegimeState } from "./_shared/regime-strip-model.js";
-import "./_shared/index2.js";
+import "./_shared/index.js";
 /** 聚合：内置五种加计数；也可以给函数（拿到这一列的有效数值与全部行，返回数或 null）。 */
 type SummaryAggregate<Row> = 'sum' | 'avg' | 'min' | 'max' | 'median' | 'count' | ((values: readonly number[], rows: readonly Row[]) => number | null);
 /** 一列怎么汇总：聚合函数，可选自己写字（盖掉列类型的写法）。 */

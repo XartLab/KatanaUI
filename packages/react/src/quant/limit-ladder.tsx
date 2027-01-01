@@ -10,7 +10,7 @@ import { RowActions, RowContextMenu, type RowAction } from '../quotes/row-action
 import { SymbolMark } from '../quotes/symbol-mark.tsx'
 import { ChangeText } from '../quotes/change-text.tsx'
 import { CompactValue } from '../quotes/cell-type.tsx'
-import { historyPercentile } from '../cn/sentiment-levels.ts'
+import { historyPercentile } from '../lib/sentiment-levels.ts'
 import { ladderBreadth, ladderDownSummary, type LadderDownSummary } from './limit-ladder-model.ts'
 
 // 连板天梯（#12）：顶上一行汇总读数，下面按板位从高到低分层，层头写板位、只数与晋级率，层里列个股；炸板、跌停、没涨停的票文字淡显、状态胶囊保持全亮。

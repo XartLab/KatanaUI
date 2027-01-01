@@ -6,7 +6,8 @@ import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { useEffect, useRef, useState } from 'react'
 import { z } from 'zod'
-import { Field, FieldError, FieldLabel, PasswordInput, useFieldControl } from '../../index.ts'
+import { PasswordInput } from '../../patterns/password-input.tsx'
+import { Field, FieldError, FieldLabel, useFieldControl } from '../../primitives/field.tsx'
 import { Cell, weightSchema } from '../support.tsx'
 
 export const KatanaPasswordInputApi = {

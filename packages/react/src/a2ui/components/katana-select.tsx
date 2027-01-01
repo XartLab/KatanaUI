@@ -4,17 +4,8 @@ import { createComponentImplementation } from '@a2ui/react'
 import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { z } from 'zod'
-import {
-  Field,
-  FieldError,
-  FieldLabel,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  useFieldControl,
-} from '../../index.ts'
+import { Field, FieldError, FieldLabel, useFieldControl } from '../../primitives/field.tsx'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../primitives/select.tsx'
 import { Cell, weightSchema } from '../support.tsx'
 
 export const KatanaSelectApi = {

@@ -58,6 +58,23 @@ describe('分层', () => {
     ].join('\n')
     expect(layerViolations('src/primitives/x.tsx', fine)).toBe(0)
   })
+
+  it('同层与跨域定向禁边：a2ui 禁引根出口桶，motion 禁引 katana，quant 禁引 motion/cn/blocks，blocks 禁引 cn', () => {
+    const up2 = ['..', '..'].join('/')
+    expect(layerViolations('src/a2ui/components/x.tsx', `import { Button } from '${up2}/index.ts'`)).toBe(1)
+    expect(layerViolations('src/a2ui/components/x.tsx', `import { Button } from '${up2}/primitives/button.tsx'`)).toBe(
+      0,
+    )
+    expect(layerViolations('src/motion/x.tsx', "import { Tag } from '../katana/tag.tsx'")).toBe(1)
+    expect(
+      layerViolations(
+        'src/quant/x.tsx',
+        "import { A } from '../motion/shared.ts'\nimport { B } from '../cn/labels.ts'\nimport { C } from '../blocks/meter/meter.tsx'",
+      ),
+    ).toBe(3)
+    expect(layerViolations('src/blocks/x/y.tsx', `import { L } from '${up2}/cn/labels.ts'`)).toBe(1)
+    expect(layerViolations('src/cn/x.tsx', "import { DataGrid } from '../blocks/data-grid/data-grid.tsx'")).toBe(0)
+  })
 })
 
 describe('外观布尔', () => {

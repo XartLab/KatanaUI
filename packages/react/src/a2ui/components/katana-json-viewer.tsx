@@ -5,7 +5,7 @@ import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { useMemo } from 'react'
 import { z } from 'zod'
-import { JsonViewer, type JsonViewerLabels } from '../../index.ts'
+import { JsonViewer, type JsonViewerLabels } from '../../katana/json-viewer.tsx'
 import { Cell, fill, weightSchema } from '../support.tsx'
 
 export const KatanaJsonViewerApi = {

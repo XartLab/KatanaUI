@@ -1335,12 +1335,25 @@
       ]
     },
     {
+      "name": "canvas-runtime",
+      "type": "registry:lib",
+      "title": "Canvas Runtime",
+      "description": "Canvas 画布的 DPR 缩放、reduced-motion 读取与主题色板解析共用工具，供 motion 与 quant 画布组件复用。",
+      "files": [
+        {
+          "path": "src/lib/canvas-runtime.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/canvas-runtime.ts"
+        }
+      ]
+    },
+    {
       "name": "card-exit-model",
       "type": "registry:lib",
       "title": "Card Exit Model",
       "description": "卡片离场的四种方式与收高：离场后列表总高度守恒，CardExit 用。",
-      "registryDependencies": [
-        "@katana/dot-field-model"
+      "dependencies": [
+        "@katana-ui/dots@0.9.0"
       ],
       "files": [
         {
@@ -1889,6 +1902,22 @@
       ]
     },
     {
+      "name": "regime-strip-model",
+      "type": "registry:lib",
+      "title": "Regime Strip Model",
+      "description": "RegimeStrip 市场状态条的纯数据模型与分段比例计算，供 blocks/regime-strip 与 quant/limit-ladder 复用。",
+      "registryDependencies": [
+        "@katana/severity"
+      ],
+      "files": [
+        {
+          "path": "src/lib/regime-strip-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/regime-strip-model.ts"
+        }
+      ]
+    },
+    {
       "name": "room",
       "type": "registry:lib",
       "title": "Room",
@@ -1992,6 +2021,22 @@
           "path": "src/lib/segment-glyphs.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/segment-glyphs.ts"
+        }
+      ]
+    },
+    {
+      "name": "sentiment-levels",
+      "type": "registry:lib",
+      "title": "Sentiment Levels",
+      "description": "0–100 的读数加五档色带（冰点 / 低迷 / 中性 / 升温 / 高潮，各占 20 分），读数落在哪一档那一档全亮；色带下面是调用方写的口径说明（如「规则评分 · 未历史校准」）；再下面是今昨对比两列（涨停、跌停、封率、开板）。评分怎么算、口径、历史校准都不在包里：分数与说明由调用方给。冰点取跌色、高潮取涨色（跟 data-updown）。",
+      "registryDependencies": [
+        "@katana/regime-strip-model"
+      ],
+      "files": [
+        {
+          "path": "src/lib/sentiment-levels.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/sentiment-levels.ts"
         }
       ]
     },
@@ -8746,6 +8791,9 @@
       "type": "registry:lib",
       "title": "Motion Shared",
       "description": "过场、背景、特效、媒体共用的小工具：DPR 封顶、CSS 颜色解析成画布能用的数值、离屏与标签页隐藏时暂停的钩子。",
+      "registryDependencies": [
+        "@katana/canvas-runtime"
+      ],
       "files": [
         {
           "path": "src/motion/shared.ts",
@@ -9226,10 +9274,12 @@
       "type": "registry:component",
       "title": "Dot Reveal",
       "description": "AI 生图式的等待与出图：status 为 waiting 时，一片方点阵按从中心向外的余弦相位波明灭（每秒 0.8 圈、波长 9 格，不透明度 0.06–0.4）；变成 done 且图载好后，每格读出图的感知亮度（luma），阈值从 1.12 单调降到 −0.12，显影键越过阈值的点用图的颜色显影（软边 0.12）。默认 dark-first 从暗到亮（键 = 1 − 亮度，暗部先显、高光最后），bright-first 反过来；终点全部显影，再把原图 --dur-gentle 淡上来。显影时长 = --dur-enter × 1.5。格子用点阵场的 buildLattice。",
+      "dependencies": [
+        "@katana-ui/dots@0.9.0"
+      ],
       "registryDependencies": [
         "@katana/cn",
         "@katana/css-duration",
-        "@katana/dot-field-model",
         "@katana/dot-reveal-model",
         "@katana/motion-driver",
         "@katana/motion-preference",
@@ -9894,7 +9944,7 @@
       "description": "按时间轨道绘制前向和返回路径，遵守减少动态效果设置。",
       "registryDependencies": [
         "@katana/agent-handoffs-model",
-        "@katana/motion-shared"
+        "@katana/canvas-runtime"
       ],
       "files": [
         {
@@ -9933,8 +9983,8 @@
         "@katana/agent-handoffs-field",
         "@katana/agent-handoffs-model",
         "@katana/aria-number",
+        "@katana/canvas-runtime",
         "@katana/motion-preference",
-        "@katana/motion-shared",
         "@katana/use-motion-frames"
       ],
       "files": [
@@ -10157,8 +10207,8 @@
         "@katana/calendar-model",
         "@katana/chart-kit",
         "@katana/cn",
-        "@katana/cn-sentiment-levels",
-        "@katana/num"
+        "@katana/num",
+        "@katana/sentiment-levels"
       ],
       "files": [
         {
@@ -10629,13 +10679,13 @@
         "motion@15.0.4"
       ],
       "registryDependencies": [
+        "@katana/canvas-runtime",
         "@katana/chart-kit",
         "@katana/cn",
         "@katana/heat-terrain-model",
         "@katana/matrix-heat-model",
         "@katana/motion",
         "@katana/motion-preference",
-        "@katana/motion-shared",
         "@katana/theme-restyle"
       ],
       "files": [
@@ -10760,12 +10810,12 @@
         "@katana/change-text",
         "@katana/chart-kit",
         "@katana/cn",
-        "@katana/cn-sentiment-levels",
         "@katana/emphasis",
         "@katana/limit-ladder-model",
         "@katana/live",
         "@katana/rolling-text",
         "@katana/row-actions",
+        "@katana/sentiment-levels",
         "@katana/symbol-mark"
       ],
       "files": [
@@ -12411,9 +12461,9 @@
       "name": "cn-sentiment-levels",
       "type": "registry:lib",
       "title": "Cn Sentiment Levels",
-      "description": "0–100 的读数加五档色带（冰点 / 低迷 / 中性 / 升温 / 高潮，各占 20 分），读数落在哪一档那一档全亮；色带下面是调用方写的口径说明（如「规则评分 · 未历史校准」）；再下面是今昨对比两列（涨停、跌停、封率、开板）。评分怎么算、口径、历史校准都不在包里：分数与说明由调用方给。冰点取跌色、高潮取涨色（跟 data-updown）。",
+      "description": "情绪温度区间与语义分级（从 lib/sentiment-levels 透传，供 cn 出口与 A 股情绪组件使用）。",
       "registryDependencies": [
-        "@katana/regime-strip"
+        "@katana/sentiment-levels"
       ],
       "files": [
         {
@@ -13375,6 +13425,7 @@
       "registryDependencies": [
         "@katana/chart-kit",
         "@katana/link-group",
+        "@katana/regime-strip-model",
         "@katana/severity"
       ],
       "files": [
@@ -13686,9 +13737,10 @@
         "@katana/aria-number",
         "@katana/chart-kit",
         "@katana/cn",
-        "@katana/cn-sentiment-levels",
         "@katana/meter",
         "@katana/regime-strip",
+        "@katana/regime-strip-model",
+        "@katana/sentiment-levels",
         "@katana/series-geometry",
         "@katana/severity",
         "@katana/small-multiples"
