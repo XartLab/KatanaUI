@@ -184,7 +184,9 @@ const INTERNAL = {
   'cn-labels': 'A 股件包的文案结构与随包的简体中文默认（cnLabelsZh），可整份换。',
   'cn-value': 'A 股件包的「取不到写 —」读数写法：数或 { value, reason }。',
   'cn-badge-model':
-    'StreakBadge、LimitStatus、BoardMark 与 DataGrid 的 streak / limitStatus 列共用的纯函数：连板写法与排序、涨停状态、板块判断。',
+    'StreakBadge、LimitStatus、BoardMark 与 cn 列定义共用的纯函数：连板写法与排序、涨停状态、板块判断。',
+  'cn-grid-columns':
+    'A 股 DataGrid 列定义（streakColumn / limitStatusColumn / boardColumn / auctionStepColumn）：由 cn 侧组装纯 custom 列，保持 blocks 市场中立。',
   style: '设计 token（Console 与 Graphite 两个主题、红涨绿跌切换）、Tailwind v4 主题与动效 CSS。ui.css 最后引。',
   cn: 'shadcn-ui/cn 引擎（替 clsx 加 tailwind-merge），认得 k-text-* 字号档。',
   focus: '各控件共用的焦点环类名。',

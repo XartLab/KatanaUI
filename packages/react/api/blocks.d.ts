@@ -1,16 +1,16 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
 import { CSSProperties, ComponentProps, HTMLAttributes, KeyboardEvent, ReactElement, ReactNode, Ref, RefObject } from "react";
-import { RowAction } from "./_shared/rating-text.js";
-import { AiInsightCard, AiInsightCardProps, CellEnv, ColumnFormat, ColumnType, GridColumn, GridHeat, GridPillTone, GridSide, GridTone, InsightDriver, InsightMetric, LedState, LinkGroup, MetricInsight, PillValue, PortfolioRunFormat, PortfolioRunGrid, PortfolioRunGridProps, PortfolioRunLabels, PortfolioRunRow, PortfolioRunSummary, ProgressValue, RangeValue, ReplayTransport, ReplayTransportLabels, ReplayTransportProps, ResolvedCell, RunMode, RunModeBadge, RunModeBadgeProps, RunStatus, SymbolPart, SymbolValue, UptimeBars, UptimeBarsProps, UptimeCell, UptimeStatus, ViewOption, uptimeShare } from "./_shared/ai-insight-card.js";
+import { RowAction } from "./_shared/live-line.js";
+import { CellEnv, ColumnFormat, ColumnType, GridColumn, GridHeat, GridPillTone, GridSide, GridTone, PillValue, ProgressValue, RangeValue, ResolvedCell, SymbolPart, SymbolValue } from "./_shared/columns.js";
 import { AnnotationTrackProps, BrushLabels, BrushWindow, ChartLegendLabels, ChartThresholdSpec, ConsensusBlock, ConsensusBlockProps, ConsensusParty, ConsensusState, ConsensusVerdict, EquityCurveLabels, FlowCellState, FlowDivergenceGauge, FlowDomGauge, FlowGaugeData, FlowGauges, FlowGaugesLabels, FlowGaugesProps, FlowSignedGauge, LcdTooltipRow, Meter, MeterDisplay, MeterProps, MeterTone, RegimeBand, RegimeBandProps, RegimeStrip, RegimeStripLabels, RegimeStripProps, countConsensus } from "./_shared/overlay-room.js";
 import { ChartActionsLabels, ChartViewProps, DataFields, DataLinkConfig, DataPoint, DataSelection, LinkGroupProvider, SeriesTableViewProps, bindData, createLinkHub, dataField, dataPoint, linkedRows, nextDataSelection, useDataLink } from "./_shared/data-link.js";
 import { Severity, SeverityExt } from "./_shared/severity.js";
+import { AiInsightCard, AiInsightCardProps, InsightDriver, InsightMetric, LedState, LinkGroup, MetricInsight, PortfolioRunFormat, PortfolioRunGrid, PortfolioRunGridProps, PortfolioRunLabels, PortfolioRunRow, PortfolioRunSummary, ReplayTransport, ReplayTransportLabels, ReplayTransportProps, RunMode, RunModeBadge, RunModeBadgeProps, RunStatus, UptimeBars, UptimeBarsProps, UptimeCell, UptimeStatus, ViewOption, uptimeShare } from "./_shared/ai-insight-card.js";
 import { SparkTileProps } from "./_shared/spark-tile.js";
-import { ChartErrorInfo, ChartStatusProps, Domain, GapMode } from "./_shared/series-geometry.js";
-import { Tone } from "./_shared/tone.js";
+import { ChartErrorInfo, ChartStatusProps, Domain, GapMode } from "./_shared/rating-text.js";
+import { Tone } from "./_shared/index.js";
 import { StorageLike } from "./_shared/use-persisted-state.js";
 import { RegimeColor, RegimeSegment, RegimeState } from "./_shared/regime-strip-model.js";
-import "./_shared/index.js";
 /** 聚合：内置五种加计数；也可以给函数（拿到这一列的有效数值与全部行，返回数或 null）。 */
 type SummaryAggregate<Row> = 'sum' | 'avg' | 'min' | 'max' | 'median' | 'count' | ((values: readonly number[], rows: readonly Row[]) => number | null);
 /** 一列怎么汇总：聚合函数，可选自己写字（盖掉列类型的写法）。 */

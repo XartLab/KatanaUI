@@ -1,9 +1,8 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
 import { SeverityExt } from "./severity.js";
-import "./index.js";
-import { Tone } from "./tone.js";
+import { Tone } from "./index.js";
 import { FormatPrice, QuoteRow, QuoteTone } from "./watchlist.js";
-import { ChartStatusProps } from "./series-geometry.js";
+import { ChartStatusProps } from "./rating-text.js";
 import { SparkTileState } from "./spark-tile.js";
 import { AriaAttributes, CSSProperties, ComponentProps, ReactNode } from "react";
 /** 涨跌幅：value 已经是百分数（1.5 就是 1.5%），写成「+1.50%」，涨跌色跟 data-updown。位数由调用方传。 */
