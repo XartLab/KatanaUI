@@ -401,29 +401,31 @@ export function HeatTerrain({
       <span className="sr-only" aria-live="polite" data-slot="heat-terrain-readout">
         {at ? `${rows[at.row]!.label} ${columns[at.col]!.label} ${textAt(at)}${reason ? ` ${reason}` : ''}` : ''}
       </span>
-      <table className="sr-only">
-        <caption>{labels.chart}</caption>
-        <thead>
-          <tr>
-            <td />
-            {columns.map((column) => (
-              <th key={column.id} scope="col">
-                {column.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, r) => (
-            <tr key={row.id}>
-              <th scope="row">{row.label}</th>
-              {columns.map((column, c) => (
-                <td key={column.id}>{textAt({ row: r, col: c })}</td>
+      <div className="sr-only">
+        <table>
+          <caption>{labels.chart}</caption>
+          <thead>
+            <tr>
+              <td />
+              {columns.map((column) => (
+                <th key={column.id} scope="col">
+                  {column.label}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row, r) => (
+              <tr key={row.id}>
+                <th scope="row">{row.label}</th>
+                {columns.map((column, c) => (
+                  <td key={column.id}>{textAt({ row: r, col: c })}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div className="k-ht-legend" aria-hidden="true">
         <span>{labels.legend.low}</span>
         <i />

@@ -30,6 +30,10 @@
 
 其余属性透传给 Radix Select.Content。位置固定在触发器下方，偏移 2px。
 
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `container` | `ComponentProps<typeof SelectPrimitive.Portal>['container']` | — | Optional portal container; defaults to nearest ancestor `<dialog>` when inside one, otherwise `document.body`. |
+
 ### SelectArrow
 
 触发器右边的小箭头，自己拼触发器时用。
