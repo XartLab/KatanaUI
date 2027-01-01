@@ -7,10 +7,10 @@
   "labs": 5632,
   "motion": 2048,
   "motion-driver": 7680,
-  "quant": 171008,
+  "quant": 172032,
   "quant-format": 2304,
   "quotes": 70144,
-  "root": 336384,
+  "root": 332544,
   "scenarios": 4864,
   "tokens.json": 256
 }
