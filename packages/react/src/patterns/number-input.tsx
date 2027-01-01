@@ -83,7 +83,7 @@ export function NumberInput({
   caption,
 }: NumberInputProps) {
   const autoShown = autoText !== undefined && value === autoValue
-  const [draft, setDraft] = useState<string | null>(null)
+  const [draft, setDraft] = useState<{ text: string; base: number } | null>(null)
   const [scrubbing, setScrubbing] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   // 拖动：anchor 是「从哪个横坐标、哪个值算起」。中途换了修饰键（精细 ↔ 粗调）就把锚点挪到当前位置，值才不会跳。
@@ -103,8 +103,8 @@ export function NumberInput({
     if (next !== value) emit?.(next)
   }
   // 算式：草稿不是空、也算不出就标红；回车与离开时把草稿算成值。
-  const evaluated = expression && draft !== null ? evaluateInput(draft, value, range) : null
-  const badExpression = expression && draft !== null && draft.trim() !== '' && evaluated === null
+  const evaluated = expression && draft !== null ? evaluateInput(draft.text, draft.base, range) : null
+  const badExpression = expression && draft !== null && draft.text.trim() !== '' && evaluated === null
   const settle = () => {
     if (evaluated !== null) commit(evaluated)
     setDraft(null)
@@ -202,9 +202,9 @@ export function NumberInput({
         aria-valuemin={ariaNumber(min)}
         aria-valuemax={ariaNumber(max)}
         aria-valuetext={autoShown ? autoText : unit ? `${value} ${unit}` : undefined}
-        value={draft ?? (autoShown ? autoText : String(value))}
+        value={draft?.text ?? (autoShown ? autoText : String(value))}
         onChange={(event) => {
-          setDraft(event.target.value)
+          setDraft({ text: event.target.value, base: draft?.base ?? value })
           const next = expression ? typedLive(event.target.value, range) : typed(event.target.value, range)
           if (next !== null) commit(next)
         }}

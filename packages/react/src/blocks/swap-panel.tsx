@@ -216,6 +216,8 @@ export function SwapPanel({
   const inputId = useId()
   const receiveId = useId()
   const decimal = new Intl.NumberFormat(locale, { maximumFractionDigits: 6 })
+  const precise = new Intl.NumberFormat(locale, { maximumSignificantDigits: 10 })
+  const amountText = (value: number) => (Math.abs(value) < 0.000001 ? precise : decimal).format(value)
   const percent = new Intl.NumberFormat(locale, { maximumFractionDigits: 2, style: 'percent' })
   // 重试的字从出错一直留到重新提交结束（submitting 里也不换回去），免得字在转圈时跳。
   const [retrying, setRetrying] = useState(false)
@@ -249,7 +251,7 @@ export function SwapPanel({
           {typeof from.balance === 'number' ? (
             <div className="k-text-caption mt-1 flex items-center gap-2 px-1 text-ink-3">
               <span>
-                {labels.balance} {decimal.format(from.balance)}
+                {labels.balance} {amountText(from.balance)}
               </span>
               <Button
                 variant="link"
@@ -306,7 +308,7 @@ export function SwapPanel({
               data-slot="swap-output"
               className="k-text-body relative flex min-h-8 flex-1 items-center text-[20px] font-semibold tabular-nums text-ink"
             >
-              <RollingFigure value={decimal.format(quote?.output ?? 0)} />
+              <RollingFigure value={amountText(quote?.output ?? 0)} />
             </div>
             <AssetChip asset={to} side="receive" labels={labels} onSelect={() => onSelectAsset?.('receive')} />
           </div>
@@ -320,11 +322,11 @@ export function SwapPanel({
         >
           {quote.expiresAt ? <CountdownRing expiresAt={quote.expiresAt} label={labels.expires} /> : null}
           <span>
-            {labels.rate} 1 {from.symbol} = {decimal.format(quote.rate)} {to.symbol}
+            {labels.rate} 1 {from.symbol} = {precise.format(quote.rate)} {to.symbol}
           </span>
           {typeof quote.fee === 'number' ? (
             <span>
-              {labels.fee} {decimal.format(quote.fee)} {to.symbol}
+              {labels.fee} {amountText(quote.fee)} {to.symbol}
             </span>
           ) : null}
           {typeof quote.priceImpact === 'number' ? (

@@ -45,7 +45,15 @@ import { GridSummaryRow, summaryCells } from './grid-summary-row.tsx'
 import { ToneText } from '../../quotes/tone-text.tsx'
 import { DefaultMenu, gridMenuEntries, type GridMenuOn, type RowMoveTo } from './grid-menu.tsx'
 import { resolveLabels, useDataGridHost } from './host.tsx'
-import { EMPTY_SELECTION, clickSelection, moveCursor, tableCsv, tableTsv, type Selection } from './model.ts'
+import {
+  EMPTY_SELECTION,
+  clickSelection,
+  moveCursor,
+  selectableRows,
+  tableCsv,
+  tableTsv,
+  type Selection,
+} from './model.ts'
 import { COLUMNS_TOGGLE_RESERVE, fitPriorityColumns, priorityOf, type PriorityColumn } from './priority-columns.ts'
 import {
   applyRowOrder,
@@ -383,6 +391,9 @@ export function DataGrid<Row extends object>({
       ? { selected: new Set([restoreRow]), anchor: restoreRow, cursor: restoreRow }
       : EMPTY_SELECTION,
   )
+  const { dataKeys, present, dataOnly } = selectableRows(order, sectionIds)
+  const selectedKeys = dataOnly(selection.selected)
+  if (selectedKeys !== selection.selected) setSelection({ ...selection, selected: selectedKeys })
   const [menuOn, setMenuOn] = useState<GridMenuOn>('panel')
   const [menuColumn, setMenuColumn] = useState<string | null>(null)
   const keyboardMenu = useRef(false)
@@ -493,7 +504,7 @@ export function DataGrid<Row extends object>({
   const targetRows = (): Row[] => {
     const picked = modelRows.filter((row) => selection.selected.has(row.id))
     if (picked.length) return picked.map((row) => row.original)
-    const at = cursor !== null ? modelRows.find((row) => row.id === cursor) : undefined
+    const at = cursor !== null && present.has(cursor) ? modelRows.find((row) => row.id === cursor) : undefined
     return at ? [at.original] : []
   }
   /** 要挪的行：选中的行（按显示次序），没选就是键盘所在的那一行。 */
@@ -538,9 +549,10 @@ export function DataGrid<Row extends object>({
   const resetColumns = () => onResetColumns?.()
 
   const open = (row: Row) => onOpen?.(row)
-  const ask = (target: Row[]) => host?.askAgent?.(askText?.(target) ?? null)
+  const ask = (target: Row[]) => {
+    if (target.length) host?.askAgent?.(askText?.(target) ?? null)
+  }
   const canAsk = askText !== undefined && host?.askAgent !== undefined
-  const dataKeys = selectAllLabel && sectionIds.size ? order.filter((id) => !isSection(id)) : order
   function selectVisible() {
     if (!dataKeys.length) return
     setPicked(true)
@@ -608,10 +620,7 @@ export function DataGrid<Row extends object>({
       const extend = selectable && event.shiftKey
       setPicked(extend)
       if (extend) {
-        const span = clickSelection(order, selection, next, { range: true, toggle: false })
-        setSelection(
-          sectionIds.size ? { ...span, selected: new Set([...span.selected].filter((id) => !isSection(id))) } : span,
-        )
+        setSelection(clickSelection(order, selection, next, { range: true, toggle: false }))
       } else {
         setSelection({ selected: new Set(selectable ? [next] : []), anchor: next, cursor: next })
       }
@@ -730,22 +739,15 @@ export function DataGrid<Row extends object>({
     } else setMenuOn(fromKeyboard && targetRows().length ? 'rows' : 'panel')
   }
 
-  // 行变少时选择里不在的行去掉：由 props 推导，在渲染时调整。
-  const present = new Set(order)
-  if ([...selection.selected].some((key) => !present.has(key)))
-    setSelection({
-      ...selection,
-      selected: new Set([...selection.selected].filter((key) => present.has(key))),
-    })
-
   // 选中栏（#355）：给了 selectionActions、有表头、行能选时才有；有意多选时打开（见下面 selecting）。
   const selectionBar = selectionActions !== undefined && interactive && selectable && !noHeader
   // 只对「有意的多选」出栏（Gmail、Linear 的做法）：选了 2 行以上，或者用 Ctrl / ⌘ 点、Shift 连选、Ctrl+A 选的。
   // 普通点一行、↑↓ 移动也会选中那一行，但那是导航（联动面板、开详情），每点一下就把表头盖掉不行（#364 审查）。
   const selecting = selectionBar && (selection.selected.size > 1 || (selection.selected.size === 1 && picked))
   // 退场淡出时栏里还画最后一次非空的选择（不闪「0 已选」、批量操作不收到空集合）：由选择推导，在渲染时调整。
-  const [heldSelection, setHeldSelection] = useState<ReadonlySet<string>>(selection.selected)
-  if (selection.selected.size > 0 && heldSelection !== selection.selected) setHeldSelection(selection.selected)
+  const [held, setHeldSelection] = useState<ReadonlySet<string>>(selection.selected)
+  const heldSelection = dataOnly(held)
+  if (selectedKeys.size > 0 && held !== selectedKeys) setHeldSelection(selectedKeys)
   const [scrollWidth, setScrollWidth] = useState(0)
   // 卡片视图卸载表格。切回来时所有观察器都要绑定到新节点。
   useLayoutEffect(() => {

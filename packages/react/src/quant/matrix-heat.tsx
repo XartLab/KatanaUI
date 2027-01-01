@@ -25,7 +25,7 @@ import {
   type MatrixHeatScale,
   type MatrixHeatSort,
 } from './matrix-heat-model.ts'
-import { heatKey, type ThemeHeatPos } from './theme-heat-model.ts'
+import { heatKey, heatStop, type ThemeHeatPos } from './theme-heat-model.ts'
 
 export type {
   MatrixHeatCell,
@@ -151,7 +151,7 @@ export function MatrixHeat({
     if (sortProp === undefined) setOwnSort(next)
     onSortChange?.(next)
   }
-  const at = cursor ?? selected ?? { row: 0, col: 0 }
+  const at = heatStop(cursor, selected, shownRows.length, columns.length)
   const focusCell = (pos: ThemeHeatPos) =>
     root.current?.querySelector<HTMLElement>(`[data-row-index="${pos.row}"][data-col-index="${pos.col}"]`)?.focus()
   const pick = (pos: ThemeHeatPos) => {

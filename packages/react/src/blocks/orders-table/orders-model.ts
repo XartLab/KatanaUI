@@ -53,13 +53,15 @@ export const canAmend = (order: Pick<Order, 'type' | 'price' | 'status'>): boole
 /** Orders that "cancel all" would cancel. */
 export const cancellable = (orders: readonly Order[]): Order[] => orders.filter(canCancel)
 
-/**
- * Parses what the user typed in the price box: a positive finite number; a comma as decimal or thousands separator and a full-width minus are tolerated.
- * 改价框里的字 → 价格：正的有限数；逗号当千分位去掉。空、非数、零、负数是 null。
- */
+/** 单个逗号后三位既可能是千分组也可能是小数，无法判定时不发改单。 */
 export function parseAmendPrice(text: string): number | null {
-  const cleaned = text.trim().replaceAll(',', '').replace('−', '-')
-  if (cleaned === '') return null
+  let cleaned = text.trim()
+  if (/^\d{1,3}(,\d{3})+\.\d+$/.test(cleaned)) cleaned = cleaned.replaceAll(',', '')
+  else if (/^\d{1,3}(\.\d{3})+,\d+$/.test(cleaned)) cleaned = cleaned.replaceAll('.', '').replace(',', '.')
+  else if (/^\d{1,3}([ \u00a0\u202f]\d{3})+([.,]\d+)?$/.test(cleaned))
+    cleaned = cleaned.replaceAll(/\s/g, '').replace(',', '.')
+  else if (/^\d*,\d+$/.test(cleaned) && !/^[1-9]\d{0,2},\d{3}$/.test(cleaned)) cleaned = cleaned.replace(',', '.')
+  else if (!/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(cleaned)) return null
   const value = Number(cleaned)
   return Number.isFinite(value) && value > 0 ? value : null
 }
