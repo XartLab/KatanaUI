@@ -19,7 +19,7 @@ import { carry } from '../lib/motion.ts'
 // Tailwind 的 (--x) 简写在颜色与长度之间有歧义的地方（border、text、decoration）写 (color:--x) 说明类型。
 const buttonVariants = cva(
   [
-    'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-(--k-spacing-100) whitespace-nowrap select-none',
+    'relative inline-flex max-w-full min-w-0 shrink-0 cursor-pointer items-center [justify-content:safe_center] gap-(--k-spacing-100) whitespace-nowrap select-none',
     'k-text-data leading-none rounded-[var(--radius-control)] border border-(color:--k-actionable-borderColor) bg-(--k-actionable-background) text-(color:--k-actionable-foreground)',
     'not-disabled:hover:bg-(--k-actionable-background-hover) not-disabled:hover:text-(color:--k-actionable-foreground-hover) not-disabled:active:bg-(--k-actionable-background-active)',
     'disabled:cursor-not-allowed disabled:opacity-45',
@@ -200,6 +200,7 @@ function Button({
         // 转圈出了以后：图标按钮里原图标让位（占位不变），有字的按钮里图标位留空；字不动。
         spinner && '[&_svg]:invisible',
         spinner && spinnerRoom(size, variant),
+        !(spinner && variant === 'link') && 'overflow-hidden',
         className,
       )}
       onClick={(event) => {

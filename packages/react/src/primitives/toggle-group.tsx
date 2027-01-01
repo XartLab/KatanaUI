@@ -14,7 +14,7 @@ import { slotName, type SlotOverride } from '../lib/slot-name.ts'
 // 分段切换：照 OpenMarket。md（默认，设置页 segmented-control）：4px 内边 · 圆角 control · 5% 白底 10% 白边，按钮 24 高 · 圆角 inner，选中 700；
 // sm（工具条 pill-container）：2px 内边 · 圆角 8 · 4% 白底，选中块圆角 6，跟着选中项滑动（snappy 弹簧）；按下缩到 .96。
 // 选中项的底与字用 --seg-on-bg / --seg-on-ink（对容器底 ≥ 3:1，#477）；未选中项的字用 ink-200（ink-300 压在 4–5% 白的容器底上只有 4.4:1，#473）。
-const toggleGroupVariants = cva('inline-flex gap-0.5', {
+const toggleGroupVariants = cva('inline-flex max-w-[100%] min-w-0 gap-0.5', {
   variants: {
     size: {
       md: 'box-border rounded-[var(--radius-control)] border border-(color:--k-selectable-groupBorderColor) bg-(--k-selectable-groupBackground) p-1',
@@ -27,7 +27,7 @@ const toggleGroupVariants = cva('inline-flex gap-0.5', {
 // split（买卖这类各占一格的开关，#104）：不要容器底与边，每一项自带边、项间留 4px；选中项填满，tone 给涨跌色（买 --pnl-up、卖 --pnl-down，随主题红涨绿跌走）。
 // 没有滑块（选中是整格换色），所以不画 pill。
 const splitItemVariants = cva([
-  'k-text-body relative inline-flex h-(--k-size-base) cursor-pointer items-center justify-center rounded-[var(--radius-control)] border px-3 font-semibold whitespace-nowrap',
+  'k-text-body relative inline-flex h-(--k-size-base) min-w-0 max-w-[100%] cursor-pointer items-center justify-center rounded-[var(--radius-control)] border px-3 font-semibold whitespace-nowrap',
   'transition-[background-color,color] duration-(--dur-hover) ease-(--ease-hover) disabled:cursor-not-allowed disabled:opacity-[0.28] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[0.28]',
   'border-line bg-transparent text-ink-3 not-data-pressed:enabled:hover:bg-(--k-actionable-background-hover) not-data-pressed:enabled:hover:text-ink',
   'data-pressed:border-transparent data-pressed:bg-(--seg-on-bg) data-pressed:text-(--seg-on-ink)',
@@ -40,7 +40,7 @@ const splitToneClass = {
 
 const toggleItemVariants = cva(
   [
-    'k-text-data relative inline-flex cursor-pointer items-center border-0 bg-transparent leading-none whitespace-nowrap text-(color:--k-content-body-foreground)',
+    'k-text-data relative inline-flex min-w-0 max-w-[100%] cursor-pointer items-center border-0 bg-transparent leading-none whitespace-nowrap text-(color:--k-content-body-foreground)',
     'enabled:hover:text-(color:--k-content-primary-foreground)',
     'disabled:cursor-not-allowed disabled:opacity-[0.28] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[0.28]',
     'data-pressed:enabled:hover:text-(--seg-on-ink)',
@@ -146,7 +146,7 @@ function ToggleGroup({
       }}
       data-split={split || undefined}
       className={cn(
-        split ? 'flex gap-1' : toggleGroupVariants({ size }),
+        split ? 'flex max-w-[100%] min-w-0 gap-1' : toggleGroupVariants({ size }),
         fullWidth && (split ? 'w-full' : 'flex w-full'),
         className,
       )}
@@ -208,7 +208,10 @@ function ToggleGroupItem({
           transition={snappy}
         />
       )}
-      <span data-slot="toggle-group-text" className={cn('relative', group.textClassName)}>
+      <span
+        data-slot="toggle-group-text"
+        className={cn('relative block min-w-0 truncate -my-[2px] py-[2px]', group.textClassName)}
+      >
         {children}
       </span>
     </ToggleItem>

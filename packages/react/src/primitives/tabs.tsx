@@ -69,8 +69,8 @@ const tabsListVariants = cva('group/tabs-list relative', {
     /** Skin: line, default, or bare (no skin, the caller's class names style it). */
     variant: {
       default:
-        'inline-flex h-8 w-fit items-center justify-center gap-0.5 rounded-[var(--radius-control)] bg-(--k-selectable-subtle-groupBackground) p-0.5',
-      line: 'inline-flex h-8 w-fit items-center justify-center gap-1 border-b border-(color:--k-container-subtle-borderColor)',
+        'inline-flex h-8 w-fit max-w-full min-w-0 items-center justify-center gap-0.5 rounded-[var(--radius-control)] bg-(--k-selectable-subtle-groupBackground) p-0.5',
+      line: 'inline-flex h-8 w-fit max-w-full min-w-0 items-center justify-center gap-1 border-b border-(color:--k-container-subtle-borderColor)',
       // 不带皮肤，样子由调用方的类名给。
       bare: '',
     },
@@ -179,7 +179,7 @@ function TabsTrigger({
       render={part('button', { slot, state: legacyState.tab })}
       className={cn(
         !bare && [
-          'k-text-data relative inline-flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-2 leading-none whitespace-nowrap text-(color:--k-content-body-foreground)',
+          'k-text-data relative inline-flex h-7 min-w-0 max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-2 leading-none whitespace-nowrap text-(color:--k-content-body-foreground)',
           // 按下只下沉、不画高光（k-press-flat，theme/press.css，用户 2026-12-06 定，取代缩到 0.96）。
           'k-press-flat enabled:not-data-disabled:data-[state=inactive]:hover:text-(color:--k-content-primary-foreground)',
           'data-[state=active]:font-medium data-[state=active]:text-(--seg-on-ink)',

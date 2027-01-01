@@ -1510,6 +1510,10 @@
   margin-block: -12px;
 }
 
+.-my-\[2px\] {
+  margin-block: -2px;
+}
+
 .my-1 {
   margin-block: 4px;
 }
@@ -2264,6 +2268,10 @@
   max-width: 224px;
 }
 
+.max-w-\[100\%\] {
+  max-width: 100%;
+}
+
 .max-w-\[100vw\] {
   max-width: 100vw;
 }
@@ -2316,10 +2324,6 @@
   min-width: 100px;
 }
 
-.min-w-\[120px\] {
-  min-width: 120px;
-}
-
 .min-w-\[140px\] {
   min-width: 140px;
 }
@@ -2330,6 +2334,10 @@
 
 .min-w-\[200px\] {
   min-width: 200px;
+}
+
+.min-w-\[min\(120px\,100\%\)\] {
+  min-width: min(120px, 100%);
 }
 
 .min-w-\[var\(--anchor-width\)\] {
@@ -2606,6 +2614,10 @@
 
 .items-stretch {
   align-items: stretch;
+}
+
+.\[justify-content\:safe_center\] {
+  justify-content: safe center;
 }
 
 .justify-between {
@@ -3643,6 +3655,10 @@
 
 .py-8 {
   padding-block: 32px;
+}
+
+.py-\[2px\] {
+  padding-block: 2px;
 }
 
 .pt-0 {
@@ -5812,6 +5828,24 @@
 
 .data-\[open\]\:\[\&_\[data-slot\=select-icon\]\]\:rotate-180[data-open] [data-slot="select-icon"], .data-\[state\=open\]\:\[\&_\[data-slot\=select-icon\]\]\:rotate-180[data-state="open"] [data-slot="select-icon"] {
   rotate: 180deg;
+}
+
+.\[\&_\[data-slot\=select-value\]\]\:-my-\[2px\] [data-slot="select-value"] {
+  margin-block: -2px;
+}
+
+.\[\&_\[data-slot\=select-value\]\]\:min-w-0 [data-slot="select-value"] {
+  min-width: 0;
+}
+
+.\[\&_\[data-slot\=select-value\]\]\:truncate [data-slot="select-value"] {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.\[\&_\[data-slot\=select-value\]\]\:py-\[2px\] [data-slot="select-value"] {
+  padding-block: 2px;
 }
 
 .\[\&_p\]\:leading-relaxed p {
