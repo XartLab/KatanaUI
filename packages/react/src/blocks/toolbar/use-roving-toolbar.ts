@@ -23,6 +23,39 @@ function rovingItems(root: HTMLElement): HTMLElement[] {
   )
 }
 
+/** 排好 root 里各项的 tabindex，之后项增减、禁用、收起时重排；返回停止函数。 */
+function watch(root: HTMLElement, active: RefObject<HTMLElement | null>): () => void {
+  const apply = () => {
+    const items = rovingItems(root)
+    if (items.length === 0) return
+    if (!active.current || !items.includes(active.current)) active.current = items[0]
+    for (const item of items) {
+      const wanted = item === active.current ? '0' : '-1'
+      if (item.getAttribute('tabindex') !== wanted) item.setAttribute('tabindex', wanted)
+    }
+  }
+  apply()
+  const observer = new MutationObserver(apply)
+  observer.observe(root, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['disabled', 'aria-disabled', 'hidden', 'class'],
+  })
+  const onFocusIn = (event: FocusEvent) => {
+    const target = event.target as HTMLElement
+    if (target.matches(ITEM) && rovingItems(root).includes(target)) {
+      active.current = target
+      apply()
+    }
+  }
+  root.addEventListener('focusin', onFocusIn)
+  return () => {
+    observer.disconnect()
+    root.removeEventListener('focusin', onFocusIn)
+  }
+}
+
 /**
  * 给一个 role="toolbar" 的元素加方向键与单 Tab 站。返回要放到该元素上的 onKeyDown。
  * 项增减（工具折进 »、禁用状态变化）时自己重排 tabindex，用 MutationObserver，不要求调用方传项的列表。
@@ -30,47 +63,24 @@ function rovingItems(root: HTMLElement): HTMLElement[] {
 export function useRovingToolbar(ref: RefObject<HTMLElement | null>): { onKeyDown: (event: KeyboardEvent) => void } {
   // 当前的 Tab 站（上次聚焦的项）。
   const active = useRef<HTMLElement | null>(null)
-  const apply = useRef(() => {})
+  const watched = useRef<{ root: HTMLElement; stop: () => void } | null>(null)
 
+  // 每次提交只比一下容器是不是同一个；列出按钮、读样式只在容器换了或里面真变了（MutationObserver）时做。
+  // 以前每次渲染都重列一遍，成交密的时候一秒几十次，强迫浏览器反复算样式（KATANAview#3570）。
   useLayoutEffect(() => {
-    apply.current = () => {
-      const root = ref.current
-      if (!root) return
-      const items = rovingItems(root)
-      if (items.length === 0) return
-      if (!active.current || !items.includes(active.current)) active.current = items[0]
-      for (const item of items) {
-        const wanted = item === active.current ? '0' : '-1'
-        if (item.getAttribute('tabindex') !== wanted) item.setAttribute('tabindex', wanted)
-      }
-    }
-    apply.current()
+    const root = ref.current
+    if (root === (watched.current?.root ?? null)) return
+    watched.current?.stop()
+    watched.current = root ? { root, stop: watch(root, active) } : null
   })
 
-  useEffect(() => {
-    const root = ref.current
-    if (!root) return
-    // 只看子树增删与会改变可聚焦性的属性；自己改 tabindex 不在监听的属性里，不会自激。
-    const observer = new MutationObserver(() => apply.current())
-    observer.observe(root, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['disabled', 'aria-disabled', 'hidden', 'class'],
-    })
-    const onFocusIn = (event: FocusEvent) => {
-      const target = event.target as HTMLElement
-      if (target.matches(ITEM) && rovingItems(root).includes(target)) {
-        active.current = target
-        apply.current()
-      }
-    }
-    root.addEventListener('focusin', onFocusIn)
-    return () => {
-      observer.disconnect()
-      root.removeEventListener('focusin', onFocusIn)
-    }
-  }, [ref])
+  useEffect(
+    () => () => {
+      watched.current?.stop()
+      watched.current = null
+    },
+    [],
+  )
 
   const onKeyDown = (event: KeyboardEvent) => {
     const root = ref.current
