@@ -218,7 +218,8 @@ function buildConsumerTsx(hasSiblings) {
     '    <TurnoverForecast {...forecastInput} />',
     '    <DataGrid {...gridProps} />',
   )
-  if (hasSiblings) lines.push('    <LogoProvider providers={[]}><DotField preset="loading" /></LogoProvider>')
+  if (hasSiblings)
+    lines.push('    <LogoProvider providers={[]}><DotField preset="loading" label="加载中" /></LogoProvider>')
   lines.push('  </>', ')', '// @ts-expect-error 价格要的是数，不是字符串', "formatPrice('97000', { tick: 0.01 })")
   return `${lines.join('\n')}\n`
 }
@@ -231,7 +232,7 @@ const packageSpecs = [
     name: 'react',
     dir: pkgDir,
     build: true,
-    required: ['LICENSE', 'README.md', 'llms.txt', 'skills/katana-ui/SKILL.md', 'api/index.d.ts'],
+    required: ['LICENSE', 'README.md', 'llms.txt', 'skills/using-katana-ui/SKILL.md', 'api/index.d.ts'],
   },
 ].filter((spec) => existsSync(join(spec.dir, 'package.json')))
 
@@ -264,7 +265,9 @@ try {
 
     const dest = join(consumerModules, '@katana-ui', spec.name)
     mkdirSync(dest, { recursive: true })
-    runOrThrow(`解包 ${tgz}`, 'tar', ['-xzf', join(outDir, tgz), '-C', dest, '--strip-components=1'], workRoot)
+    // 路径都写相对的：Git Bash 里的 GNU tar 把 D:/… 的冒号当成远程主机名。
+    const from = (path) => relative(dest, path).split(sep).join('/')
+    runOrThrow(`解包 ${tgz}`, 'tar', ['-xzf', from(join(outDir, tgz)), '--strip-components=1'], dest)
 
     const unpackedPkg = JSON.parse(readFileSync(join(dest, 'package.json'), 'utf8'))
     unpackedPkgs.push(unpackedPkg)
