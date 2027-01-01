@@ -317,15 +317,14 @@ export function CostWaterfall({
             const step = row.step
             const stepStatus = step.status ?? 'done'
             const value = measure(row.totals, mode)
-            const name = [
-              step.name,
-              labels.kind[step.kind],
+            const srExtra = [
               labels.status[stepStatus],
               formatCost(row.totals.cost),
               formatTokens(row.totals.tokensIn + row.totals.tokensOut),
-              formatDuration(row.totals.duration),
               step.id === priciest?.id ? labels.priciest : null,
             ]
+              .filter(Boolean)
+              .join('，')
             return (
               <li
                 key={step.id}
@@ -338,7 +337,6 @@ export function CostWaterfall({
                 aria-expanded={row.hasChildren ? row.expanded : undefined}
                 aria-selected={openId === step.id}
                 aria-controls={detailsId}
-                aria-label={name.filter(Boolean).join('，')}
                 tabIndex={step.id === current ? 0 : -1}
                 className="k-cw-row"
                 data-slot="cost-step"
@@ -371,6 +369,7 @@ export function CostWaterfall({
                   <small className="k-cw-kind">{labels.kind[step.kind]}</small>
                   <span className="k-cw-name">{step.name}</span>
                   {step.model !== undefined && <span className="k-cw-model">{step.model}</span>}
+                  {srExtra ? <span className="sr-only">，{srExtra}</span> : null}
                 </span>
                 <span className="k-cw-track" aria-hidden="true">
                   {ticks.map((tick) => (

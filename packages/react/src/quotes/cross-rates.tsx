@@ -143,7 +143,6 @@ export function CrossRates({
                     }}
                     role="gridcell"
                     tabIndex={focused ? 0 : -1}
-                    aria-label={cell.diagonal ? undefined : pairName(cell.base, cell.quote)}
                     className={cn(
                       'k-xrates-cell',
                       cell.diagonal && 'is-diagonal',
@@ -163,13 +162,20 @@ export function CrossRates({
                     }}
                   >
                     {cell.diagonal ? null : cell.data === null ? (
-                      '—'
-                    ) : mode === 'heatmap' ? (
-                      <span className="k-xrates-pct">{formatPercentChange(cell.data.changePct)}</span>
+                      <>
+                        —<span className="sr-only"> {pairName(cell.base, cell.quote)}</span>
+                      </>
                     ) : (
                       <>
-                        <span className="k-xrates-rate">{formatRate(cell.data.rate, cell.base, cell.quote)}</span>
-                        <ChangeText value={cell.data.changePct} className="k-xrates-change" />
+                        <span className="sr-only">{pairName(cell.base, cell.quote)} </span>
+                        {mode === 'heatmap' ? (
+                          <span className="k-xrates-pct">{formatPercentChange(cell.data.changePct)}</span>
+                        ) : (
+                          <>
+                            <span className="k-xrates-rate">{formatRate(cell.data.rate, cell.base, cell.quote)}</span>{' '}
+                            <ChangeText value={cell.data.changePct} className="k-xrates-change" />
+                          </>
+                        )}
                       </>
                     )}
                   </td>

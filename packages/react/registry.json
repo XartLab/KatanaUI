@@ -3559,6 +3559,7 @@
         "@katana/continuity",
         "@katana/focus",
         "@katana/legacy-attrs",
+        "@katana/menu-parts",
         "@katana/roving-keys",
         "@katana/slot-name",
         "@katana/stable-weight"

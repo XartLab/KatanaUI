@@ -2,6 +2,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vite-plus/test'
 import { MarketHeatmap, type HeatmapItem, type MarketHeatmapLabels } from './market-heatmap.tsx'
+import { contrastRatio, pickHeatmapInk } from './market-heatmap-hooks.ts'
 import {
   formatLegend,
   formatMetric,
@@ -143,5 +144,35 @@ describe('MarketHeatmap 渲染结构', () => {
     const html = render({ onCopyImage: () => {} })
     expect(html).toMatch(/data-slot="heatmap-copy-image" data-copy-image="skip"/)
     expect(html).toMatch(/data-copy-image="skip"[^>]*data-slot="heatmap-fullscreen"/)
+  })
+})
+
+describe('热力图格内字色对比度（浅色与深色主题）', () => {
+  const lum = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+
+  it('Paper 浅色主题（底白 #ffffff、字黑 #000000）下七档色块一律选深字且对比度 ≥ 5:1', () => {
+    const bg = lum('#ffffff')
+    const fg = lum('#000000')
+    for (const tile of ['#089981', '#55b5a5', '#8cc9be', '#c2c2c2', '#ee9fa5', '#ef7e87', '#f23645']) {
+      const base = lum(tile)
+      expect(pickHeatmapInk(base, bg, fg)).toBe('var(--k-content-primary-foreground)')
+      expect(contrastRatio(base, fg)).toBeGreaterThanOrEqual(5)
+    }
+  })
+
+  it('Graphite 深色主题（底黑 #000000、字浅 #dbdbdb）下极值亮色选深底字、中暗档选浅字，且对比度 ≥ 5:1', () => {
+    const bg = lum('#000000')
+    const fg = lum('#dbdbdb')
+    expect(pickHeatmapInk(lum('#f23645'), bg, fg)).toBe('var(--k-surface-base-background)')
+    expect(pickHeatmapInk(lum('#089981'), bg, fg)).toBe('var(--k-surface-base-background)')
+    expect(pickHeatmapInk(lum('#66171d'), bg, fg)).toBe('var(--k-content-primary-foreground)')
+    expect(contrastRatio(lum('#f23645'), bg)).toBeGreaterThanOrEqual(5)
+    expect(contrastRatio(lum('#089981'), bg)).toBeGreaterThanOrEqual(5)
   })
 })
