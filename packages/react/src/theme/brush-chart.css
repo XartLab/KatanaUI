@@ -101,6 +101,17 @@
   width: 2px;
   border-radius: var(--radius-sm);
   background: var(--k-content-body-foreground);
+  transition: transform calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
+}
+@media (hover: hover) and (pointer: fine) {
+  .k-brush-handle:hover::after {
+    transform: scaleX(1.5);
+  }
+}
+.k-brush-handle:focus-visible::after,
+.k-brush-strip[data-dragging='start'] .k-brush-handle.is-start::after,
+.k-brush-strip[data-dragging='end'] .k-brush-handle.is-end::after {
+  transform: scaleX(1.5);
 }
 /* 图表契约接入（#288）：填满外框（height='fill'）时主图吃掉余下的高度；只画数据（< 50px）不留刻度字的位置。 */
 .k-brush[data-fill] {

@@ -5,10 +5,21 @@
 // 只学「有哪些部分、键盘怎么走」，实现原创；样子照我们的 token：不用强调蓝 accent，命中段只靠字重与亮度区分。
 // 底座是 primitives/command（cmdk）：焦点一直在输入框，↑↓ 移高亮、回车选中、读屏的 combobox / listbox / option 都是它的。过滤关掉（shouldFilter={false}），
 // 搜什么、怎么排由调用方的 onQuery 定（可以异步，换词时上一次的 AbortSignal 会 abort）；组件不带行情。
-import { useCallback, useEffect, useEffectEvent, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
 import { XIcon } from 'lucide-react'
 import { cn } from '../../lib/cn.ts'
 import { focusRing } from '../../lib/focus.ts'
+import { clockTimeout } from '../../lib/motion-driver/timers.ts'
 import { usePersistedState, type StorageLike } from '../../lib/use-persisted-state.ts'
 import {
   Command,
@@ -103,6 +114,15 @@ const memoryStorage = (): StorageLike => {
     setItem: (key, value) => void map.set(key, value),
     removeItem: (key) => void map.delete(key),
   }
+}
+
+const clearedOnEscape = new WeakSet<Event>()
+
+function originalEventOf(event: Event): Event | undefined {
+  const detail = (event as unknown as { detail?: unknown }).detail
+  if (typeof detail !== 'object' || detail === null || !('originalEvent' in detail)) return undefined
+  const original = (detail as { originalEvent?: unknown }).originalEvent
+  return original instanceof Event ? original : undefined
 }
 
 type Fetch = { status: 'idle' | 'done' | 'error'; items: readonly SymbolSearchItem[]; for: string }
@@ -203,7 +223,7 @@ export function SymbolSearch({
   useEffect(() => {
     const controller = new AbortController()
     const key = `${segment}\u0000${query}`
-    const timer = setTimeout(() => {
+    const cancelTimer = clockTimeout(() => {
       Promise.resolve()
         .then(() => runQuery(query, segment, controller.signal))
         .then(
@@ -216,7 +236,7 @@ export function SymbolSearch({
         )
     }, debounceMs)
     return () => {
-      clearTimeout(timer)
+      cancelTimer()
       controller.abort()
     }
   }, [query, segment, debounceMs])
@@ -249,8 +269,7 @@ export function SymbolSearch({
   const [announce, setAnnounce] = useState('')
   useEffect(() => {
     if (fetch.status !== 'done' || !labels.resultCount) return
-    const timer = setTimeout(() => setAnnounce(labels.resultCount!(fetch.items.length)), 400)
-    return () => clearTimeout(timer)
+    return clockTimeout(() => setAnnounce(labels.resultCount!(fetch.items.length)), 400)
   }, [fetch, labels])
 
   let body: ReactNode
@@ -291,12 +310,40 @@ export function SymbolSearch({
     )
   }
 
+  // 键盘增强：有字时 Esc 先清空不关外层浮层（再按一次才冒泡关闭）；Alt+←/→ 不离框切换市场分段。
+  const onCommandKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape' && query) {
+      event.preventDefault()
+      event.stopPropagation()
+      clearedOnEscape.add(event.nativeEvent)
+      setQuery('')
+      inputRef.current?.focus()
+      return
+    }
+    if (
+      event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.shiftKey &&
+      segments &&
+      segments.length > 1 &&
+      (event.key === 'ArrowRight' || event.key === 'ArrowLeft')
+    ) {
+      event.preventDefault()
+      const idx = segments.findIndex((item) => item.id === segment)
+      const delta = event.key === 'ArrowRight' ? 1 : -1
+      const next = segments[((idx < 0 ? 0 : idx) + delta + segments.length) % segments.length]
+      if (next) changeSegment(next.id)
+    }
+  }
+
   return (
     <Command
       shouldFilter={false}
       loop
       label={labels.title}
       data-slot="symbol-search"
+      onKeyDown={onCommandKeyDown}
       className={cn('bg-(--k-surface-raised-background)', className)}
     >
       <div className="relative">
@@ -389,6 +436,17 @@ export function SymbolSearchDialog({
           event.preventDefault()
           input.focus({ preventScroll: true })
           input.setSelectionRange(input.value.length, input.value.length)
+        }}
+        onEscapeKeyDown={(event) => {
+          const original = originalEventOf(event)
+          if (original && clearedOnEscape.has(original)) {
+            event.preventDefault()
+            return
+          }
+          const target = event.target instanceof HTMLElement ? event.target : null
+          const dialog = target?.closest('[data-slot="symbol-search-dialog"]')
+          const input = dialog?.querySelector<HTMLInputElement>('[cmdk-input]')
+          if (input?.value) event.preventDefault()
         }}
         data-slot="symbol-search-dialog"
         className={cn(
