@@ -41,6 +41,21 @@ export const LAYERS = {
 }
 /** src 根下的文件：出口桶在最上层，其余（tokens-json.ts 这类工具）在最底层。 */
 const ROOT_FILES = { 'index.ts': 4 }
+/**
+ * 同层与跨域定向禁边（只许降不许升，一并计入 layer）：
+ * - a2ui 不得回引出口桶 src/index.ts（防止协议适配层拉入整包造成循环）
+ * - motion 不引 katana（动效层独立于业务小件）
+ * - quant 不引 motion / cn / blocks（量化层保持市场中立并仅依下层）
+ * - blocks 不引 cn（通用区块保持市场中立，A 股特化留在 cn）
+ */
+export const FORBIDDEN_EDGES = [
+  ['a2ui', 'index.ts'],
+  ['motion', 'katana'],
+  ['quant', 'motion'],
+  ['quant', 'cn'],
+  ['quant', 'blocks'],
+  ['blocks', 'cn'],
+]
 /** 不进 props / bool / similar：a2ui 是给 Agent 用的包装层（属性跟着 A2UI 协议走），labs 是实验件。 */
 const EXEMPT = ['src/a2ui/', 'src/labs/']
 export const MAX_PROPS = 8
@@ -116,15 +131,26 @@ const rel = (p) => relative(ROOT, p).split(sep).join('/')
 
 const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
 
-/** 低层引高层的次数：静态 import / export … from / import type / 动态 import() 都算（类型耦合也是往上依赖）。 */
+const domainOf = (rel) => {
+  const parts = rel.split('/')
+  if (parts.length === 2) return parts[1]
+  return parts[1]
+}
+
+const isForbiddenEdge = (fromDomain, targetDomain) =>
+  FORBIDDEN_EDGES.some(([a, b]) => a === fromDomain && b === targetDomain)
+
+/** 低层引高层或命中定向禁边的次数：静态 import / export … from / import type / 动态 import() 都算。 */
 export function layerViolations(file, text) {
   const from = layerOf(file)
+  const fromDomain = domainOf(file)
   let n = 0
   for (const m of stripComments(text).matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"](\.{1,2}\/[^'"]+)['"]/g)) {
     const target = normalize(join(dirname(file), m[1]))
       .split(sep)
       .join('/')
-    if (target.startsWith('src/') && layerOf(target) > from) n++
+    if (!target.startsWith('src/')) continue
+    if (layerOf(target) > from || isForbiddenEdge(fromDomain, domainOf(target))) n++
   }
   return n
 }

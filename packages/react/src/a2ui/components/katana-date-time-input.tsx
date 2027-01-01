@@ -4,7 +4,8 @@ import { createComponentImplementation } from '@a2ui/react'
 import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { z } from 'zod'
-import { DateTimeInput, Field, FieldLabel } from '../../index.ts'
+import { DateTimeInput } from '../../patterns/date-time-input.tsx'
+import { Field, FieldLabel } from '../../primitives/field.tsx'
 import { Cell, fill, joinIso, splitIso, weightSchema } from '../support.tsx'
 
 export const KatanaDateTimeInputApi = {

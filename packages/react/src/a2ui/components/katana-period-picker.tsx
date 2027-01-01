@@ -3,7 +3,7 @@ import { createComponentImplementation } from '@a2ui/react'
 import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { z } from 'zod'
-import { PeriodPicker } from '../../index.ts'
+import { PeriodPicker } from '../../patterns/period-picker.tsx'
 import { Cell, weightSchema } from '../support.tsx'
 
 const periods = z.array(z.object({ id: z.string().min(1), label: z.string().min(1) }).strict()).max(500)

@@ -4,7 +4,8 @@ import { createComponentImplementation } from '@a2ui/react'
 import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { z } from 'zod'
-import { Field, FieldLabel, Switch, useFieldControl } from '../../index.ts'
+import { Field, FieldLabel, useFieldControl } from '../../primitives/field.tsx'
+import { Switch } from '../../primitives/switch.tsx'
 import { Cell, weightSchema } from '../support.tsx'
 
 export const KatanaSwitchApi = {

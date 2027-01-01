@@ -24,9 +24,9 @@ import {
   type RegimeColor,
   type RegimeSegment,
   type RegimeState,
-} from './regime-strip-model.ts'
+} from '../../lib/regime-strip-model.ts'
 
-export type { RegimeColor, RegimeSegment, RegimeState } from './regime-strip-model.ts'
+export type { RegimeColor, RegimeSegment, RegimeState } from '../../lib/regime-strip-model.ts'
 
 export type RegimeBandProps = {
   segments: readonly RegimeSegment[]

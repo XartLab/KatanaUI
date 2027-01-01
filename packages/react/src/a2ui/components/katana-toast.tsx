@@ -14,8 +14,8 @@ import {
   ToastIcon,
   ToastText,
   ToastTitle,
-  type Severity,
-} from '../../index.ts'
+} from '../../katana/toast.tsx'
+import type { Severity } from '../../lib/severity.ts'
 import { Cell, actionSchema, weightSchema } from '../support.tsx'
 
 export type KatanaToastRequest = { title: string; description?: string; tone?: Severity }

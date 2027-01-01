@@ -3,12 +3,13 @@ import { ChangeText, CompanyProfile, CompanyProfileFact, CompanyProfileLabels, C
 import { CSSProperties, ComponentProps, ReactNode } from "react";
 import { Tone } from "./_shared/tone.js";
 import { RatingLevel, RatingText, RatingTextProps, RowAction } from "./_shared/rating-text.js";
-import { ChartErrorInfo, ChartStatusProps, Domain, GapMode, Severity } from "./_shared/series-geometry.js";
-import { AUTO_SIZE, CompactFormat, CompactNumber, PriceFallback, PriceFormat, QuantityUnits, SizeFormat, compactNumber, compactParts, decimalsOfTick, formatCompact, formatCompactNumber, formatCount, formatPercentChange, formatPrice, formatQuantity, formatVolume, stepDecimal, toneOf } from "./_shared/index2.js";
+import { ChartErrorInfo, ChartStatusProps, Domain, GapMode } from "./_shared/series-geometry.js";
+import { AUTO_SIZE, CompactFormat, CompactNumber, PriceFallback, PriceFormat, QuantityUnits, SizeFormat, compactNumber, compactParts, decimalsOfTick, formatCompact, formatCompactNumber, formatCount, formatPercentChange, formatPrice, formatQuantity, formatVolume, stepDecimal, toneOf } from "./_shared/index.js";
 import { BrushChart, BrushChartProps, BrushLabels, BrushStrip, BrushStripProps, BrushWindow, ChartLegendLabels, ChartLegendPosition, ChartThresholdSpec, ConsensusBlock, ConsensusBlockProps, ConsensusParty, ConsensusState, ConsensusVerdict, EquityCurve, EquityCurveInputPoint, EquityCurveLabels, EquityCurvePoint, EquityCurveProps, FlowCellState, FlowDivergenceGauge, FlowDomGauge, FlowGaugeData, FlowGauges, FlowGaugesProps, FlowSignedGauge, Meter, MeterDisplay, MeterProps, MeterTone, RegimeBand, RegimeBandProps, RegimeStrip, RegimeStripProps, TooltipMode, countConsensus } from "./_shared/consensus-block.js";
 import { ChartActionsLabels, ChartValueText, ChartViewProps, SeriesTableViewProps } from "./_shared/chart-table.js";
 import { SparkTile, SparkTileProps, SparkTileState } from "./_shared/spark-tile.js";
 import { DistributionBars, DistributionBarsProps, DistributionBin, DistributionTone, DistributionTotals, distributionBarHeight, distributionTotals } from "./_shared/distribution-bars.js";
+import { Severity } from "./_shared/severity.js";
 import { RegimeColor, RegimeSegment, RegimeState } from "./_shared/regime-strip-model.js";
 import { LegacyWatchlistRow, Watchlist, WatchlistLabels, WatchlistProps, WatchlistRow, WatchlistSort, WatchlistSortKey, changedTail, nextSort, sortRows } from "./_shared/watchlist.js";
 /** Texts of DecimalField (the package ships no text). */

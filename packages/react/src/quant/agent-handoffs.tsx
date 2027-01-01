@@ -13,7 +13,7 @@ import { PauseIcon, PlayIcon, RotateCcwIcon } from 'lucide-react'
 import { ariaNumber, setAriaNumber } from '../lib/aria-number.ts'
 import { useMotionReduced } from '../lib/motion-preference.tsx'
 import { useMotionFrames } from '../lib/use-motion-frames.ts'
-import { useOnScreen } from '../motion/shared.ts'
+import { useOnScreen } from '../lib/canvas-runtime.ts'
 import {
   handoffAt,
   handoffKey,

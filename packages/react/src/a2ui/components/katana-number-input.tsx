@@ -4,7 +4,8 @@ import { createComponentImplementation } from '@a2ui/react'
 import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { z } from 'zod'
-import { Field, FieldError, FieldLabel, NumberInput } from '../../index.ts'
+import { NumberInput } from '../../patterns/number-input.tsx'
+import { Field, FieldError, FieldLabel } from '../../primitives/field.tsx'
 import { Cell, weightSchema } from '../support.tsx'
 
 export const KatanaNumberInputApi = {

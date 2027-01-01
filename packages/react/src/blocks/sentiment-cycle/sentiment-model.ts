@@ -3,9 +3,9 @@
  * Data types of SentimentCycle and the pure helpers that turn days into band segments.
  * 情绪周期读数（#11）的数据形状与纯函数。情绪分与阶段都由调用方算好传进来，件里不带口径：这里只把逐日的阶段并成连续的段，算昨日差。
  */
-import type { RegimeSegment } from '../regime-strip/regime-strip-model.ts'
+import type { RegimeSegment } from '../../lib/regime-strip-model.ts'
 import type { Severity } from '../../lib/severity.ts'
-import { wholePercents } from '../../cn/sentiment-levels.ts'
+import { wholePercents } from '../../lib/sentiment-levels.ts'
 
 /** One stage of the sentiment cycle (冰点、修复、发酵、高潮…), defined by the caller. 一个阶段：名字与状态语气。 */
 export type SentimentStage = {

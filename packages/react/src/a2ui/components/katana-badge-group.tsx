@@ -4,7 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
 import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { z } from 'zod'
-import { BadgeGroup } from '../../index.ts'
+import { BadgeGroup } from '../../katana/badge.tsx'
 import { Cell, parseList, weightSchema } from '../support.tsx'
 
 const itemSchema = z
