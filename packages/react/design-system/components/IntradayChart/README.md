@@ -13,7 +13,7 @@ minutes 是 IntradayMinute[]：{ time: "09:31", close: number | null, avg?, volu
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | `minutes` * | `readonly IntradayMinute[]` | — | Minutes of the day in any order; times not on the A-share session axis are dropped. |
-| `base` * | `number` | — | Previous close: the baseline and the centre of the symmetric price axis. |
+| `base` * | `number \| null` | — | Previous close: the baseline and the centre of the symmetric price axis; pass null when unavailable. |
 | `limits` | `IntradayLimits \| null` | — | Limit-up / limit-down prices: the axis then reaches at least to them and both lines are drawn. |
 | `variant` | `IntradayVariant` | `'default'` | default: readout, volume, edge prices and time ticks; compact: a 24–32px in-row chart without them. |
 | `height` | `number` | — | Total height in px, time ticks included; 240 by default, 28 for compact. |

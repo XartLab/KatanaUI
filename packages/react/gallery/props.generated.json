@@ -38755,9 +38755,9 @@
         },
         {
           "name": "base",
-          "type": "number",
+          "type": "number | null",
           "required": true,
-          "description": "Previous close: the baseline and the centre of the symmetric price axis."
+          "description": "Previous close: the baseline and the centre of the symmetric price axis; pass null when unavailable."
         },
         {
           "name": "limits",
@@ -38861,6 +38861,12 @@
           "type": "string",
           "required": false,
           "description": "Written when there is nothing to draw; omit to leave the plot blank."
+        },
+        {
+          "name": "tooltip",
+          "type": "string",
+          "required": false,
+          "description": "Native SVG tooltip text (<title>); omit to render none."
         }
       ]
     },
@@ -38876,9 +38882,9 @@
         },
         {
           "name": "base",
-          "type": "number",
+          "type": "number | null",
           "required": true,
-          "description": "Previous close: the baseline and the centre of the symmetric price axis."
+          "description": "Previous close: the baseline and the centre of the symmetric price axis; pass null when unavailable."
         },
         {
           "name": "limits",

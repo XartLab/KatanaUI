@@ -78,7 +78,7 @@ export function writePrice(value: number, places: number): string {
 export const toneAgainst = (value: number, base: number): Tone => (value > base ? 'up' : value < base ? 'down' : 'flat')
 
 /** 相对基准的涨跌幅（百分数）；基准是 0 或取不到时是 null。基准是负数（期货负价）时按绝对值算，方向不反。 */
-export function percentFrom(value: number, base: number): number | null {
+export function percentFrom(value: number, base: number | null): number | null {
   if (!finite(value) || !finite(base) || base === 0) return null
   return ((value - base) / Math.abs(base)) * 100
 }
@@ -97,7 +97,7 @@ export function hasAuction(minutes: readonly IntradayMinute[]): boolean {
  */
 export function placeMinutes(
   minutes: readonly IntradayMinute[],
-  base: number,
+  base: number | null,
   auction: boolean,
 ): { all: (IntradayPlotPoint & { index: number })[]; valid: IntradayPlaced[] } {
   const all = minutes
@@ -113,7 +113,7 @@ export function placeMinutes(
     .filter((point): point is IntradayPlotPoint & { index: number } => point.x !== null)
     .sort((a, b) => a.minutes - b.minutes || a.index - b.index)
   const valid: IntradayPlaced[] = []
-  let previous = base
+  let previous: number | null = finite(base) ? base : null
   for (const point of all) {
     if (point.value === null) continue
     const minute = minutes[point.index]!
@@ -122,7 +122,7 @@ export function placeMinutes(
       close: point.value,
       avg: finite(minute.avg) ? minute.avg : null,
       volume: finite(minute.volume) && minute.volume > 0 ? minute.volume : null,
-      tone: toneAgainst(point.value, previous),
+      tone: previous === null ? 'flat' : toneAgainst(point.value, previous),
     })
     previous = point.value
   }
@@ -144,6 +144,22 @@ export function symmetricAxis(
   if (limited) half = Math.max(half, Math.abs(limits!.up - base), Math.abs(base - limits!.down))
   if (!(half > 0)) half = Math.abs(base) * 0.01 || 1
   return { low: base - half, high: base + half, limited }
+}
+
+/** 没有昨收时按数据最小/最大值定纵轴；全平时给 ±1%（或 ±1）留白。 */
+function dataAxis(values: readonly number[]): { low: number; high: number; limited: boolean } {
+  let low = Infinity
+  let high = -Infinity
+  for (const value of values) {
+    if (!finite(value)) continue
+    low = Math.min(low, value)
+    high = Math.max(high, value)
+  }
+  if (!(high > low)) {
+    const pad = Math.abs(low) * 0.01 || 1
+    return { low: low - pad, high: high + pad, limited: false }
+  }
+  return { low, high, limited: false }
 }
 
 /** 版面（像素）：刻度行、上下写字的带、价格区与量柱区之间的空、量柱区占比。compact 只留 2px 的上下边，不画刻度与量柱。 */
@@ -311,7 +327,8 @@ export type IntradayShape = {
   frame: IntradayFrame
   axis: { low: number; high: number; limited: boolean }
   auction: boolean
-  baseY: number
+  /** 昨收线的纵坐标；没有昨收（base 为 null）时为 null，不画基准线与面积。 */
+  baseY: number | null
   /** 涨跌停线（给了涨跌停价才有）。 */
   limits: { upY: number; downY: number } | null
   /** 价格线的段（缺分钟、停牌处断开；竞价段与连续竞价之间也断开）。 */
@@ -346,19 +363,19 @@ function runsOf(points: readonly IntradayPlotPoint[]): IntradayPlotPoint[][] {
  */
 export function intradayShape(input: {
   minutes: readonly IntradayMinute[]
-  base: number
+  base: number | null
   limits?: IntradayLimits | null
   width: number
   height: number
   variant: IntradayVariant
 }): IntradayShape | null {
   const { minutes, base, limits, width, height, variant } = input
-  if (!finite(base) || !(width > 0)) return null
+  if (!(width > 0) || (base !== null && !finite(base))) return null
   const auction = hasAuction(minutes)
   const { all, valid } = placeMinutes(minutes, base, auction)
   if (valid.length === 0) return null
   const values = valid.flatMap((point) => (point.avg === null ? [point.close] : [point.close, point.avg]))
-  const axis = symmetricAxis(base, values, limits)
+  const axis = base === null ? dataAxis(values) : symmetricAxis(base, values, limits)
   const frame = intradayFrame(width, height, variant)
   const y = (price: number) => priceY(price, axis, frame)
   const px = (x: number) => x * width
@@ -369,11 +386,14 @@ export function intradayShape(input: {
   )
   const avgPlot = valid.map((point) => ({ x: point.x, minutes: point.minutes, value: point.avg }))
   const avgRuns = runsOf(avgPlot).map((run) => m4(run, (point) => point.value!, columns))
-  const baseY = y(base)
-  const area = {
-    up: lineRuns.map((run) => sideArea(run, baseY, 'up')).join(''),
-    down: lineRuns.map((run) => sideArea(run, baseY, 'down')).join(''),
-  }
+  const baseY = base === null ? null : y(base)
+  const area =
+    baseY === null
+      ? { up: '', down: '' }
+      : {
+          up: lineRuns.map((run) => sideArea(run, baseY, 'up')).join(''),
+          down: lineRuns.map((run) => sideArea(run, baseY, 'down')).join(''),
+        }
 
   const volumes: VolumeBar[] = []
   if (frame.volumeH > 0) {
@@ -382,8 +402,8 @@ export function intradayShape(input: {
     // 点比像素列多（秒级数据）时，同一列（按柱宽分）的量合成一根：不画一万根叠在一起的柱。分钟数据一分钟一根，不合（合了会在列边界上冒出双倍高的柱）。
     const dense = valid.length > width / barW
     // 合成的那根按「这一列最后一个价」对「上一列最后一个价」着色（秒级数据逐点多半是平，取最后一点的涨跌会整片发灰）。
-    const merged = new Map<number, { x: number; volume: number; tone: Tone; from: number }>()
-    let before = base
+    const merged = new Map<number, { x: number; volume: number; tone: Tone; from: number | null }>()
+    let before: number | null = base
     for (const [i, point] of valid.entries()) {
       const column = dense ? Math.round(px(point.x) / barW) : i
       let hit = merged.get(column)
@@ -392,7 +412,7 @@ export function intradayShape(input: {
         merged.set(column, hit)
       }
       if (point.volume !== null) hit.volume += point.volume
-      hit.tone = dense ? toneAgainst(point.close, hit.from) : point.tone
+      hit.tone = dense ? (hit.from === null ? 'flat' : toneAgainst(point.close, hit.from)) : point.tone
       before = point.close
     }
     for (const [key, bar] of merged) if (!(bar.volume > 0)) merged.delete(key)
@@ -416,7 +436,7 @@ export function intradayShape(input: {
     frame,
     axis,
     auction,
-    baseY: snapLine(baseY),
+    baseY: baseY === null ? null : snapLine(baseY),
     limits: axis.limited && limits ? { upY: snapLine(y(limits.up)), downY: snapLine(y(limits.down)) } : null,
     line: lineRuns.map((run) => pathOf(run)).join(''),
     average: avgRuns.map((run) => pathOf(run.map((point) => [px(point.x), y(point.value!)] as const))).join(''),
@@ -427,6 +447,10 @@ export function intradayShape(input: {
     auctionTo: auction ? seams[0]!.from : null,
     ticks: chartTicks(width, auction),
     points: valid,
-    last: { x: px(lastPoint.x), y: y(lastPoint.close), tone: toneAgainst(lastPoint.close, base) },
+    last: {
+      x: px(lastPoint.x),
+      y: y(lastPoint.close),
+      tone: base === null ? 'flat' : toneAgainst(lastPoint.close, base),
+    },
   }
 }

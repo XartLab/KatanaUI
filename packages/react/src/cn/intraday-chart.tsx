@@ -58,13 +58,15 @@ export type IntradayChartLabels = {
   volume: string
   /** Written when there is nothing to draw; omit to leave the plot blank. */
   empty?: string
+  /** Native SVG tooltip text (<title>); omit to render none. 悬停提示（SVG title）。 */
+  tooltip?: string
 }
 
 export type IntradayChartProps = {
   /** Minutes of the day in any order; times not on the A-share session axis are dropped. */
   minutes: readonly IntradayMinute[]
-  /** Previous close: the baseline and the centre of the symmetric price axis. 昨收。 */
-  base: number
+  /** Previous close: the baseline and the centre of the symmetric price axis; pass null when unavailable. 昨收；传 null 时只画价格线、不画基准线。 */
+  base: number | null
   /** Limit-up / limit-down prices: the axis then reaches at least to them and both lines are drawn. 涨跌停价。 */
   limits?: IntradayLimits | null
   /** default: readout, volume, edge prices and time ticks; compact: a 24–32px in-row chart without them. */
@@ -100,11 +102,12 @@ export function IntradayChart({
   const percent = format?.percent ?? ((value: number) => formatPercentChange(value))
   const volume = format?.volume ?? formatVolume
   const time = format?.time ?? identity
+  const validBase = typeof base === 'number' && Number.isFinite(base) ? base : null
   const shape = intradayShape({ minutes, base, limits, width, height: total, variant })
   const points = shape?.points ?? []
   const scrub = useScrubber({ count: compact ? 0 : points.length })
   const pct = (value: number) => {
-    const change = percentFrom(value, base)
+    const change = percentFrom(value, validBase)
     return change === null ? '—' : percent(change)
   }
 
@@ -128,14 +131,16 @@ export function IntradayChart({
         aria-label={labels.empty ? `${labels.chart} ${labels.empty}` : labels.chart}
       >
         <svg className="k-intra-svg" width={width} height={frame.plot} aria-hidden="true">
-          {compact ? (
+          {labels.tooltip ? <title>{labels.tooltip}</title> : null}
+          {compact && validBase !== null ? (
             <line className="k-intra-base" x1={0} x2={width} y1={middle} y2={middle} />
-          ) : (
+          ) : null}
+          {!compact ? (
             <>
               <line className="k-intra-grid" x1={0} x2={width} y1={0.5} y2={0.5} />
               <line className="k-intra-grid" x1={0} x2={width} y1={frame.priceH - 0.5} y2={frame.priceH - 0.5} />
             </>
-          )}
+          ) : null}
         </svg>
         {labels.empty && !compact ? (
           <p className="k-intra-empty" style={{ height: frame.priceH }}>
@@ -159,7 +164,10 @@ export function IntradayChart({
     if (next >= 0 && next !== scrub.index) scrub.set(next)
   }
   const last = points.at(-1)!
-  const summary = `${labels.chart} ${labels.price} ${price(last.close)} ${pct(last.close)}`
+  const summary =
+    validBase === null
+      ? `${labels.chart} ${labels.price} ${price(last.close)}`
+      : `${labels.chart} ${labels.price} ${price(last.close)} ${pct(last.close)}`
   const side = active ? readoutSide(activeX, width) : 'right'
   const row = active
     ? readoutRow(
@@ -171,7 +179,7 @@ export function IntradayChart({
         frame,
       )
     : 'top'
-  const toneOf = (value: number) => toneAgainst(value, base)
+  const toneOf = (value: number) => (validBase === null ? 'flat' : toneAgainst(value, validBase))
 
   return (
     <div {...root} role={compact ? 'img' : 'group'} aria-label={compact ? summary : labels.chart}>
@@ -189,6 +197,7 @@ export function IntradayChart({
             })}
       >
         <svg className="k-intra-svg" width={width} height={frame.plot} aria-hidden="true">
+          {labels.tooltip ? <title>{labels.tooltip}</title> : null}
           {shape.auctionTo !== null && (
             <rect
               className="k-intra-auction"
@@ -235,14 +244,16 @@ export function IntradayChart({
               />
             </>
           )}
-          <line
-            className="k-intra-base"
-            data-slot="intraday-base"
-            x1={0}
-            x2={width}
-            y1={shape.baseY}
-            y2={shape.baseY}
-          />
+          {shape.baseY !== null && (
+            <line
+              className="k-intra-base"
+              data-slot="intraday-base"
+              x1={0}
+              x2={width}
+              y1={shape.baseY}
+              y2={shape.baseY}
+            />
+          )}
           {shape.area.up && (
             <path className="k-intra-area" data-tone="up" data-slot="intraday-area-up" d={shape.area.up} />
           )}
@@ -291,18 +302,23 @@ export function IntradayChart({
         </svg>
         {!compact && (
           <>
-            <span className="k-intra-edge" data-edge="top" data-tone="up" style={{ top: 0, height: frame.band }}>
+            <span
+              className="k-intra-edge"
+              data-edge="top"
+              data-tone={validBase === null ? undefined : 'up'}
+              style={{ top: 0, height: frame.band }}
+            >
               <b>{price(shape.axis.high)}</b>
-              <span>{pct(shape.axis.high)}</span>
+              {validBase === null ? null : <span>{pct(shape.axis.high)}</span>}
             </span>
             <span
               className="k-intra-edge"
               data-edge="bottom"
-              data-tone="down"
+              data-tone={validBase === null ? undefined : 'down'}
               style={{ top: frame.priceH - frame.band, height: frame.band }}
             >
               <b>{price(shape.axis.low)}</b>
-              <span>{pct(shape.axis.low)}</span>
+              {validBase === null ? null : <span>{pct(shape.axis.low)}</span>}
             </span>
           </>
         )}
@@ -321,7 +337,7 @@ export function IntradayChart({
                 label: labels.price,
                 value: (
                   <span className="k-intra-tone" data-tone={toneOf(active.close)}>
-                    {price(active.close)} {pct(active.close)}
+                    {validBase === null ? price(active.close) : `${price(active.close)} ${pct(active.close)}`}
                   </span>
                 ),
               },
@@ -349,9 +365,11 @@ export function IntradayChart({
       {!compact && (
         <span className="sr-only" aria-live="polite">
           {active
-            ? `${time(minutes[active.index]!.time)} ${labels.price} ${price(active.close)} ${pct(active.close)}${
-                active.avg === null ? '' : ` ${labels.average} ${price(active.avg)}`
-              }${active.volume === null ? '' : ` ${labels.volume} ${volume(active.volume)}`}`
+            ? `${time(minutes[active.index]!.time)} ${labels.price} ${price(active.close)}${
+                validBase === null ? '' : ` ${pct(active.close)}`
+              }${active.avg === null ? '' : ` ${labels.average} ${price(active.avg)}`}${
+                active.volume === null ? '' : ` ${labels.volume} ${volume(active.volume)}`
+              }`
             : ''}
         </span>
       )}
