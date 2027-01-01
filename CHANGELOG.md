@@ -17,6 +17,8 @@
 
 ### Fixed
 
+- 热力图用单色分档并区分零值与缺值，图线、资金流、实值期权、批选行和键盘焦点更易辨认，独立使用组件时按钮不会再露出浏览器灰底。
+
 - LimitLadder、DataGrid、TwoWayRank 可点的行按下时底色亮一档、不位移；DataGrid 正开着的行（rowState.isOpened）除了左边强调条也加底色。
 - LimitLadder 放在 560px 以下的窄处时收起开板与行业两列，不再左右滚。
 - TurnoverForecast 的序列没给昨日同时刻时不画「比昨日同时刻」那一段。点多于 60 个时只画选中的圆点，不再连成一条粗线。

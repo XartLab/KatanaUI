@@ -14,7 +14,7 @@ role=img，整条一个读屏名（label，必传）；每格可带原生悬停�
 | --- | --- | --- | --- |
 | `values` * | `readonly (number \| null)[]` | — | One value per period, oldest first; null is a missing period (drawn hollow, not as zero). |
 | `label` * | `string` | — | Accessible sentence for the whole strip (role=img), written by the caller. |
-| `mode` | `'sequential' \| 'diverging'` | `'sequential'` | 'sequential' (default): magnitude, five neutral steps --k-heat-1..5. |
+| `mode` | `'sequential' \| 'diverging'` | `'sequential'` | 'sequential' (default): magnitude, five blue steps --k-heat-1..5. |
 | `max` | `number` | — | Top of the scale; the largest \|value\| when omitted. |
 | `log` | `boolean` | `false` | Log scale for counts and volumes (sequential only). |
 | `cellTitle` | `(value: number \| null, index: number) => string` | — | Native tooltip of a cell. |

@@ -154,8 +154,21 @@
   background: var(--dt-tint);
 }
 .k-grid-row.is-selected {
-  --dt-tint: var(--alpha-white-6_5);
+  --dt-tint: color-mix(in srgb, var(--series-2) 16%, transparent);
   background: var(--dt-tint);
+}
+.k-grid-row.is-selected:not(:has(.is-fixed-first))::before,
+.k-grid-row.is-selected .is-fixed-first::before {
+  content: '✓';
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 2px;
+  inset-block: 0;
+  margin-block: auto;
+  height: fit-content;
+  color: var(--k-content-primary-foreground);
+  font: 700 8px/1 var(--font-sans);
+  pointer-events: none;
 }
 .k-grid-row.is-opened {
   --dt-tint: var(--k-selectable-background-active);
@@ -195,8 +208,8 @@
   text-decoration-color: currentColor;
 }
 .k-grid-body:focus-visible .k-grid-row.is-cursor {
-  outline: 1px solid var(--k-separable-bold-borderColor);
-  outline-offset: -1px;
+  outline: 2px dashed var(--k-focused-outlineColor);
+  outline-offset: -2px;
 }
 .k-grid-cell {
   display: flex;

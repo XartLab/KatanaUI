@@ -1,5 +1,4 @@
 /* SPDX-License-Identifier: MIT */
-/* ParamSurfaceHeatmap（#120）：格底色走 research-color（涨跌发散或暗灰到亮灰，行内 style 给）；最优格琥珀环，最优格的邻域用虚线框，钉住的格白环。 */
 .k-ps {
   display: flex;
   flex-direction: column;
@@ -79,15 +78,25 @@
   cursor: default;
 }
 .k-ps-cell[data-near] {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k-status-warn-foreground) 60%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k-chart-accent-foreground) 60%, transparent);
 }
 .k-ps-cell[data-best] {
-  box-shadow: inset 0 0 0 2px var(--k-status-warn-foreground);
+  box-shadow:
+    inset 0 0 0 2px var(--k-chart-accent-foreground),
+    inset 0 0 0 3px var(--k-surface-base-background);
 }
-.k-ps-cell:hover,
-.k-ps-cell:focus-visible,
+.k-ps-cell:hover {
+  outline: 1px solid currentColor;
+  outline-offset: -1px;
+}
 .k-ps-cell[data-pinned] {
-  box-shadow: inset 0 0 0 2px var(--k-content-primary-foreground);
+  box-shadow:
+    inset 0 0 0 2px currentColor,
+    inset 0 0 0 3px var(--k-surface-base-background);
+}
+.k-ps-cell:focus-visible {
+  outline: 2px dashed var(--k-focused-outlineColor);
+  outline-offset: 1px;
 }
 /* 纵轴名在纵轴旁（左上、网格之上），横轴名在横轴刻度下居中。 */
 .k-ps-yname,

@@ -1,6 +1,5 @@
 /* SPDX-License-Identifier: MIT */
 /* MarginalPlot（#460 M2）：块的位置由 marginalLayout 算好写进 style，这里只管样子。
-   格色在画布上（--k-heat-1…5 解析成实色），等高线描边读 --k-heat-2…5；投影条 heat-2，选中的那一根 heat-5；准线点线读 --k-chart-crosshair-borderColor。
    准线与读数高频刷新，不加动效；只有视图切换的两层交叉淡入（--dur-gentle / --ease-gentle）。 */
 .k-mplot {
   display: flex;
@@ -58,10 +57,10 @@
   overflow: visible;
 }
 .k-mplot-bars {
-  fill: var(--k-heat-2);
+  fill: var(--series-2);
 }
 .k-mplot-bar-on {
-  fill: var(--k-heat-5);
+  fill: var(--k-content-primary-foreground);
 }
 .k-mplot-strip-value {
   fill: var(--k-content-primary-foreground);
@@ -119,6 +118,7 @@
   transition: opacity var(--dur-gentle) var(--ease-gentle);
 }
 .k-mplot-contour {
+  stroke: var(--k-content-body-foreground);
   opacity: 0;
   fill: none;
   stroke-width: 1;

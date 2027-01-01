@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* FlowSankey：链路与节点全是中性灰；交易流量是实色带，价格重估是斜纹带（图案由组件在 svg 里定义）。亮 / 暗只改透明度与墨色，不换色相。 */
+/* 汇合后的流量没有上游分摊数据，颜色只对应当前链路的直接来源。 */
 .k-fsk {
   display: flex;
   flex-direction: column;
@@ -22,16 +22,14 @@
 }
 .k-fsk-link {
   fill: none;
-  stroke: var(--k-content-secondary-foreground);
-  stroke-opacity: 0.55;
+  stroke-opacity: 0.94;
   transition: stroke-opacity var(--dur-snappy) var(--ease-snappy);
 }
 .k-fsk-link[data-kind='revaluation'] {
   stroke-opacity: 0.75;
 }
 .k-fsk-link[data-lit][data-kind='flow'] {
-  stroke: var(--k-content-body-foreground);
-  stroke-opacity: 0.85;
+  stroke-opacity: 1;
 }
 .k-fsk-link[data-lit][data-kind='revaluation'] {
   stroke-opacity: 1;
@@ -136,7 +134,7 @@
   display: inline-block;
   width: 18px;
   height: 8px;
-  background: color-mix(in srgb, var(--k-content-tertiary-foreground) 55%, transparent);
+  background: linear-gradient(90deg, var(--series-2) 33%, var(--series-4) 33% 67%, var(--series-6) 67%);
 }
 .k-fsk-key[data-kind='revaluation'] i {
   background: repeating-linear-gradient(135deg, var(--k-content-body-foreground) 0 2px, transparent 2px 5px);
