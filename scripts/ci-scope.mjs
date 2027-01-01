@@ -2,14 +2,15 @@
 // CI 影响面路由（#589 A3，思路参考 stencil-hq/tern MIT 17a8e81）：
 // 1. main 分支与 workflow_dispatch 一律全量，检查项一项不少；
 // 2. PR 上复用已有依赖图（工作区 package.json、packages/react/scripts/shot-coverage.mjs、vr-fast-map.ts），
-//    按依赖关系只跑受影响组件的浏览器截图 / 视觉回归 / E2E / 内存泄漏；共用层、配置或无法判定的改动一律保守回退全量。
+//    并对 gallery/pages 与 gallery/usage 多导出文件做按导出符号粒度的反向引用解析，避免无关演示同文件连坐；
+//    共用层、配置或无法判定的改动一律保守回退全量。
 // 纯 Node 内置模块实现（不需先 pnpm install），在 CI 首个 scope job 中数秒完成。
 import { execFileSync } from 'node:child_process'
 import { appendFileSync, existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, posix, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { browserTestPlan, coveredBehaviorTests, shotPlan } from '../packages/react/scripts/shot-coverage.mjs'
-import { parseDemoFiles, parseReexports, selectPages } from '../packages/react/scripts/vr-fast-map.ts'
+import { parseReexports, selectPages } from '../packages/react/scripts/vr-fast-map.ts'
 import { PAGES } from '../packages/react/gallery/registry.ts'
 
 export const FULL_E2E_SHARDS = [1, 2, 3, 4, 5, 6, 7, 8]
@@ -90,6 +91,322 @@ const hasTestInBrowser = (text, name) =>
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+const normalizePath = (p) => p.trim().replaceAll('\\', '/')
+
+const IMPORT_STMT_RE =
+  /(?:^|\n)[ \t]*import[ \t]+(?:type[ \t]+)?((?:\*[ \t]+as[ \t]+[A-Za-z_$][\w$]*)|(?:[A-Za-z_$][\w$]*(?:[ \t]*,[ \t]*\{[^}]*\})?)|(?:\{[^}]*\}))[ \t]*from[ \t]*['"](\.[^'"]*)['"]/g
+const REEXPORT_FROM_RE = /(?:^|\n)[ \t]*export[ \t]+(?:type[ \t]+)?\{([^}]*)\}[ \t]*from[ \t]*['"](\.[^'"]*)['"]/g
+const SIDE_EFFECT_IMPORT_RE = /(?:^|\n)[ \t]*import[ \t]+['"](\.[^'"]*)['"]/g
+
+/** 解析单个 TS/TSX 文件里的所有相对 import / re-export / 副作用 import，不跨非相对语句误吞。 */
+function parseRelativeImports(fromFile, rawSource, resolveImport) {
+  const source = rawSource.replaceAll('\r\n', '\n')
+  const imports = []
+  for (const match of source.matchAll(IMPORT_STMT_RE)) {
+    const clause = match[1].trim()
+    const target = resolveImport(fromFile, match[2])
+    if (!target) continue
+    const ns = /^\*\s+as\s+([A-Za-z_$][\w$]*)$/.exec(clause)
+    if (ns) {
+      imports.push({ local: ns[1], target, imported: null })
+      continue
+    }
+    const named = /\{([\s\S]*?)\}/.exec(clause)
+    if (named) {
+      for (const raw of named[1].split(',')) {
+        const cleaned = raw.trim().replace(/^type\s+/, '')
+        if (!cleaned) continue
+        const parts = cleaned.split(/\s+as\s+/)
+        const imported = parts[0].trim()
+        const local = parts.at(-1).trim()
+        if (imported && local) imports.push({ local, target, imported })
+      }
+    }
+    const defPart = clause
+      .replace(/\{[\s\S]*\}/, '')
+      .trim()
+      .replace(/,$/, '')
+      .trim()
+    if (/^[A-Za-z_$][\w$]*$/.test(defPart)) {
+      imports.push({ local: defPart, target, imported: 'default' })
+    }
+  }
+  const reexports = []
+  for (const match of source.matchAll(REEXPORT_FROM_RE)) {
+    const target = resolveImport(fromFile, match[2])
+    if (!target) continue
+    for (const raw of match[1].split(',')) {
+      const cleaned = raw.trim().replace(/^type\s+/, '')
+      if (!cleaned) continue
+      const parts = cleaned.split(/\s+as\s+/)
+      const imported = parts[0].trim()
+      const exported = parts.at(-1).trim()
+      if (imported && exported) reexports.push({ exported, target, imported })
+    }
+  }
+  const sideEffects = []
+  for (const match of source.matchAll(SIDE_EFFECT_IMPORT_RE)) {
+    const target = resolveImport(fromFile, match[1])
+    if (target) sideEffects.push(target)
+  }
+  return { imports, reexports, sideEffects }
+}
+
+/** 从简单单层数组/对象解构模式 `[A, B]` 或 `{ a, b: c }` 提取绑定名；遇到嵌套模式返回 null 保守回退。 */
+function extractDestructuredNames(pattern) {
+  const inner = pattern.slice(1, -1).trim()
+  if (!inner) return []
+  if (/[\[\]{}]/.test(inner)) return null
+  const names = []
+  for (const raw of inner.split(',')) {
+    const part = raw
+      .trim()
+      .replace(/^\.\.\./, '')
+      .split('=')[0]
+      .trim()
+    if (!part) continue
+    const bound = part.includes(':') ? part.split(':').at(-1).trim() : part
+    if (!/^[A-Za-z_$][\w$]*$/.test(bound)) return null
+    names.push(bound)
+  }
+  return names
+}
+
+/**
+ * 扫描 TS/TSX 顶层声明块（正确跳过注释、字符串与嵌套模板字面量），
+ * 仅在无法安全划分顶层声明时标记 hasUnhandled，由调用方保守回退到文件级节点。
+ */
+function splitTopLevelDecls(rawSource) {
+  const source = rawSource.replaceAll('\r\n', '\n')
+  const n = source.length
+  const lines = source.split('\n')
+  const lineStarts = [0]
+  for (let i = 0; i < n; i++) if (source[i] === '\n') lineStarts.push(i + 1)
+
+  const depthAtLine = new Array(lineStarts.length).fill(0)
+  let curLine = 0
+  let brace = 0
+  let paren = 0
+  let brack = 0
+  const state = ['code']
+  const tmplExprBraces = []
+
+  for (let i = 0; i < n; i++) {
+    while (curLine < lineStarts.length && lineStarts[curLine] <= i) {
+      depthAtLine[curLine] = state.at(-1) === 'code' ? brace + paren + brack : 1
+      curLine++
+    }
+    const ch = source[i]
+    const nxt = source[i + 1] ?? ''
+    if (state.at(-1) === 'tmpl') {
+      if (ch === '\\') {
+        i++
+      } else if (ch === '`') {
+        state.pop()
+      } else if (ch === '$' && nxt === '{') {
+        state.push('code')
+        tmplExprBraces.push(brace)
+        brace++
+        i++
+      }
+      continue
+    }
+    if (ch === '/' && nxt === '/') {
+      const nl = source.indexOf('\n', i)
+      i = nl < 0 ? n : nl - 1
+      continue
+    }
+    if (ch === '/' && nxt === '*') {
+      const end = source.indexOf('*/', i + 2)
+      if (end < 0) break
+      while (curLine < lineStarts.length && lineStarts[curLine] <= end + 1) {
+        depthAtLine[curLine] = 1
+        curLine++
+      }
+      i = end + 1
+      continue
+    }
+    if (ch === "'" || ch === '"') {
+      let j = i + 1
+      while (j < n && source[j] !== ch && source[j] !== '\n') j += source[j] === '\\' ? 2 : 1
+      if (j < n && source[j] === ch) i = j
+      continue
+    }
+    if (ch === '`') {
+      state.push('tmpl')
+      continue
+    }
+    if (ch === '{') brace++
+    else if (ch === '}') {
+      if (brace > 0) brace--
+      if (tmplExprBraces.length > 0 && brace === tmplExprBraces.at(-1)) {
+        tmplExprBraces.pop()
+        state.pop()
+      }
+    } else if (ch === '(') paren++
+    else if (ch === ')') {
+      if (paren > 0) paren--
+    } else if (ch === '[') brack++
+    else if (ch === ']') {
+      if (brack > 0) brack--
+    }
+  }
+
+  const declRe =
+    /^(export\s+)?(?:default\s+)?(?:async\s+)?(function|const|let|var|class|type|interface|enum)\s+([A-Za-z_$][\w$]*)\b/
+  const destructRe = /^(export\s+)?(?:const|let|var)\s*(\[[^\]]*\]|\{[^}]*\})\s*=/
+  const reexportLocalRe = /^export\s*(?:type\s*)?\{([^}]*)\}(?!\s*from)/
+  const decls = []
+  let hasUnhandled = false
+
+  for (let li = 0; li < lines.length; li++) {
+    if (depthAtLine[li] !== 0) continue
+    const raw = lines[li]
+    const s = raw.trim()
+    if (!s || s.startsWith('//') || s.startsWith('/*') || s.startsWith('*') || s.startsWith('}')) continue
+    if (/^import\b/.test(s)) continue
+    if (/^export\s+\*/.test(s)) {
+      hasUnhandled = true
+      continue
+    }
+    const m = declRe.exec(s)
+    if (m) {
+      decls.push({ isExport: Boolean(m[1]), kind: m[2], names: [m[3]], start: lineStarts[li] })
+      continue
+    }
+    const dm = destructRe.exec(s)
+    if (dm) {
+      const bound = extractDestructuredNames(dm[2])
+      if (!bound || bound.length === 0) hasUnhandled = true
+      else decls.push({ isExport: Boolean(dm[1]), kind: 'destruct', names: bound, start: lineStarts[li] })
+      continue
+    }
+    if (/^export\s+default\b/.test(s)) {
+      decls.push({ isExport: true, kind: 'default', names: ['default'], start: lineStarts[li] })
+      continue
+    }
+    if (reexportLocalRe.test(s)) {
+      decls.push({ isExport: true, kind: 'reexport', names: [], start: lineStarts[li] })
+      continue
+    }
+    if (/^export\s+(?:type\s+)?\{/.test(s)) continue
+    if (/^(?:from\s|\]|\)|;|\|)/.test(s)) continue
+    if (raw[0] === ' ' || raw[0] === '\t') continue
+    hasUnhandled = true
+  }
+
+  const spans = decls.map((d, idx) => ({
+    ...d,
+    body: source.slice(d.start, decls[idx + 1]?.start ?? n),
+  }))
+  return { spans, hasUnhandled }
+}
+
+/**
+ * 将 gallery/pages 与 gallery/usage 模块拆为按导出符号粒度的局部依赖边：
+ * 只有直接或通过文件内私有辅助函数间接引用某 import 的导出才连边，彻底消除多组件演示文件间的误连坐。
+ */
+function analyzeGalleryModule(relFile, rawSource, resolveImport) {
+  const { imports, reexports, sideEffects } = parseRelativeImports(relFile, rawSource, resolveImport)
+  const { spans, hasUnhandled } = splitTopLevelDecls(rawSource)
+  if (hasUnhandled || sideEffects.length > 0) return null
+
+  const exportedNames = new Set()
+  const declIdents = new Map()
+  const reexportAliases = []
+
+  for (const span of spans) {
+    if (span.kind === 'reexport') {
+      const rm = /export\s*(?:type\s*)?\{([\s\S]*?)\}/.exec(span.body)
+      if (!rm) continue
+      for (const raw of rm[1].split(',')) {
+        const cleaned = raw.trim().replace(/^type\s+/, '')
+        if (!cleaned) continue
+        const parts = cleaned.split(/\s+as\s+/)
+        const local = parts[0].trim()
+        const exported = parts.at(-1).trim()
+        if (local && exported) {
+          exportedNames.add(exported)
+          reexportAliases.push({ local, exported })
+        }
+      }
+      continue
+    }
+    const idents = new Set(span.body.match(/\b[A-Za-z_$][\w$]*\b/g) ?? [])
+    for (const name of span.names) {
+      const ownIdents = new Set(idents)
+      ownIdents.delete(name)
+      const prev = declIdents.get(name) ?? new Set()
+      for (const id of ownIdents) prev.add(id)
+      declIdents.set(name, prev)
+      if (span.isExport) exportedNames.add(name)
+    }
+  }
+  for (const r of reexports) exportedNames.add(r.exported)
+  if (exportedNames.size === 0) return null
+
+  for (const { local, exported } of reexportAliases) {
+    const prev = declIdents.get(exported) ?? new Set()
+    prev.add(local)
+    declIdents.set(exported, prev)
+  }
+
+  const usersOf = new Map()
+  for (const [dname, idents] of declIdents) {
+    for (const ident of idents) {
+      const set = usersOf.get(ident) ?? new Set()
+      set.add(dname)
+      usersOf.set(ident, set)
+    }
+  }
+
+  const edges = []
+  for (const imp of imports) {
+    const seen = new Set()
+    const queue = [...(usersOf.get(imp.local) ?? [])]
+    const reached = new Set()
+    while (queue.length > 0) {
+      const cur = queue.pop()
+      if (seen.has(cur)) continue
+      seen.add(cur)
+      if (exportedNames.has(cur)) reached.add(cur)
+      for (const next of usersOf.get(cur) ?? []) {
+        if (!seen.has(next)) queue.push(next)
+      }
+    }
+    edges.push({ target: imp.target, imported: imp.imported, reached })
+  }
+  for (const r of reexports) {
+    edges.push({ target: r.target, imported: r.imported, reached: new Set([r.exported]) })
+  }
+  return { exports: exportedNames, edges }
+}
+
+/** 从 demos.tsx 解析每个页面 id 对应的精确演示符号（`gallery/pages/x.tsx#FooDemo`）。 */
+function parseDemoSymbols(rawSource, symModules) {
+  const source = rawSource.replaceAll('\r\n', '\n')
+  const byComp = new Map()
+  for (const match of source.matchAll(/import\s*\{([^}]*)\}\s*from\s*'\.\/([^']+)'/g)) {
+    const targetFile = `gallery/${posix.normalize(match[2])}`
+    for (const raw of match[1].split(',')) {
+      const cleaned = raw.trim()
+      if (!cleaned) continue
+      const parts = cleaned.split(/\s+as\s+/)
+      const orig = parts[0].trim()
+      const local = parts.at(-1).trim()
+      if (orig && local) byComp.set(local, { file: targetFile, orig })
+    }
+  }
+  const out = new Map()
+  for (const match of source.matchAll(/^\s*'?([\w-]+)'?\s*:\s*(\w+),?\s*$/gm)) {
+    const info = byComp.get(match[2])
+    if (!info) continue
+    const key = symModules.get(info.file)?.exports.has(info.orig) ? `${info.file}#${info.orig}` : info.file
+    out.set(key, [...(out.get(key) ?? []), match[1]])
+  }
+  return out
+}
+
 /** 读取 packages/* 的工作区包名与反向依赖图（packageName -> 依赖它的工作区包集合）。 */
 export function loadWorkspaceGraph(repoRoot) {
   const packagesDir = join(repoRoot, 'packages')
@@ -152,7 +469,7 @@ const walkTs = (pkgDir, relDir) => {
   )
 }
 
-/** 构建与 vr-fast.mjs 一致的反向引用图与导出表，用于依赖面计算。 */
+/** 构建与 vr-fast-map 兼容的反向引用图与导出表，并在 gallery/pages 与 gallery/usage 上按导出符号细分节点。 */
 function buildReactMapContext(pkgDir) {
   const exportFiles = new Map()
   const entries = ['src/index.ts']
@@ -180,7 +497,11 @@ function buildReactMapContext(pkgDir) {
     )
   }
   const dependents = new Map()
-  const addEdge = (target, importer) => dependents.set(target, [...(dependents.get(target) ?? []), importer])
+  const addEdge = (target, importer) => {
+    const list = dependents.get(target)
+    if (!list) dependents.set(target, [importer])
+    else if (!list.includes(importer)) list.push(importer)
+  }
   const fileOfName = new Map()
   for (const [file, names] of exportFiles) for (const name of names) fileOfName.set(name, file)
   const isBarrel = (file) => /(^|\/)index\.tsx?$/.test(file)
@@ -188,31 +509,77 @@ function buildReactMapContext(pkgDir) {
     ['@katana-ui/dots', []],
     ['@katana-ui/logos', []],
   ])
-  for (const file of [...walkTs(pkgDir, 'src'), ...walkTs(pkgDir, 'gallery')]) {
+
+  const allFiles = [...walkTs(pkgDir, 'src'), ...walkTs(pkgDir, 'gallery')]
+  const fileTexts = new Map()
+  for (const file of allFiles) {
     const text = readFileSync(join(pkgDir, file), 'utf8')
+    fileTexts.set(file, text)
     for (const pkgName of workspaceImporters.keys()) {
       if (text.includes(`'${pkgName}`) || text.includes(`"${pkgName}`)) {
         workspaceImporters.get(pkgName).push(file)
       }
     }
-    if (isBarrel(file)) continue
-    for (const match of text.matchAll(/(?:\{([^}]*)\}\s*)?from\s+['"](\.[^'"]*)['"]/g)) {
-      const target = resolveImport(file, match[2])
-      if (!target) continue
-      if (!isBarrel(target)) addEdge(target, file)
-      else {
-        for (const raw of (match[1] ?? '').split(',')) {
-          const name = raw
-            .replace(/^\s*type\s+/, '')
-            .split(/\s+as\s+/)[0]
-            .trim()
-          const source = fileOfName.get(name)
-          if (source) addEdge(source, file)
-        }
-      }
+  }
+
+  // 对 gallery/pages 与 gallery/usage 建立导出符号级节点，避免无关演示同文件连坐；
+  // 同时保留「文件节点 -> 本文件所有导出符号」的边，确保直接编辑该演示文件时仍命中其全部页。
+  const symModules = new Map()
+  for (const file of allFiles) {
+    if (!/^gallery\/(?:pages|usage)\//.test(file)) continue
+    const info = analyzeGalleryModule(file, fileTexts.get(file), resolveImport)
+    if (info) symModules.set(file, info)
+  }
+  for (const [file, info] of symModules) {
+    for (const exp of info.exports) addEdge(file, `${file}#${exp}`)
+  }
+
+  const resolveSourceNode = (target, imported) => {
+    if (isBarrel(target)) {
+      return imported ? (fileOfName.get(imported) ?? null) : null
+    }
+    if (symModules.has(target)) {
+      return imported && symModules.get(target).exports.has(imported) ? `${target}#${imported}` : target
+    }
+    return target
+  }
+
+  for (const [file, info] of symModules) {
+    for (const edge of info.edges) {
+      const source = resolveSourceNode(edge.target, edge.imported)
+      if (!source) continue
+      for (const exp of edge.reached) addEdge(source, `${file}#${exp}`)
     }
   }
-  const demoFiles = parseDemoFiles(readFileSync(join(pkgDir, 'gallery/demos.tsx'), 'utf8'))
+
+  for (const file of allFiles) {
+    if (isBarrel(file) || symModules.has(file) || file === 'gallery/demos.tsx') continue
+    const { imports, reexports, sideEffects } = parseRelativeImports(file, fileTexts.get(file), resolveImport)
+    for (const imp of imports) {
+      const source = resolveSourceNode(imp.target, imp.imported)
+      if (source) addEdge(source, file)
+    }
+    for (const r of reexports) {
+      const source = resolveSourceNode(r.target, r.imported)
+      if (source) addEdge(source, file)
+    }
+    for (const target of sideEffects) addEdge(target, file)
+  }
+
+  const demoFiles = parseDemoSymbols(fileTexts.get('gallery/demos.tsx') ?? '', symModules)
+  for (const page of PAGES) {
+    const pascal = `${page.id
+      .split('-')
+      .map((w) => w[0].toUpperCase() + w.slice(1))
+      .join('')}Usage`
+    const usageFile = `gallery/usage/${pascal}.tsx`
+    if (symModules.get(usageFile)?.exports.has(pascal)) {
+      const key = `${usageFile}#${pascal}`
+      const prev = demoFiles.get(key) ?? []
+      if (!prev.includes(page.id)) demoFiles.set(key, [...prev, page.id])
+    }
+  }
+
   return { ctx: { pages: PAGES, exportFiles, dependents, demoFiles }, workspaceImporters }
 }
 
@@ -299,7 +666,7 @@ export function computeCiScope({ repoRoot, event, changed, forceFull = false }) 
   if (forceFull || event !== 'pull_request') {
     return fullScope(event, `event=${event}（全量）`, [...graph.pkgs.keys()].sort())
   }
-  const files = [...new Set(changed.map((f) => f.trim()).filter(Boolean))].sort()
+  const files = [...new Set(changed.map(normalizePath).filter(Boolean))].sort()
   if (files.length === 0) {
     return fullScope(event, '未检测到改动文件，保守回退全量', [...graph.pkgs.keys()].sort())
   }
@@ -530,7 +897,7 @@ function readChangedFiles(repoRoot, base) {
       encoding: 'utf8',
       maxBuffer: 32 * 1024 * 1024,
     })
-    return out.split('\n').map((s) => s.trim()).filter(Boolean)
+    return out.split('\n').map(normalizePath).filter(Boolean)
   } catch {
     return []
   }

@@ -91,6 +91,27 @@ test('单组件 PR（toast-stack）：精准命中对应截图与 E2E，不起�
   assert.equal(scope.run_memleak, false)
 })
 
+test('无组件截图覆盖的组件（funding-rate）：经多导出演示文件仍精准命中，不误扩全量', () => {
+  const scope = computeCiScope({
+    repoRoot,
+    event: 'pull_request',
+    changed: ['packages/react/src/blocks/funding-rate/funding-rate.tsx'],
+  })
+  assert.equal(scope.mode, 'scoped')
+  assert.equal(scope.run_shots, true)
+  assert.equal(scope.shots_mode, 'scoped')
+  assert.ok(scope.shots_files.includes('browser/account.browser.test.tsx'))
+  assert.equal(scope.run_visual, true)
+  assert.equal(scope.visual_mode, 'scoped')
+  assert.ok(scope.visual_main_only.includes('graphite--funding-rate'))
+  assert.ok(scope.visual_main_only.includes('console--funding-rate'))
+  assert.equal(scope.run_e2e, true)
+  assert.equal(scope.e2e_mode, 'scoped')
+  assert.ok(scope.e2e_files.includes('e2e/account.spec.ts'))
+  assert.equal(scope.e2e_a11y_grep, '文档站(?:外壳)? (?:funding-rate)（')
+  assert.equal(scope.run_memleak, false)
+})
+
 test('无组件截图覆盖的独立组件（sunburst）：命中对应 visual 与 a11y 页面而非跳过', () => {
   const scope = computeCiScope({
     repoRoot,
@@ -107,11 +128,11 @@ test('无组件截图覆盖的独立组件（sunburst）：命中对应 visual �
   assert.equal(scope.e2e_a11y_grep, '文档站(?:外壳)? (?:sunburst)（')
 })
 
-test('大扇出页面组件（funding-rate 经 chart-adopt-bl 影响超阈值）：保守回退全量', () => {
+test('高频共用原语（button 真实影响超过阈值）：保守回退全量', () => {
   const scope = computeCiScope({
     repoRoot,
     event: 'pull_request',
-    changed: ['packages/react/src/blocks/funding-rate/funding-rate.tsx'],
+    changed: ['packages/react/src/primitives/button.tsx'],
   })
   assert.equal(scope.mode, 'full')
   assert.equal(scope.visual_mode, 'full')
