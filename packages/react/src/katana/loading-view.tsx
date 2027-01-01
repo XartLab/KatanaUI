@@ -90,7 +90,6 @@ export function LoadingView({
 }) {
   if (phase === null && !fill) return null
   const labels = (given ?? legacy)!
-  const name = what ?? labels.content
   const from = source ?? null
   return (
     <div className={`k-loading-wait${fill ? ' is-fill' : ''}${phase === 'timeout' ? ' is-timeout' : ''}`}>
@@ -104,18 +103,23 @@ export function LoadingView({
             </Button>
           )}
         </div>
-      ) : (
-        phase !== null && (
-          <div className="k-loading-caption">
-            <Led small tone="accent" label={labels.loadingLed} />
-            <span className="k-loading-text">{phase === 'slow' ? labels.slow(from) : labels.loading(name, from)}</span>
-          </div>
-        )
-      )}
+      ) : null}
       {phase !== null && header}
       <div className="k-loading-area" ref={areaRef}>
-        {phase !== null && <Skeleton label={label ?? labels.skeleton} lines={rows} rows={measured} />}
+        {phase !== null && (
+          <Skeleton
+            label={label ?? (what ? labels.loading(what, from) : labels.skeleton)}
+            lines={rows}
+            rows={measured}
+          />
+        )}
       </div>
+      {/* 头两秒只有影子，不写字；慢了才在影子下面说一句，影子不往下跳。 */}
+      {phase === 'slow' && (
+        <div className="k-loading-caption">
+          <span className="k-loading-text">{labels.slow(from)}</span>
+        </div>
+      )}
     </div>
   )
 }
