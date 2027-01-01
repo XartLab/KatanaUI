@@ -13,6 +13,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from '../lib/cn.ts'
+import { useClockFrame } from '../lib/use-clock-frame.ts'
 import { focusRing } from '../lib/focus.ts'
 import { snappy } from '../lib/motion.ts'
 
@@ -96,6 +97,7 @@ export function ExpandableNavbar({
     prevIndex.current = index
   }, [index])
 
+  const scheduleFrame = useClockFrame()
   useLayoutEffect(() => {
     const target = mirror.current
     if (!target) return
@@ -104,12 +106,12 @@ export function ExpandableNavbar({
       if (prev === 'auto' && visible.current) {
         // 从 auto 起弹簧：先把当前高度钉成数字，下一帧再换成目标。
         const now = visible.current.getBoundingClientRect().height
-        requestAnimationFrame(() => setHeight(next))
+        scheduleFrame(() => setHeight(next))
         return now
       }
       return next
     })
-  }, [active])
+  }, [active, scheduleFrame])
 
   useEffect(() => {
     if (!openId) return

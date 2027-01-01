@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // 改自 SmoothUI rich-popover（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）
+import { safeHref } from '../lib/safe-href.ts'
 import { ExternalLink } from 'lucide-react'
 import { Popover, PopoverArrow, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover'
 import type { ReactNode } from 'react'
@@ -83,7 +84,7 @@ export function RichPopover({
               {icon}
               {href ? (
                 <a
-                  href={href}
+                  href={safeHref(href)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-ink hover:underline"

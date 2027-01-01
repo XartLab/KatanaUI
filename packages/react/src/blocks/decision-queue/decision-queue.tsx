@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { safeHref } from '../../lib/safe-href.ts'
 import { ChevronRight, ExternalLink } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
@@ -209,7 +210,7 @@ function Body({ item, labels }: { item: DecisionItem; labels: DecisionQueueLabel
         <ul className="k-dq-sources" aria-label={labels.sources}>
           {item.sources.map((s) => (
             <li key={s.href}>
-              <a className="k-dq-source" href={s.href} target="_blank" rel="noreferrer">
+              <a className="k-dq-source" href={safeHref(s.href)} target="_blank" rel="noreferrer">
                 <ExternalLink size={11} aria-hidden />
                 {s.label}
               </a>

@@ -21,6 +21,7 @@ import { DateInputSegment } from '@ui-sdk/react/date-input'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMemo, useRef, type ComponentProps, type KeyboardEvent } from 'react'
 import { cn } from '../lib/cn.ts'
+import { useClockFrame } from '../lib/use-clock-frame.ts'
 import { useCalendarEvents, type CalendarEventProps } from './calendar-events.tsx'
 
 /** 两个翻页钮的读屏名（包里不带文字，调用方按界面语言给）。 */
@@ -188,6 +189,7 @@ export function MonthCalendar({
  * 用法：controller 给 MonthCalendar，onOpenAutoFocus 给弹层内容。
  */
 export function useCalendarFocus() {
+  const scheduleFrame = useClockFrame()
   return useMemo(() => {
     const controller = createCalendarController()
     return {
@@ -195,10 +197,10 @@ export function useCalendarFocus() {
       onOpenAutoFocus: (event: Event) => {
         event.preventDefault()
         // 日格在弹层挂载后的下一帧才有 Tab 停靠点。
-        requestAnimationFrame(() => controller.focus())
+        scheduleFrame(() => controller.focus())
       },
     }
-  }, [])
+  }, [scheduleFrame])
 }
 
 type Segment = ComponentProps<typeof DateInputSegment>['segment']

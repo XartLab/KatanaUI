@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { safeHref } from '../../lib/safe-href.ts'
 import { ChevronRight, ExternalLink } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
@@ -263,7 +264,7 @@ function Row({
                   <time className="k-hl-time" dateTime={new Date(e.publishedAt).toISOString()}>
                     {labels.date(e.publishedAt)}
                   </time>
-                  <a className="k-hl-source" href={e.href} target="_blank" rel="noreferrer">
+                  <a className="k-hl-source" href={safeHref(e.href)} target="_blank" rel="noreferrer">
                     <ExternalLink size={11} aria-hidden />
                     {e.source}
                   </a>
