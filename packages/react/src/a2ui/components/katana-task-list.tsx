@@ -6,7 +6,7 @@ import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { useEffect, useMemo, useState } from 'react'
 import { z } from 'zod'
-import { TaskList, type Task } from '../../index.ts'
+import { TaskList, type Task } from '../../patterns/task-list.tsx'
 import { withExtension } from '../blocks-support.ts'
 import { Cell, actionSchema, fill, parseList, weightSchema } from '../support.tsx'
 

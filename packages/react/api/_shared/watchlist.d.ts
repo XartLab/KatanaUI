@@ -1,5 +1,5 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import "./index2.js";
+import "./index.js";
 import { Tone } from "./tone.js";
 /** One symbol's quote as numbers: the shared row model of Watchlist, QuoteTable, PeerCards and QuoteCard. */
 export type QuoteRow = {

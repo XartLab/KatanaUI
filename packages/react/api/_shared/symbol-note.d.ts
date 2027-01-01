@@ -1,9 +1,9 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { ChartStatusProps, GapMode } from "./series-geometry.js";
 import "./rating-text.js";
-import { CompactFormat } from "./index2.js";
+import { CompactFormat } from "./index.js";
 import { Tone } from "./tone.js";
 import { FormatPrice, QuoteRow, QuoteTone, WatchlistRow, WatchlistSort } from "./watchlist.js";
+import { ChartStatusProps, GapMode } from "./series-geometry.js";
 import { MouseEvent, ReactNode } from "react";
 import { AssetClass } from "@katana-ui/logos";
 /**
@@ -946,7 +946,7 @@ export type HeatStripProps = {
   /** Accessible sentence for the whole strip (role=img), written by the caller. 整条的读屏名（调用方写，如「近 20 日热度，今天 7」）。 */
   label: string;
   /**
-   * 'sequential' (default): magnitude, five neutral steps --k-heat-1..5. 'diverging': sign, --div-neg / --div-pos around zero (follows data-updown).
+   * 'sequential' (default): magnitude, five blue steps --k-heat-1..5. 'diverging': sign, --div-neg / --div-pos around zero (follows data-updown).
    * 顺序（默认，大小）或发散（正负，跟 data-updown）。
    */
   mode?: 'sequential' | 'diverging';

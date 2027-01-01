@@ -16,7 +16,7 @@ import {
 } from '../../lib/dot-reveal-model.ts'
 import { subscribeFrames } from '../../lib/motion-driver/ticker.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
-import { buildLattice, type DotLattice } from '../../katana/dot-field-model.ts'
+import { buildLattice, type DotLattice } from '@katana-ui/dots'
 import { MAX_DPR, useOnScreen } from '../shared.ts'
 
 export type DotRevealStill = { phase: 'wait'; time: number } | { phase: 'reveal'; progress: number }

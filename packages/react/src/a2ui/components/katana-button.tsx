@@ -4,7 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
 import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { z } from 'zod'
-import { Button } from '../../index.ts'
+import { Button } from '../../primitives/button.tsx'
 import { Cell, actionSchema, weightSchema } from '../support.tsx'
 
 export const KatanaButtonApi = {

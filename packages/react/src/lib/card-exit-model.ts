@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // CardExit 的数：四种离场的每一帧（progress 0→1），邻居补位的布局（离场那张的高度与它下面的间距一起收到 0），碎裂的点阵。
 // 组件的 CSS 终态从 exitFrame(·, 1) 来，定格帧（still）直接用这里的任意一帧，所以样子与单测是同一套数。
-import { hash01 } from '../katana/dot-field-model.ts'
+import { hash01 } from '@katana-ui/dots'
 
 export type CardExitVariant = 'shrink' | 'slide' | 'collapse' | 'shatter'
 export const CARD_EXIT_VARIANTS: readonly CardExitVariant[] = ['shrink', 'slide', 'collapse', 'shatter']

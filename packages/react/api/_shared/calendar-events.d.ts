@@ -1,6 +1,6 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
 import { ReactNode } from "react";
-import { Severity } from "./series-geometry.js";
+import { Severity } from "./severity.js";
 /** 一天里的一件事：财报、宏观数据、除权、期权到期、半日市这类；tone 是点的颜色语气（默认 neutral）。 */
 export type CalendarDayEvent = {
   /** 读出来的话，例如「AAPL 财报」「美国 CPI」。 */

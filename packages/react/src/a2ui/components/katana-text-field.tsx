@@ -4,7 +4,8 @@ import { createComponentImplementation } from '@a2ui/react'
 import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { z } from 'zod'
-import { Field, FieldError, FieldLabel, Input, useFieldControl } from '../../index.ts'
+import { Field, FieldError, FieldLabel, useFieldControl } from '../../primitives/field.tsx'
+import { Input } from '../../primitives/input.tsx'
 import { Cell, weightSchema } from '../support.tsx'
 
 export const KatanaTextFieldApi = {

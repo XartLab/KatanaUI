@@ -3,7 +3,7 @@
 import { createComponentImplementation } from '@a2ui/react'
 import type { ComponentApi } from '@a2ui/web_core'
 import { z } from 'zod'
-import { StepPlayer } from '../../index.ts'
+import { StepPlayer } from '../../katana/step-player.tsx'
 import { text, withExtension } from '../blocks-support.ts'
 import { Cell, actionSchema, fill, weightSchema } from '../support.tsx'
 

@@ -1,5 +1,5 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { Severity } from "./series-geometry.js";
+import { Severity } from "./severity.js";
 /** 状态的色：series-1…7 之一（≤ 6 态，挑色距大的几个，如 1、2、4、7）。 */
 export type RegimeColor = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type RegimeState = {

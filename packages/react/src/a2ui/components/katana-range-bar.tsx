@@ -5,7 +5,7 @@ import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { useMemo } from 'react'
 import { z } from 'zod'
-import { RangeBar } from '../../index.ts'
+import { RangeBar } from '../../quotes/range-bar.tsx'
 import { Cell, weightSchema } from '../support.tsx'
 
 export const KatanaRangeBarApi = {

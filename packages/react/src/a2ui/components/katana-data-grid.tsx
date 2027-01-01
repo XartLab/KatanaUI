@@ -14,7 +14,7 @@ import {
   type GridColumn,
   type GridColumnLayout,
 } from '../../blocks/index.ts'
-import type { RowAction } from '../../index.ts'
+import type { RowAction } from '../../quotes/row-actions.tsx'
 import { text, withExtension } from '../blocks-support.ts'
 import { Cell, actionSchema, fill, isoToMs, weightSchema } from '../support.tsx'
 

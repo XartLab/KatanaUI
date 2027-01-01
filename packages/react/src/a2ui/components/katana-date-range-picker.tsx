@@ -4,7 +4,8 @@ import { createComponentImplementation } from '@a2ui/react'
 import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { z } from 'zod'
-import { DateRangePicker, Field, FieldLabel } from '../../index.ts'
+import { DateRangePicker } from '../../patterns/date-range-picker.tsx'
+import { Field, FieldLabel } from '../../primitives/field.tsx'
 import { Cell, weightSchema } from '../support.tsx'
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "A day as 'YYYY-MM-DD'.")
