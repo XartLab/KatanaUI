@@ -261,7 +261,7 @@ it('B09 换手缺值、零和低值分档', () => {
     const cells = tags(html, 'calendar-cell').slice(0, 7)
     if (mode === 'month') {
       expect(cells.map((tag) => tag.includes('data-missing'))).toEqual([true, false, false, false, false, false, false])
-      expect(property('button.k-heat-cell[data-missing]', 'background-image')).toContain('gradient')
+      expect(property('.k-heat-cell[data-missing]', 'background-image')).toContain('gradient')
     }
     expect(cells.map((tag) => /data-seq="([^"]+)"/.exec(tag)?.[1])).toEqual([
       undefined,
