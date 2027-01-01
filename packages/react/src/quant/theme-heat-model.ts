@@ -22,6 +22,27 @@ export type ThemeHeatRow = {
 /** Position of a cell: row index and day index. 格子的位置。 */
 export type ThemeHeatPos = { row: number; col: number }
 
+export function heatStop(
+  cursor: ThemeHeatPos | null,
+  selected: ThemeHeatPos | null,
+  rows: number,
+  columns: number,
+  defaultColumn = 0,
+) {
+  return (
+    [cursor, selected].find(
+      (pos) =>
+        pos &&
+        Number.isInteger(pos.row) &&
+        Number.isInteger(pos.col) &&
+        pos.row >= 0 &&
+        pos.row < rows &&
+        pos.col >= 0 &&
+        pos.col < columns,
+    ) ?? { row: 0, col: defaultColumn }
+  )
+}
+
 /** Heat level 0–4 of a count against the matrix max (same rule as CalendarHeatmap's turnover view); null for no data or zero. */
 export function heatLevel(count: number | undefined, max: number): number | null {
   if (count === undefined || !Number.isFinite(count) || count <= 0 || !(max > 0)) return null

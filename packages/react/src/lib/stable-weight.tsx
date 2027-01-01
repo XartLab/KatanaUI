@@ -14,9 +14,9 @@ export function stableWeight(children: ReactNode, boldClass = 'after:font-medium
     return (
       <span
         data-label={label}
-        className={`inline-flex flex-col after:invisible after:block after:h-0 after:overflow-hidden after:content-[attr(data-label)] ${boldClass}`}
+        className={`inline-flex min-w-0 max-w-full flex-col after:invisible after:block after:h-0 after:overflow-hidden after:content-[attr(data-label)] ${boldClass}`}
       >
-        {label}
+        <span className="truncate -my-[2px] py-[2px]">{label}</span>
       </span>
     )
   })

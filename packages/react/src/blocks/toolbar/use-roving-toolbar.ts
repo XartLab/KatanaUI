@@ -66,7 +66,7 @@ export function useRovingToolbar(ref: RefObject<HTMLElement | null>): { onKeyDow
   const watched = useRef<{ root: HTMLElement; stop: () => void } | null>(null)
 
   // 每次提交只比一下容器是不是同一个；列出按钮、读样式只在容器换了或里面真变了（MutationObserver）时做。
-  // 以前每次渲染都重列一遍，成交密的时候一秒几十次，强迫浏览器反复算样式（KATANAview#3570）。
+  // 以前每次渲染都重列一遍，成交密的时候一秒几十次，强迫浏览器反复算样式。
   useLayoutEffect(() => {
     const root = ref.current
     if (root === (watched.current?.root ?? null)) return

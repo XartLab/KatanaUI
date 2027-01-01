@@ -111,7 +111,12 @@ export function DateRangePicker({
   const text = labels as DateRangeLabels & DateRangeApplyLabels
   const [open, setOpen] = useState(false)
   // 两个框是分开打字的：只填了一头、或起点晚于终点时，先存在这里，凑成合法区间才上报。
-  const [pending, setPending] = useState<{ start: string; end: string } | null>(null)
+  const [pending, setPending] = useState<{
+    source: DateRange | null
+    start: string
+    end: string
+  } | null>(null)
+  if (pending && !sameRange(pending.source, value)) setPending(null)
   const calendarFocus = useCalendarFocus()
   // apply：草稿（完整区间）、正在挑的起点（UI SDK 的 anchor）、鼠标或键盘所在的日子（算悬停预览的天数）、显示的月份（预设要把日历带到它的月份）。
   const [draft, setDraft] = useState<DateRange | null>(null)
@@ -155,7 +160,7 @@ export function DateRangePicker({
     if (valid) {
       setPending(null)
       onValue({ start: next.start, end: next.end })
-    } else setPending(next)
+    } else setPending({ ...next, source: value })
   }
   const choose = (range: DateRange) => {
     setPending(null)

@@ -20,7 +20,7 @@ const inputVariants = cva(
     variants: {
       /** Height: md is 30px, sm is 26px with the data type size. */
       size: {
-        md: 'h-[30px] px-2',
+        md: 'h-(--k-size-base) px-2',
         sm: 'h-[26px] px-1.5 [font-size:var(--text-data-size)]',
       },
       multiline: { true: 'h-auto px-2', false: '' },
@@ -80,7 +80,7 @@ function Input({
         data-size={size}
         className={cn(
           'box-border flex w-full min-w-0 items-center gap-2 rounded-[var(--radius-control)] border border-(color:--k-editable-borderColor) bg-(--k-editable-background) px-2',
-          size === 'sm' ? 'h-[26px]' : 'h-[30px]',
+          size === 'sm' ? 'h-[26px]' : 'h-(--k-size-base)',
           'focus-within:border-(color:--k-editable-borderColor-active)',
           invalid && 'border-(color:--k-status-danger-foreground)',
           props.disabled && 'opacity-45',
@@ -132,9 +132,9 @@ function Input({
         htmlFor={id ?? autoId}
         className={cn(
           'k-text-body pointer-events-none absolute left-2 origin-left text-(color:--k-content-secondary-foreground)',
-          'top-[29px] [translate:0_-50%] data-[size=sm]:top-[27px]',
-          'peer-focus:text-(color:--k-content-primary-foreground) peer-focus:[translate:-8px_calc(-50%-22px)] peer-focus:scale-[0.85]',
-          'peer-[:not(:placeholder-shown)]:text-(color:--k-content-body-foreground) peer-[:not(:placeholder-shown)]:[translate:-8px_calc(-50%-22px)] peer-[:not(:placeholder-shown)]:scale-[0.85]',
+          'top-[calc(14px+var(--k-size-base)/2)] [translate:0_-50%] data-[size=sm]:top-[27px]',
+          'peer-focus:text-(color:--k-content-primary-foreground) peer-focus:[translate:-8px_calc(-50%-7px-var(--k-size-base)/2)] data-[size=sm]:peer-focus:[translate:-8px_calc(-50%-22px)] peer-focus:scale-[0.85]',
+          'peer-[:not(:placeholder-shown)]:text-(color:--k-content-body-foreground) peer-[:not(:placeholder-shown)]:[translate:-8px_calc(-50%-7px-var(--k-size-base)/2)] data-[size=sm]:peer-[:not(:placeholder-shown)]:[translate:-8px_calc(-50%-22px)] peer-[:not(:placeholder-shown)]:scale-[0.85]',
           'peer-aria-invalid:text-(color:--k-status-danger-foreground)',
         )}
         data-size={size}

@@ -66,6 +66,13 @@ function flatten(
   ])
 }
 
+function visibleTarget(flat: readonly Flat[], open: ReadonlySet<string>, id: string | undefined) {
+  if (id === undefined) return
+  if (flat.some((entry) => entry.item.id === id)) return id
+  const contains = (item: FileTreeItem): boolean => item.id === id || !!item.children?.some(contains)
+  return flat.find(({ item }) => isOpenable(item) && !open.has(item.id) && contains(item))?.item.id
+}
+
 type RowProps = {
   node: FileTreeItem
   level: number
@@ -169,8 +176,7 @@ export function FileTree({
   const open = useMemo(() => new Set(openIds), [openIds])
   const selectedId = selected ?? innerSelected
   const flat = useMemo(() => flatten(items, open, 0, null), [items, open])
-  const focusedId =
-    focused && flat.some((entry) => entry.item.id === focused) ? focused : (selectedId ?? flat[0]?.item.id)
+  const focusedId = visibleTarget(flat, open, focused) ?? visibleTarget(flat, open, selectedId) ?? flat[0]?.item.id
 
   const setOpen = (next: string[]) => {
     setInnerOpen(next)

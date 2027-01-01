@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vite-plus/test'
 import { HEAP_PER_CYCLE, judge } from '../memleak/judge.ts'
 import {
   budgetFor,
+  collectConsumerDeps,
+  collectExportTargets,
   compareSnapshots,
   ensureBuilt,
   entryFileName,
@@ -13,6 +15,7 @@ import {
   minus,
   shapeLines,
   sourceEntries,
+  validatePackedManifest,
 } from './package-gates-lib.mjs'
 
 describe('出口表', () => {
@@ -130,5 +133,34 @@ describe('使用方类型测试前的兄弟包产物（#420）', () => {
   it('构建失败或拿不到退出码：非 0，调用方中止', () => {
     expect(ensureBuilt({ exists: () => false, build: () => 2 })).toBe(2)
     expect(ensureBuilt({ exists: () => false, build: () => null })).toBe(1)
+  })
+})
+
+describe('发版前打包冒烟清单校验（#528 / #589 A5）', () => {
+  const pkg = {
+    exports: {
+      '.': { 'katana-source': './src/index.ts', types: './lib/index.d.ts', default: './lib/index.js' },
+      './ui.css': './src/ui.css',
+    },
+    bin: { 'katana-demo': './bin/cli.mjs' },
+    dependencies: { 'radix-ui': '1.0.0', '@katana-ui/tokens': '0.9.0' },
+    peerDependencies: { react: '^19.3.1', '@katana-ui/dots': '0.9.0' },
+    devDependencies: { vitest: '4.0.0' },
+  }
+
+  it('只提取随包导出的构建产物与 bin，不把仅开发期条件当必选发布产物', () => {
+    expect(collectExportTargets(pkg)).toEqual(['bin/cli.mjs', 'lib/index.d.ts', 'lib/index.js', 'src/ui.css'])
+  })
+
+  it('解包缺少任意导出文件或 LICENSE / README.md 时报出缺口', () => {
+    const present = new Set(['bin/cli.mjs', 'lib/index.d.ts', 'lib/index.js', 'src/ui.css', 'LICENSE', 'README.md'])
+    expect(validatePackedManifest({ pkg, hasFile: (rel) => present.has(rel) })).toEqual([])
+    present.delete('lib/index.js')
+    present.delete('LICENSE')
+    expect(validatePackedManifest({ pkg, hasFile: (rel) => present.has(rel) })).toEqual(['lib/index.js', 'LICENSE'])
+  })
+
+  it('消费方依赖只收运行时与 peer 依赖，剔除 @katana-ui/* 与 devDependencies', () => {
+    expect(collectConsumerDeps([pkg])).toEqual(['radix-ui', 'react'])
   })
 })

@@ -13,7 +13,7 @@
 // （帮助中心「Depth of market (DOM)」，2026-11-23 读）；这里点档只回填限价，下单仍走下单钮与调用方的确认。
 // 点档时是否顺带切回限价页签，TradingView 页面没写，待核对；这里不切。
 // 锁住态（#176）：locked 时两个下单钮都灰掉，lockedReason 写在钮下（警示色加锁形图标），两个钮经 aria-describedby 读到它；面板照样算数。
-// 面板只算和显示：账户、费率、合约规格由调用方传，下单是 onSubmit 回调；文字全走 labels。
+// 面板只算和显示：账户、费率、合约规格由调用方传，下单是 onSubmit 回调。
 // 状态在原位变（#352，文档站「设计决策 · 状态切换」）：报错在下单钮下方撑开（FieldError expand），钮不会被推离光标；
 // 止盈止损用 Collapsible 的测量高度展开（键盘拨开关直接到位）；锁住原因给了就常驻一行（没锁时空着）；submitting 时钮上出转圈（满 300ms 才出、至少留 500ms），
 // 字与宽度不变、不变灰、吞掉再按。下单钮故意没有按下的重量感（gamefeel §2 表最后一行），所以不加 k-press。
@@ -37,6 +37,7 @@ import {
   computeSizing,
   contractsForCost,
   floorToStep,
+  validExit,
   type FeeRates,
   type HeldPosition,
   type InstrumentSpec,
@@ -222,7 +223,7 @@ export function resolveExitPrice({
     price = (target + sign * entry * quantity + entry * quantity * fees.open) / (quantity * (sign - fees.close))
   }
   if (!(price > 0)) return Number.NaN
-  return Math.round(price / spec.tickSize) * spec.tickSize
+  return Number(toTick(price, spec.tickSize))
 }
 
 function figuresFor(
@@ -238,8 +239,8 @@ function figuresFor(
     includeCloseFee: boolean
     sizingMode: SizingMode
     amount: number
-    takeProfit: number
-    stopLoss: number
+    takeProfit?: number
+    stopLoss?: number
     closing: boolean
   },
 ) {
@@ -256,8 +257,8 @@ function figuresFor(
     spec: instrument,
     mode: input.sizingMode,
     amount: input.amount,
-    takeProfit: Number.isNaN(input.takeProfit) ? undefined : input.takeProfit,
-    stopLoss: Number.isNaN(input.stopLoss) ? undefined : input.stopLoss,
+    takeProfit: input.takeProfit,
+    stopLoss: input.stopLoss,
     maintenanceMarginRate: input.levered ? account.maintenanceMarginRate : undefined,
     // 平仓单不占新的保证金，只按数量填。
     available: input.closing ? undefined : account.available,
@@ -405,14 +406,16 @@ export function OrderTicket({
     onPriceChange?.(text, 'sell')
   }
   const [mode, setMode] = useState<SizingMode>(defaultSizingMode)
-  const [amountText, setAmountText] = useState(defaultAmount)
+  const [amounts, setAmounts] = useState<Partial<Record<SizingMode | 'close', string>>>({
+    [defaultSizingMode]: defaultAmount,
+  })
   const initialExits = defaultExits?.buy ?? defaultExits?.sell
   const [exitsOpen, setExitsOpen] = useState(Boolean(initialExits?.takeProfit || initialExits?.stopLoss))
-  const [takeProfitText, setTakeProfitText] = useState(initialExits?.takeProfit ?? '')
-  const [stopLossText, setStopLossText] = useState(initialExits?.stopLoss ?? '')
   const [templateId, setTemplateId] = useState('')
-  // 止盈、止损各自选填法（照 OKX：单位在各自框上的下拉里），止盈按收益率、止损按价格这类组合都行。
-  const [exitUnits, setExitUnits] = useState<Record<'tp' | 'sl', ExitUnit>>({ tp: 'price', sl: 'price' })
+  const [exits, setExits] = useState<Record<'tp' | 'sl', { unit: ExitUnit; text: string }>>({
+    tp: { unit: 'price', text: initialExits?.takeProfit ?? '' },
+    sl: { unit: 'price', text: initialExits?.stopLoss ?? '' },
+  })
   const [triggerPrice, setTriggerPrice] = useState<TriggerPriceType | undefined>(triggerPriceTypes?.[0])
   const ids = useId()
   const format = ticketFormat(locale, instrument.tickSize, instrument.lotSize)
@@ -422,6 +425,9 @@ export function OrderTicket({
   const quote = instrument.quote
 
   const sizingMode: SizingMode = closing ? 'quantity' : mode
+  const amountKey = closing ? 'close' : sizingMode
+  const amountText = amounts[amountKey] ?? ''
+  const setAmountText = (text: string) => setAmounts((current) => ({ ...current, [amountKey]: text }))
   const amount = parseAmount(amountText)
   // 按风险的填法离不开止损价，所以这时止盈止损一栏强制展开。
   const exitsShown = !closing && (exitsOpen || mode === 'risk')
@@ -436,8 +442,6 @@ export function OrderTicket({
     includeCloseFee,
     sizingMode,
     amount,
-    takeProfit: Number.NaN,
-    stopLoss: Number.NaN,
     closing,
   }
   // 按风险的填法要先有止损价才算得出张数，盈亏额又要先有张数，两头互等：这时盈亏额不给选，按价格读。
@@ -446,23 +450,27 @@ export function OrderTicket({
       unit === 'price' ||
       (labels.exitUnits?.[unit] && !(unit === 'pnl' && mode === 'risk') && !(unit === 'roe' && !levered)),
   )
-  const unitOf = (kind: 'tp' | 'sl'): ExitUnit => (unitOptions.includes(exitUnits[kind]) ? exitUnits[kind] : 'price')
+  const changeUnit = (kind: 'tp' | 'sl', unit: ExitUnit) =>
+    setExits((current) => ({ ...current, [kind]: { unit, text: '' } }))
+  for (const kind of ['tp', 'sl'] as const) {
+    if (!unitOptions.includes(exits[kind].unit)) changeUnit(kind, 'price')
+  }
   // 先不带止盈止损算一遍拿入场价与张数（盈亏额换算要用），再按单位给两个方向各换出触发价。
   const bare: Record<OrderSide, SideFigures> = { buy: figuresFor('buy', input), sell: figuresFor('sell', input) }
   const exitPriceOf = (kind: 'tp' | 'sl', side: OrderSide) =>
-    exitsShown
+    exitsShown && exits[kind].text.trim()
       ? resolveExitPrice({
           kind,
           side,
-          value: parseAmount(kind === 'tp' ? takeProfitText : stopLossText),
-          unit: unitOf(kind),
+          value: parseAmount(exits[kind].text),
+          unit: exits[kind].unit,
           entry: bare[side].price,
           leverage: levered ? leverage : 1,
           contracts: bare[side].sizing.contracts,
           spec: instrument,
           fees: account.fees,
         })
-      : Number.NaN
+      : undefined
   const figures: Record<OrderSide, SideFigures> = {
     buy: figuresFor('buy', { ...input, takeProfit: exitPriceOf('tp', 'buy'), stopLoss: exitPriceOf('sl', 'buy') }),
     sell: figuresFor('sell', { ...input, takeProfit: exitPriceOf('tp', 'sell'), stopLoss: exitPriceOf('sl', 'sell') }),
@@ -491,10 +499,17 @@ export function OrderTicket({
     const entry = figures[defaultSide].price
     if (!template || !(entry > 0)) return
     // 模板填的是价格：单位切回价格，免得把价格当百分比读。
-    setExitUnits({ tp: 'price', sl: 'price' })
     const sign = defaultSide === 'buy' ? 1 : -1
-    setTakeProfitText(template.takeProfit ? toTick(entry * (1 + sign * template.takeProfit), instrument.tickSize) : '')
-    setStopLossText(template.stopLoss ? toTick(entry * (1 - sign * template.stopLoss), instrument.tickSize) : '')
+    setExits({
+      tp: {
+        unit: 'price',
+        text: template.takeProfit ? toTick(entry * (1 + sign * template.takeProfit), instrument.tickSize) : '',
+      },
+      sl: {
+        unit: 'price',
+        text: template.stopLoss ? toTick(entry * (1 - sign * template.stopLoss), instrument.tickSize) : '',
+      },
+    })
   }
 
   function stepPrice(direction: 1 | -1) {
@@ -518,13 +533,10 @@ export function OrderTicket({
   const busyOf = (side: OrderSide) => (side === 'buy' ? pendingBuy || spinBuy : pendingSell || spinSell)
   const spinOf = (side: OrderSide) => (side === 'buy' ? spinBuy : spinSell)
   const exitsId = `${ids}-exits`
-  // 问题行：止盈止损共用一份，止损在盈利一侧只会对一个方向成立（空头的止损本来就在上面），所以这类单向的问题不写成一直亮着的红字，
-  // 只让对应方向的钮灰掉、钮上挂 title 说明；其余问题（数量太小、超可用、按风险缺止损）两个方向一样，写一行。
-  const issues = sides.flatMap((side) => (figures[side].issue ? [{ side, issue: figures[side].issue }] : []))
-  const shownIssues = issues.filter(
-    (item) =>
-      item.issue !== 'stop-wrong-side' || (issues.every((other) => other.issue === item.issue) && issues.length === 2),
-  )
+  const shownIssues = sides.flatMap((side) => {
+    const { issue } = figures[side]
+    return issue && issue !== 'stop-wrong-side' ? [{ side, issue }] : []
+  })
   const sameIssue = shownIssues.length === 2 && shownIssues[0]?.issue === shownIssues[1]?.issue
   const issueRows = sameIssue ? [shownIssues[0]!] : shownIssues
   const filled = sides.some((side) => figures[side].sizing.contracts > 0)
@@ -705,7 +717,6 @@ export function OrderTicket({
                   value={mode}
                   onValueChange={(value) => {
                     setMode(value as SizingMode)
-                    setAmountText('')
                   }}
                 >
                   <SelectTrigger
@@ -833,11 +844,29 @@ export function OrderTicket({
           <CollapsibleContent id={exitsId} className="flex flex-col gap-[10px] pt-[10px] pb-0">
             {(['tp', 'sl'] as const).map((kind) => {
               const id = kind === 'tp' ? takeProfitId : stopLossId
-              const text = kind === 'tp' ? takeProfitText : stopLossText
-              // 框下只写换出来的触发价（按价格填时不写，框里就是）；预计盈亏在下面的明细里有，这里不重复（同屏同一个数只出现一次）。
+              const { text, unit } = exits[kind]
+              // 预估盈亏已在明细里，按价格填时也不用重复触发价。
               const estimates = sides.map((side) => ({ side, price: exitPriceOf(kind, side) }))
-              const unit = unitOf(kind)
-              const shown = unit !== 'price' && text !== '' && estimates.some((item) => item.price > 0)
+              const invalid = estimates.filter(
+                ({ side, price }) => price !== undefined && !validExit(kind, side, figures[side].price, price),
+              )
+              const name = kind === 'tp' ? '止盈' : '止损'
+              const failed = invalid[0]
+              const actionName = failed?.side === 'buy' ? '买入' : '卖出'
+              const error = !failed
+                ? undefined
+                : invalid.length === 2
+                  ? '请填写能换算为有效触发价的' + name + '值。'
+                  : !Number.isFinite(failed.price) || (failed.price ?? 0) <= 0
+                    ? actionName + '时无法换算出有效的' + name + '价。'
+                    : actionName +
+                      '时' +
+                      name +
+                      '价须' +
+                      ((failed.side === 'buy') === (kind === 'tp') ? '高于' : '低于') +
+                      '入场价。'
+              const shown =
+                unit !== 'price' && text !== '' && estimates.some((item) => item.price !== undefined && item.price > 0)
               const unitLabel = (value: ExitUnit) =>
                 value === 'price' ? (labels.exitUnits?.price ?? quote) : (labels.exitUnits?.[value] ?? value)
               return (
@@ -852,9 +881,7 @@ export function OrderTicket({
                         <Select
                           value={unit}
                           onValueChange={(value) => {
-                            setExitUnits((current) => ({ ...current, [kind]: value as ExitUnit }))
-                            if (kind === 'tp') setTakeProfitText('')
-                            else setStopLossText('')
+                            changeUnit(kind, value as ExitUnit)
                           }}
                         >
                           <SelectTrigger
@@ -877,15 +904,23 @@ export function OrderTicket({
                       )
                     }
                     invalid={
-                      kind === 'sl' &&
-                      sides.every((side) => {
-                        const issue = figures[side].issue
-                        return issue === 'no-stop' || issue === 'stop-wrong-side'
-                      })
+                      invalid.length === sides.length ||
+                      (kind === 'sl' && sides.every((side) => figures[side].issue === 'no-stop'))
                     }
+                    describedBy={error ? id + '-error' : undefined}
                     value={text}
-                    onValueChange={kind === 'tp' ? setTakeProfitText : setStopLossText}
+                    onValueChange={(next) => setExits((current) => ({ ...current, [kind]: { unit, text: next } }))}
                   />
+                  {error && (
+                    <span
+                      id={id + '-error'}
+                      role="status"
+                      className="k-text-caption"
+                      data-slot={`ticket-${kind}-error`}
+                    >
+                      {error}
+                    </span>
+                  )}
                   {shown ? (
                     <div
                       data-slot={`ticket-${kind}-readout`}
@@ -893,7 +928,8 @@ export function OrderTicket({
                     >
                       {estimates.map(({ side, price: exitPrice }) => (
                         <span key={side} className={cn('truncate', side === 'sell' && 'text-right')}>
-                          {labels.exitSides?.[side] ?? labels[side]} {exitPrice > 0 ? format.price(exitPrice) : dash}
+                          {labels.exitSides?.[side] ?? labels[side]}{' '}
+                          {exitPrice !== undefined && exitPrice > 0 ? format.price(exitPrice) : dash}
                         </span>
                       ))}
                     </div>
