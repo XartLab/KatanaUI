@@ -85,8 +85,8 @@ export function Skeleton({
         <svg className="k-loading-figure" viewBox="0 0 120 60" preserveAspectRatio="none" aria-hidden="true">
           {shape === 'line' && (
             <>
-              <path d={CURVE} className="k-loading-trace" />
-              <path d={CURVE} className="k-loading-draw" />
+              <path className="k-loading-trace" d={CURVE} />
+              <path className="k-loading-draw" d={CURVE} />
             </>
           )}
           {shape === 'bars' &&
