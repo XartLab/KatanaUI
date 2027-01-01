@@ -79,11 +79,13 @@ export function PeriodReturnsTable({
   className,
 }: PeriodReturnsTableProps) {
   const [unitState, setUnit] = useState<PeriodUnit>('month')
-  const [picked, setPicked] = useState<{ row: number; column: number } | null>(null)
+  const [target, setPicked] = useState<{ year: number; column: number } | null>(null)
   const unit = unitProp ?? unitState
   const raw = aggregateReturns(samples, unit, utcOffsetMinutes)
   const width = unit === 'month' ? 12 : unit === 'quarter' ? 4 : Math.max(52, ...raw.map((row) => row.cells.length))
   const rows: PeriodRow[] = padRows(raw, width)
+  const pickedRow = target ? rows.findIndex((row) => row.year === target.year) : -1
+  const picked = target && pickedRow >= 0 && target.column < width ? { row: pickedRow, column: target.column } : null
   const limit = scaleLimit ?? periodLimit(rows)
   const compact = unit === 'week'
   const heads =
@@ -216,8 +218,8 @@ export function PeriodReturnsTable({
                               : -1
                         }
                         title={value === null ? undefined : `${formatPeriod(row.year, unit, c)}  ${text}`}
-                        onPointerEnter={() => setPicked({ row: r, column: c })}
-                        onFocus={() => setPicked({ row: r, column: c })}
+                        onPointerEnter={() => setPicked({ year: row.year, column: c })}
+                        onFocus={() => setPicked({ year: row.year, column: c })}
                       >
                         <span className={compact ? 'k-pr-sr' : undefined}>{text}</span>
                       </td>

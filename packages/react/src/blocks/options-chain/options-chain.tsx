@@ -105,7 +105,9 @@ export function OptionsChain({
   const callFields = wingFields('call', fields)
   const putFields = wingFields('put', fields)
   const width = fields.length
-  const [active, setActive] = useState<[number, number]>([0, 0])
+  const [active, setActive] = useState<{ strike: number; column: number } | null>(null)
+  const activeRow = active ? sorted.findIndex((row) => row.strike === active.strike) : -1
+  const activeColumn = activeRow < 0 ? 0 : Math.min(active!.column, width * 2 - 1)
   const grid = useRef<HTMLDivElement>(null)
   const cellsOf = (row: OptionRow): Cell[] => [
     ...callFields.map((field): Cell => ({ side: 'call', field, quote: row.call })),
@@ -126,7 +128,6 @@ export function OptionsChain({
     if (!target) return
     event.preventDefault()
     const to: [number, number] = [Math.min(Math.max(target[0], 0), last[0]), Math.min(Math.max(target[1], 0), last[1])]
-    setActive(to)
     grid.current?.querySelector<HTMLElement>(`[data-r="${to[0]}"][data-c="${to[1]}"]`)?.focus()
   }
   const template = `repeat(${width}, minmax(56px, 1fr)) minmax(84px, auto) repeat(${width}, minmax(56px, 1fr))`
@@ -206,7 +207,7 @@ export function OptionsChain({
                     const text = formatValue(value, cell.field)
                     const itm = isItm(cell.side, row.strike, underlyingPrice)
                     const column = c < width ? c + 1 : c + 2
-                    const here = active[0] === r && active[1] === c
+                    const here = Math.max(0, activeRow) === r && activeColumn === c
                     return (
                       <div
                         key={`${cell.side}-${cell.field}`}
@@ -226,7 +227,7 @@ export function OptionsChain({
                           tabIndex={here ? 0 : -1}
                           aria-disabled={value === null || value === undefined ? true : undefined}
                           aria-label={labels.cell(row.strike, cell.side, cell.field, text)}
-                          onFocus={() => setActive([r, c])}
+                          onFocus={() => setActive({ strike: row.strike, column: c })}
                           onKeyDown={(event) => move(event, r, c)}
                           onClick={() => {
                             if (value !== null && value !== undefined)

@@ -172,7 +172,7 @@ for (const theme of ['graphite', 'console'] as const) {
     test('combobox', () =>
       shot(
         'combobox',
-        <OpenFrame width={240} height={200}>
+        <OpenFrame width={240} height={236}>
           <Combobox open>
             <ComboboxTrigger aria-label="Timeframe">
               <span>1h</span>

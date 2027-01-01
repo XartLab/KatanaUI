@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: MIT
-# PR 与 main 上的门禁（#2）：跟本地的 pnpm test、pnpm typecheck、pnpm build:site 一样。
+# PR 与 main 上的门禁（#2，#589 A3）：跟本地的 pnpm test、pnpm typecheck、pnpm build:site 一样。
 # 全量门禁放在这里并行跑，本地平时只跑 pnpm fast（2026-11-18：本地全量约 20 分钟，太慢）。
 # runner：全部用 GitHub 托管的 ubuntu-latest（2026-12-29 定：自建机内存不够、长期离线；公开仓库用托管机不计费）。
 # 浏览器类 job 在 Playwright 官方镜像里跑，出图环境跟以前一致；截图基线只收 CI 产出的图。
-# e2e 用 playwright --shard 切成 4 片；只有一台 runner 时依次跑。动作版本与 pages.yml 一致（2026-11-14 查过）。
+# A3（#589）：scope job 复用已有依赖图按影响面裁剪 PR 的浏览器套件（main 与 workflow_dispatch 仍全量）；
+# 全量 e2e 扩至 8 片、shots 扩至 2 片，并启用 pnpm store 缓存，检查项一项不少。
 name: CI
 
 on:
@@ -24,6 +25,43 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.calc.outputs.mode }}
+      run_shots: ${{ steps.calc.outputs.run_shots }}
+      shots_mode: ${{ steps.calc.outputs.shots_mode }}
+      shots_shards: ${{ steps.calc.outputs.shots_shards }}
+      shots_files: ${{ steps.calc.outputs.shots_files }}
+      run_memleak: ${{ steps.calc.outputs.run_memleak }}
+      run_e2e: ${{ steps.calc.outputs.run_e2e }}
+      e2e_mode: ${{ steps.calc.outputs.e2e_mode }}
+      e2e_shards: ${{ steps.calc.outputs.e2e_shards }}
+      e2e_files: ${{ steps.calc.outputs.e2e_files }}
+      e2e_gallery_grep: ${{ steps.calc.outputs.e2e_gallery_grep }}
+      e2e_a11y_grep: ${{ steps.calc.outputs.e2e_a11y_grep }}
+      run_visual: ${{ steps.calc.outputs.run_visual }}
+      visual_mode: ${{ steps.calc.outputs.visual_mode }}
+      visual_main_only: ${{ steps.calc.outputs.visual_main_only }}
+      visual_hidpi_only: ${{ steps.calc.outputs.visual_hidpi_only }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - id: calc
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE_SHA" ]; then
+            node scripts/ci-scope.mjs --event "$EVENT_NAME" --base "$BASE_SHA" --github-output "$GITHUB_OUTPUT"
+          else
+            node scripts/ci-scope.mjs --event "$EVENT_NAME" --github-output "$GITHUB_OUTPUT"
+          fi
+
   gate:
     runs-on: ubuntu-latest
     steps:
@@ -34,17 +72,27 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm typecheck
       - run: pnpm build:site
 
-  # 组件截图（Vitest 浏览器模式 + pixelgate）：整套 444 张，基线在 packages/react/.pixelgate-unit/baseline/。
+  # 组件截图（Vitest 浏览器模式 + pixelgate）：全量 444 张切成 2 片并行，PR 按依赖图只跑受影响的测试文件。
   # 浏览器与字体用镜像里的，版本跟 @playwright/test 一致，升级时一起改（下面 e2e、visual 同）。
   shots:
+    needs: scope
+    if: needs.scope.outputs.run_shots == 'true'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     container:
       image: mcr.microsoft.com/playwright:v1.56.1-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.scope.outputs.shots_shards) }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -53,15 +101,26 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec vp test run -c vitest.browser.config.ts
+      - env:
+          SHOTS_MODE: ${{ needs.scope.outputs.shots_mode }}
+          SHOTS_FILES: ${{ needs.scope.outputs.shots_files }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          if [ "$SHOTS_MODE" = "scoped" ] && [ -n "$SHOTS_FILES" ]; then
+            read -ra files <<< "$SHOTS_FILES"
+            pnpm exec vp test run -c vitest.browser.config.ts "${files[@]}"
+          else
+            pnpm exec vp test run -c vitest.browser.config.ts --shard="${SHARD}/2"
+          fi
         working-directory: packages/react
       # 红了上传 runner 渲染的实际截图（current/）、差异图（diff/）与报告：基线只能收这里的图，不收沙箱的（见文档站「开发接入 → 视觉回归」）。
-      # 接受：gh run download <run> -n pixelgate-unit -D /tmp/shots，再在 packages/react 跑 pnpm exec pixelgate approve --out-dir .pixelgate-unit --from /tmp/shots。
+      # 接受：gh run download <run> -n pixelgate-unit-1 -D /tmp/shots，再在 packages/react 跑 pnpm exec pixelgate approve --out-dir .pixelgate-unit --from /tmp/shots。
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: pixelgate-unit
+          name: pixelgate-unit-${{ matrix.shard }}
           path: |
             packages/react/.pixelgate-unit/
             !packages/react/.pixelgate-unit/baseline/
@@ -72,7 +131,12 @@ jobs:
 
   # 内存泄漏（#398，照 lightweight-charts 的 memleaks）：件反复挂卸后堆、DOM 节点、监听器不涨；带一条故意泄漏的对照，必须判成泄漏。约 30 秒。
   memleak:
+    needs: scope
+    if: needs.scope.outputs.run_memleak == 'true'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     container:
       image: mcr.microsoft.com/playwright:v1.56.1-noble
     steps:
@@ -83,21 +147,27 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm memleak --reporter=verbose --silent=false
         working-directory: packages/react
       - if: always()
         run: chmod -R a+rwX "$GITHUB_WORKSPACE"
 
-  # e2e：按切片并行（playwright --shard）。切片数改这里的 matrix。
+  # e2e：全量按 8 片并行（缓解 ui-gallery.spec.ts 在 4 片时的尾部失衡），PR 按依赖图只跑受影响的 spec 与页面用例。
   e2e:
+    needs: scope
+    if: needs.scope.outputs.run_e2e == 'true'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     container:
       image: mcr.microsoft.com/playwright:v1.56.1-noble
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: ${{ fromJSON(needs.scope.outputs.e2e_shards) }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -106,18 +176,46 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       # 表达式里不能做加法（原来 env 里写 5330 + matrix.shard，整个文件解析失败、每次 0 个 job，#190），端口在 shell 里算。
-      - run: PLAYWRIGHT_JUNIT_OUTPUT_NAME=test-results/junit-e2e-${{ matrix.shard }}.xml E2E_PORT=$((5330 + ${{ matrix.shard }})) pnpm exec playwright test --shard=${{ matrix.shard }}/4
+      - env:
+          E2E_MODE: ${{ needs.scope.outputs.e2e_mode }}
+          E2E_FILES: ${{ needs.scope.outputs.e2e_files }}
+          E2E_GALLERY_GREP: ${{ needs.scope.outputs.e2e_gallery_grep }}
+          E2E_A11Y_GREP: ${{ needs.scope.outputs.e2e_a11y_grep }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          PORT=$((5330 + SHARD))
+          if [ "$E2E_MODE" = "scoped" ]; then
+            code=0
+            if [ -n "$E2E_FILES" ]; then
+              read -ra files <<< "$E2E_FILES"
+              PLAYWRIGHT_JUNIT_OUTPUT_NAME="test-results/junit-e2e-scoped.xml" E2E_PORT="$PORT" pnpm exec playwright test "${files[@]}" || code=$?
+            fi
+            if [ -n "$E2E_GALLERY_GREP" ]; then
+              PLAYWRIGHT_JUNIT_OUTPUT_NAME="test-results/junit-e2e-gallery.xml" E2E_PORT="$PORT" pnpm exec playwright test e2e/ui-gallery.spec.ts -g "$E2E_GALLERY_GREP" || code=$?
+            fi
+            if [ -n "$E2E_A11Y_GREP" ]; then
+              PLAYWRIGHT_JUNIT_OUTPUT_NAME="test-results/junit-e2e-a11y.xml" E2E_PORT="$PORT" pnpm exec playwright test e2e/ui-gallery-a11y.spec.ts -g "$E2E_A11Y_GREP" || code=$?
+            fi
+            exit "$code"
+          else
+            PLAYWRIGHT_JUNIT_OUTPUT_NAME="test-results/junit-e2e-${SHARD}.xml" E2E_PORT="$PORT" pnpm exec playwright test --shard="${SHARD}/8"
+          fi
         working-directory: packages/react
       - if: always()
         run: chmod -R a+rwX "$GITHUB_WORKSPACE"
 
-  # 视觉回归（pixelgate，自研）：只在 PR 上跑——main 上的内容已经过 PR 这一关，不重复占 runner（本文件其余 job 两边都跑，这条是有意的例外）。
+  # 视觉回归（pixelgate，自研）：只在 PR 与手动全量（workflow_dispatch）上跑——main 上的内容已经过 PR 这一关，不重复占 runner。
   # CI 不写基线、缺基线算失败（--ci）；基线是 Linux 渲染的，提交在 packages/react/.pixelgate/baseline/。
   visual:
-    if: github.event_name == 'pull_request'
+    needs: scope
+    if: needs.scope.outputs.run_visual == 'true'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     container:
       image: mcr.microsoft.com/playwright:v1.56.1-noble
     steps:
@@ -128,8 +226,29 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm vr --ci
+      - env:
+          VISUAL_MODE: ${{ needs.scope.outputs.visual_mode }}
+          VISUAL_MAIN_ONLY: ${{ needs.scope.outputs.visual_main_only }}
+          VISUAL_HIDPI_ONLY: ${{ needs.scope.outputs.visual_hidpi_only }}
+        run: |
+          if [ "$VISUAL_MODE" = "scoped" ]; then
+            code=0
+            if [ -n "$VISUAL_MAIN_ONLY" ]; then
+              args=()
+              for name in $VISUAL_MAIN_ONLY; do args+=(--only "$name"); done
+              pnpm exec pixelgate run --config pixelgate.config.ts --ci "${args[@]}" || code=$?
+            fi
+            if [ -n "$VISUAL_HIDPI_ONLY" ]; then
+              args=()
+              for name in $VISUAL_HIDPI_ONLY; do args+=(--only "$name"); done
+              pnpm exec pixelgate run --config pixelgate.hidpi.config.ts --ci "${args[@]}" || code=$?
+            fi
+            exit "$code"
+          else
+            pnpm vr --ci
+          fi
         working-directory: packages/react
       # 不管过没过都把摘要写进 job summary；没有报告（比如配置错误）就不写。
       - if: always()

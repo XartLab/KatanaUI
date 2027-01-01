@@ -1,24 +1,25 @@
 // SPDX-License-Identifier: MIT
-// 架构棘轮（#461 M2，取法 ELY NSH UI 的分层与相似度合并、PRD §6 §11）：四类违规逐项计数，跟 arch-baseline.json 比，只许少、不许多。
+// 架构棘轮（#461 M2，取法 ELY NSH UI 的分层与相似度合并、PRD §6 §11；#528 / #589 A5 补包边界应用名检查）：五类违规逐项计数，跟 arch-baseline.json 比，只许少、不许多。
 //   layer    低层引高层：L0 lib、theme、fonts、src 根下的工具文件 → L1 primitives、layout → L2 katana、motion、patterns
 //            → L3 quotes、quant、cn、ai、blocks、scenarios → L4 a2ui、labs、出口桶 src/index.ts。import type 与动态 import() 也算。
 //   props    件的 props 表（props.generated.json，含透传的 children、asChild 这类）超过 8 项；复杂件把细项收进分组对象（columns、format、labels、slots……）
 //   bool     用布尔值管外观（bare、fill、show*/hide*……）：外观走 variant 枚举；行为类布尔见 BEHAVIOR
 //   similar  两个件的渲染树指纹（JSX 标签三连片 + 「标签@属性名」）Jaccard ≥ 0.45：多半该合成同一个件的 variant，原名做别名。
 //            NSH 用 80% 量渲染树结构，指标不同；全库最高一对 0.72，0.45 以上的人工看过都是同一类件
+//   appname  随包发出的源码、样式、清单、随包技能里出现应用名（如 KATANAview；#528 / #589 A5）：运行时代码/CSS/公开文档基线为 0，历史出处注释只许降不许升；NOTICE 法律声明豁免。
 // a2ui（跟着 A2UI 协议的包装层）与 labs（实验件）不进 props、bool、similar，分层照查。新件不在基线里，四类都必须是 0。
 // 例外：确属不同的件、确属行为的布尔，在 arch-baseline.json 的 allow 里登记 { kind, key, why }，why 不能空，审查时看。
 // 件改名或移动：同一个 PR 里把基线里的旧 key 原样改成新 key，数不变。除这两种外基线不手改。
 // 用法：node scripts/arch-ratchet.mjs                打印比基线多 / 少的，多了退出 1
 //       node scripts/arch-ratchet.mjs --fresh-props  props / bool 用现算的属性表（docs-props 的 generate），不读可能过期的 props.generated.json；fast 用这个
 //       node scripts/arch-ratchet.mjs --lower        把基线降到当前（只降不升）
-import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, normalize, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url))
 export const BASELINE_PATH = join(ROOT, 'scripts/arch-baseline.json')
-export const KINDS = ['layer', 'props', 'bool', 'similar']
+export const KINDS = ['layer', 'props', 'bool', 'similar', 'appname']
 
 export const LAYERS = {
   lib: 0,
@@ -172,17 +173,129 @@ export function jaccard(a, b) {
   for (const x of a) if (b.has(x)) inter++
   return inter / (a.size + b.size - inter)
 }
+const byCodePoint = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
+
+/** 包内不许出现应用名（#528 / #589 A5，取法 Tern just boundary）。 */
+export const APP_NAME_RE = /(?<![A-Za-z0-9])katana[-_]?view(?![A-Za-z0-9])/gi
+
+const APP_SKIP_ENTRIES = new Set(['lib', 'api', 'LICENSE', 'NOTICE'])
+const APP_TEXT_EXT = /\.(?:[cm]?[jt]sx?|css|json|md|txt)$/
+const SIBLING_PACKAGES = ['tokens', 'dots', 'logos']
+
+/** 去掉 JS/TS 或 CSS 注释（保留字符串与模板字面量），用于区分运行时代码与历史出处注释。 */
+export function stripAppComments(text, file = '') {
+  if (file.endsWith('.css')) return text.replace(/\/\*[\s\S]*?\*\//g, (m) => '\n'.repeat(m.split('\n').length - 1))
+  if (!/\.[cm]?[jt]sx?$/.test(file)) return text
+  let out = ''
+  let i = 0
+  const n = text.length
+  while (i < n) {
+    const c = text[i]
+    if (c === '"' || c === "'" || c === '`') {
+      const q = c
+      out += c
+      i++
+      while (i < n) {
+        const ch = text[i]
+        out += ch
+        if (ch === '\\' && i + 1 < n) {
+          out += text[i + 1]
+          i += 2
+          continue
+        }
+        i++
+        if (ch === q) break
+      }
+    } else if (c === '/' && text[i + 1] === '/') {
+      while (i < n && text[i] !== '\n') i++
+    } else if (c === '/' && text[i + 1] === '*') {
+      i += 2
+      while (i + 1 < n && !(text[i] === '*' && text[i + 1] === '/')) {
+        if (text[i] === '\n') out += '\n'
+        i++
+      }
+      i += 2
+    } else {
+      out += c
+      i++
+    }
+  }
+  return out
+}
+
+/** 文本里出现应用名的总次数。 */
+export function appNameViolations(text) {
+  return [...text.matchAll(APP_NAME_RE)].length
+}
+
+/** 运行时代码、样式、清单、随包技能与顶层文档里的应用名次数（去掉代码注释；目前全库为 0，新增即红）。 */
+export function appNameCodeViolations(text, file = '') {
+  if (file.endsWith('.md') && file.startsWith('src/')) return 0
+  return appNameViolations(stripAppComments(text, file))
+}
+
+function walkShippedText(dir, out = []) {
+  for (const name of readdirSync(dir).toSorted(byCodePoint)) {
+    const path = join(dir, name)
+    if (statSync(path).isDirectory()) walkShippedText(path, out)
+    else if (APP_TEXT_EXT.test(name) && !/\.(test|spec)\.[cm]?[jt]sx?$/.test(name) && !name.endsWith('.d.ts'))
+      out.push(path)
+  }
+  return out
+}
+
+function shippedFilesOf(pkgDir) {
+  const pkgPath = join(pkgDir, 'package.json')
+  if (!existsSync(pkgPath)) return []
+  const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'))
+  const entries = [...(pkg.files ?? []), 'package.json']
+  const out = []
+  for (const entry of entries) {
+    if (APP_SKIP_ENTRIES.has(entry)) continue
+    const target = join(pkgDir, entry)
+    if (!existsSync(target)) continue
+    if (statSync(target).isDirectory()) walkShippedText(target, out)
+    else if (APP_TEXT_EXT.test(entry)) out.push(target)
+  }
+  return out
+}
+
+function scanAppName(out) {
+  const targets = [{ dir: ROOT, prefix: '' }]
+  const packagesDir = dirname(ROOT)
+  for (const name of SIBLING_PACKAGES) {
+    const dir = join(packagesDir, name)
+    if (existsSync(join(dir, 'package.json'))) targets.push({ dir, prefix: `packages/${name}/` })
+  }
+  const rows = []
+  for (const { dir, prefix } of targets) {
+    for (const path of shippedFilesOf(dir)) {
+      const relPath = relative(dir, path).split(sep).join('/')
+      const key = `${prefix}${relPath}`
+      const text = readFileSync(path, 'utf8')
+      const total = appNameViolations(text)
+      if (total > 0) rows.push([key, total])
+      const code = appNameCodeViolations(text, relPath)
+      if (code > 0) rows.push([`${key} (code)`, code])
+    }
+  }
+  for (const [k, v] of rows.toSorted(([a], [b]) => byCodePoint(a, b))) out.appname[k] = v
+}
 
 /**
  * fast 要不要单跑棘轮（#466 Codex 审查）：棘轮靠 fs 读源码与属性表，vitest --changed 追踪不到。
  * 改了源码、属性表或生成它的脚本、棘轮自己的文件，都要跑。改动路径相对包根。
  */
 export const archRatchetNeeded = (changed) =>
-  changed.some((f) => /^(src\/|scripts\/arch-|scripts\/docs-props\.mjs$|gallery\/props\.generated\.json$)/.test(f))
+  changed.some((f) =>
+    /^(src\/|skills\/|llms\.txt$|README\.md$|package\.json$|scripts\/arch-|scripts\/docs-props\.mjs$|gallery\/props\.generated\.json$)/.test(
+      f,
+    ),
+  )
 
 /** exports 不传就读已提交的 props.generated.json；fast 传现算的（--fresh-props），免得属性表过期时 props / bool 漏查。 */
 export function scan({ exports } = {}) {
-  const out = { layer: {}, props: {}, bool: {}, similar: {} }
+  const out = { layer: {}, props: {}, bool: {}, similar: {}, appname: {} }
   const files = walk(join(ROOT, 'src'))
   /** @type {{ file: string, set: Set<string> }[]} */
   const prints = []
@@ -211,6 +324,7 @@ export function scan({ exports } = {}) {
     const bools = e.props.filter(isAppearanceBool).length
     if (bools) out.bool[name] = bools
   }
+  scanAppName(out)
   return out
 }
 

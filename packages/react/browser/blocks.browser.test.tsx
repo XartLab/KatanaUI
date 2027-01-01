@@ -33,6 +33,7 @@ import { StatusBarUsage } from '../gallery/usage/StatusBarUsage.tsx'
 import { FloatingWindowUsage } from '../gallery/usage/FloatingWindowUsage.tsx'
 import { StrategyLauncherUsage } from '../gallery/usage/StrategyLauncherUsage.tsx'
 import { StrategyReportUsage } from '../gallery/usage/StrategyReportUsage.tsx'
+import { SmallSwapDemo } from '../gallery/pages/smoothui-forms.tsx'
 import { SwapPanelUsage } from '../gallery/usage/SwapPanelUsage.tsx'
 import { SymbolGalaxyUsage } from '../gallery/usage/SymbolGalaxyUsage.tsx'
 import { SystemMonitorUsage } from '../gallery/usage/SystemMonitorUsage.tsx'
@@ -253,6 +254,7 @@ const items: Record<string, React.ReactNode> = {
   'replay-transport': <ReplayTransportUsage />,
   'run-mode-badge': <RunModeBadgeUsage />,
   'swap-panel': <SwapPanelUsage />,
+  'swap-panel-small': <SmallSwapDemo />,
   'symbol-galaxy': <SymbolGalaxyUsage />,
   'system-monitor': <SystemMonitorUsage />,
   toolbar: <ToolbarUsage />,

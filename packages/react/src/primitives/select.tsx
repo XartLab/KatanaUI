@@ -14,7 +14,7 @@ import { focusRing } from '../lib/focus.ts'
 // 触发 30 高 · 圆角 control · 2.4% 白底 · 9% 白边 · 字 12px 500 · 10px 箭头开时翻转；
 // 列表 4px 内边 · 圆角 7 · 9% 白边 · 0 8 24 阴影，选项 6px 8px · 圆角 inner · 11px，停留底与勾选标记见 theme.css。
 const selectTriggerVariants = cva([
-  'k-text-data box-border inline-flex h-[30px] min-w-[120px] cursor-pointer items-center justify-between gap-1.5',
+  'k-text-data box-border inline-flex h-(--k-size-base) min-w-[min(120px,100%)] max-w-full cursor-pointer items-center justify-between gap-1.5 [&_[data-slot=select-value]]:min-w-0 [&_[data-slot=select-value]]:truncate [&_[data-slot=select-value]]:-my-[2px] [&_[data-slot=select-value]]:py-[2px]',
   'rounded-[var(--radius-control)] border border-(color:--k-editable-subtle-borderColor) bg-(--k-editable-subtle-background) px-2 leading-none whitespace-nowrap text-(color:--k-content-primary-foreground)',
   'transition-[background-color] duration-(--dur-hover) ease-(--ease-hover)',
   'disabled:cursor-not-allowed disabled:opacity-45',
@@ -26,7 +26,7 @@ const selectTriggerVariants = cva([
 /** 触发器上的小箭头：单选与多选共用，开时翻转（触发器 data-state=open）。 */
 function SelectArrow() {
   return (
-    <span data-slot="select-icon" className="inline-flex text-(color:--k-content-secondary-foreground)">
+    <span data-slot="select-icon" className="inline-flex shrink-0 text-(color:--k-content-secondary-foreground)">
       <ChevronDown className="size-[10px]" aria-hidden="true" />
     </span>
   )
@@ -55,11 +55,20 @@ function SelectTrigger({ className, children, ...props }: ComponentProps<typeof 
 }
 
 // 列表贴在触发器下面（popper 定位，离触发器 8px，#382），不是 Radix 默认的「盖住当前项」：改前 Base UI 也是 alignItemWithTrigger=false。
-function SelectContent({ className, children, ref, ...props }: ComponentProps<typeof SelectPrimitive.Content>) {
+function SelectContent({
+  className,
+  children,
+  container,
+  ref,
+  ...props
+}: ComponentProps<typeof SelectPrimitive.Content> & {
+  /** Optional portal container; defaults to nearest ancestor `<dialog>` when inside one, otherwise `document.body`. */
+  container?: ComponentProps<typeof SelectPrimitive.Portal>['container']
+}) {
   const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>(ref)
   const fade = useOverflowFade<HTMLDivElement>()
   return (
-    <OverlayPortal portal={SelectPrimitive.Portal}>
+    <OverlayPortal portal={SelectPrimitive.Portal} container={container}>
       <SelectPrimitive.Content
         data-slot="select-content"
         position="popper"

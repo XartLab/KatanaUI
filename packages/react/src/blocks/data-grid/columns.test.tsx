@@ -659,3 +659,12 @@ describe('列类型 board 与 cnAmount', () => {
     expect(html).toContain('4,910万')
   })
 })
+
+it('A07 自定义列的数字键按负数和小数的实际大小排序', () => {
+  const values = [-10, -2, 0, 1.11, 1.9, 10]
+  for (const locale of ['zh-CN', 'en-US']) {
+    const compare = sortComparator('custom', locale)
+    expect(values.toReversed().sort(compare)).toEqual(values)
+    expect(values.toSorted((a, b) => compare(b, a))).toEqual(values.toReversed())
+  }
+})

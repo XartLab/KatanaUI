@@ -137,8 +137,9 @@
     "src/theme/workspace-tabs.css": 1
   },
   "shadow": {
-    "src/theme/consensus-block.css": 1,
-    "src/theme/flow-gauges.css": 1
+    "src/theme/consensus-block.css": 3,
+    "src/theme/flow-gauges.css": 1,
+    "src/theme/led.css": 3
   },
   "literal": {
     "src/ai/agent-avatar-model.ts": 3,
@@ -248,5 +249,29 @@
     "src/theme/side-nav.css": 2,
     "src/theme/status-bar.css": 2,
     "src/theme/workspace-tabs.css": 2
+  },
+  "control": {
+    "src/theme/color-picker.css": 3
+  },
+  "exit": {},
+  "scope": {
+    "src/theme/cell-type.css": 1,
+    "src/theme/data-grid.css": 3,
+    "src/theme/quote-card.css": 1,
+    "src/theme/range-bar.css": 1,
+    "src/theme/regime-strip.css": 1
+  },
+  "important": {
+    "src/theme/chart-kit.css": 1,
+    "src/theme/connected-scatter.css": 1,
+    "src/theme/cost-waterfall.css": 1,
+    "src/theme/decision-tree.css": 2,
+    "src/theme/flow-sankey.css": 2,
+    "src/theme/fx2b.css": 1,
+    "src/theme/fx3a.css": 2,
+    "src/theme/market-heatmap.css": 1,
+    "src/theme/motion.css": 1,
+    "src/theme/restyle.css": 2,
+    "src/theme/vintage-series.css": 1
   }
 }

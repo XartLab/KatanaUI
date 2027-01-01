@@ -4,13 +4,7 @@ import type { ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { Input } from '../primitives/input.tsx'
 import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group.tsx'
-import type { OrderSide } from './sizing-model.ts'
-
-const decimalsOf = (step: number): number => {
-  const text = String(step)
-  if (text.includes('e-')) return Number(text.split('e-')[1])
-  return text.includes('.') ? text.split('.')[1].length : 0
-}
+import { decimalsOf, type OrderSide } from './sizing-model.ts'
 
 export type TicketFormat = {
   price: (value: number) => string

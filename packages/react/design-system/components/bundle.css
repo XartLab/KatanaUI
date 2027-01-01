@@ -1234,8 +1234,8 @@
   top: 12dvh;
 }
 
-.top-\[29px\] {
-  top: 29px;
+.top-\[calc\(14px\+var\(--k-size-base\)\/2\)\] {
+  top: calc(14px + var(--k-size-base) / 2);
 }
 
 .top-full {
@@ -1508,6 +1508,10 @@
 
 .-my-3 {
   margin-block: -12px;
+}
+
+.-my-\[2px\] {
+  margin-block: -2px;
 }
 
 .my-1 {
@@ -1860,6 +1864,10 @@
   height: var(--k-size-base);
 }
 
+.h-\(--k-size-row\) {
+  height: var(--k-size-row);
+}
+
 .h-\(--space-hair\) {
   height: var(--space-hair);
 }
@@ -1980,6 +1988,14 @@
   height: calc(100% - 2rem);
 }
 
+.h-\[calc\(var\(--k-size-base\)-6px\)\] {
+  height: calc(var(--k-size-base) - 6px);
+}
+
+.h-\[calc\(var\(--k-size-row\)\+4px\)\] {
+  height: calc(var(--k-size-row) + 4px);
+}
+
 .h-\[var\(--radix-navigation-menu-viewport-height\)\] {
   height: var(--radix-navigation-menu-viewport-height);
 }
@@ -2036,6 +2052,10 @@
   max-height: var(--radix-popper-available-height, var(--available-height));
 }
 
+.min-h-\(--k-size-base\) {
+  min-height: var(--k-size-base);
+}
+
 .min-h-0 {
   min-height: 0;
 }
@@ -2074,10 +2094,6 @@
 
 .min-h-\[1lh\] {
   min-height: 1lh;
-}
-
-.min-h-\[30px\] {
-  min-height: 30px;
 }
 
 .min-h-\[50px\] {
@@ -2264,6 +2280,10 @@
   max-width: 224px;
 }
 
+.max-w-\[100\%\] {
+  max-width: 100%;
+}
+
 .max-w-\[100vw\] {
   max-width: 100vw;
 }
@@ -2316,10 +2336,6 @@
   min-width: 100px;
 }
 
-.min-w-\[120px\] {
-  min-width: 120px;
-}
-
 .min-w-\[140px\] {
   min-width: 140px;
 }
@@ -2330,6 +2346,10 @@
 
 .min-w-\[200px\] {
   min-width: 200px;
+}
+
+.min-w-\[min\(120px\,100\%\)\] {
+  min-width: min(120px, 100%);
 }
 
 .min-w-\[var\(--anchor-width\)\] {
@@ -2606,6 +2626,10 @@
 
 .items-stretch {
   align-items: stretch;
+}
+
+.\[justify-content\:safe_center\] {
+  justify-content: safe center;
 }
 
 .justify-between {
@@ -3643,6 +3667,10 @@
 
 .py-8 {
   padding-block: 32px;
+}
+
+.py-\[2px\] {
+  padding-block: 2px;
 }
 
 .pt-0 {
@@ -4751,8 +4779,8 @@
   rotate: 180deg;
 }
 
-:is(:where(.peer):focus ~ .peer-focus\:\[translate\:-8px_calc\(-50\%-22px\)\]) {
-  translate: -8px calc(-50% - 22px);
+:is(:where(.peer):focus ~ .peer-focus\:\[translate\:-8px_calc\(-50\%-7px-var\(--k-size-base\)\/2\)\]) {
+  translate: -8px calc(-50% - 7px - var(--k-size-base) / 2);
 }
 
 :is(:where(.peer):focus ~ .peer-focus\:scale-\[0\.85\]) {
@@ -4783,8 +4811,8 @@
   opacity: .45;
 }
 
-:is(:where(.peer):not(:placeholder-shown) ~ .peer-\[\:not\(\:placeholder-shown\)\]\:\[translate\:-8px_calc\(-50\%-22px\)\]) {
-  translate: -8px calc(-50% - 22px);
+:is(:where(.peer):not(:placeholder-shown) ~ .peer-\[\:not\(\:placeholder-shown\)\]\:\[translate\:-8px_calc\(-50\%-7px-var\(--k-size-base\)\/2\)\]) {
+  translate: -8px calc(-50% - 7px - var(--k-size-base) / 2);
 }
 
 :is(:where(.peer):not(:placeholder-shown) ~ .peer-\[\:not\(\:placeholder-shown\)\]\:scale-\[0\.85\]) {
@@ -5539,6 +5567,10 @@
   top: 27px;
 }
 
+:is(:where(.peer):focus ~ .data-\[size\=sm\]\:peer-focus\:\[translate\:-8px_calc\(-50\%-22px\)\][data-size="sm"]), :is(:where(.peer):not(:placeholder-shown) ~ .data-\[size\=sm\]\:peer-\[\:not\(\:placeholder-shown\)\]\:\[translate\:-8px_calc\(-50\%-22px\)\][data-size="sm"]) {
+  translate: -8px calc(-50% - 22px);
+}
+
 .data-\[starting-style\]\:translate-y-2[data-starting-style] {
   --tw-translate-y: calc(4px * 2);
   translate: var(--tw-translate-x) var(--tw-translate-y);
@@ -5812,6 +5844,24 @@
 
 .data-\[open\]\:\[\&_\[data-slot\=select-icon\]\]\:rotate-180[data-open] [data-slot="select-icon"], .data-\[state\=open\]\:\[\&_\[data-slot\=select-icon\]\]\:rotate-180[data-state="open"] [data-slot="select-icon"] {
   rotate: 180deg;
+}
+
+.\[\&_\[data-slot\=select-value\]\]\:-my-\[2px\] [data-slot="select-value"] {
+  margin-block: -2px;
+}
+
+.\[\&_\[data-slot\=select-value\]\]\:min-w-0 [data-slot="select-value"] {
+  min-width: 0;
+}
+
+.\[\&_\[data-slot\=select-value\]\]\:truncate [data-slot="select-value"] {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.\[\&_\[data-slot\=select-value\]\]\:py-\[2px\] [data-slot="select-value"] {
+  padding-block: 2px;
 }
 
 .\[\&_p\]\:leading-relaxed p {
@@ -6257,7 +6307,7 @@
 }
 
 :root:is(:not([data-theme]), [data-theme="graphite"]) .k-pop-item {
-  height: 32px;
+  height: calc(var(--k-size-base) + 2px);
   padding: 0 var(--space-3);
 }
 

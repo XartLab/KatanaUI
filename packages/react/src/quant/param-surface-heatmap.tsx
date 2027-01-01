@@ -144,7 +144,7 @@ export function ParamSurfaceHeatmap({
   const [sliceState, setSlice] = useState<Record<string, number>>({})
   const [hot, setHot] = useState<Cell | null>(null)
   const [pinned, setPinned] = useState<Cell | null>(null)
-  const [stop, setStop] = useState<Cell>({ xi: 0, yi: 0 })
+  const [target, setStop] = useState<Cell>({ xi: 0, yi: 0 })
 
   const axes = (axesProp ?? axesState) as [string, string]
   const metricKey = metricProp ?? metricState
@@ -209,7 +209,9 @@ export function ParamSurfaceHeatmap({
             mid: metric.format((range.min + range.max) / 2),
             max: metric.format(metric.goal === 'min' ? range.min : range.max),
           }
-  const current = pinned ?? hot ?? best
+  const visible = (cell: Cell | null) => (cell && cell.xi < grid.xs.length && cell.yi < grid.ys.length ? cell : null)
+  const stop = visible(target) ?? { xi: 0, yi: 0 }
+  const current = visible(pinned) ?? visible(hot) ?? best
   const currentPoint = current === null ? null : (grid.cells[current.yi]?.[current.xi] ?? null)
   const bestStable = best === null ? null : surfaceNeighborhood(grid, best, metric.key, metric.goal, radius)
   const nearBest = (cell: Cell) =>
