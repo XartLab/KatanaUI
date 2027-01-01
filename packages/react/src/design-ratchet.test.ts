@@ -114,6 +114,34 @@ describe('检查器自己能红：每一类的坏写法都数得出来，好写�
         },
       ]),
     ).toEqual({})
+    expect(
+      countCssExits([
+        {
+          file: 'src/theme/motion.css',
+          text: ".pop[data-state='closed'] { animation: out 120ms; }\n.pop[data-state='open'] { animation: in 120ms; }",
+        },
+      ]),
+    ).toEqual({})
+    expect(
+      countCssExits([
+        {
+          file: 'src/theme/motion.css',
+          text: '.pop[data-closed] { animation: out 120ms; }\n.pop[data-open] { animation: in 120ms; }',
+        },
+      ]),
+    ).toEqual({})
+    expect(
+      countCssExits([
+        {
+          file: 'src/theme/demo.css',
+          text: [
+            '.pop[data-closed] { animation: out 120ms; }',
+            '.special .pop[data-closed] { animation: out-special 120ms; }',
+            '.wrap .pop { animation: in 180ms; }',
+          ].join('\n'),
+        },
+      ]),
+    ).toEqual({ 'src/theme/demo.css': 1 })
   })
 
   it('令牌写法、注释、issue 号、color-mix 派生色、写了 design-ok 的行都不算', () => {

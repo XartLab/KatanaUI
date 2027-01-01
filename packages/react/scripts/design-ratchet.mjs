@@ -460,6 +460,115 @@ function subjectTokens(comp) {
   return out
 }
 
+const MUTEX_ATTR_PAIRS = [
+  ['data-open', 'data-closed'],
+  ['data-starting-style', 'data-ending-style'],
+]
+
+function normalizeAttr(raw) {
+  const m = /^\[\s*([a-zA-Z0-9_-]+)(?:\s*=\s*(?:'([^']*)'|"([^"]*)"|([^\s\]]+))(?:\s+[is])?)?\s*\]$/.exec(raw)
+  if (!m) return null
+  return { name: m[1].toLowerCase(), value: m[2] ?? m[3] ?? m[4] ?? null }
+}
+
+function parseCompound(comp) {
+  let tag = null
+  const classes = new Set()
+  const ids = new Set()
+  const attrs = new Map()
+  const negated = []
+  let i = 0
+  while (i < comp.length) {
+    const ch = comp[i]
+    if (ch === '.') {
+      const end = skipIdent(comp, i + 1)
+      classes.add(comp.slice(i, end))
+      i = end
+    } else if (ch === '#') {
+      const end = skipIdent(comp, i + 1)
+      ids.add(comp.slice(i, end))
+      i = end
+    } else if (ch === '[') {
+      const end = comp.indexOf(']', i)
+      const parsed = normalizeAttr(comp.slice(i, end < 0 ? comp.length : end + 1))
+      if (parsed) {
+        const set = attrs.get(parsed.name) ?? new Set()
+        set.add(parsed.value)
+        attrs.set(parsed.name, set)
+      }
+      i = end >= 0 ? end + 1 : comp.length
+    } else if (ch === ':') {
+      const start = i + (comp[i + 1] === ':' ? 2 : 1)
+      const end = skipIdent(comp, start)
+      const name = comp.slice(start, end).toLowerCase()
+      i = end
+      if (comp[i] === '(') {
+        const [args, next] = parenGroup(comp, i)
+        if (name === 'not') {
+          for (const alt of splitTop(args, ',')) {
+            const trimmed = alt.trim()
+            if (/^\.[_a-zA-Z][\w-]*$/.test(trimmed)) negated.push({ kind: 'class', name: trimmed, value: null })
+            else if (/^#[_a-zA-Z][\w-]*$/.test(trimmed)) negated.push({ kind: 'id', name: trimmed, value: null })
+            else if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+              const parsed = normalizeAttr(trimmed)
+              if (parsed) negated.push({ kind: 'attr', name: parsed.name, value: parsed.value })
+            }
+          }
+        }
+        i = next
+      }
+    } else if (i === 0 && /[a-zA-Z_-]/.test(ch)) {
+      const end = skipIdent(comp, i)
+      tag = comp.slice(i, end).toLowerCase()
+      i = end
+    } else {
+      i++
+    }
+  }
+  return { tag, classes, ids, attrs, negated }
+}
+
+function satisfiesNegation(neg, info) {
+  if (neg.kind === 'class') return info.classes.has(neg.name)
+  if (neg.kind === 'id') return info.ids.has(neg.name)
+  const vals = info.attrs.get(neg.name)
+  if (!vals) return false
+  return neg.value === null ? true : vals.has(neg.value)
+}
+
+function compoundsCanCoMatch(a, b) {
+  if (a.tag && b.tag && a.tag !== b.tag) return false
+  for (const [x, y] of MUTEX_ATTR_PAIRS) {
+    if ((a.attrs.has(x) && b.attrs.has(y)) || (a.attrs.has(y) && b.attrs.has(x))) return false
+  }
+  for (const [name, valsA] of a.attrs) {
+    const valsB = b.attrs.get(name)
+    if (!valsB) continue
+    const exactA = [...valsA].filter((v) => v !== null)
+    const exactB = [...valsB].filter((v) => v !== null)
+    if (exactA.length && exactB.length && !exactA.some((v) => exactB.includes(v))) return false
+  }
+  for (const neg of a.negated) if (satisfiesNegation(neg, b)) return false
+  for (const neg of b.negated) if (satisfiesNegation(neg, a)) return false
+  return true
+}
+
+function coversExit(broader, target) {
+  if (broader.sel === target.sel) return true
+  if (broader.parts.length > 1) return false
+  const b = broader.info
+  const t = target.info
+  if (b.tag && b.tag !== t.tag) return false
+  for (const c of b.classes) if (!t.classes.has(c)) return false
+  for (const id of b.ids) if (!t.ids.has(id)) return false
+  for (const [name, vals] of b.attrs) {
+    const tVals = t.attrs.get(name)
+    if (!tVals) return false
+    for (const v of vals) if (v !== null && !tVals.has(v)) return false
+  }
+  return b.negated.length === 0
+}
+
 /** Tern exits.ts：跨表检查入场 animation 是否压过同一元素的退场规则；返回 { [file]: count }。 */
 export function countCssExits(sheets) {
   const rules = []
@@ -471,8 +580,19 @@ export function countCssExits(sheets) {
     for (const sel of rule.selectors) {
       const parts = compounds(sel)
       if (!parts.length || !parts.some(closesCompound)) continue
-      const sub = new Set(subjectTokens(parts.at(-1)))
-      if (sub.size) exitRules.push({ subject: sub, spec: specificity(sel), file: rule.file, order })
+      const tail = parts.at(-1)
+      const sub = new Set(subjectTokens(tail))
+      if (sub.size) {
+        exitRules.push({
+          sel,
+          parts,
+          info: parseCompound(tail),
+          subject: sub,
+          spec: specificity(sel),
+          file: rule.file,
+          order,
+        })
+      }
     }
   })
   const counts = {}
@@ -480,18 +600,22 @@ export function countCssExits(sheets) {
     if (rule.allowed || !rule.decls.some((d) => !d.allowed && (d.prop === 'animation' || d.prop === 'animation-name')))
       return
     for (const sel of rule.selectors) {
-      if (EXIT_ANY_RE.test(sel)) continue
       const parts = compounds(sel)
-      if (!parts.length) continue
-      const sub = subjectTokens(parts.at(-1))
+      if (!parts.length || parts.some(closesCompound)) continue
+      const tail = parts.at(-1)
+      const sub = subjectTokens(tail)
       if (!sub.length) continue
+      const entryInfo = parseCompound(tail)
       const applies = exitRules.filter(
-        (e) => [...e.subject].every((t) => sub.includes(t)) || sub.every((t) => e.subject.has(t)),
+        (e) =>
+          ([...e.subject].every((t) => sub.includes(t)) || sub.every((t) => e.subject.has(t))) &&
+          compoundsCanCoMatch(e.info, entryInfo),
       )
       if (!applies.length) continue
       const s = specificity(sel)
-      const outranked = applies.some((e) => e.spec > s || (e.spec === s && e.file === rule.file && e.order > order))
-      if (outranked) continue
+      const safe = (e) => e.spec > s || (e.spec === s && e.file === rule.file && e.order > order)
+      const beaten = applies.some((e) => !safe(e) && !applies.some((e2) => safe(e2) && coversExit(e2, e)))
+      if (!beaten) continue
       counts[rule.file] = (counts[rule.file] ?? 0) + 1
       break
     }
