@@ -10267,7 +10267,6 @@
         "lucide-react@1.97.0"
       ],
       "registryDependencies": [
-        "@katana/aria-number",
         "@katana/button",
         "@katana/cn",
         "@katana/ime",

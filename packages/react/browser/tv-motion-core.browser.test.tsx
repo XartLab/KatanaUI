@@ -3,12 +3,12 @@
 // 1) sui-motion.css / chart-kit.css / panel-frame.css 在 [data-motion="reduce"] 下位移归零、过渡时长归零；
 // 2) Splitter 拖拽中仅用 transform scale 放大视觉线宽，不改 width/height 触发布局重排；
 // 3) PanelFrame 标题栏双击折叠/展开（点击内部动作按钮不误触发），且可连续打断切换；
-// 4) DecimalField 的 PageUp/PageDown 十档步进与 Esc 撤销回聚焦前值。
+// 4) DecimalField 的 PageUp/PageDown 十档步进与 Esc 还原进框原文（保留小数位，不破坏原生 textbox / IME）。
+import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, test } from 'vite-plus/test'
 import { userEvent } from 'vite-plus/test/browser'
-import { useState } from 'react'
-import { Splitter } from '../src/index.ts'
 import { PanelFrame, PanelFrameBody, PanelFrameHeader } from '../src/blocks/panel-frame/panel-frame.tsx'
+import { Splitter } from '../src/index.ts'
 import { DecimalField } from '../src/quant/decimal-field.tsx'
 import { mount } from './render.tsx'
 import { settled } from './settle.ts'
@@ -41,17 +41,27 @@ describe('减弱动效归零（chart-kit / panel-frame / splitter）', () => {
     expect(getComputedStyle(tip).transitionDuration).toBe('0s, 0s, 0s, 0s')
   })
 
-  test('Splitter 拖拽态 ::before 用 transform scaleX(2) 放大而不改 width', async () => {
+  test('Splitter 拖拽态 ::before 用 transform scaleX(2) 放大而不改 width，过渡走 --dur-hover 且减弱动效归零', async () => {
     await mount(
       <div style={{ display: 'flex', width: 240, height: 60 }}>
         <Splitter axis="row" ratio={0.5} onChange={() => {}} label="分割线" />
       </div>,
     )
     const el = document.querySelector<HTMLElement>('[data-slot="splitter"]')!
+    expect(getComputedStyle(el, '::before').width).toBe('1px')
+    expect(getComputedStyle(el, '::before').transitionDuration).toBe('0.12s, 0.12s')
+
     el.setAttribute('data-dragging', '')
-    const before = getComputedStyle(el, '::before')
-    expect(before.width).toBe('1px')
-    expect(before.transform).toContain('matrix(2, 0, 0, 1')
+    await settled()
+    expect(getComputedStyle(el, '::before').width).toBe('1px')
+    expect(getComputedStyle(el, '::before').transform).toBe('matrix(2, 0, 0, 1, 0, 0)')
+
+    document.documentElement.dataset.motion = 'reduce'
+    expect(getComputedStyle(el, '::before').transitionDuration).toBe('0s, 0s')
+    el.removeAttribute('data-dragging')
+    expect(getComputedStyle(el, '::before').transform).toBe('none')
+    el.setAttribute('data-dragging', '')
+    expect(getComputedStyle(el, '::before').transform).toBe('matrix(2, 0, 0, 1, 0, 0)')
   })
 })
 
@@ -99,30 +109,32 @@ describe('PanelFrame 标题栏双击折叠与打断', () => {
   })
 })
 
-describe('DecimalField PageUp/PageDown 十档步进与 Esc 撤销', () => {
+describe('DecimalField PageUp/PageDown 十档步进与 Esc 还原原文', () => {
   function Host() {
     const [val, setVal] = useState('100.00')
     return <DecimalField value={val} onValueChange={setVal} step="0.50" unit="USDT" label="限价" />
   }
 
-  test('聚焦后 PageUp +10 档、PageDown -10 档、按 Esc 撤销回聚焦前值', async () => {
+  test('聚焦后 PageUp +10 档、PageDown -10 档、按 Esc 还原进框时的原文（保留 .00 小数位）', async () => {
     await mount(<Host />)
-    const input = document.querySelector<HTMLInputElement>('input[role="spinbutton"]')!
+    const input = document.querySelector<HTMLInputElement>('[data-slot="decimal-field"] input')!
+    expect(input.getAttribute('role')).toBeNull()
     await userEvent.click(input)
     expect(input.value).toBe('100.00')
 
     await userEvent.keyboard('{PageUp}')
-    expect(input.value).toBe('105.00')
-    expect(input.getAttribute('aria-valuenow')).toBe('105')
+    expect(input.value).toBe('105')
 
     await userEvent.keyboard('{PageUp}')
-    expect(input.value).toBe('110.00')
+    expect(input.value).toBe('110')
 
     await userEvent.keyboard('{PageDown}')
-    expect(input.value).toBe('105.00')
+    expect(input.value).toBe('105')
+
+    await userEvent.keyboard('{PageDown}')
+    expect(input.value).toBe('100')
 
     await userEvent.keyboard('{Escape}')
     expect(input.value).toBe('100.00')
-    expect(input.getAttribute('aria-valuenow')).toBe('100')
   })
 })

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { Minus, Plus } from 'lucide-react'
 import { useRef, type ComponentProps, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react'
-import { ariaNumber } from '../lib/aria-number.ts'
 import { cn } from '../lib/cn.ts'
 import { Button } from '../primitives/button.tsx'
 import { Input } from '../primitives/input.tsx'
@@ -121,6 +120,7 @@ export function DecimalField({
   labels,
   buttons: legacyButtons,
   className,
+  onBlur,
   onFocus,
   onKeyDown,
   style,
@@ -130,8 +130,6 @@ export function DecimalField({
   const buttons = labels ?? legacyButtons
   const frozen = Boolean(disabled || readOnly)
   const focusBaseline = useRef<string | null>(null)
-  const numericValue = value.trim() === '' ? undefined : Number(value)
-  const ariaValueNow = numericValue === undefined ? undefined : ariaNumber(numericValue)
   const nudge = (direction: 1 | -1, multiplier = 1) => {
     if (frozen) return
     const next = stepDecimal(value, base, step, direction, multiplier)
@@ -140,6 +138,10 @@ export function DecimalField({
   const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
     focusBaseline.current = value
     onFocus?.(event)
+  }
+  const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
+    focusBaseline.current = null
+    onBlur?.(event)
   }
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     // 组字中的键（选字的 Enter、取消候选词的 Esc、选候选的 ↑ ↓）不是提交 / 取消 / 改价，连调用方的 onKeyDown 也不传：
@@ -169,20 +171,18 @@ export function DecimalField({
       <div className="relative min-w-0 flex-1">
         <Input
           {...rest}
-          role="spinbutton"
           inputMode="decimal"
           autoComplete="off"
           spellCheck={false}
           aria-label={label}
           aria-invalid={status === 'error' ? true : undefined}
-          aria-valuenow={ariaValueNow}
-          aria-valuetext={unit && value.trim() !== '' ? `${value} ${unit}` : undefined}
           data-status={status}
           placeholder={placeholder}
           value={value}
           disabled={disabled}
           readOnly={readOnly}
           onChange={(event) => onValue(event.target.value)}
+          onBlur={handleBlur}
           onFocus={handleFocus}
           onKeyDown={handleKeyDown}
           className="aria-invalid:border-danger data-[status=warning]:border-(--k-status-warn-foreground)"
