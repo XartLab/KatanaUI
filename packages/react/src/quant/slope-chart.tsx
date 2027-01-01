@@ -11,6 +11,7 @@ import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
 import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
 import { fontFor, measureText } from '../lib/text-measure.ts'
+import { useChartTarget } from './chart-target.ts'
 import { truncateMiddle } from './label-fit.ts'
 import { slopeLayout, type SlopeItem, type SlopeMode } from './slope-model.ts'
 
@@ -73,14 +74,14 @@ export function SlopeChart({
     .map((row, index) => ({ index, y: row.y0 }))
     .sort((a, b) => a.y - b.y || a.index - b.index)
     .map((entry) => entry.index)
-  const [hover, setHover] = useState<number | null>(null)
-  const [focus, setFocus] = useState<number | null>(null)
-  const [tab, setTab] = useState(order[0] ?? 0)
+  const [hover, setHover] = useChartTarget(items)
+  const [focus, setFocus] = useChartTarget(items)
+  const [tab, setTab] = useChartTarget(items)
   const refs = useRef<(SVGGElement | null)[]>([])
   const x0 = PAD + LABEL
   const x1 = W - PAD - LABEL
   const active = hover ?? focus
-  const stop = rows[tab] ? tab : (order[0] ?? 0)
+  const stop = tab ?? order[0] ?? 0
   const onKey = (event: KeyboardEvent) => {
     const at = order.indexOf(stop)
     const next =

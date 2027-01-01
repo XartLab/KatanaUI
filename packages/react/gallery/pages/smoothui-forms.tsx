@@ -267,6 +267,26 @@ const SWAP_LABELS: SwapPanelLabels = {
 }
 const RATE = { cnhUsd: 0.1382, usdCnh: 7.236 } as const
 
+export function SmallSwapDemo() {
+  const [amount, setAmount] = useState('1')
+  const [flipped, setFlipped] = useState(false)
+  const rate = flipped ? 1e8 : 1e-8
+  return (
+    <SwapPanel
+      amount={amount}
+      onAmountChange={setAmount}
+      from={{ symbol: flipped ? '乙' : '甲', balance: 1e-7 }}
+      to={{ symbol: flipped ? '甲' : '乙' }}
+      quote={{ output: Number(amount) * rate, rate, fee: 1e-9 }}
+      labels={SWAP_LABELS}
+      locale="zh-CN"
+      status="ready"
+      onFlip={() => setFlipped((value) => !value)}
+      onSubmit={() => undefined}
+    />
+  )
+}
+
 export function SwapPanelDemo() {
   const [amount, setAmount] = useState('1000')
   const [flipped, setFlipped] = useState(false)
@@ -309,6 +329,7 @@ export function SwapPanelDemo() {
           timer.current = window.setTimeout(() => setStatus('ready'), 1200)
         }}
       />
+      <SmallSwapDemo />
     </Row>
   )
 }

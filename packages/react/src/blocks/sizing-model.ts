@@ -74,20 +74,31 @@ export type SizingResult = {
 
 const EPSILON = 1e-9
 
-const decimalsOf = (step: number): number => {
-  const text = String(step)
-  if (text.includes('e-')) return Number(text.split('e-')[1])
-  return text.includes('.') ? text.split('.')[1].length : 0
+export function decimalsOf(step: number) {
+  const [mantissa, exponent = '0'] = String(step).split('e')
+  return Math.max(0, (mantissa!.split('.')[1]?.length ?? 0) - Number(exponent))
 }
 
-/** 向下取整到步长：10 U 只能买 0.0159 张时给 0.01，不给 0.02，否则实际占用会超过用户填的数。 */
+// 十进制步数用整数除法，避免浮点误差把刚好够的少算一步，或让差一点的多买一步。
+function scaledInteger(value: number, scale: number) {
+  const [mantissa, exponent = '0'] = String(value).split('e')
+  const fraction = mantissa!.split('.')[1]?.length ?? 0
+  return BigInt(mantissa!.replace('.', '')) * 10n ** BigInt(scale + Number(exponent) - fraction)
+}
+
 export function floorToStep(value: number, step: number): number {
-  if (!(value > 0) || !(step > 0)) return 0
-  const steps = Math.floor(value / step + EPSILON)
-  return Number((steps * step).toFixed(decimalsOf(step)))
+  if (!(value > 0) || !(step > 0) || !Number.isFinite(value) || !Number.isFinite(step)) return 0
+  const scale = Math.max(decimalsOf(value), decimalsOf(step))
+  const tick = scaledInteger(step, scale)
+  const steps = scaledInteger(value, scale) / tick
+  return Number(String(steps * tick) + 'e-' + scale)
 }
 
 const direction = (side: OrderSide): 1 | -1 => (side === 'buy' ? 1 : -1)
+
+export function validExit(kind: 'tp' | 'sl', side: OrderSide, entry: number, exit: number) {
+  return Number.isFinite(exit) && exit > 0 && (kind === 'tp' ? 1 : -1) * direction(side) * (exit - entry) > 0
+}
 
 /** Net profit of closing `contracts` at `exit`, after both fees. */
 export function exitPnl(
@@ -183,6 +194,12 @@ export function computeSizing(input: SizingInput): SizingResult {
   if (!(price > 0)) return { ...empty, issue: 'no-price' }
   if (!(amount > 0)) return { ...empty, issue: 'no-amount' }
 
+  if (
+    (input.takeProfit !== undefined && !validExit('tp', side, price, input.takeProfit)) ||
+    (input.stopLoss !== undefined && !validExit('sl', side, price, input.stopLoss))
+  )
+    return { ...empty, issue: 'stop-wrong-side' }
+
   let contracts: number
   let issue: SizingIssue | undefined
   if (mode === 'cost') {
@@ -192,7 +209,6 @@ export function computeSizing(input: SizingInput): SizingResult {
   } else {
     const stop = input.stopLoss
     if (!(stop !== undefined && stop > 0)) return { ...empty, issue: 'no-stop' }
-    if (direction(side) * (stop - price) >= 0) return { ...empty, issue: 'stop-wrong-side' }
     contracts = contractsForRisk(amount, side, price, stop, fees, spec)
   }
   if (contracts <= 0 || contracts < (spec.minSize ?? spec.lotSize) - EPSILON) issue = 'below-min'

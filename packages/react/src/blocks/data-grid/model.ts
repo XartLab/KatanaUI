@@ -9,6 +9,15 @@ export type SortSpec = { id: string; desc: boolean }
 export type Selection = { selected: ReadonlySet<string>; anchor: string | null; cursor: string | null }
 export const EMPTY_SELECTION: Selection = { selected: new Set(), anchor: null, cursor: null }
 
+// 组标题可以停光标、拖动整组，不能成为批量操作的数据行。
+export function selectableRows(order: string[], sections: ReadonlySet<string>) {
+  const dataKeys = sections.size ? order.filter((id) => !sections.has(id)) : order
+  const present = new Set(dataKeys)
+  const dataOnly = (keys: ReadonlySet<string>) =>
+    keys.isSubsetOf(present) ? keys : new Set([...keys].filter((key) => present.has(key)))
+  return { dataKeys, present, dataOnly }
+}
+
 /** order 是现在显示的顺序（排序之后）。Shift 选一段，Ctrl / Cmd 点选加减，普通点击只选这一行。 */
 export function clickSelection(
   order: readonly string[],

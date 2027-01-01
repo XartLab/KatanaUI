@@ -119,7 +119,7 @@ const STATUS_TONE: Record<OrderStatus, 'neutral' | 'ok' | 'warn'> = {
 
 /** 行内改价框：打开时全选，回车提交、Esc 与失焦取消；价格没变只关框，非法留在框里标红。输入法组字中的 Enter / Esc 不算（#208）。 */
 function AmendField({ order, ctx }: { order: Order; ctx: Context }) {
-  const [draft, setDraft] = useState(() => (order.price === null ? '' : ctx.price(order.price, order)))
+  const [draft, setDraft] = useState(() => (order.price === null ? '' : String(order.price)))
   const [invalid, setInvalid] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   useEffect(() => {

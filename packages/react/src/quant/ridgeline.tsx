@@ -16,6 +16,7 @@ import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-ta
 import { DotFill, useDotId } from '../lib/chart/chart-kit/dot-fill.tsx'
 import { seqColor } from '../lib/chart/chart-kit/series-colors.ts'
 import { fontFor } from '../lib/text-measure.ts'
+import { useChartTarget } from './chart-target.ts'
 import { truncateMiddle } from './label-fit.ts'
 import { layerLevel } from './quantile-model.ts'
 import { gaussianKde, ridgelines, type RidgeGroup, type RidgeStats } from './ridgeline-model.ts'
@@ -82,9 +83,9 @@ export function Ridgeline({
     groups.some((group) => group.values.some((value) => Number.isFinite(value))),
   )
   const [tableView, setTableView] = useState(false)
-  const [hover, setHover] = useState<number | null>(null)
-  const [focus, setFocus] = useState<number | null>(null)
-  const [tab, setTab] = useState(0)
+  const [hover, setHover] = useChartTarget(groups)
+  const [focus, setFocus] = useChartTarget(groups)
+  const [tab, setTab] = useChartTarget(groups)
   const refs = useRef<(SVGGElement | null)[]>([])
   const fillBase = useDotId('ridge-fill')
   const { domain: range, ridges, peak } = ridgelines(groups, { domain, bandwidth })
@@ -92,7 +93,7 @@ export function Ridgeline({
   const head = overlap * rowHeight
   const height = head + Math.max(0, groups.length - 1) * rowHeight + AXIS
   const axisY = head + Math.max(0, groups.length - 1) * rowHeight
-  const stop = Math.min(Math.max(tab, 0), Math.max(0, groups.length - 1))
+  const stop = tab ?? 0
   const active = hover ?? focus
   const onKey = (event: KeyboardEvent) => {
     const last = groups.length - 1

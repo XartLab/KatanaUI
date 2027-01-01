@@ -42,6 +42,7 @@ export function BoxInput({
   placeholder,
   disabled,
   invalid,
+  describedBy,
   slot,
   stepper,
   trailing,
@@ -56,6 +57,7 @@ export function BoxInput({
   placeholder?: string
   disabled?: boolean
   invalid?: boolean
+  describedBy?: string
   slot?: string
   stepper?: { up: string; down: string; onStep: (direction: 1 | -1) => void }
   trailing?: ReactNode
@@ -81,6 +83,7 @@ export function BoxInput({
           data-slot={slot}
           aria-label={label}
           aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
           type="text"
           inputMode="decimal"
           autoComplete="off"
