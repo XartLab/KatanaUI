@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { safeHref } from '../lib/safe-href.ts'
 import { DateFormatter, parseDate } from '@internationalized/date'
 import { ChevronLeftIcon, ChevronRightIcon, CrownIcon } from 'lucide-react'
 import { Fragment, useMemo, useState, type KeyboardEvent } from 'react'
@@ -227,7 +228,7 @@ export function EventCalendar({
             <div role="cell">
               {links.map((link) =>
                 link.href ? (
-                  <a key={link.key} className="k-ecal-link" href={link.href} target="_blank" rel="noreferrer">
+                  <a key={link.key} className="k-ecal-link" href={safeHref(link.href)} target="_blank" rel="noreferrer">
                     {link.label}
                   </a>
                 ) : (

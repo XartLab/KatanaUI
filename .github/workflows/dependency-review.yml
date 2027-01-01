@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: MIT
+# PR 依赖变更安全审计：基于 pnpm audit --json 对比 base/head 锁文件，仅拦截本 PR 新增的 high/critical 漏洞
+# （不依赖 GitHub Dependency Graph 仓库开关，避免未开启时触发 REST API 403）
+name: Dependency Review
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: dependency-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: changed
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --quiet "$BASE_SHA" HEAD -- pnpm-lock.yaml package.json ':(glob)**/package.json'; then
+            echo "deps_changed=false" >> "$GITHUB_OUTPUT"
+            echo "No package.json or pnpm-lock.yaml changes in this PR; skipping audit diff."
+          else
+            echo "deps_changed=true" >> "$GITHUB_OUTPUT"
+            git diff --stat "$BASE_SHA" HEAD -- pnpm-lock.yaml package.json ':(glob)**/package.json'
+          fi
+      - if: steps.changed.outputs.deps_changed == 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          dest: ${{ runner.temp }}/setup-pnpm-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+      - if: steps.changed.outputs.deps_changed == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+      - if: steps.changed.outputs.deps_changed == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          BASE_DIR="$(mktemp -d)"
+          trap 'git worktree remove --force "$BASE_DIR" 2>/dev/null || rm -rf "$BASE_DIR"' EXIT
+          git worktree add --detach "$BASE_DIR" "$BASE_SHA"
+          pnpm audit --json > /tmp/audit-head.json || true
+          (cd "$BASE_DIR" && pnpm audit --json > /tmp/audit-base.json || true)
+          node - <<'NODE'
+          const fs = require('node:fs')
+          const readAudit = (file) => {
+            const raw = fs.readFileSync(file, 'utf8').trim()
+            if (!raw) throw new Error(`Empty pnpm audit output in ${file}`)
+            const data = JSON.parse(raw)
+            if (!data || typeof data !== 'object' || !data.advisories) {
+              throw new Error(`Unexpected pnpm audit payload in ${file}: ${raw.slice(0, 300)}`)
+            }
+            const severities = new Set(['high', 'critical'])
+            const entries = new Map()
+            for (const adv of Object.values(data.advisories)) {
+              if (!severities.has(adv.severity)) continue
+              const key = `${adv.github_advisory_id || adv.id}::${adv.module_name}`
+              entries.set(key, adv)
+            }
+            return entries
+          }
+          const base = readAudit('/tmp/audit-base.json')
+          const head = readAudit('/tmp/audit-head.json')
+          const added = [...head.entries()].filter(([k]) => !base.has(k))
+          console.log(`Base high/critical advisories: ${base.size}; Head: ${head.size}; Newly introduced: ${added.length}`)
+          if (added.length > 0) {
+            console.error('Newly introduced high/critical vulnerabilities:')
+            for (const [, adv] of added) {
+              console.error(`- [${adv.severity}] ${adv.module_name} (${adv.github_advisory_id || adv.id}): ${adv.title}`)
+            }
+            process.exit(1)
+          }
+          NODE

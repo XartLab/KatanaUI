@@ -37,6 +37,10 @@ const INTERNAL = {
     'RegimeStrip 市场状态条的纯数据模型与分段比例计算，供 blocks/regime-strip 与 quant/limit-ladder 复用。',
   'cn-sentiment-levels': '情绪温度区间与语义分级（从 lib/sentiment-levels 透传，供 cn 出口与 A 股情绪组件使用）。',
   'sentiment-levels': '情绪温度区间与语义分级纯函数，供 cn/sentiment-levels 与 blocks/sentiment-cycle 复用。',
+  'safe-href':
+    '链接协议消毒（safeHref）：仅放行 http / https / mailto / tel 与相对路径，拦截 javascript:/data:/vbscript: 与控制字符混淆；全库运行期 <a> 共用，源码扫描测试守着不绕过。',
+  'use-clock-frame':
+    '经统一时钟（motion-driver/timers.ts 的 clockFrame）调度一次性单帧回调并在组件卸载时自动取消未触发帧，避免卸载后 setState 或残留 DOM 操作。',
   'aria-number':
     'aria-valuenow / min / max 写十进制（#506）：浮点残差写 0、大数展开、最多 10 位小数与 15 位有效数字，NaN 与 ±Infinity 不写属性；滑条、数字框、刷选条、量表等件共用，源码扫描测试守着只经它输出。',
   room: '占位模型（kubai 028，#319）：一个位置要放得下它会切到的每种状态，宽高取各状态的最大值（reserve）；页签选中加粗不变宽、滚动区留滚动条位置都按它算，配 fast-check 性质测试。',

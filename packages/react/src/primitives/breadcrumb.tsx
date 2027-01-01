@@ -4,6 +4,7 @@ import { ChevronRight } from 'lucide-react'
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
+import { safeHref } from '../lib/safe-href.ts'
 import { focusRing } from '../lib/focus.ts'
 import { snappy } from '../lib/motion.ts'
 
@@ -37,6 +38,7 @@ export function Breadcrumb({ items, label, separator, className }: BreadcrumbPro
       <ol className="k-text-data m-0 flex list-none flex-wrap items-center gap-1 p-0 text-(color:--k-content-secondary-foreground)">
         {items.map((item, index) => {
           const last = index === items.length - 1
+          const href = safeHref(item.href)
           return (
             <motion.li
               key={index}
@@ -57,9 +59,9 @@ export function Breadcrumb({ items, label, separator, className }: BreadcrumbPro
                 <span aria-current="page" className="text-(color:--k-content-primary-foreground)">
                   {item.label}
                 </span>
-              ) : item.href ? (
+              ) : href ? (
                 <a
-                  href={item.href}
+                  href={href}
                   className={cn(
                     'rounded-[var(--radius-sm)] text-(color:--k-content-secondary-foreground) no-underline transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:text-(color:--k-content-primary-foreground)',
                     focusRing,
