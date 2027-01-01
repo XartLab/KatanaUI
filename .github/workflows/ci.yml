@@ -27,6 +27,7 @@ concurrency:
 jobs:
   scope:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       mode: ${{ steps.calc.outputs.mode }}
       run_shots: ${{ steps.calc.outputs.run_shots }}
@@ -64,6 +65,7 @@ jobs:
 
   gate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -84,6 +86,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.run_shots == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
@@ -134,6 +137,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.run_memleak == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         shell: bash
@@ -159,6 +163,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.run_e2e == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
@@ -213,6 +218,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.run_visual == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     defaults:
       run:
         shell: bash
