@@ -13,8 +13,10 @@ role=status、aria-busy；读屏读 label（必填）。rows 为真时每行占�
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | `label` * | `string` | — | What screen readers read (required). |
-| `lines` * | `number` | — | How many lines to draw. |
+| `lines` | `number` | `1` | How many rows, cards or names to draw; the other shapes ignore it. |
 | `rows` | `boolean` | `false` | Fill the panel body with one table row height per line. |
+| `shape` | `SkeletonShape` | `'rows'` | The silhouette to draw; rows by default. |
+| `motion` | `'play' \| 'still'` | `'play'` | still: draw it without motion, for all but one of several waiting areas. |
 
 ## Usage
 
@@ -23,7 +25,13 @@ role=status、aria-busy；读屏读 label（必填）。rows 为真时每行占�
 import { Skeleton } from '@katana-ui/react'
 
 export function SkeletonUsage() {
-  return <Skeleton label="Loading" lines={3} />
+  return (
+    <div style={{ display: 'grid', gap: 24, width: 320 }}>
+      <Skeleton label="Loading the figures" shape="cards" lines={3} />
+      <Skeleton label="Loading the curve" shape="line" motion="still" />
+      <Skeleton label="Loading the table" rows lines={3} motion="still" />
+    </div>
+  )
 }
 ```
 

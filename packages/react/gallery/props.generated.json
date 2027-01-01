@@ -74358,11 +74358,11 @@
           "description": "The silhouette to draw; rows by default."
         },
         {
-          "name": "still",
-          "type": "boolean",
+          "name": "motion",
+          "type": "'play' | 'still'",
           "required": false,
-          "default": "false",
-          "description": "Draw it without motion, for all but one of several waiting areas."
+          "default": "'play'",
+          "description": "still: draw it without motion, for all but one of several waiting areas."
         }
       ]
     },

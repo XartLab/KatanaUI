@@ -19,7 +19,7 @@ describe('Skeleton', () => {
   it('always reads the label and can stand still', () => {
     for (const shape of ['rows', 'line', 'bars', 'dots', 'cards', 'strip', 'inline'] as const) {
       expect(html({ shape })).toContain('loading</span>')
-      expect(html({ shape, still: true })).toContain('data-still="true"')
+      expect(html({ shape, motion: 'still' })).toContain('data-motion-state="still"')
     }
   })
 })

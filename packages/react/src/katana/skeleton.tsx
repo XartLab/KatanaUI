@@ -34,7 +34,7 @@ const turn = (i: number, count: number) => ({ '--k-turn': (i / count).toFixed(3)
 
 /**
  * 骨架本身：要来什么就画什么的影子，让人一眼知道这里会出什么。读屏读 label（调用方传，包里不带文字）。
- * 出现的时机由 LoadingGate 管。一屏有好几块在等时，只让一块动，其余给 still。
+ * 出现的时机由 LoadingGate 管。一屏有好几块在等时，只让一块动，其余给 motion="still"。
  * rows：撑满面板主体时每行占一个表格行高（样式里按 --row-base 排）。皮肤在 ../theme/loading.css。
  */
 export function Skeleton({
@@ -42,7 +42,7 @@ export function Skeleton({
   lines = 1,
   rows = false,
   shape = 'rows',
-  still = false,
+  motion = 'play',
 }: {
   /** What screen readers read (required). */
   label: string
@@ -52,13 +52,13 @@ export function Skeleton({
   rows?: boolean
   /** The silhouette to draw; rows by default. */
   shape?: SkeletonShape
-  /** Draw it without motion, for all but one of several waiting areas. */
-  still?: boolean
+  /** still: draw it without motion, for all but one of several waiting areas. */
+  motion?: 'play' | 'still'
 }) {
   // 一行字里只差一个值：占住那个值的位置，不另起一块，也不单独播报（外面那块已经说过在取）。
   if (shape === 'inline')
     return (
-      <span className="k-loading-inline" data-still={still || undefined}>
+      <span className="k-loading-inline" data-motion-state={motion}>
         <span className="sr-only">{label}</span>
       </span>
     )
@@ -66,7 +66,7 @@ export function Skeleton({
     <div
       className={`k-loading${rows ? ' is-rows' : ''}`}
       data-shape={shape}
-      data-still={still || undefined}
+      data-motion-state={motion}
       role="status"
       aria-busy="true"
     >

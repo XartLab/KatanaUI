@@ -132,12 +132,12 @@
   background: var(--k-actionable-background-active);
   border-radius: var(--radius-inner);
 }
-/* 好几块一起在等时让眼睛只跟一处：给 still，或在外层把 --k-loading-play 设成 paused，就停在第一格。 */
+/* 好几块一起在等时让眼睛只跟一处：给 motion='still'，或在外层把 --k-loading-play 设成 paused，就停在第一格。 */
 .k-loading-inline,
 .k-loading :is(.k-loading-line, .k-loading-card, .k-loading-dot, .k-loading-draw, rect) {
   animation-play-state: var(--k-loading-play, running);
 }
-:is(.k-loading, .k-loading-inline)[data-still] {
+:is(.k-loading, .k-loading-inline)[data-motion-state='still'] {
   --k-loading-play: paused;
 }
 /* 等的时候的整块（#1234，states.md 加载态）：顶部一行 caption（LED on 橙、不呼吸 + 「加载 X · 来源」，2s 起「仍在加载」），
