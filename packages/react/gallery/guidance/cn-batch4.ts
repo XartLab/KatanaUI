@@ -86,7 +86,7 @@ const cnBatch4: GuidanceMap = {
       '照 APG Grid：role="grid"，方向键走格、Home / End 到行首行尾、Enter / Space 选中，Tab 只停一个格子。',
       '每格的读屏句子由 labels.cell 写，带值与原因；格内的字 aria-hidden，不重复读。',
       '列头、行头是按钮，排序后 aria-sort 写 ascending / descending，带小箭头；不只靠颜色看大小，格内有数字。',
-      '文字对比度：顺序色阶 3–4 档换深色字；发散色阶封顶 64% 混透明。待浏览器 axe 实测。',
+      '顺序色阶最高两档切换字色，缺值格带斜纹，选中看内框，键盘焦点看外侧虚线。',
     ],
   },
   'heat-terrain': {

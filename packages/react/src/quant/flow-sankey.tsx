@@ -18,7 +18,7 @@ import {
 import { fontFor, measureText, truncateText } from '../lib/text-measure.ts'
 
 // 资金流向桑基图：来源 → 通道 → 用途 → 受益方，节点与流量由调用方给。照 issue #45 的需求做（没有读到可对照的参照产品页面，待核对）：悬停出金额与占比，点节点高亮上下游，「交易流量」与「价格重估」分开画（重估用斜纹，不混进流量，也不进占比）。
-// 排布用 d3-sankey（BSD-3-Clause），见 flow-sankey-model.ts。颜色：链路与节点全是中性灰，不用橙与蓝；节点想着色由调用方给 color。
+// 排布用 d3-sankey（BSD-3-Clause），见 flow-sankey-model.ts。节点想着色由调用方给 color。
 // 交互：悬停节点或链路出 LCD 读数；点节点（或聚焦后 Enter / 空格）钉住它的上下游高亮，再点或 Esc 取消；
 // 键盘：Tab 进图落在一个节点，↑↓ 同一列里换，←→ 去连着的上一列 / 下一列，Home / End 到头尾。文字全由 props 传。
 // 图表契约接入（#291）：三种状态盖在图上（同高的框；没有可画的链路时给了 emptyText 才盖空态，不给照旧写 labels.empty；有环照旧写 labels.cycle）。
@@ -100,8 +100,20 @@ export function FlowSankey({
   const [showReval, setShowReval] = useState(true)
   const [hover, setHover] = useState<{ kind: 'node' | 'link'; id: string } | null>(null)
   const [pinned, setPinned] = useState<string | null>(null)
-  const [anchor, setAnchor] = useState<{ x: number; y: number; left: boolean; above: boolean | null } | null>(null)
+  const [anchor, setAnchor] = useState<{
+    x: number
+    y: number
+    left: boolean
+    above: boolean | null
+  } | null>(null)
   const [tab, setTab] = useState<string | null>(null)
+  const flowColors = ['blue', 'purple', 'cyan']
+  const sourceColors = new Map<string, string>()
+  for (const link of links) {
+    if (link.kind !== 'revaluation' && !sourceColors.has(link.source)) {
+      sourceColors.set(link.source, flowColors[sourceColors.size % flowColors.length]!)
+    }
+  }
   const hasReval = links.some((link) => link.kind === 'revaluation' && link.value > 0)
   const laid = layoutFlow(nodes, links, {
     width: W,
@@ -181,7 +193,11 @@ export function FlowSankey({
     return rows
   }
   const linkRows = (link: LaidLink): LcdTooltipRow[] => [
-    { key: 'kind', label: link.kind === 'flow' ? labels.flow : labels.revaluation, value: formatValue(link.value) },
+    {
+      key: 'kind',
+      label: link.kind === 'flow' ? labels.flow : labels.revaluation,
+      value: formatValue(link.value),
+    },
     ...(link.kind === 'flow'
       ? [
           { key: 'src', label: labels.shareOfSource, value: share(link.shareOfSource) },
@@ -312,13 +328,7 @@ export function FlowSankey({
         >
           <defs>
             <pattern id={pattern} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <line
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="6"
-                style={{ stroke: 'var(--k-content-body-foreground)', strokeWidth: 2 }}
-              />
+              <line x1="0" y1="0" x2="0" y2="6" strokeWidth={2} />
             </pattern>
           </defs>
           {columnLabels !== undefined &&
@@ -338,12 +348,13 @@ export function FlowSankey({
                 data-slot="flow-link"
                 data-id={link.id}
                 data-kind={link.kind}
+                data-series={link.kind === 'flow' ? sourceColors.get(link.source) : undefined}
                 data-lit={lit?.links.has(link.id) ? '' : undefined}
                 data-dim={lit !== null && !lit.links.has(link.id) ? '' : undefined}
                 d={link.d}
                 style={{
                   strokeWidth: Math.max(1, link.width),
-                  ...(link.kind === 'revaluation' ? { stroke: `url(#${pattern})` } : null),
+                  stroke: link.kind === 'revaluation' ? `url(#${pattern})` : undefined,
                 }}
                 onPointerEnter={(event) => {
                   setHover({ kind: 'link', id: link.id })

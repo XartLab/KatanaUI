@@ -84,6 +84,7 @@ export function AgentActivity({
   const refs = useRef(new Map<number, HTMLDivElement>())
   const stopIndex = Math.min(stop ?? cells.length - 1, cells.length - 1)
   const shown = hover ?? focus
+  const recorded = new Set(days.map((day) => day.date))
   const indexOf = new Map(cells.map((cell, index) => [cell.date, index]))
   const scroller = useRef<HTMLDivElement>(null)
   // 周数多、放不下时横向滚动：先滚到最新的一端（最近几周最要紧）。
@@ -120,6 +121,7 @@ export function AgentActivity({
         data-slot="agent-activity-cell"
         data-date={cell.date}
         data-count={cell.count}
+        data-missing={!recorded.has(cell.date) || undefined}
         data-level={cell.level}
         aria-label={describe(cell)}
         tabIndex={index === stopIndex ? 0 : -1}

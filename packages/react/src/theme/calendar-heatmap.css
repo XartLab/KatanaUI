@@ -34,7 +34,6 @@
 .k-heat-stage {
   position: relative;
 }
-/* 格色：正负用发散色 -100 / -200（涨跌色不上面积），持平是中点灰，休市 bg-100，没有数据是底色；换手视图用序数档 --k-heat-1…5（中性灰浓度，seq 橙不给数据用，#50）。 */
 .k-heat-cell {
   --k-cell: var(--k-container-secondary-background);
 }
@@ -52,6 +51,9 @@
 }
 .k-heat-cell[data-tone='flat'] {
   --k-cell: var(--div-mid);
+}
+.k-heat-cell[data-seq='zero'] {
+  --k-cell: var(--k-heat-0);
 }
 .k-heat-cell[data-seq='0'] {
   --k-cell: var(--k-heat-1);
@@ -96,11 +98,11 @@ rect.k-heat-cell {
 }
 rect.k-heat-cell[data-tone='none']:not([data-closed='true']):not([data-seq]):not([data-sentiment-level]) {
   fill: transparent;
-  stroke: var(--k-separable-tertiary-borderColor);
+  stroke: var(--k-content-secondary-foreground);
   stroke-width: 1;
 }
 rect.k-heat-cell[data-active='true'] {
-  stroke: var(--k-content-primary-foreground);
+  stroke: var(--k-seq-on, var(--k-content-primary-foreground));
 }
 /* 悬停与切视图时格色、描边平滑过渡（SmoothUI contribution-graph 的 hover 过渡）；时长用 flash 档，行情密时不拖。 */
 rect.k-heat-cell {
@@ -216,12 +218,10 @@ button.k-heat-cell {
 .k-heat-cell[data-tone='neg2'] .k-heat-dots b {
   color: var(--k-on);
 }
-/* 换手视图的序数格：浅两档（heat-1、2）用浅字，深三档（heat-3…5）用深字（--k-heat-fg-low / --k-heat-fg-high）。
-   事件点与点旁的数（.k-heat-dots）也在格里，同样跟格色走：原来用次要字色，压在 heat-4 上只有 1.25:1。 */
 .k-heat-cell[data-seq] {
   --k-seq-on: var(--k-heat-fg-low);
 }
-.k-heat-cell:is([data-seq='2'], [data-seq='3'], [data-seq='4']) {
+.k-heat-cell:is([data-seq='3'], [data-seq='4']) {
   --k-seq-on: var(--k-heat-fg-high);
 }
 .k-heat-cell[data-seq] :is(.k-heat-date, .k-heat-num, .k-heat-dots b) {
@@ -236,8 +236,15 @@ button.k-heat-cell {
 .k-heat-cell[data-today='true'] {
   box-shadow: inset 0 0 0 1px var(--chart-accent, var(--k-content-primary-foreground));
 }
+.k-heat-cell[data-missing] {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 5px,
+    var(--k-separable-tertiary-borderColor) 5px 6px
+  );
+}
 button.k-heat-cell[data-active='true'] {
-  outline: 1px solid var(--k-content-primary-foreground);
+  outline: 1px solid var(--k-seq-on, var(--k-content-primary-foreground));
   outline-offset: -1px;
 }
 .k-heat-dots {

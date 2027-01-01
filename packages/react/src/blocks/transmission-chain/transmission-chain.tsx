@@ -240,7 +240,10 @@ export function TransmissionChain({
                     role="button"
                     tabIndex={0}
                     aria-pressed={isSel}
-                    aria-label={`${labels.edgeName(nodeLabel(edge.from), nodeLabel(edge.to))}，${labels.status[edge.status]}，${labels.counts(c.support, c.oppose)}${edge.label ? `，${edge.label}` : ''}`}
+                    aria-label={(() => {
+                      const base = `${labels.edgeName(nodeLabel(edge.from), nodeLabel(edge.to))}，${labels.status[edge.status]}，${labels.counts(c.support, c.oppose)}${edge.label ? `，${edge.label}` : ''}`
+                      return text && !base.includes(text) ? `${base}，${text}` : base
+                    })()}
                     onClick={() => select({ kind: 'edge', id: edge.id })}
                     onKeyDown={(event) => activate(event, { kind: 'edge', id: edge.id })}
                   >

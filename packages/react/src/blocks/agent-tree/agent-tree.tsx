@@ -194,16 +194,6 @@ export function AgentTreeView({
         aria-level={depth + 1}
         aria-expanded={branch ? expanded : undefined}
         aria-haspopup={windowed ? 'dialog' : undefined}
-        aria-label={[
-          agent.name,
-          labels.status[agent.status],
-          agent.task,
-          costText,
-          elapsedText,
-          branch ? labels.children(children.length) : null,
-        ]
-          .filter(Boolean)
-          .join('，')}
         aria-describedby={hintId}
         tabIndex={agent.id === current ? 0 : -1}
         className="k-org-item"
@@ -266,6 +256,7 @@ export function AgentTreeView({
               <span className="k-at-line k-at-nums">
                 {costText !== null && <span data-part="cost">{costText}</span>}
                 {elapsedText !== null && <span data-part="elapsed">{elapsedText}</span>}
+                {branch ? <span className="sr-only">，{labels.children(children.length)}</span> : null}
               </span>
             </div>
           </PopoverAnchor>

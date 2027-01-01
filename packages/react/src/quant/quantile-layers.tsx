@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// 因子分层累计收益（卡 QuantileLayers，2026-11-14 读）：Q1…Q5 是序数，线色取 --k-heat-1..5（中性灰浓度，暗到亮，最高层最亮），不用类别色也不用涨跌色。
+// 因子分层累计收益（卡 QuantileLayers，2026-11-14 读）：相邻层可能落在同一色档，线型也要跟着图例一起变。
 // 每层一条 2px 线，多空差（最高层 − 最低层）是点阵纹理面垫在下面加一条 ink-100 细线，不单独上色；0 线 line-200；线尾直接标最高层与最低层的名字，最高层末点橙。
 // 悬停一层其余变 40%，点击锁定（下面一排按钮也能键盘操作）；图上扫读出 LCD 提示列各层的值；底部一行结论：单调性（灯加词）、各项统计、来源。
 // 图右上三件（表格视图必有）。分层多于 10 不画线，只给表格（卡写改热力图，热力图待做）。文字全由 props 传。
@@ -37,6 +37,12 @@ import {
   type QuantileLayer,
 } from './quantile-model.ts'
 import { areaPath, linePath, lonePath, makePlot, pct, PLOT_W, type GapMode } from '../lib/chart/series-geometry.ts'
+
+function layerStyle(index: number, count: number) {
+  const level = layerLevel(index, count)
+  const repeated = index > 0 && level === layerLevel(index - 1, count)
+  return { stroke: seqColor(level), strokeDasharray: repeated ? '4 3' : undefined }
+}
 
 export type QuantileStat = { key: string; label: string; value: string }
 
@@ -169,7 +175,7 @@ export function QuantileLayers({
       key: String(layer.rank),
       label: layer.label,
       values: layer.points,
-      swatch: seqColor(layerLevel(sorted.indexOf(layer), sorted.length)),
+      swatch: layerStyle(sorted.indexOf(layer), sorted.length).stroke,
     })),
     { key: 'ls', label: longShortLabel, values: longShort },
   ]
@@ -232,7 +238,9 @@ export function QuantileLayers({
                     onBlur={() => setHover(null)}
                     onClick={() => setLocked(locked === layer.rank ? null : layer.rank)}
                   >
-                    <i className="k-ql-swatch" style={{ background: seqColor(layerLevel(index, sorted.length)) }} />
+                    <svg className="k-ql-swatch" aria-hidden="true" style={layerStyle(index, sorted.length)}>
+                      <path d="M0 1H12" strokeWidth="2" />
+                    </svg>
                     <span className="k-ql-layer-name" aria-hidden="true">
                       <span className="k-ql-layer-head">{head}</span>
                       {tail === '' ? null : <span className="k-ql-layer-tail">{tail}</span>}
@@ -296,7 +304,7 @@ export function QuantileLayers({
                       data-rank={layer.rank}
                       data-dim={focus !== null && focus !== layer.rank ? 'true' : 'false'}
                       d={linePath(layer.points, plot, gaps)}
-                      style={{ stroke: seqColor(layerLevel(index, sorted.length)) }}
+                      style={layerStyle(index, sorted.length)}
                     />
                     {lonePath(layer.points, plot, gaps) && (
                       <path
@@ -305,7 +313,7 @@ export function QuantileLayers({
                         data-dim={focus !== null && focus !== layer.rank ? 'true' : 'false'}
                         d={lonePath(layer.points, plot, gaps)}
                         strokeLinecap="round"
-                        style={{ stroke: seqColor(layerLevel(index, sorted.length)) }}
+                        style={layerStyle(index, sorted.length)}
                       />
                     )}
                   </g>
