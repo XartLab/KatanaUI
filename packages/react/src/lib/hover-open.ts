@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { clockTimeout } from './motion-driver/timers.ts'
 
 /**
  * 悬停开合：鼠标停在触发器上 openDelay 毫秒后开，离开触发器与弹层 closeDelay 毫秒后收。
@@ -20,12 +21,15 @@ export function useHoverOpen({
   /** 最近一次打开是不是悬停开的（关的时候不清，关闭时的焦点处理也要看它）：悬停开的菜单不该抢页面上正在用的焦点，调用方在 onOpenAutoFocus 里看它。 */
   const byHover = useRef(false)
   const previous = useRef<HTMLElement | null>(null)
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const clear = () => clearTimeout(timer.current)
+  const timer = useRef<(() => void) | undefined>(undefined)
+  const clear = () => {
+    timer.current?.()
+    timer.current = undefined
+  }
   useEffect(() => clear, [])
   const schedule = (next: boolean, delay: number) => {
     clear()
-    timer.current = setTimeout(() => {
+    timer.current = clockTimeout(() => {
       if (next) {
         byHover.current = true
         previous.current = document.activeElement instanceof HTMLElement ? document.activeElement : null

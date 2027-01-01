@@ -13,6 +13,7 @@ import {
   type MonitorStrategy,
   type SystemMonitorMetric,
 } from '../../blocks/index.ts'
+import { clockWallNow } from '../../lib/motion-driver/timers.ts'
 import { agoOf, agoShape, text, withExtension } from '../blocks-support.ts'
 import { Cell, actionSchema, fill, isoToMs, numberList, parseList, weightSchema } from '../support.tsx'
 
@@ -249,7 +250,7 @@ export const KatanaSystemMonitor = createComponentImplementation(KatanaSystemMon
         metrics={metrics}
         events={events}
         eventKinds={props.eventKinds ?? []}
-        now={fixed ?? Date.now()}
+        now={fixed ?? clockWallNow()}
         quotaWarnAt={props.quotaWarnAt}
         onStrategyAction={
           props.onStrategyAction

@@ -3,6 +3,7 @@
 // 出处：kubai Vibe Design Tips 017「加载状态」规则 2：300ms 后才出现的，至少留 500ms，写一个 helper 到处用。
 // 纯定时器逻辑，不碰 React：createDelayedFlag 给加载闸门（katana/loading-gate.ts）用，useDelayedFlag 给 Button 的 pending、MeasuredSkeleton 用；规则本身用假计时器测。
 import { useEffect, useRef, useState } from 'react'
+import { clockTimeout, clockWallNow } from './motion-driver/timers.ts'
 
 /** 按钮进行中的转圈：等了多久才出（毫秒）。kubai 017：单个动作 0.3 到 3s，300ms 内不出单独的指示。 */
 export const PENDING_DELAY_MS = 300
@@ -31,8 +32,8 @@ export function createDelayedFlag(
   const read = typeof options === 'function' ? options : () => options
   let visible = false
   let shownAt = 0
-  let showTimer: ReturnType<typeof setTimeout> | undefined
-  let hideTimer: ReturnType<typeof setTimeout> | undefined
+  let showTimer: (() => void) | undefined
+  let hideTimer: (() => void) | undefined
   const change = (next: boolean) => {
     if (visible === next) return
     visible = next
@@ -45,30 +46,30 @@ export function createDelayedFlag(
     set(on) {
       if (on) {
         // 正等着收：取消，旗子一直留着；已经出了或已经在等出：什么也不做。
-        clearTimeout(hideTimer)
+        hideTimer?.()
         hideTimer = undefined
         if (visible || showTimer !== undefined) return
-        showTimer = setTimeout(() => {
+        showTimer = clockTimeout(() => {
           showTimer = undefined
-          shownAt = Date.now()
+          shownAt = clockWallNow()
           change(true)
         }, read().delay)
         return
       }
-      clearTimeout(showTimer)
+      showTimer?.()
       showTimer = undefined
       if (!visible || hideTimer !== undefined) return
-      const left = read().min - (Date.now() - shownAt)
+      const left = read().min - (clockWallNow() - shownAt)
       if (left <= 0) change(false)
       else
-        hideTimer = setTimeout(() => {
+        hideTimer = clockTimeout(() => {
           hideTimer = undefined
           change(false)
         }, left)
     },
     dispose() {
-      clearTimeout(showTimer)
-      clearTimeout(hideTimer)
+      showTimer?.()
+      hideTimer?.()
       showTimer = undefined
       hideTimer = undefined
     },
@@ -125,14 +126,13 @@ export function useSpinWholeTurns(on: boolean, turnMs: number = SPIN_TURN_MS): b
   if (on && !spinning) setSpinning(true)
   useEffect(() => {
     if (on) {
-      startedAt.current = Date.now()
+      startedAt.current = clockWallNow()
       return
     }
     if (!startedAt.current) return
-    const wait = remainingToWholeTurn(Date.now() - startedAt.current, turnMs)
+    const wait = remainingToWholeTurn(clockWallNow() - startedAt.current, turnMs)
     startedAt.current = 0
-    const timer = setTimeout(() => setSpinning(false), wait)
-    return () => clearTimeout(timer)
+    return clockTimeout(() => setSpinning(false), wait)
   }, [on, turnMs])
   return on || spinning
 }

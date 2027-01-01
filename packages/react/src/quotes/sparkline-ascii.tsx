@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { lineGrowth } from '../lib/live-line.ts'
 import { LIVE_REORDER_MS } from '../lib/live.ts'
+import { clockInterval } from '../lib/motion-driver/timers.ts'
 import { fontFor, measureText } from '../lib/text-measure.ts'
 import {
   BLOCK_GLYPHS,
@@ -153,14 +154,15 @@ export function SparkAscii({
     if (!before || !lineGrowth(before, nums)) return
     let frame = 0
     setScramble(0)
-    const timer = setInterval(() => {
+    let stop = () => {}
+    stop = clockInterval(() => {
       frame += 1
       if (frame >= SCRAMBLE_FRAMES) {
-        clearInterval(timer)
+        stop()
         setScramble(null)
       } else setScramble(frame)
     }, LIVE_REORDER_MS / SCRAMBLE_FRAMES)
-    return () => clearInterval(timer)
+    return () => stop()
     // nums 是 useMemo 出来的，值变了才是新数组。
   }, [nums])
 

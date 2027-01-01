@@ -7,6 +7,7 @@ import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { useEffect, useMemo, useState } from 'react'
 import { z } from 'zod'
 import { isoDate } from '../../lib/date.ts'
+import { clockInterval, clockWallNow } from '../../lib/motion-driver/timers.ts'
 import { HypothesisLedger, type Hypothesis, type HypothesisLedgerLabels } from '../../blocks/index.ts'
 import { text } from '../blocks-support.ts'
 import { Cell, SourceClicks, actionSchema, fill, httpsUrl, isoToMs, parseList, weightSchema } from '../support.tsx'
@@ -158,11 +159,10 @@ export const KatanaHypothesisLedgerApi = {
 } satisfies ComponentApi
 
 function useNow(fixed: number | undefined): number {
-  const [tick, setTick] = useState(() => Date.now())
+  const [tick, setTick] = useState(() => clockWallNow())
   useEffect(() => {
     if (fixed !== undefined) return
-    const timer = window.setInterval(() => setTick(Date.now()), 60_000)
-    return () => window.clearInterval(timer)
+    return clockInterval(() => setTick(clockWallNow()), 60_000)
   }, [fixed])
   return fixed ?? tick
 }

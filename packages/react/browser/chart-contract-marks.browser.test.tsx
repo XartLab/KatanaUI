@@ -347,7 +347,8 @@ for (const theme of ['graphite', 'console'] as const) {
       // 判据 3：指针在权益曲线上移动，水下回撤的十字线同一时刻跟着走；离开两张都消失。
       const main = frame.querySelector<HTMLElement>('[data-slot="equity-main"]')!
       const box = main.getBoundingClientRect()
-      await userEvent.hover(main, { position: { x: box.width * 0.5, y: 40 }, force: true })
+      // 40 个等距点落点在 i / 39：0.5 恰在 i=19 与 i=20 的精确中点，取 20 / 39 避免子像素舍入翻到相邻点。
+      await userEvent.hover(main, { position: { x: box.width * (20 / 39), y: 40 }, force: true })
       await vi.waitFor(() => expect(crosses()).toEqual({ equity: 1, underwater: 1 }))
       const linked = frame.querySelector<HTMLElement>('[data-slot="underwater-cross"]')!
       const own = frame.querySelector<HTMLElement>('[data-slot="equity-cross"]')!
@@ -356,6 +357,11 @@ for (const theme of ['graphite', 'console'] as const) {
       expect(linked.style.left).toBe(own.style.left)
       expect(frame.querySelectorAll('[data-slot="lcd-tooltip"]')).toHaveLength(1) // 联动的一方不出提示窗
       await settled() // 当前点要滑一段才停：等过渡真走完再截，不猜等多久够（#566）
+      await vi.waitFor(() => {
+        const dot = frame.querySelector<HTMLElement>('[data-slot="end-marker"]')!
+        const delta = Math.abs(parseFloat(getComputedStyle(dot).left) - parseFloat(getComputedStyle(own).left))
+        expect(delta).toBeLessThan(0.5)
+      })
       await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-chart-contract-use-chart-crosshair`)
       // 反过来：指针在水下回撤上，权益曲线跟着。
       await userEvent.hover(document.body, { position: { x: 0, y: 0 }, force: true })

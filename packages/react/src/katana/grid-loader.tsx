@@ -8,6 +8,7 @@
 import { motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { cn } from '../lib/cn.ts'
+import { clockInterval } from '../lib/motion-driver/timers.ts'
 
 export type GridMatrix = readonly (readonly (0 | 1)[])[]
 
@@ -85,8 +86,7 @@ export function GridLoader({
   const cycle = SPEEDS[speed]
   useEffect(() => {
     if (mode !== 'sequence' || !sequence?.length || still) return
-    const timer = setInterval(() => setBeat((value) => (value + 1) % sequence.length), cycle)
-    return () => clearInterval(timer)
+    return clockInterval(() => setBeat((value) => (value + 1) % sequence.length), cycle)
   }, [mode, sequence, cycle, still])
   const grid = mode === 'sequence' && sequence?.length ? resolve(sequence[beat % sequence.length]) : resolve(pattern)
   const cells = useMemo(() => grid.flat(), [grid])

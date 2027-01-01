@@ -7,6 +7,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { cn } from '../lib/cn.ts'
+import { clockInterval, clockTimeout } from '../lib/motion-driver/timers.ts'
 import { snappy } from '../lib/motion.ts'
 
 export const PAGE_PRELOADER_VARIANTS = ['curtain', 'stairs', 'pixel', 'words'] as const
@@ -216,18 +217,15 @@ export function PagePreloader({
   }
   useEffect(() => {
     if (controlled || stage !== 'hold') return
-    const timer = setTimeout(() => setStage('exiting'), duration)
-    return () => clearTimeout(timer)
+    return clockTimeout(() => setStage('exiting'), duration)
   }, [controlled, duration, stage])
   useEffect(() => {
     if (variant !== 'words' || stage !== 'hold' || words.length <= 1) return
-    const timer = setInterval(() => setWordIndex((index) => (index + 1) % words.length), WORD_STEP_MS)
-    return () => clearInterval(timer)
+    return clockInterval(() => setWordIndex((index) => (index + 1) % words.length), WORD_STEP_MS)
   }, [variant, stage, words.length])
   useEffect(() => {
     if (stage !== 'exiting') return
-    const timer = setTimeout(finish, preloaderExitMs(variant, columns))
-    return () => clearTimeout(timer)
+    return clockTimeout(finish, preloaderExitMs(variant, columns))
   }, [columns, finish, stage, variant])
   // 整页遮罩时锁住 body 滚动。
   useEffect(() => {

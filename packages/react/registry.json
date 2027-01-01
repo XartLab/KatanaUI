@@ -1410,6 +1410,9 @@
       "type": "registry:lib",
       "title": "Copy Image",
       "description": "图右上的相机钮把整张图拍成 PNG 写进剪贴板（ClipboardItem），剪贴板不支持或被拒就退回下载文件；结果（已复制 / 已改为下载 / 失败与原因）用一条 Toast 说。copyImage、copyText 不抛错，返回 CopyResult；提示的计时由 useCopyFeedback 管。",
+      "registryDependencies": [
+        "@katana/motion-driver"
+      ],
       "files": [
         {
           "path": "src/lib/copy-image.ts",
@@ -1468,6 +1471,9 @@
       "type": "registry:lib",
       "title": "Delayed Flag",
       "description": "「晚出、出了就留够」的旗子：等了 delay 才出、出了至少留 min（Button 的 pending 与 Loading 的骨架共用），以及图标停在整圈上的 useSpinWholeTurns。",
+      "registryDependencies": [
+        "@katana/motion-driver"
+      ],
       "files": [
         {
           "path": "src/lib/delayed-flag.ts",
@@ -1588,6 +1594,9 @@
       "type": "registry:lib",
       "title": "Hover Intent",
       "description": "联网检索的来源：一枚药丸（带进度环的地球、状态文字、叠起来的来源小标）点开是一排来源卡片；WebSearchCitation 是回答正文里的行内引用，悬停或键盘聚焦弹出预览。不存也不开 URL，来源小标是站名首字母。学自 rare-ui。",
+      "registryDependencies": [
+        "@katana/motion-driver"
+      ],
       "files": [
         {
           "path": "src/lib/hover-intent.ts",
@@ -1601,6 +1610,9 @@
       "type": "registry:lib",
       "title": "Hover Open",
       "description": "点触发器打开的一块浮层，跟菜单同一块材质；三种皮肤：panel（带内边的面板）、menu（菜单容器）、bare（只给定位）。",
+      "registryDependencies": [
+        "@katana/motion-driver"
+      ],
       "files": [
         {
           "path": "src/lib/hover-open.ts",
@@ -1748,7 +1760,8 @@
       "title": "Live",
       "description": "数据在动时的四个钩子，照行情终端（TradingView、Bloomberg、同花顺）的做法：useValueFlash 数值变了给涨 / 跌方向（闪 600ms，同一格 1 秒内最多一次）；useEnterMarks 认出新来的条目（高亮 1200ms）；useFlipList 顺序变了让行平滑换位（FLIP，240ms）；useStatusFlash 状态变了给一次性的闪（炸板这类用警示色）。皮肤是 ui.css 里的 .k-live-flash / .k-live-enter / .k-live-alert，涨跌色跟「涨跌颜色」设置走；时长是 token --dur-flash / --dur-enter / --dur-reorder。RollingText、MarketHeatmap、Watchlist 已经走这一层。",
       "registryDependencies": [
-        "@katana/css-duration"
+        "@katana/css-duration",
+        "@katana/motion-driver"
       ],
       "files": [
         {
@@ -2181,6 +2194,9 @@
       "type": "registry:lib",
       "title": "Use Now",
       "description": "格头、面板工具条上的一枚小灯加一段读数（「3 秒前」）：这一路数据还新不新鲜。五种状态，悬停或聚焦出详情（来源、刷新周期、最近成功、最近错误），点一下或 Enter / Space 请调用方重新取数。20 高、micro 字号等宽数字。搬自 KATANAview #2722。",
+      "registryDependencies": [
+        "@katana/motion-driver"
+      ],
       "files": [
         {
           "path": "src/lib/use-now.ts",
@@ -2221,6 +2237,7 @@
       "title": "Use Saved Views",
       "description": "拼面板用的数据表：TanStack Table 管排序、列宽、顺序、显隐，虚拟滚动只画看得见的行；列声明一个类型（价格、数量、盈亏、涨跌幅、方向、时间、品种……），格式化、对齐、着色、排序由类型给。列的状态受控（调用方存）；应用的能力经 DataGridHost 注入。",
       "registryDependencies": [
+        "@katana/motion-driver",
         "@katana/use-persisted-state"
       ],
       "files": [
@@ -2282,7 +2299,8 @@
       "title": "Use Undo Stack",
       "description": "通用的撤销 / 重做栈：存整份快照，值由调用方定。push 带 kind，同种操作在 800ms 内合并成一步（拖一次滑块只撤一次）；最多 100 步；可选绑定 Mod+Z 撤销、Mod+Shift+Z 与 Ctrl+Y 重做。用于列布局、行序、分组这类「拖错了」的恢复，不进存档。",
       "registryDependencies": [
-        "@katana/ime"
+        "@katana/ime",
+        "@katana/motion-driver"
       ],
       "files": [
         {
@@ -2381,6 +2399,7 @@
         "@katana/delayed-flag",
         "@katana/link-group",
         "@katana/live",
+        "@katana/motion-driver",
         "@katana/overlay-room",
         "@katana/series-geometry",
         "@katana/severity",
@@ -2582,6 +2601,11 @@
           "target": "~/src/katana/ui/lib/motion-driver/play.ts"
         },
         {
+          "path": "src/lib/motion-driver/random.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/motion-driver/random.ts"
+        },
+        {
           "path": "src/lib/motion-driver/reduced.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/motion-driver/reduced.ts"
@@ -2595,6 +2619,11 @@
           "path": "src/lib/motion-driver/ticker.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/motion-driver/ticker.ts"
+        },
+        {
+          "path": "src/lib/motion-driver/timers.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/motion-driver/timers.ts"
         },
         {
           "path": "src/lib/motion-driver/tokens.ts",
@@ -2819,7 +2848,8 @@
       "title": "Cascade Controller",
       "description": "级联菜单的悬停控制器（#250）：在父菜单 Content 的捕获阶段接管子菜单的悬停开合、安全三角、1.2s 安全窗口与 360ms 关闭延时；下拉菜单与右键菜单共用。",
       "registryDependencies": [
-        "@katana/cascade-model"
+        "@katana/cascade-model",
+        "@katana/motion-driver"
       ],
       "files": [
         {
@@ -4243,7 +4273,8 @@
         "motion@15.0.4"
       ],
       "registryDependencies": [
-        "@katana/cn"
+        "@katana/cn",
+        "@katana/motion-driver"
       ],
       "files": [
         {
@@ -4557,7 +4588,8 @@
       "description": "一段「命令逐字敲入、输出逐行出现」的脚本回放，用来演示回测日志、部署输出、AI 的推理过程。是回放，不是真终端：没有输入。离开屏幕或标签页隐藏时暂停。",
       "registryDependencies": [
         "@katana/cn",
-        "@katana/focus"
+        "@katana/focus",
+        "@katana/motion-driver"
       ],
       "files": [
         {
@@ -4671,7 +4703,8 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/motion"
+        "@katana/motion",
+        "@katana/motion-driver"
       ],
       "files": [
         {
@@ -5021,7 +5054,8 @@
       "description": "一块小灯阵加标题与说明：灯按 lit 矩阵常亮，或按种子随机明灭（灭、中、亮三档，像交换机面板）。拿来做「市场活跃度」「在线品种」这类带装饰意味的总览卡。随机用带种子的线性同余，同一个种子同一串，可暂停。",
       "registryDependencies": [
         "@katana/cn",
-        "@katana/focus"
+        "@katana/focus",
+        "@katana/motion-driver"
       ],
       "files": [
         {
@@ -5979,6 +6013,7 @@
       "description": "触发器写已选项的名字，列表项前面一列勾；点一项只切这一项，列表不收。由 Popover 加勾选组出来。",
       "registryDependencies": [
         "@katana/cn",
+        "@katana/motion-driver",
         "@katana/popover",
         "@katana/select"
       ],
@@ -6159,6 +6194,7 @@
       "registryDependencies": [
         "@katana/button",
         "@katana/cn",
+        "@katana/motion-driver",
         "@katana/toggle-group"
       ],
       "files": [
@@ -6670,6 +6706,7 @@
         "@katana/focus",
         "@katana/hotkeys-model",
         "@katana/ime",
+        "@katana/motion-driver",
         "@katana/proximity-highlight"
       ],
       "files": [
@@ -7295,6 +7332,7 @@
       "registryDependencies": [
         "@katana/live",
         "@katana/live-line",
+        "@katana/motion-driver",
         "@katana/sparkline",
         "@katana/sparkline-model",
         "@katana/sparkline-shared",
@@ -8005,7 +8043,8 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/collapsible",
-        "@katana/focus"
+        "@katana/focus",
+        "@katana/motion-driver"
       ],
       "files": [
         {
@@ -8364,6 +8403,7 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/gravity-model",
+        "@katana/motion-driver",
         "@katana/split"
       ],
       "files": [
@@ -8452,7 +8492,8 @@
       "title": "Scramble Text",
       "description": "文字先乱成随机字符再落回真字：trigger=\"hover\" 在悬停或键盘聚焦时扰一次（SmoothUI scramble-hover）；trigger=\"change\" 在文字变了时扰一次，代码、价格换了用它。数字只换成数字、字母只换成字母、标点不动，宽度跟着原字走；settle=\"left-to-right\" 从左到右一位一位定下来，比整串一起定更好读。",
       "registryDependencies": [
-        "@katana/cn"
+        "@katana/cn",
+        "@katana/motion-driver"
       ],
       "files": [
         {
@@ -8580,7 +8621,8 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/motion"
+        "@katana/motion",
+        "@katana/motion-driver"
       ],
       "files": [
         {
@@ -9113,6 +9155,7 @@
       "description": "指针在区域里移动，每隔一段距离在光标处放一张图，带随机倾斜，弹出、停留、淡出；移动越快，图越大停得越久。只在有精确指针的设备上启用。适用首页、作品集式的页面；不进盯盘界面。",
       "registryDependencies": [
         "@katana/cn",
+        "@katana/motion-driver",
         "@katana/motion-shared"
       ],
       "files": [
@@ -10784,6 +10827,7 @@
         "@katana/css-duration",
         "@katana/live",
         "@katana/market-heatmap-types",
+        "@katana/motion-driver",
         "@katana/treemap-model"
       ],
       "files": [
@@ -13788,6 +13832,7 @@
         "@katana/chart-kit",
         "@katana/cn",
         "@katana/lcd",
+        "@katana/motion-driver",
         "@katana/num",
         "@katana/quant-format",
         "@katana/series-geometry"
@@ -14730,7 +14775,8 @@
         "@katana/cn",
         "@katana/field",
         "@katana/input",
-        "@katana/motion"
+        "@katana/motion",
+        "@katana/motion-driver"
       ],
       "files": [
         {
