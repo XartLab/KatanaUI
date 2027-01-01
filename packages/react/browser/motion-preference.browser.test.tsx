@@ -106,11 +106,11 @@ function Samples() {
 
 const q = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!
 
-describe('按下：下沉 2px、顶边高光消失（默认 full）', () => {
-  test('有底的按钮：静止有顶边高光，按住下沉 2px 且高光消失；松开回到原位', async () => {
+describe('按下：下沉 2px（默认 full）', () => {
+  test('有底的按钮：静止是平的一块底，按住下沉 2px；松开回到原位', async () => {
     await mount(<Samples />)
     const btn = q('[data-testid="btn"]')
-    expect(style(btn).boxShadow).toContain('inset')
+    expect(style(btn).boxShadow).toBe('none')
     expect(style(btn).scale).toMatch(/^(none|1)$/)
     const during = await pressed(btn, () => ({ sink: sinkOf(btn), shadow: style(btn).boxShadow }))
     expect(during.sink).toBe('0px 2px')

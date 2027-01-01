@@ -27,7 +27,8 @@
   line-height: 1;
   white-space: nowrap;
   min-width: 0;
-  max-width: min(100%, var(--k-chip-max-width, 16em));
+  /* 一排往左让了 8px，宽要减回来，不然超长的那片会伸出容器。 */
+  max-width: min(100% - 8px, var(--k-chip-max-width, 16em));
   cursor: pointer;
   /* 过渡与按下（下沉 2px、顶边高光消失）在共用的 theme/press.css（芯片带 k-press 类）。 */
 }
