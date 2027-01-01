@@ -17,8 +17,8 @@ import { slotName, type SlotOverride } from '../lib/slot-name.ts'
 const toggleGroupVariants = cva('inline-flex max-w-[100%] min-w-0 gap-0.5', {
   variants: {
     size: {
-      md: 'box-border rounded-[var(--radius-control)] border border-(color:--k-selectable-groupBorderColor) bg-(--k-selectable-groupBackground) p-1',
-      sm: 'box-border rounded-[var(--radius-overlay)] bg-(--k-selectable-subtle-groupBackground) p-0.5',
+      md: 'box-border rounded-[var(--radius-control)] bg-(--k-selectable-groupBackground)',
+      sm: 'box-border rounded-[var(--radius-overlay)] bg-(--k-selectable-subtle-groupBackground)',
     },
   },
   defaultVariants: { size: 'md' },
@@ -49,9 +49,9 @@ const toggleItemVariants = cva(
   {
     variants: {
       size: {
-        md: 'h-6 rounded-[var(--radius-inner)] px-3 transition-[color,background-color] duration-(--dur-hover) ease-(--ease-hover) data-pressed:bg-(--seg-on-bg) data-pressed:font-bold data-pressed:text-(--seg-on-ink)',
+        md: 'h-6 rounded-[var(--radius-control)] px-2 transition-[color,background-color] duration-(--dur-hover) ease-(--ease-hover) data-pressed:font-semibold data-pressed:text-(--seg-on-ink)',
         // sm 的过渡与按下都在 theme/press.css 的 k-press-flat（颜色 120ms、下沉 snappy 回弹），这里不再写 transition-* 盖掉它。
-        sm: 'k-press-flat h-(--k-size-row) rounded-[var(--radius-control)] px-2 data-pressed:font-medium data-pressed:text-(--seg-on-ink)',
+        sm: 'k-press-flat h-(--k-size-row) rounded-[var(--radius-control)] px-2 data-pressed:font-semibold data-pressed:text-(--seg-on-ink)',
       },
     },
     defaultVariants: { size: 'md' },
@@ -197,7 +197,7 @@ function ToggleGroupItem({
     >
       {/* 工具条样式的选中块：画在选中那一项里，换项时 layoutId 让它从上一项滑过来（snappy）。
           layoutDependency 只认选中值（#503）：改视口、容器换宽这类重渲染不量不播，选中块随 inset-0 直接落位，不从旧位置飞过来。 */}
-      {!group.split && group.size === 'sm' && group.value === value && (
+      {!group.split && group.value === value && (
         <motion.span
           ref={group.pillRef}
           aria-hidden="true"

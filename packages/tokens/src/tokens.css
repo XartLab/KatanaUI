@@ -36,8 +36,8 @@
   --pnl-up-text: var(--status-ok);
   --pnl-down-text: var(--status-danger);
   --led-off: var(--line-100);
-  --seg-on-bg: var(--ink-300);
-  --seg-on-ink: var(--bg-000);
+  --seg-on-bg: var(--alpha-white-10);
+  --seg-on-ink: var(--ink-100);
   --focus-ring: var(--accent);
   --series-1: #e85a12;
   --series-2: #3c86d8;
@@ -153,7 +153,7 @@
   --shadow-tooltip: 0 2px 10px rgba(0,0,0,0.5);
   --shadow-dialog: 0 2px 4px rgba(0,0,0,0.5), 0 24px 70px rgba(0,0,0,0.45);
   --shadow-thumb: 0 1px 2px rgba(0,0,0,0.5);
-  --shadow-press-highlight: inset 0 1px 0 rgba(255,255,255,0.07);
+  --shadow-press-highlight: none;
   --hairline: 1px solid var(--line-100);
   --accent-edge: 1px solid var(--signal-orange-dim);
   --warn-edge: 1px solid var(--signal-orange-dim);
@@ -222,10 +222,10 @@
   --k-motion: 1;
   --k-motion-fade: 1;
   --k-color-white: #ffffff;
-  --k-actionable-background: var(--alpha-white-3);
-  --k-actionable-background-hover: var(--alpha-white-6);
-  --k-actionable-background-active: var(--alpha-white-9);
-  --k-actionable-borderColor: var(--alpha-white-7);
+  --k-actionable-background: var(--alpha-white-5);
+  --k-actionable-background-hover: var(--alpha-white-9);
+  --k-actionable-background-active: var(--alpha-white-11);
+  --k-actionable-borderColor: transparent;
   --k-actionable-foreground: var(--ink-200);
   --k-actionable-foreground-hover: var(--ink-100);
   --k-actionable-bold-background: var(--ink-100);
@@ -254,10 +254,10 @@
   --k-focused-outlineColor: var(--focus-ring);
   --k-focused-outlineWidth: 2px;
   --k-focused-outlineOffset: 2px;
-  --k-editable-bold-background: var(--alpha-white-2);
+  --k-editable-bold-background: var(--alpha-white-5);
   --k-editable-bold-background-hover: var(--alpha-white-4);
   --k-editable-bold-background-active: var(--alpha-white-6);
-  --k-editable-bold-borderColor: var(--alpha-white-10);
+  --k-editable-bold-borderColor: transparent;
   --k-selectable-bold-background: var(--alpha-white-10);
   --k-focused-background: var(--alpha-white-10);
   --k-surface-sunken-background: var(--bg-000);
@@ -322,9 +322,9 @@
   --k-selectable-background-selected: var(--alpha-white-8);
   --k-selectable-subtle-background-selected: var(--alpha-white-5);
   --k-selectable-borderColor-selected: var(--alpha-white-8);
-  --k-selectable-groupBackground: var(--alpha-white-4);
-  --k-selectable-groupBorderColor: var(--alpha-white-9);
-  --k-selectable-subtle-groupBackground: var(--alpha-white-3);
+  --k-selectable-groupBackground: transparent;
+  --k-selectable-groupBorderColor: transparent;
+  --k-selectable-subtle-groupBackground: transparent;
   --k-selectable-bold-background-selected: var(--ink-100);
   --k-selectable-bold-background-selectedHover: var(--ink-200);
   --k-selectable-bold-foreground-selected: var(--bg-000);
@@ -332,14 +332,14 @@
   --k-selectable-track-background-hover: var(--alpha-white-11);
   --k-selectable-track-borderColor: var(--alpha-white-9);
   --k-selectable-thumb-background: var(--ink-300);
-  --k-editable-background: var(--alpha-white-3);
-  --k-editable-borderColor: var(--alpha-white-7);
+  --k-editable-background: var(--alpha-white-5);
+  --k-editable-borderColor: transparent;
   --k-editable-borderColor-active: var(--alpha-white-12);
-  --k-editable-background-filled: var(--alpha-white-5);
-  --k-editable-borderColor-filled: var(--alpha-white-10);
+  --k-editable-background-filled: var(--alpha-white-8);
+  --k-editable-borderColor-filled: transparent;
   --k-editable-bold-borderColor-active: var(--alpha-white-14);
-  --k-editable-subtle-background: var(--alpha-white-1);
-  --k-editable-subtle-borderColor: var(--alpha-white-8);
+  --k-editable-subtle-background: var(--alpha-white-5);
+  --k-editable-subtle-borderColor: transparent;
   --k-status-neutral-bold-borderColor: var(--alpha-white-12);
   --k-status-neutral-bold-background: var(--ink-100);
 }
@@ -427,7 +427,6 @@
   --hazard: repeating-linear-gradient(45deg, #ffc03a 0 6px, var(--bg-000) 6px 12px);
   --glass-blur: none;
   --glass-shadow: 0 16px 48px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.3);
-  --shadow-press-highlight: inset 0 1px 0 rgba(255,255,255,0.05);
   --accent-edge: 1px solid #5c2e12;
   --warn-edge: 1px solid #5c2e12;
   --bracket: linear-gradient(var(--ink-100),var(--ink-100)) 0 0/10px 1px no-repeat, linear-gradient(var(--ink-100),var(--ink-100)) 0 0/1px 10px no-repeat, linear-gradient(var(--ink-100),var(--ink-100)) 100% 0/10px 1px no-repeat, linear-gradient(var(--ink-100),var(--ink-100)) 100% 0/1px 10px no-repeat, linear-gradient(var(--ink-100),var(--ink-100)) 0 100%/10px 1px no-repeat, linear-gradient(var(--ink-100),var(--ink-100)) 0 100%/1px 10px no-repeat, linear-gradient(var(--ink-100),var(--ink-100)) 100% 100%/10px 1px no-repeat, linear-gradient(var(--ink-100),var(--ink-100)) 100% 100%/1px 10px no-repeat;
@@ -519,7 +518,6 @@
   --shadow-tooltip: 0 2px 10px rgba(0,0,0,0.14);
   --shadow-dialog: 0 2px 4px rgba(0,0,0,0.12), 0 24px 70px rgba(0,0,0,0.14);
   --shadow-thumb: 0 1px 2px rgba(0,0,0,0.2);
-  --shadow-press-highlight: inset 0 1px 0 rgba(255,255,255,0.9);
   --hairline: 1px solid #d3cfc5;
   --accent-edge: 1px solid #f1c9b2;
   --warn-edge: 1px solid #e6c98a;
@@ -667,7 +665,6 @@
   --glass-bg: rgba(32,32,32,0.72);
   --plate: none;
   --lift: none;
-  --shadow-press-highlight: none;
 }
 :root[data-theme='crimson'][data-transparency='reduced'] {
   --glass-bg: var(--bg-400);
