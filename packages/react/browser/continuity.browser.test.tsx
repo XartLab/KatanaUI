@@ -289,6 +289,36 @@ describe('浮层升起、底层后退', () => {
 })
 
 describe('页签：底线滑过去，内容带方向进来，方向键即时', () => {
+  test('连体：整项含关闭键，切换时同一块底滑动，左右弧不缩放', async () => {
+    await mount(
+      <Tabs defaultValue="a">
+        <TabsList variant="joined" aria-label="窗口">
+          <span data-tab-frame="" style={{ position: 'relative' }}>
+            <TabsTrigger value="a">日线</TabsTrigger>
+            <button type="button">关闭</button>
+          </span>
+          <TabsTrigger value="b">盘前盘中盘后</TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    )
+    const pill = q('[data-slot="tabs-pill"]')
+    const from = pill.getBoundingClientRect()
+    expect(from.width).toBe(q('[data-tab-frame]').offsetWidth)
+    for (const side of ['::before', '::after']) {
+      expect(getComputedStyle(pill, side).backgroundImage).toContain('radial-gradient')
+    }
+    await userEvent.click(page.getByRole('tab', { name: '盘前盘中盘后' }))
+    await frame()
+    freeze(pill, 0.4)
+    const mid = pill.getBoundingClientRect().left
+    finishAll()
+    const to = pill.getBoundingClientRect()
+    expect(mid).toBeGreaterThan(from.left)
+    expect(mid).toBeLessThan(to.left)
+    expect(to.width).toBe(q('[aria-selected="true"]').offsetWidth)
+    expect(q('[data-slot="tabs-pill"]')).toBe(pill)
+  })
+
   const Line = () => (
     <Tabs defaultValue="a">
       <TabsList variant="line" aria-label="周期">

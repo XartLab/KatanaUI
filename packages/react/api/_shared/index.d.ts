@@ -796,7 +796,7 @@ declare function Tabs({ className, bare, activationMode, onValueChange, onKeyDow
   activationMode?: 'automatic' | 'manual';
 } & SlotOverride): import("react").JSX.Element;
 declare const tabsListVariants: (props?: ({
-  variant?: "bare" | "default" | "line" | null | undefined;
+  variant?: "bare" | "default" | "joined" | "line" | null | undefined;
 } & import("class-variance-authority/types").ClassProp) | undefined) => string;
 declare function TabsList({ className, variant, children, 'data-slot': slot, onKeyDown, ...props }: Omit<ComponentProps<typeof TabsList$1>, 'children'> & VariantProps<typeof tabsListVariants> & SlotOverride & {
   /** The tab triggers. */
@@ -2746,7 +2746,7 @@ export type LoadingPhase = 'loading' | 'slow' | 'timeout';
  * 加载态的文字：包里不带文字，调用方按界面语言给。带来源的几句，source 没有时传 null。G3 起叫 labels（原 LoadingTexts，体检 §4 统一 labels）。
  * 搬自 src/ui/LoadingView.tsx（#1860），原来的文字（括号里）由应用的适配层给：
  * 内容（「内容」）、noResponse（「没有回应」）、loadingLed（「加载中」）、retry（「重试」）、
- * loading（「加载 <name> · <source>」）、slow（「仍在加载 · <source>」）、timeout（「点重试 · <source> 10 秒无回应」）、skeleton（「正在载入」）。
+ * loading（「加载 <name> · <source>」）、slow（「仍在加载 · <source>」）、timeout（「<source>还没回应」）、skeleton（「正在载入」）。
  */
 export type LoadingLabels = {
   skeleton: string;
@@ -2770,7 +2770,7 @@ export type LoadingTexts = LoadingLabels;
  * @deprecated Use Loading with phase: it draws the same block.
  * 「在等」这一块长什么样（#1234，states.md 加载态与错误态），按所处的一段画：
  * - loading / slow：顶部 caption，LED on（橙、不呼吸）+「加载 <内容> · <来源>」，2s 起改说「仍在加载 · <来源>」；
- * - timeout：琥珀条，LED warn +「点重试 · <来源> 10 秒无回应」+ 重试按钮，骨架留着、变淡；
+ * - timeout：话和重试浮在正中（像素牌「无信号」），骨架留着、压暗；
  * - 没到 500ms（phase 为 null）：什么也不画（撑满时留一个空的行区给 LoadingWait 去量高度）。
  * 只管画，计时与量高度在 LoadingWait；错误文案每句不超过 12 字，先说怎么办。
  */

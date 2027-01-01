@@ -86,12 +86,13 @@ function Tabs({
 
 const tabsListVariants = cva('group/tabs-list relative', {
   variants: {
-    /** Skin: line, default, or bare (no skin, the caller's class names style it). */
+    /** joined：连到下方内容；用 data-tab-frame 包住标签和关闭键，让选中层覆盖整项。 */
     variant: {
       default:
         'inline-flex h-[calc(var(--k-size-row)+4px)] w-fit max-w-full min-w-0 items-center justify-center gap-0.5 rounded-[var(--radius-control)] bg-(--k-selectable-subtle-groupBackground) p-0.5',
       line: 'inline-flex h-[calc(var(--k-size-row)+4px)] w-fit max-w-full min-w-0 items-center justify-center gap-1 border-b border-(color:--k-container-subtle-borderColor)',
       // 不带皮肤，样子由调用方的类名给。
+      joined: 'flex items-end',
       bare: '',
     },
   },
@@ -122,28 +123,44 @@ function TabsList({
   useLayoutEffect(() => {
     const element = list.current
     if (!element) return
+    const joined = variant === 'joined'
     const place = () => {
       // 认 role 与 aria-selected，不认 data-slot：调用方用 SlotOverride 换了页签的 data-slot 时底块 / 底线也得在（#333 审查）。
       // 只认这一列自己的页签，不认嵌在内容里的另一组。
       const active = [...element.querySelectorAll<HTMLElement>('[role="tab"][aria-selected="true"]')].find(
         (tab) => tab.closest('[role="tablist"]') === element,
       )
+      const frame = joined ? active?.closest<HTMLElement>('[data-tab-frame]') : null
+      const target = frame && element.contains(frame) ? frame : active
       setPill(
-        active
-          ? { left: active.offsetLeft, top: active.offsetTop, width: active.offsetWidth, height: active.offsetHeight }
+        target
+          ? { left: target.offsetLeft, top: target.offsetTop, width: target.offsetWidth, height: target.offsetHeight }
           : null,
       )
     }
     place()
-    const states = new MutationObserver(place)
-    states.observe(element, { attributes: true, attributeFilter: ['aria-selected'], subtree: true })
     const size = new ResizeObserver(place)
-    size.observe(element)
+    // 前面的标签改名也会推移当前项，滚动容器本身的宽度可能没变。
+    const observeItems = () => {
+      size.disconnect()
+      size.observe(element)
+      if (joined) {
+        for (const child of element.children) {
+          if (!child.matches('[data-slot="tabs-pill"]')) size.observe(child)
+        }
+      }
+    }
+    observeItems()
+    const states = new MutationObserver((changes) => {
+      if (joined && changes.some((change) => change.target === element)) observeItems()
+      place()
+    })
+    states.observe(element, { attributes: true, attributeFilter: ['aria-selected'], subtree: true, childList: joined })
     return () => {
       states.disconnect()
       size.disconnect()
     }
-  }, [])
+  }, [variant])
   return (
     <TabsListRoot
       ref={mergedRef}
@@ -166,7 +183,7 @@ function TabsList({
       className={cn(tabsListVariants({ variant }), className)}
       {...rest}
     >
-      {variant === 'default' && pill ? (
+      {(variant === 'default' || variant === 'joined') && pill ? (
         <span
           aria-hidden="true"
           data-slot="tabs-pill"

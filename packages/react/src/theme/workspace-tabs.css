@@ -91,3 +91,42 @@
   width: 16px;
   height: 16px;
 }
+
+/* OpenMarket 工作区截图（2027-01-01）：选中层两侧沿内容边缘向外收弧。复用底块的宽度过渡，半径不随宽度缩放。 */
+:where([role='tablist'][data-variant='joined']) {
+  --tab-join: var(--radius-overlay);
+  --tab-surface: var(--bg-400);
+  --tab-outline: var(--line-100);
+  padding-inline: var(--tab-join);
+  scroll-padding-inline: var(--tab-join);
+  margin-bottom: -1px;
+}
+[data-variant='joined'] > [data-slot='tabs-pill'] {
+  background: var(--tab-surface);
+  border: 1px solid var(--tab-outline);
+  border-bottom: none;
+  border-radius: var(--tab-join) var(--tab-join) 0 0;
+}
+[data-variant='joined'] > [data-slot='tabs-pill']::before,
+[data-variant='joined'] > [data-slot='tabs-pill']::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  bottom: 0;
+  width: calc(var(--tab-join) + 1px);
+  height: calc(var(--tab-join) + 1px);
+  background: radial-gradient(
+    circle at top left,
+    transparent calc(var(--tab-join) - 0.5px),
+    var(--tab-outline) var(--tab-join),
+    var(--tab-outline) calc(var(--tab-join) + 0.5px),
+    var(--tab-surface) calc(var(--tab-join) + 1px)
+  );
+}
+[data-variant='joined'] > [data-slot='tabs-pill']::before {
+  right: 100%;
+}
+[data-variant='joined'] > [data-slot='tabs-pill']::after {
+  left: 100%;
+  transform: scaleX(-1);
+}

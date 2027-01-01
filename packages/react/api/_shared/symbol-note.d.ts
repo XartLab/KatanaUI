@@ -946,7 +946,7 @@ export type HeatStripProps = {
   /** Accessible sentence for the whole strip (role=img), written by the caller. 整条的读屏名（调用方写，如「近 20 日热度，今天 7」）。 */
   label: string;
   /**
-   * 'sequential' (default): magnitude, five neutral steps --k-heat-1..5. 'diverging': sign, --div-neg / --div-pos around zero (follows data-updown).
+   * 'sequential' (default): magnitude, five blue steps --k-heat-1..5. 'diverging': sign, --div-neg / --div-pos around zero (follows data-updown).
    * 顺序（默认，大小）或发散（正负，跟 data-updown）。
    */
   mode?: 'sequential' | 'diverging';
