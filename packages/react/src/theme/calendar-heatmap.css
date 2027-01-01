@@ -236,7 +236,7 @@ button.k-heat-cell {
 .k-heat-cell[data-today='true'] {
   box-shadow: inset 0 0 0 1px var(--chart-accent, var(--k-content-primary-foreground));
 }
-button.k-heat-cell[data-missing] {
+.k-heat-cell[data-missing] {
   background-image: repeating-linear-gradient(
     135deg,
     transparent 0 5px,
