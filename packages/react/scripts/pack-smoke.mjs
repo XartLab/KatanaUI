@@ -139,7 +139,7 @@ function buildSmokeScript(hasSiblings) {
   if (hasSiblings) {
     lines.push(
       "if (!tokensJson.default || typeof tokensJson.default !== 'object') throw new Error('tokens.json 异常')",
-      "if (!motionTokensJson.default || typeof motionTokensJson.default !== 'object') throw new Error('motion tokens 异常')",
+      "if (!motionTokensJson.default || typeof motionTokensJson.default !== 'object') throw new Error('motion')",
       "if (typeof dotsCore.hash01 !== 'function' || typeof dotsReact.DotField !== 'function') throw new Error('dots')",
       "if (logosCore.normalizeSymbol('AAPL.NASDAQ').code !== 'AAPL') throw new Error('logos 异常')",
       "if (typeof logosReact.LogoProvider !== 'function' || !logosWeb3.WEB3ICONS_VERSION) throw new Error('logos')",

@@ -110,7 +110,6 @@ function walk(dir, out = []) {
     if (statSync(path).isDirectory()) walk(path, out)
     else if (/\.tsx?$/.test(name) && !/\.(test|spec)\.tsx?$/.test(name) && !name.endsWith('.d.ts')) out.push(path)
   }
-  scanAppName(out)
   return out
 }
 const rel = (p) => relative(ROOT, p).split(sep).join('/')
@@ -326,6 +325,7 @@ export function scan({ exports } = {}) {
     const bools = e.props.filter(isAppearanceBool).length
     if (bools) out.bool[name] = bools
   }
+  scanAppName(out)
   return out
 }
 
