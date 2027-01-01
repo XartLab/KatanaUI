@@ -4534,7 +4534,6 @@
       "description": "加载态的唯一入口：给 pending 等数据，不给 pending 当 Suspense 边界，给 phase 钉在某一段直接画。500ms 内到了什么也不画；超过了出点阵骨架，出了至少留 500ms，2s 说「仍在加载」，10s 转琥珀条加重试。",
       "registryDependencies": [
         "@katana/button",
-        "@katana/led",
         "@katana/loading-gate",
         "@katana/skeleton"
       ],

@@ -1,14 +1,11 @@
 // SPDX-License-Identifier: MIT
 import { lazy, Suspense, type ReactNode, type Ref } from 'react'
 import { Button } from '../primitives/button.tsx'
-import { Led } from './led.tsx'
 import type { LoadingPhase } from './loading-gate.ts'
 import { Skeleton } from './skeleton.tsx'
 
-/** 像素牌只有没等到才用得上：单独一包，取不到就还是那盏灯。 */
-const NoSignal = lazy(() =>
-  import('./no-signal.tsx').catch(() => ({ default: (_: { small: boolean }) => <Led tone="warn" label="" /> })),
-)
+/** 像素牌只有没等到才用得上：单独一包，取不到就只剩字和重试。 */
+const NoSignal = lazy(() => import('./no-signal.tsx').catch(() => ({ default: () => null })))
 
 /**
  * Texts of the loading states (the package ships none); the sentences with a source get null when there is none.
@@ -100,7 +97,7 @@ export function LoadingView({
     <div className={`k-loading-wait${fill ? ' is-fill' : ''}${phase === 'timeout' ? ' is-timeout' : ''}`}>
       {phase === 'timeout' ? (
         <div className="k-loading-bar">
-          <Suspense fallback={<Led tone="warn" label={labels.noResponse} />}>
+          <Suspense>
             <span className="k-loading-sign" role="img" aria-label={labels.noResponse}>
               <NoSignal small={!fill} />
             </span>

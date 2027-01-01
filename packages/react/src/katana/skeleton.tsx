@@ -72,15 +72,12 @@ export function Skeleton({
     >
       <span className="sr-only">{label}</span>
       {shape === 'cards' || shape === 'strip' ? (
-        Array.from({ length: lines }, (_, i) => (
-          <span key={i} className="k-loading-card" aria-hidden="true" style={turn(i, lines)} />
-        ))
+        Array.from({ length: lines }, (_, i) => <span key={i} className="k-loading-card" style={turn(i, lines)} />)
       ) : shape === 'rows' ? (
         skeletonWidths(lines).map((width, i, all) => (
           <span
             key={i}
             className="k-loading-line"
-            aria-hidden="true"
             style={{ width: rows ? undefined : `${width}%`, ...turn(i, all.length) }}
           />
         ))
