@@ -21,7 +21,7 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| `material` | `OverlayMaterial` | `'glass'` | Surface: `glass` follows the theme; `solid` is opaque with no blur (data cards over tables). |
+| `material` | `Exclude<OverlayMaterial, 'window'>` | `'glass'` | Surface: `glass` follows the theme; `solid` is opaque with no blur (data cards over tables). |
 
 ## Usage
 

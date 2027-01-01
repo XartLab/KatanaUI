@@ -61,9 +61,10 @@ export function timelineIssue(doc: Document) {
   return null
 }
 
+// 节点不写 aria-label（读屏直接念可见文字），成交号在 title 的第一段。
 const graphSelection = (root: Element) =>
   [...root.querySelectorAll('[data-slot=branch-graph] [role=option][aria-selected=true]')]
-    .map((node) => fillId(node.getAttribute('aria-label') ?? ''))
+    .map((node) => fillId(node.getAttribute('title') ?? ''))
     .filter(Boolean)
 
 export function tradeIssue(doc: Document) {

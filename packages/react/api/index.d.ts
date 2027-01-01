@@ -607,7 +607,7 @@ declare const skin: {
  * Surface of a popover or hover card: `glass` follows the theme (Graphite draws translucent blurred glass, Console a solid fill);
  * `solid` always draws the opaque overlay fill with no blur, for data cards over tables where numbers would show through.
  */
-type OverlayMaterial = 'glass' | 'solid';
+type OverlayMaterial = 'glass' | 'solid' | 'window';
 /** Radix 式的内容口子（见 lib/radix-compat.tsx），加两个 Radix Popper 的选项：不再起作用，留着是为了调用方不用改。 */
 type PopoverCompat = CompatContent & {
   /** Hide while the anchor is scrolled under a sticky bar or out of view (only matters with closeOnScroll off); on by default. */
@@ -618,7 +618,8 @@ type PopoverCompat = CompatContent & {
 declare function PopoverContent({ className, align, sideOffset, appearance, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, onOpenAutoFocus, onCloseAutoFocus, forceMount, asChild, hideWhenDetached, avoidCollisions: _avoidCollisions, children, ref, ...props }: Omit<ComponentProps<typeof PopoverContent$1>, 'render' | 'children' | 'initialFocus' | 'finalFocus' | 'keepMounted' | 'inline' | 'anchor'> & PopoverCompat & {
   /**
    * How the popup looks: `variant` is its skin (`panel` default, `menu`, `bare`); `material` is its surface —
-   * `glass` follows the theme, `solid` always draws the opaque overlay fill with no blur (data cards over tables).
+   * `glass` follows the theme, `solid` always draws the opaque overlay fill with no blur (data cards over tables);
+   * `window` is the denser glass of dialogs, for large settings windows.
    */
   appearance?: {
     variant?: keyof typeof skin;
@@ -647,7 +648,7 @@ declare function HoverCardTrigger({ asChild, children, ...props }: Omit<Componen
 }): import("react").JSX.Element;
 declare function HoverCardContent({ className, align, sideOffset, material, ref, ...props }: Omit<ComponentProps<typeof HoverCardContent$1>, 'render'> & {
   /** Surface: `glass` follows the theme; `solid` is opaque with no blur (data cards over tables). */
-  material?: OverlayMaterial;
+  material?: Exclude<OverlayMaterial, 'window'>;
 }): import("react").JSX.Element;
 declare const dropdown: {
   readonly Item: typeof DropdownMenuItem;

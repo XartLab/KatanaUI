@@ -33,7 +33,6 @@
     [data-slot='alert-dialog-content']
   ) {
   border-color: var(--glass-edge);
-  /* Graphite 下对话框与浮层同为 --radius-overlay（8）：这条盖掉了对话框自己的 --radius-dialog（14，Console 与 Sheet、搜索窗仍用它）。改前就是这样，#251 只写明、没改（待用户确认要不要让 Graphite 的对话框也取 14）。 */
   border-radius: var(--radius-overlay);
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -44,6 +43,13 @@
 }
 
 /* ── 圆角分档 ── */
+:root:is(:not([data-theme]), [data-theme='graphite'])
+  :is([data-slot='dialog-content'], [data-slot='alert-dialog-content']) {
+  border-radius: var(--radius-dialog);
+}
+:root:is(:not([data-theme]), [data-theme='graphite']) [data-slot='popover-content'][data-material='window'] {
+  border-radius: var(--radius-window);
+}
 :root:is(:not([data-theme]), [data-theme='graphite']) [data-slot='tooltip-content'] {
   border-radius: var(--radius-inner);
 }
