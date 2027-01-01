@@ -6110,6 +6110,10 @@
   outline: none;
 }
 
+[data-slot="select-item"] {
+  padding-inline-end: 20px;
+}
+
 [data-slot="select-item"][data-state="checked"]:after {
   content: "✓" / "";
   text-align: center;
@@ -6117,7 +6121,7 @@
   width: 8px;
   font-size: 8px;
   position: absolute;
-  inset-inline-end: 0;
+  inset-inline-end: 7px;
 }
 
 [data-k-restyling], [data-k-restyling] *, [data-k-restyling] :before, [data-k-restyling] :after {

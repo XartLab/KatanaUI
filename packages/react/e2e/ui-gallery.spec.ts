@@ -1426,9 +1426,9 @@ for (const theme of THEMES) {
       expect(await bg(current)).not.toBe(await bg(other))
       expect(await colorOf(current)).toBe(await token(page, '--ink-100'))
       expect((await css(current, ['font-weight']))[0]).toBe('600')
-      // 悬停（:325-327）：5% 白。
+      // 停到别的行：同一种实色中性灰。
       await other.hover()
-      await expect.poll(() => bg(other)).toMatch(/0\.05\)$/)
+      await expect.poll(() => bg(other)).toMatch(/^color\(srgb (\S+) \1 \1\)$/)
     })
 
     test('多选弹层：内边、圆角、边、阴影、最大高与滚动、项的样式等于改前 .k-sel-pop / .k-sel-opt', async ({ page }) => {
