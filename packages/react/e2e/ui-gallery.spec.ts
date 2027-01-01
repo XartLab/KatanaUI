@@ -322,9 +322,9 @@ for (const theme of THEMES) {
       await expect(button).toHaveCSS('border-top-width', '1px')
       // 字号档 k-text-data（tokens.css：500 12px/16px）。档类被 cn 误删时按钮会退回祖先的 13px/400。
       await expect(button).toHaveCSS('font-size', '12px')
-      await expect(button).toHaveCSS('font-weight', '500')
+      await expect(button).toHaveCSS('font-weight', '400')
       const rest = await bg(button)
-      expect(rest).toMatch(/\/ 0\.04\)$|, 0\.04\)$/)
+      expect(rest).toMatch(/\/ 0\.06\)$|, 0\.06\)$/)
       await button.hover()
       await settled(page)
       const hover = await bg(button)
@@ -627,7 +627,7 @@ for (const theme of THEMES) {
       // 勾选行选中：[data-checked]（:518）字色 --ink-100（:519）· 500（:520）；勾选列 .k-pop-check（:562）宽 10（:564）· 色 --signal-orange（:565）· 字号 caption（:566）。
       const grid = menu.getByRole('menuitemcheckbox', { name: '显示网格' })
       const checked = await css(grid, ['color', 'font-weight'])
-      expect(checked).toEqual({ color: await token(page, '--ink-100'), 'font-weight': '500' })
+      expect(checked).toEqual({ color: await token(page, '--ink-100'), 'font-weight': '600' })
       const check = await css(grid.locator('.k-pop-check'), ['width', 'color', 'font-size'])
       expect(check.width).toBe('10px')
       expect(check.color).toBe(await token(page, '--ink-100'))
@@ -708,7 +708,7 @@ for (const theme of THEMES) {
         'border-top-left-radius': '4px',
         'background-color': await rgba(page, 'rgba(255, 255, 255, 0.06)'),
         'border-top-color': await rgba(page, 'rgba(255, 255, 255, 0.12)'),
-        'font-weight': '500',
+        'font-weight': '400',
       })
 
       // 二级触发器行尾的箭头：.k-pop-more（:549）--ink-300（:552）· 13px（:558-560）。
@@ -1007,7 +1007,7 @@ for (const theme of THEMES) {
       // tokens.css：title 600 15 / body 400 13 / data 500 12 / caption 400 11 / micro 600 10。
       expect(await font(section(page, 'button').getByRole('button', { name: 'default', exact: true }))).toEqual([
         '12px',
-        '500',
+        '400',
       ])
       expect(await font(section(page, 'button').getByRole('button', { name: 'default sm', exact: true }))).toEqual([
         '11px',
@@ -1020,12 +1020,12 @@ for (const theme of THEMES) {
       )
       expect(await font(section(page, 'button').getByRole('button', { name: 'primary', exact: true }))).toEqual([
         '12px',
-        '700',
+        '600',
       ])
       await show(page, 'tabs')
       expect(await font(section(page, 'tabs').getByRole('tab', { name: '成交额榜', exact: true }))).toEqual([
         '12px',
-        '500',
+        '400',
       ])
       await show(page, 'tooltip')
       expect(await font(page.locator('[data-slot="tooltip-content"][data-open]'))).toEqual(['12px', '400'])
@@ -1035,7 +1035,7 @@ for (const theme of THEMES) {
       expect(await font(page.getByRole('menuitem', { name: '编辑布局' }))).toEqual(['13px', '400'])
       // 分组标题：Console 是 micro（10 / 600），Graphite 是 caption 加 600（graphite.css 的 .k-pop-group）。
       expect(await font(page.locator('[data-slot="dropdown-menu-label"]'))).toEqual([graphite ? '11px' : '10px', '600'])
-      expect(await font(page.locator('[data-slot="dropdown-menu-shortcut"]'))).toEqual(['11px', '500'])
+      expect(await font(page.locator('[data-slot="dropdown-menu-shortcut"]'))).toEqual(['11px', '400'])
       await page.keyboard.press('Escape')
       await show(page, 'dialog')
       await section(page, 'dialog').getByRole('button', { name: '对话框', exact: true }).click()
@@ -1361,7 +1361,7 @@ for (const theme of THEMES) {
       expect(await css(input, ['font-size', 'font-weight', 'line-height'])).toEqual(['13px', '400', '18px'])
       expect((await css(input, ['font-family']))[0]).toContain('Segoe UI')
       expect(await colorOf(input)).toBe(await token(page, '--ink-100'))
-      expect(await bg(input)).toMatch(/0\.04\)$/)
+      expect(await bg(input)).toMatch(/0\.06\)$/)
       // .k-in.sm（ui.css 140-145）：26 高 · 内边 6 · 圆角（同 .k-in，--radius-control）· 字号 12px，字重与行高、字族仍是 .k-in 的 400 / 18px / 系统界面字体栈。
       expect(await css(small, ['height', 'padding-left', 'padding-top', 'border-top-left-radius'])).toEqual([
         '26px',
@@ -1391,11 +1391,11 @@ for (const theme of THEMES) {
       )
       // 外框够宽时照旧至少 120 宽，比 120 窄才跟着缩
       expect((await select.boundingBox())!.width).toBeGreaterThanOrEqual(120)
-      expect(await css(select, ['font-size', 'font-weight', 'line-height'])).toEqual(['12px', '500', '12px'])
+      expect(await css(select, ['font-size', 'font-weight', 'line-height'])).toEqual(['12px', '400', '12px'])
       expect(await css(select, ['border-top-left-radius'])).toEqual([await radius(page, '--radius-control')])
       expect(await colorOf(select)).toBe(await token(page, '--ink-100'))
-      expect(await bg(select)).toMatch(/0\.024\)$/)
-      await expect(select).toHaveCSS('border-top-color', /0\.09\)$/)
+      expect(await bg(select)).toMatch(/0\.06\)$/)
+      await expect(select).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)')
       await select.click()
       const list = page.locator('[data-slot="select-content"]')
       await expect(list).toBeVisible()
@@ -1496,12 +1496,12 @@ for (const theme of THEMES) {
       expect(Math.round((await link.boundingBox())!.height)).toBeLessThan(26)
       // .k-btn:disabled（ui.css 67-70）：不透明度 0.45。
       await expect(by('default 禁用')).toHaveCSS('opacity', '0.45')
-      // .k-btn.sm（ui.css 71-77）：26 高 · 内边 8 · 11px 600。圆角：旧值 8（比 md 还圆）；#256 起改 --radius-control（主会话按 #251 的默认定的，
+      // .k-btn.sm（ui.css 71-77）：24 高 · 内边 8 · 11px 600。圆角：旧值 8（比 md 还圆）；#256 起改 --radius-control（主会话按 #251 的默认定的，
       // Console 7）。Graphite：sm 按钮圆角 inner（4），没动。
       const small = by('default sm')
       expect(
         await css(small, ['height', 'padding-left', 'border-top-left-radius', 'font-size', 'font-weight']),
-      ).toEqual(['26px', '8px', graphite ? '4px' : '7px', '11px', '600'])
+      ).toEqual(['24px', '8px', graphite ? '4px' : '7px', '11px', '600'])
       // .k-btn svg.lucide（ui.css 78-82）：13px；带图标的按钮里图标与字隔 6px（:6-25 gap）。
       const withIcon = by('带图标')
       expect((await css(withIcon.locator('svg'), ['width']))[0]).toBe('13px')
@@ -1529,13 +1529,13 @@ for (const theme of THEMES) {
       const normal = section(page, 'toggle-group').locator('[data-slot="toggle-group"]').nth(0)
       // .k-seg（ui.css 358-365）：圆角 control · 5% 白底 · 10% 白边；按钮（:366-383）圆角 inner · 12px 500 · 未选中字色 ink-200。
       expect(await css(normal, ['border-top-left-radius'])).toEqual([await radius(page, '--radius-control')])
-      await expect(normal).toHaveCSS('border-top-color', /0\.1\)$/)
-      expect(await bg(normal)).toMatch(/0\.05\)$/)
+      await expect(normal).toHaveCSS('border-top-width', '0px')
+      expect(await bg(normal)).toBe('rgba(0, 0, 0, 0)')
       const off = normal.getByRole('button', { name: '周' })
       expect(await css(off, ['border-top-left-radius', 'font-size', 'font-weight'])).toEqual([
-        await radius(page, '--radius-inner'),
+        await radius(page, '--radius-control'),
         '12px',
-        '500',
+        '400',
       ])
       expect(await colorOf(off)).toBe(await token(page, '--ink-200'))
       // 选中（:387-391）：--seg-on-ink 字色。
@@ -1752,7 +1752,7 @@ for (const theme of THEMES) {
       await expect(pnl.locator('.t')).toHaveCSS('letter-spacing', 'normal')
       await expect(pnl.locator('.v')).toHaveCSS('font-size', await resolved(page, 'font-size', 'var(--text-lcd-size)'))
       await expect(pnl.locator('.v')).toHaveCSS('line-height', '20px')
-      await expect(pnl.locator('.v')).toHaveCSS('font-weight', '500')
+      await expect(pnl.locator('.v')).toHaveCSS('font-weight', '400')
       // 色调（:215-226）。
       await expect(pnl.locator('.v')).toHaveCSS('color', await token(page, '--pnl-up'))
       await expect(lcd.locator('.k-lcd').filter({ hasText: 'DD' }).locator('.v')).toHaveCSS(
@@ -1912,7 +1912,7 @@ for (const theme of THEMES) {
         const filled = page.getByTestId(`tag-${tone}`)
         await expect(filled).toHaveCSS('color', fg)
         await expect(filled).toHaveCSS('background-color', await token(page, `--k-status-${tone}-background`))
-        await expect(filled).toHaveCSS('font-weight', '500')
+        await expect(filled).toHaveCSS('font-weight', '400')
         const outlined = page.getByTestId(`tag-${tone}-outlined`)
         await expect(outlined).toHaveCSS('border-top-color', fg)
         await expect(outlined).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
@@ -1967,7 +1967,7 @@ for (const theme of THEMES) {
       await expect(key).toHaveCSS('border-top-left-radius', '4px')
       await expect(key).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.06)')
       await expect(key).toHaveCSS('border-top-color', 'rgba(255, 255, 255, 0.12)')
-      await expect(key).toHaveCSS('font-weight', '500')
+      await expect(key).toHaveCSS('font-weight', '400')
       await expect(key).toHaveCSS('color', await token(page, '--ink-200'))
     })
 
@@ -1981,11 +1981,11 @@ for (const theme of THEMES) {
       // .k-num（ui.css 8-22）：30 高 · 圆角 control · 3% 白底 12% 白边 · 指针 ew-resize；值 500；.k-unit 在右。
       await expect(box).toHaveCSS('height', '30px')
       await expect(box).toHaveCSS('width', '96px')
-      await expect(box).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.03)')
-      await expect(box).toHaveCSS('border-top-color', 'rgba(255, 255, 255, 0.12)')
+      await expect(box).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.06)')
+      await expect(box).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)')
       await expect(box).toHaveCSS('border-top-left-radius', await radius(page, '--radius-control'))
       await expect(box).toHaveCSS('cursor', 'ew-resize')
-      await expect(field).toHaveCSS('font-weight', '500')
+      await expect(field).toHaveCSS('font-weight', '400')
       await expect(field).toHaveCSS('padding-left', '12px')
       await expect(box.locator('.k-unit')).toHaveText('px')
       await expect(box.locator('.k-unit')).toHaveCSS('color', await token(page, '--ink-300'))
@@ -2033,8 +2033,8 @@ for (const theme of THEMES) {
       // 圆角：旧值写死 6；#256（kubai 004）起 --radius-control（Graphite 6、Console 7）。
       await expect(input).toHaveCSS('height', '30px')
       await expect(input).toHaveCSS('padding', '0px 8px')
-      await expect(input).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.04)')
-      await expect(input).toHaveCSS('border-top-color', 'rgba(255, 255, 255, 0.08)')
+      await expect(input).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.06)')
+      await expect(input).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)')
       await expect(input).toHaveCSS('border-top-left-radius', graphite ? '6px' : '7px')
       await expect(area.locator('.k-dt.sm .k-dt-input')).toHaveCSS('height', '26px')
       // 分段：聚焦的那一段橙暗底（:651-654，28% 橙）；打字改值（月 → 12）。
@@ -2067,12 +2067,10 @@ for (const theme of THEMES) {
       await open(page, theme, 'skeleton')
       const area = section(page, 'skeleton')
       const line = area.locator('.k-loading-line').first()
-      // .k-loading-line（ui.css 757-767）：12 高 · bg-200 · 1px line-200 边 · 圆角 control；.k-loading（:747-752）纵向 gap 8 · 内边 space-3。
-      await expect(line).toHaveCSS('height', '12px')
-      await expect(line).toHaveCSS('background-color', await token(page, '--bg-200'))
-      await expect(line).toHaveCSS('border-top-color', await token(page, '--line-200'))
-      await expect(line).toHaveCSS('border-top-left-radius', await radius(page, '--radius-control'))
-      await expect(area.locator('.k-loading').first()).toHaveCSS('row-gap', '8px')
+      // 一条 8 高的影子，没有边和网点；.k-loading 纵向 gap 8 · 内边 space-3。
+      await expect(line).toHaveCSS('height', '8px')
+      await expect(line).toHaveCSS('border-top-width', '0px')
+      await expect(line).toHaveCSS('border-top-left-radius', await radius(page, '--radius-inner'))
       await expect(area.locator('.k-loading').first()).toHaveCSS(
         'padding-left',
         await resolved(page, 'padding-left', 'var(--space-3)'),
@@ -2082,17 +2080,13 @@ for (const theme of THEMES) {
       await expect(area.getByRole('status').first().locator('.sr-only')).toHaveCSS('width', '1px')
     })
 
-    test('加载态（Loading 单入口）：phase 钉住各段；caption 亮强调色灯，超时是琥珀条（--k-status-warn-*）加重试；pending 等 500ms 才出骨架，到了换成内容', async ({
+    test('加载态（Loading 单入口）：phase 钉住各段；头两秒不写字，超时是琥珀条（--k-status-warn-*）加重试；pending 等 500ms 才出骨架，到了换成内容', async ({
       page,
     }) => {
       await open(page, theme, 'loading')
       const area = section(page, 'loading')
-      // caption（:786-788）：LED accent + 文案；超时（:792-799）：琥珀条 + 重试按钮靠右。
-      await expect(area.getByText('加载 涨停池 · 本机服务')).toBeVisible()
-      await expect(area.locator('.k-loading-caption .k-led').first()).toHaveCSS(
-        'background-color',
-        await token(page, '--accent'),
-      )
+      // 头两秒只有影子，字只给读屏；慢了才在影子下面说一句；超时：琥珀条 + 重试按钮靠右。
+      await expect(area.locator('.k-loading-caption')).toHaveCount(1)
       await expect(area.getByText('仍在加载 · 本机服务')).toBeVisible()
       const bar = area.locator('.k-loading-bar')
       await expect(bar).toContainText('点重试 · 本机服务 10 秒无回应')
@@ -8489,7 +8483,7 @@ for (const theme of THEMES) {
       await follow.click()
       await expect(follow).toHaveAttribute('aria-pressed', 'true')
       await expect(area.getByRole('button', { name: '禁用' })).toBeDisabled()
-      expect(Math.round((await area.getByRole('button', { name: '均线' }).boundingBox())!.height)).toBe(26)
+      expect(Math.round((await area.getByRole('button', { name: '均线' }).boundingBox())!.height)).toBe(24)
     })
 
     test('CheckboxGroup：父项全选与清空，部分选中时父项半选', async ({ page }) => {

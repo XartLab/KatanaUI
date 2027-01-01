@@ -14,6 +14,10 @@
   line-height: 1;
   white-space: nowrap;
 }
+/* 没有底以后，挨着的两个标记靠间距分开。 */
+.k-cn-chip + .k-cn-chip {
+  margin-inline-start: var(--space-2);
+}
 .k-cn-chip[data-tone='up'] {
   color: var(--pnl-up);
 }
