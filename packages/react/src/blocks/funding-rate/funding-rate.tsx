@@ -11,6 +11,7 @@
  */
 import { useEffect, useState, type CSSProperties } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { clockInterval, clockWallNow } from '../../lib/motion-driver/timers.ts'
 import { Lcd } from '../../katana/lcd.tsx'
 import { AnnotationTrack, type AnnotationTrackProps } from '../../lib/chart/chart-kit/annotation-track.tsx'
 import { ChartState } from '../../lib/chart/chart-kit/chart-state.tsx'
@@ -103,11 +104,10 @@ const BAR_SHARE = 0.8
 
 /** 每秒走一次的钟；传了 now 就用调用方的，不起定时器。 */
 function useClock(now: number | undefined): number {
-  const [tick, setTick] = useState(() => Date.now())
+  const [tick, setTick] = useState(() => clockWallNow())
   useEffect(() => {
     if (now !== undefined) return
-    const timer = setInterval(() => setTick(Date.now()), 1000)
-    return () => clearInterval(timer)
+    return clockInterval(() => setTick(clockWallNow()), 1000)
   }, [now])
   return now ?? tick
 }

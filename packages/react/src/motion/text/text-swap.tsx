@@ -5,6 +5,7 @@
 import { AnimatePresence, motion, type TargetAndTransition, type Transition } from 'motion/react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { clockInterval } from '../../lib/motion-driver/timers.ts'
 import { exit } from '../../lib/motion.ts'
 
 export type TextSwapVariant = 'fade-through' | 'axis-x' | 'axis-z' | 'word-cut' | 'slide-right'
@@ -98,13 +99,12 @@ export function TextSwap({
 
   useEffect(() => {
     if (controlled || interval <= 0 || count <= 1) return
-    const id = setInterval(() => {
+    return clockInterval(() => {
       const next = (ownRef.current + 1) % count
       ownRef.current = next
       setOwn(next)
       notify.current?.(next)
     }, interval)
-    return () => clearInterval(id)
   }, [controlled, interval, count])
 
   const phrase = phrases[count === 0 ? 0 : ((current % count) + count) % count] ?? ''
