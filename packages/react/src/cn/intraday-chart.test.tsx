@@ -263,4 +263,29 @@ describe('渲染', () => {
     expect(empty).toContain('data-empty')
     expect(empty).toContain('EMPTY')
   })
+  it('base 为 null 时仍按数据范围画价格线：不画昨收基准线、涨跌停线与面积，末点平色，可挂 SVG title', () => {
+    const shape = shapeOf(DAY, { base: null, limits: LIMITS })
+    expect(shape.baseY).toBeNull()
+    expect(shape.limits).toBeNull()
+    expect(shape.area).toEqual({ up: '', down: '' })
+    expect(shape.last?.tone).toBe('flat')
+    expect(shape.line).not.toBe('')
+    const flat = shapeOf([{ time: '09:30', close: 10 }], { base: null })
+    expect(flat.axis).toEqual({ low: 9.9, high: 10.1, limited: false })
+    const html = renderToStaticMarkup(
+      <IntradayChart
+        variant="compact"
+        height={24}
+        minutes={DAY}
+        base={null}
+        limits={LIMITS}
+        labels={{ ...LABELS, tooltip: 'TOOLTIP' }}
+      />,
+    )
+    expect(html).toContain('data-slot="intraday-line"')
+    expect(html).toContain('data-tone="flat"')
+    expect(html).not.toContain('data-slot="intraday-base"')
+    expect(html).not.toContain('k-intra-limit')
+    expect(html).toContain('<title>TOOLTIP</title>')
+  })
 })

@@ -1749,12 +1749,14 @@ type IntradayChartLabels = {
   volume: string;
   /** Written when there is nothing to draw; omit to leave the plot blank. */
   empty?: string;
+  /** Native SVG tooltip text (<title>); omit to render none. 悬停提示（SVG title）。 */
+  tooltip?: string;
 };
 type IntradayChartProps = {
   /** Minutes of the day in any order; times not on the A-share session axis are dropped. */
   minutes: readonly IntradayMinute[];
-  /** Previous close: the baseline and the centre of the symmetric price axis. 昨收。 */
-  base: number;
+  /** Previous close: the baseline and the centre of the symmetric price axis; pass null when unavailable. 昨收；传 null 时只画价格线、不画基准线。 */
+  base: number | null;
   /** Limit-up / limit-down prices: the axis then reaches at least to them and both lines are drawn. 涨跌停价。 */
   limits?: IntradayLimits | null;
   /** default: readout, volume, edge prices and time ticks; compact: a 24–32px in-row chart without them. */
