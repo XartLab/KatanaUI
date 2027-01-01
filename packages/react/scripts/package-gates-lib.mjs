@@ -113,3 +113,47 @@ export function ensureBuilt({ exists, build }) {
   if (exists()) return 0
   return build() ?? 1
 }
+
+/** 从 package.json 的 exports 与 bin 里收集所有随包发出的目标路径（跳过仅开发期用的 source / katana-source）。 */
+export function collectExportTargets(pkg) {
+  const targets = new Set()
+  const visit = (val) => {
+    if (typeof val === 'string') {
+      targets.add(val.replace(/^\.\//, ''))
+    } else if (val && typeof val === 'object') {
+      for (const [cond, next] of Object.entries(val)) {
+        if (cond === 'source' || cond === 'katana-source') continue
+        visit(next)
+      }
+    }
+  }
+  if (pkg.exports) visit(pkg.exports)
+  if (typeof pkg.bin === 'string') targets.add(pkg.bin.replace(/^\.\//, ''))
+  else if (pkg.bin && typeof pkg.bin === 'object') {
+    for (const p of Object.values(pkg.bin)) if (typeof p === 'string') targets.add(p.replace(/^\.\//, ''))
+  }
+  return [...targets].toSorted((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+}
+
+/** 核对解包后的 tarball 是否把 exports / bin / LICENSE / README.md（及随包资产）都带齐了。 */
+export function validatePackedManifest({ pkg, hasFile, required = ['LICENSE', 'README.md'] }) {
+  const missing = []
+  for (const rel of [...collectExportTargets(pkg), ...required]) {
+    if (!hasFile(rel)) missing.push(rel)
+  }
+  return missing
+}
+
+/** 汇总所有已打进包的 dependencies 与 peerDependencies（剔除 @katana-ui/* 与 devDependencies），避免消费方借到开发依赖。 */
+export function collectConsumerDeps(pkgs) {
+  const deps = new Set()
+  for (const pkg of pkgs) {
+    for (const group of [pkg.dependencies, pkg.peerDependencies]) {
+      if (!group) continue
+      for (const name of Object.keys(group)) {
+        if (!name.startsWith('@katana-ui/')) deps.add(name)
+      }
+    }
+  }
+  return [...deps].toSorted((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+}

@@ -5,7 +5,7 @@
 // 事件来自输入框、文本域、下拉、contenteditable 的不管（用户本来就在打字）；别人已 preventDefault 的不管（快捷键表先占了）。
 // 认下的键会 preventDefault，免得这个字再落到别处；接着调 onOpen(字)，搜索框怎么开、开在哪由调用方定。
 import { useEffect, useEffectEvent, type RefObject } from 'react'
-import { isImeKey } from './ime'
+import { isImeKey } from './ime.ts'
 
 export type TypeToSearchOptions = {
   /** Called with the typed character; open the search and put the character in its input. */
