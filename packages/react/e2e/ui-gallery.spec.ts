@@ -1387,8 +1387,10 @@ for (const theme of THEMES) {
       const select = section(page, 'select').getByRole('combobox', { name: '图表类型' })
       // .k-sel（ui.css 250-262）：30 高 · 内边 8 · 圆角 control · 12px 500 line-height 1（:258）· 字色 ink-100 · 2.4% 白底 · 9% 白边 · 两端对齐。
       expect(await css(select, ['height', 'padding-left', 'border-top-width', 'justify-content', 'min-width'])).toEqual(
-        ['30px', '8px', '1px', 'space-between', '120px'],
+        ['30px', '8px', '1px', 'space-between', 'min(120px, 100%)'],
       )
+      // 外框够宽时照旧至少 120 宽，比 120 窄才跟着缩
+      expect((await select.boundingBox())!.width).toBeGreaterThanOrEqual(120)
       expect(await css(select, ['font-size', 'font-weight', 'line-height'])).toEqual(['12px', '500', '12px'])
       expect(await css(select, ['border-top-left-radius'])).toEqual([await radius(page, '--radius-control')])
       expect(await colorOf(select)).toBe(await token(page, '--ink-100'))
