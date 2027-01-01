@@ -41,7 +41,7 @@ function NavigationMenuItem({ ...props }: ComponentProps<typeof NavigationMenuPr
 }
 
 const triggerClass = cn(
-  'k-text-data group inline-flex h-[30px] cursor-pointer items-center gap-1 rounded-[var(--radius-control)] px-2.5 text-(color:--k-content-body-foreground) select-none',
+  'k-text-data group inline-flex h-(--k-size-base) cursor-pointer items-center gap-1 rounded-[var(--radius-control)] px-2.5 text-(color:--k-content-body-foreground) select-none',
   'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-(--k-selectable-background-hover) hover:text-(color:--k-content-primary-foreground) data-[state=open]:bg-(--k-selectable-background-active) data-[state=open]:text-(color:--k-content-primary-foreground)',
   focusRingInset,
 )
