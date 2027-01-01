@@ -87,7 +87,7 @@ jobs:
       - run: pnpm test
       - run: pnpm typecheck
       - run: pnpm build:site
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
         with:
           name: katana-gallery
