@@ -356,7 +356,10 @@ for (const theme of ['graphite', 'console'] as const) {
       expect(linked.style.left).toBe(own.style.left)
       expect(frame.querySelectorAll('[data-slot="lcd-tooltip"]')).toHaveLength(1) // 联动的一方不出提示窗
       await settled() // 当前点要滑一段才停：等过渡真走完再截，不猜等多久够（#566）
-      await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-chart-contract-use-chart-crosshair`)
+      // 十字线挪开时 Chromium 只重画线旁的一小块，折线边缘的抗锯齿偶尔差 1 个像素（2027-01-01 在 CI 上两个分支各红过一次），放 4 个。
+      await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-chart-contract-use-chart-crosshair`, {
+        comparatorOptions: { allowedMismatchedPixels: 4 },
+      })
       // 反过来：指针在水下回撤上，权益曲线跟着。
       await userEvent.hover(document.body, { position: { x: 0, y: 0 }, force: true })
       await vi.waitFor(() => expect(crosses()).toEqual({ equity: 0, underwater: 0 }))
