@@ -908,9 +908,9 @@ for (const theme of THEMES) {
         'overflow',
       ])
       expect(box.width).toBe('560px')
-      // Graphite：圆角 overlay（8），底、边、影子是玻璃。
-      expect(box['border-top-left-radius']).toBe(graphite ? '8px' : '14px')
-      expect(box['background-color']).toBe(await token(page, graphite ? '--glass-bg' : '--bg-300'))
+      // Graphite：圆角 12，底、边、影子是玻璃窗。
+      expect(box['border-top-left-radius']).toBe('12px')
+      expect(box['background-color']).toBe(await token(page, graphite ? '--glass-window-bg' : '--bg-300'))
       expect(await rgba(page, box['border-top-color']!)).toEqual(
         await rgba(page, graphite ? await token(page, '--glass-edge') : 'rgba(255, 255, 255, 0.09)'),
       )
@@ -1406,7 +1406,7 @@ for (const theme of THEMES) {
       // （Graphite 8、Console 10）。Graphite：玻璃底。
       expect(await css(list, ['padding-left', 'border-top-left-radius', 'border-top-width'])).toEqual([
         '4px',
-        graphite ? '8px' : '10px',
+        '10px',
         '1px',
       ])
       expect(await bg(list)).toBe(await token(page, graphite ? '--glass-bg' : '--bg-400'))
@@ -1442,7 +1442,7 @@ for (const theme of THEMES) {
       // 圆角：旧值写死 7；#256（kubai 004）起读 --radius-overlay（Graphite 8、Console 10）。Graphite：边、影子、底是玻璃。
       expect(await css(pop, ['padding-left', 'border-top-left-radius', 'border-top-width', 'overflow-y'])).toEqual([
         '4px',
-        graphite ? '8px' : '10px',
+        '10px',
         '1px',
         'auto',
       ])
@@ -1599,7 +1599,7 @@ for (const theme of THEMES) {
       expect(Math.abs(pop.y - (trigger.y + trigger.height + 8))).toBeLessThan(2)
       // .k-sel-pop（ui.css 287-300）：4 内边；圆角旧值 7，#256（kubai 004）起 --radius-overlay（Graphite 8、Console 10）；当前项 600（:328）。
       expect(await list.evaluate((n) => getComputedStyle(n).paddingLeft)).toBe('4px')
-      expect(await list.evaluate((n) => getComputedStyle(n).borderTopLeftRadius)).toBe(graphite ? '8px' : '10px')
+      expect(await list.evaluate((n) => getComputedStyle(n).borderTopLeftRadius)).toBe('10px')
       await expect(page.getByRole('option', { name: '折线' })).toHaveCSS('font-weight', '600')
       await page.getByRole('option', { name: 'K 线' }).click()
       await expect(list).toHaveCount(0)
