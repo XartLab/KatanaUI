@@ -10,11 +10,19 @@
 import { useState } from 'react'
 import { fillVar } from '../../lib/fill.ts'
 import { cn } from '../../lib/cn.ts'
+import { useHoverPriceLink } from '../../lib/link-group.tsx'
 import { useValueFlash } from '../../lib/live.ts'
 import { decimalsOf, formatDecimal } from '../../lib/scaled-decimal.ts'
 import { ToggleGroup, ToggleGroupItem } from '../../primitives/toggle-group.tsx'
 import { FlashPrice } from '../../quotes/flash-price.tsx'
-import { buildOrderBook, depthRatio, type BookLevel, type BookRow, type BookSide } from './order-book-model.ts'
+import {
+  buildOrderBook,
+  depthRatio,
+  hoveredBookRow,
+  type BookLevel,
+  type BookRow,
+  type BookSide,
+} from './order-book-model.ts'
 
 export type { BookLevel, BookRow, BookSide } from './order-book-model.ts'
 
@@ -91,6 +99,8 @@ function BookRowView({
   ratio,
   fmtPrice,
   fmtSize,
+  linkedHovered,
+  onHover,
   onSelect,
 }: {
   row: BookRow
@@ -98,6 +108,8 @@ function BookRowView({
   ratio: number
   fmtPrice: (price: number) => string
   fmtSize: (size: number) => string
+  linkedHovered?: boolean
+  onHover?: (price: number | null) => void
   onSelect?: (price: number, side: BookSide) => void
 }) {
   // 量变了闪一下：变大涨色、变小跌色。新出现的档（合并档位切换、价位移动）是新挂载的行，首次渲染不闪。
@@ -117,7 +129,13 @@ function BookRowView({
       <span className="k-book-total">{fmtSize(row.total)}</span>
     </>
   )
-  const common = { 'data-slot': 'book-row', 'data-side': side, 'data-price': row.price }
+  const common = {
+    'data-slot': 'book-row',
+    'data-side': side,
+    'data-price': row.price,
+    'data-linked-hover': linkedHovered ? 'true' : undefined,
+    onPointerEnter: onHover ? () => onHover(row.price) : undefined,
+  }
   return (
     <div role="listitem" className="k-book-item">
       {onSelect ? (
@@ -161,6 +179,7 @@ export function OrderBook({
 }: OrderBookProps) {
   const [innerMode, setInnerMode] = useState<OrderBookMode>(defaultMode)
   const [innerTick, setInnerTick] = useState<number | undefined>(defaultTick)
+  const { linkedPrice, setHoverPrice } = useHoverPriceLink()
   const mode = modeProp ?? innerMode
   const tick = tickProp ?? innerTick ?? tickOptions[0] ?? 10 ** -priceDecimals
 
@@ -175,6 +194,12 @@ export function OrderBook({
   const maxTotal = Math.max(shownAsks.at(-1)?.total ?? 0, shownBids.at(-1)?.total ?? 0)
   // 卖盘最优价贴着中间那一行：显示时最远的在上。
   const askRows = shownAsks.toReversed()
+  const linkedRow = hoveredBookRow(
+    { asks: shownAsks, bids: shownBids, bestAsk: model.bestAsk, bestBid: model.bestBid },
+    linkedPrice,
+    tick,
+    priceDecimals,
+  )
 
   const setMode = (next: string) => {
     setInnerMode(next as OrderBookMode)
@@ -195,6 +220,8 @@ export function OrderBook({
         ratio={depthRatio(row.total, maxTotal)}
         fmtPrice={fmtPrice}
         fmtSize={fmtSize}
+        linkedHovered={linkedRow?.side === side && linkedRow.price === row.price}
+        onHover={setHoverPrice}
         onSelect={onPriceSelect}
       />
     ))
@@ -257,13 +284,25 @@ export function OrderBook({
         <>
           {mode === 'bids' ? middle : null}
           {askRows.length > 0 ? (
-            <div className="k-book-side" role="list" data-side="ask" aria-label={labels.ask}>
+            <div
+              className="k-book-side"
+              role="list"
+              data-side="ask"
+              aria-label={labels.ask}
+              onPointerLeave={() => setHoverPrice(null)}
+            >
               {renderRows(askRows, 'ask')}
             </div>
           ) : null}
           {mode !== 'bids' ? middle : null}
           {shownBids.length > 0 ? (
-            <div className="k-book-side" role="list" data-side="bid" aria-label={labels.bid}>
+            <div
+              className="k-book-side"
+              role="list"
+              data-side="bid"
+              aria-label={labels.bid}
+              onPointerLeave={() => setHoverPrice(null)}
+            >
               {renderRows(shownBids, 'bid')}
             </div>
           ) : null}

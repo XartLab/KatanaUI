@@ -5031,6 +5031,7 @@ export const PAGES: readonly DocPage[] = [
       'LINK_FIELDS',
       'LinkGroupPicker',
       'joinLinkGroup',
+      'useHoverPriceLink',
     ],
     propParts: [
       {
@@ -5048,6 +5049,10 @@ export const PAGES: readonly DocPage[] = [
       {
         part: 'joinLinkGroup(hub, group, carry)',
         note: '选组件进组时调的那一步，自己做选组界面时也用它：组里还没设过的品种、周期、可见区间取 carry（经 hub.set），设过的不动；十字线时刻不交。',
+      },
+      {
+        part: 'useHoverPriceLink(group?)',
+        note: '同组共享指针悬停价（hoverPrice）：未传 group 时读外层 LinkGroupProvider 的 dataLink.group；不在联动组时独立不读写。返回 { hoveredPrice, linkedPrice, setHoverPrice }，其中 linkedPrice 仅在其它件写入时非空（写者不回显），离场或卸载只撤回自己写入的价位。',
       },
     ],
     states: [

@@ -3,7 +3,14 @@ import { bindData, useDataLink, useItemLink } from './data-link.ts'
 import { act, createElement, useEffect, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import { LinkGroupProvider, createLinkHub, useLinkGroup, type LinkField, type LinkGroupState } from './link-group.tsx'
+import {
+  LinkGroupProvider,
+  createLinkHub,
+  useHoverPriceLink,
+  useLinkGroup,
+  type LinkField,
+  type LinkGroupState,
+} from './link-group.tsx'
 
 // 联动组（#22 G8）：同组共用品种、周期、十字线、区间；只订阅的字段变了才重画；null 不联动。
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -223,5 +230,68 @@ describe('useLinkGroup', () => {
     expect(hub.get('A')).toEqual({})
     expect(out[1]!.state.symbol).toBeUndefined()
     unmount()
+  })
+})
+
+describe('useHoverPriceLink', () => {
+  beforeEach(() => {
+    vi.stubGlobal('window', { event: undefined, document: { activeElement: null }, HTMLIFrameElement: class {} })
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('同组共享悬停价：写者不回显、对端立见、撤回不覆写新写者，跨组与独立隔离', () => {
+    const hub = createLinkHub()
+    const root = testRoot()
+    const slots: Record<string, ReturnType<typeof useHoverPriceLink>> = {}
+    function Probe({ id, group }: { id: string; group?: string | null }) {
+      const api = useHoverPriceLink(group)
+      useEffect(() => {
+        slots[id] = api
+      })
+      return null
+    }
+    act(() =>
+      root.render(
+        <LinkGroupProvider hub={hub} dataLink="A">
+          <Probe id="book" />
+          <Probe id="depth" />
+          <Probe id="other" group="B" />
+          <Probe id="solo" group={null} />
+        </LinkGroupProvider>,
+      ),
+    )
+
+    // 1. book 悬停 91050：depth 看到 91050，book 自己不回显，other / solo 不受影响
+    act(() => slots.book!.setHoverPrice(91050))
+    expect(slots.depth!.linkedPrice).toBe(91050)
+    expect(slots.book!.linkedPrice).toBeNull()
+    expect(slots.other!.linkedPrice).toBeNull()
+    expect(slots.solo!.linkedPrice).toBeNull()
+
+    // 2. depth 接管悬停 91100 后，book 迟来的撤回（null）不得把 depth 的 91100 擦掉
+    act(() => slots.depth!.setHoverPrice(91100))
+    expect(slots.book!.linkedPrice).toBe(91100)
+    expect(slots.depth!.linkedPrice).toBeNull()
+    act(() => slots.book!.setHoverPrice(null))
+    expect(hub.get('A').hoverPrice).toBe(91100)
+    expect(slots.book!.linkedPrice).toBe(91100)
+
+    // 2b. depth 再悬停回 book 之前的旧价 91050，book 也能作为接收端看到
+    act(() => slots.depth!.setHoverPrice(91050))
+    expect(slots.book!.linkedPrice).toBe(91050)
+    expect(slots.depth!.linkedPrice).toBeNull()
+
+    // 3. 当前写者 depth 自己撤回，所有端恢复空
+    act(() => slots.depth!.setHoverPrice(null))
+    expect(hub.get('A').hoverPrice).toBeNull()
+    expect(slots.book!.linkedPrice).toBeNull()
+
+    // 4. 非法数值被归一化为 null
+    act(() => slots.book!.setHoverPrice(Number.NaN))
+    expect(hub.get('A').hoverPrice).toBeNull()
+
+    act(() => root.unmount())
   })
 })

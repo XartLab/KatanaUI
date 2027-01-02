@@ -48,6 +48,8 @@ export function BoxInput({
   trailing,
   prefix,
   suffix,
+  onPointerEnter,
+  onPointerLeave,
 }: {
   id: string
   /** 读屏名；框上面的可见标签自己用 htmlFor 指向 id，所以这里只在标签不是 label 元素时给。 */
@@ -65,12 +67,16 @@ export function BoxInput({
   prefix?: ReactNode
   /** 框内右边的单位或单位选择（USDT、%）。 */
   suffix?: ReactNode
+  onPointerEnter?: () => void
+  onPointerLeave?: () => void
 }) {
   return (
     <div className="flex items-center gap-2">
       <span
         data-slot="box-input"
         data-invalid={invalid || undefined}
+        onPointerEnter={onPointerEnter}
+        onPointerLeave={onPointerLeave}
         className={cn(
           'box-border flex h-10 min-w-0 flex-1 items-center rounded-[var(--radius-control)] border border-transparent bg-(--ticket-field) pl-[10px]',
           'focus-within:border-(color:--k-editable-borderColor-active) data-[invalid]:border-(color:--k-status-danger-foreground)',
@@ -129,17 +135,23 @@ export function BoxButton({
   onClick,
   disabled,
   className,
+  onPointerEnter,
+  onPointerLeave,
 }: {
   children: ReactNode
   onClick: () => void
   disabled?: boolean
   className?: string
+  onPointerEnter?: () => void
+  onPointerLeave?: () => void
 }) {
   return (
     <button
       type="button"
       disabled={disabled}
       onClick={onClick}
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
       className={cn(
         'k-press-flat k-text-data box-border h-10 min-w-[81px] shrink-0 cursor-pointer rounded-[var(--radius-control)] border-0 bg-(--ticket-field) px-3 font-normal text-ink',
         'not-disabled:hover:bg-(--ticket-field-hover) disabled:cursor-not-allowed disabled:opacity-45',

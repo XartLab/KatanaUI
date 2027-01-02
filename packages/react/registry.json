@@ -14221,6 +14221,7 @@
         "@katana/cn",
         "@katana/fill",
         "@katana/flash-price",
+        "@katana/link-group",
         "@katana/live",
         "@katana/scaled-decimal",
         "@katana/toggle-group"
@@ -14246,6 +14247,7 @@
       "registryDependencies": [
         "@katana/chart-kit",
         "@katana/cn",
+        "@katana/link-group",
         "@katana/num",
         "@katana/order-book",
         "@katana/scaled-decimal",
@@ -14971,6 +14973,7 @@
         "@katana/delayed-flag",
         "@katana/field",
         "@katana/focus",
+        "@katana/link-group",
         "@katana/order-ticket-fields",
         "@katana/order-ticket-parts",
         "@katana/popover",

@@ -21,6 +21,7 @@ import { Calculator, ChevronDown, CircleHelp, CirclePlus, Layers, Lock } from 'l
 import { Fragment, useId, useState } from 'react'
 import { cn } from '../lib/cn.ts'
 import { keyboardInstant } from '../lib/continuity.ts'
+import { useHoverPriceLink } from '../lib/link-group.tsx'
 import { useDelayedFlag } from '../lib/delayed-flag.ts'
 import { focusRing } from '../lib/focus.ts'
 import { Button } from '../primitives/button.tsx'
@@ -120,6 +121,8 @@ export type OrderTicketLabels = {
   marketPrice: string
   /** The button that fills the best bid / ask. */
   best: string
+  /** Optional prefix before the linked hover price shown next to the price label. */
+  hoveredPrice?: string
   sizingMode: string
   sizingModes: Record<SizingMode, string>
   /** Accessible name of the percent slider. */
@@ -390,6 +393,7 @@ export function OrderTicket({
   /** Extra class name on the panel. */
   className?: string
 }) {
+  const { linkedPrice, setHoverPrice } = useHoverPriceLink()
   const [action, setAction] = useState<OrderAction>('open')
   const [type, setType] = useState<OrderType>('limit')
   const [leverage, setLeverage] = useState(maxLeverage ? defaultLeverage : 1)
@@ -542,6 +546,16 @@ export function OrderTicket({
   const filled = sides.some((side) => figures[side].sizing.contracts > 0)
   const dash = '--'
   const fieldLabelNode = (text: string) => <span>{text}</span>
+  const hoverPriceBadge =
+    linkedPrice !== null ? (
+      <span
+        data-slot="ticket-hover-price"
+        className="k-text-caption ml-auto shrink-0 tabular-nums text-(color:--k-content-secondary-foreground)"
+      >
+        {labels.hoveredPrice ? `${labels.hoveredPrice} ` : ''}
+        {format.price(linkedPrice)}
+      </span>
+    ) : null
   const priceId = `${ids}-price`
   const amountId = `${ids}-amount`
   const takeProfitId = `${ids}-tp`
@@ -688,19 +702,34 @@ export function OrderTicket({
         <TabsContent value={type} forceMount className="mt-[10px] flex flex-col">
           {type === 'limit' ? (
             <div className="flex flex-col gap-[6px]">
-              <BoxLabel htmlFor={priceId}>{fieldLabelNode(`${labels.price} (${quote})`)}</BoxLabel>
+              <BoxLabel htmlFor={priceId} className="justify-between">
+                {fieldLabelNode(`${labels.price} (${quote})`)}
+                {hoverPriceBadge}
+              </BoxLabel>
               <BoxInput
                 id={priceId}
                 slot="ticket-price"
                 value={priceText}
                 onValueChange={setPriceText}
+                onPointerEnter={() => {
+                  const p = parseAmount(priceText)
+                  if (Number.isFinite(p) && p > 0) setHoverPrice(p)
+                }}
+                onPointerLeave={() => setHoverPrice(null)}
                 stepper={
                   labels.stepUp && labels.stepDown
                     ? { up: labels.stepUp, down: labels.stepDown, onStep: stepPrice }
                     : undefined
                 }
                 trailing={
-                  <BoxButton onClick={() => setPriceText(toTick(figures.buy.marketPrice, instrument.tickSize))}>
+                  <BoxButton
+                    onClick={() => setPriceText(toTick(figures.buy.marketPrice, instrument.tickSize))}
+                    onPointerEnter={() => {
+                      const p = figures.buy.marketPrice
+                      if (Number.isFinite(p) && p > 0) setHoverPrice(p)
+                    }}
+                    onPointerLeave={() => setHoverPrice(null)}
+                  >
                     {labels.best}
                   </BoxButton>
                 }
@@ -709,7 +738,7 @@ export function OrderTicket({
           ) : null}
 
           <div className={cn('flex flex-col gap-[6px]', type === 'limit' && 'mt-[6px]')}>
-            <BoxLabel htmlFor={amountId}>
+            <BoxLabel htmlFor={amountId} className={type === 'market' ? 'justify-between' : undefined}>
               {closing ? (
                 `${labels.sizingModes.quantity} (${instrument.sizeUnit})`
               ) : (
@@ -736,6 +765,7 @@ export function OrderTicket({
                   </SelectContent>
                 </Select>
               )}
+              {type === 'market' ? hoverPriceBadge : null}
             </BoxLabel>
             <BoxInput
               id={amountId}
@@ -910,6 +940,11 @@ export function OrderTicket({
                     describedBy={error ? id + '-error' : undefined}
                     value={text}
                     onValueChange={(next) => setExits((current) => ({ ...current, [kind]: { unit, text: next } }))}
+                    onPointerEnter={() => {
+                      const resolved = exitPriceOf(kind, defaultSide)
+                      if (resolved !== undefined && Number.isFinite(resolved) && resolved > 0) setHoverPrice(resolved)
+                    }}
+                    onPointerLeave={() => setHoverPrice(null)}
                   />
                   {error && (
                     <span

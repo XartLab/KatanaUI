@@ -43120,6 +43120,12 @@
           "description": "十字线所在的时刻（毫秒）；null 是指针不在任何一张图上。"
         },
         {
+          "name": "hoverPrice",
+          "type": "number | null",
+          "required": false,
+          "description": "指针悬停所在价位；null 表示指针已离开。同一联动组里的深度图、订单簿、下单面板共用。"
+        },
+        {
           "name": "range",
           "type": "{ from: number; to: number } | null",
           "required": false,
@@ -54012,6 +54018,12 @@
           "type": "string",
           "required": true,
           "description": "The button that fills the best bid / ask."
+        },
+        {
+          "name": "hoveredPrice",
+          "type": "string",
+          "required": false,
+          "description": "Optional prefix before the linked hover price shown next to the price label."
         },
         {
           "name": "sizingMode",
@@ -97754,6 +97766,12 @@
           "description": "十字线所在的时刻（毫秒）；null 是指针不在任何一张图上。"
         },
         {
+          "name": "hoverPrice",
+          "type": "number | null",
+          "required": false,
+          "description": "指针悬停所在价位；null 表示指针已离开。同一联动组里的深度图、订单簿、下单面板共用。"
+        },
+        {
           "name": "range",
           "type": "{ from: number; to: number } | null",
           "required": false,
@@ -101618,6 +101636,11 @@
           "description": "Milliseconds after the pointer leaves the trigger and content before it closes."
         }
       ]
+    },
+    "useHoverPriceLink": {
+      "kind": "function",
+      "source": "src/lib/link-group.tsx",
+      "props": []
     },
     "useLinkGroup": {
       "kind": "function",
