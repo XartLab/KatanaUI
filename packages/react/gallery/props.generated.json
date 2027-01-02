@@ -16456,7 +16456,7 @@
     },
     "ConsensusBlock": {
       "kind": "component",
-      "source": "src/blocks/consensus-block/consensus-block.tsx",
+      "source": "src/patterns/consensus-block-view.tsx",
       "props": [
         {
           "name": "label",
@@ -16528,7 +16528,7 @@
     },
     "ConsensusBlockProps": {
       "kind": "type",
-      "source": "src/blocks/consensus-block/consensus-block.tsx",
+      "source": "src/patterns/consensus-block-view.tsx",
       "props": [
         {
           "name": "label",
@@ -16600,17 +16600,17 @@
     },
     "ConsensusParty": {
       "kind": "type",
-      "source": "src/blocks/consensus-block/consensus-block.tsx",
+      "source": "src/patterns/consensus-block-view.tsx",
       "props": []
     },
     "ConsensusState": {
       "kind": "type",
-      "source": "src/blocks/consensus-block/consensus-block.tsx",
+      "source": "src/patterns/consensus-block-view.tsx",
       "props": []
     },
     "ConsensusVerdict": {
       "kind": "type",
-      "source": "src/blocks/consensus-block/consensus-block.tsx",
+      "source": "src/patterns/consensus-block-view.tsx",
       "props": []
     },
     "ContextMenu": {
@@ -30761,12 +30761,12 @@
     },
     "FlowCellState": {
       "kind": "type",
-      "source": "src/blocks/flow-gauges/flow-gauges.tsx",
+      "source": "src/patterns/flow-gauges-view.tsx",
       "props": []
     },
     "FlowDivergenceGauge": {
       "kind": "type",
-      "source": "src/blocks/flow-gauges/flow-gauges.tsx",
+      "source": "src/patterns/flow-gauges-view.tsx",
       "props": [
         {
           "name": "kind",
@@ -30802,7 +30802,7 @@
     },
     "FlowDomGauge": {
       "kind": "type",
-      "source": "src/blocks/flow-gauges/flow-gauges.tsx",
+      "source": "src/patterns/flow-gauges-view.tsx",
       "props": [
         {
           "name": "kind",
@@ -30850,12 +30850,12 @@
     },
     "FlowGaugeData": {
       "kind": "type",
-      "source": "src/blocks/flow-gauges/flow-gauges.tsx",
+      "source": "src/patterns/flow-gauges-view.tsx",
       "props": []
     },
     "FlowGauges": {
       "kind": "component",
-      "source": "src/blocks/flow-gauges/flow-gauges.tsx",
+      "source": "src/patterns/flow-gauges-view.tsx",
       "props": [
         {
           "name": "loading",
@@ -30929,7 +30929,7 @@
     },
     "FlowGaugesLabels": {
       "kind": "type",
-      "source": "src/blocks/flow-gauges/flow-gauges.tsx",
+      "source": "src/patterns/flow-gauges-view.tsx",
       "props": [
         {
           "name": "na",
@@ -30947,7 +30947,7 @@
     },
     "FlowGaugesProps": {
       "kind": "type",
-      "source": "src/blocks/flow-gauges/flow-gauges.tsx",
+      "source": "src/patterns/flow-gauges-view.tsx",
       "props": [
         {
           "name": "loading",
@@ -31792,7 +31792,7 @@
     },
     "FlowSignedGauge": {
       "kind": "type",
-      "source": "src/blocks/flow-gauges/flow-gauges.tsx",
+      "source": "src/patterns/flow-gauges-view.tsx",
       "props": [
         {
           "name": "kind",
@@ -47247,7 +47247,7 @@
     },
     "Meter": {
       "kind": "component",
-      "source": "src/blocks/meter/meter.tsx",
+      "source": "src/patterns/meter-view.tsx",
       "props": [
         {
           "name": "label",
@@ -47328,12 +47328,12 @@
     },
     "MeterDisplay": {
       "kind": "type",
-      "source": "src/blocks/meter/meter.tsx",
+      "source": "src/patterns/meter-view.tsx",
       "props": []
     },
     "MeterProps": {
       "kind": "type",
-      "source": "src/blocks/meter/meter.tsx",
+      "source": "src/patterns/meter-view.tsx",
       "props": [
         {
           "name": "label",
@@ -47412,7 +47412,7 @@
     },
     "MeterTone": {
       "kind": "type",
-      "source": "src/blocks/meter/meter.tsx",
+      "source": "src/patterns/meter-view.tsx",
       "props": []
     },
     "MetricCard": {
@@ -64931,7 +64931,7 @@
     },
     "RegimeBand": {
       "kind": "component",
-      "source": "src/blocks/regime-strip/regime-strip.tsx",
+      "source": "src/patterns/regime-strip-view.tsx",
       "props": [
         {
           "name": "segments",
@@ -64985,7 +64985,7 @@
     },
     "RegimeBandProps": {
       "kind": "type",
-      "source": "src/blocks/regime-strip/regime-strip.tsx",
+      "source": "src/patterns/regime-strip-view.tsx",
       "props": [
         {
           "name": "segments",
@@ -65116,7 +65116,7 @@
     },
     "RegimeStrip": {
       "kind": "component",
-      "source": "src/blocks/regime-strip/regime-strip.tsx",
+      "source": "src/patterns/regime-strip-view.tsx",
       "props": [
         {
           "name": "segments",
@@ -65251,7 +65251,7 @@
     },
     "RegimeStripLabels": {
       "kind": "type",
-      "source": "src/blocks/regime-strip/regime-strip.tsx",
+      "source": "src/patterns/regime-strip-view.tsx",
       "props": [
         {
           "name": "current",
@@ -65269,7 +65269,7 @@
     },
     "RegimeStripProps": {
       "kind": "type",
-      "source": "src/blocks/regime-strip/regime-strip.tsx",
+      "source": "src/patterns/regime-strip-view.tsx",
       "props": [
         {
           "name": "segments",
@@ -81065,7 +81065,7 @@
     },
     "SymbolMark": {
       "kind": "component",
-      "source": "src/quotes/symbol-mark.tsx",
+      "source": "src/katana/symbol-mark-view.tsx",
       "props": [
         {
           "name": "symbol",
@@ -81120,7 +81120,7 @@
     },
     "SymbolMarkProps": {
       "kind": "type",
-      "source": "src/quotes/symbol-mark.tsx",
+      "source": "src/katana/symbol-mark-view.tsx",
       "props": [
         {
           "name": "symbol",
@@ -96429,7 +96429,7 @@
     },
     "countConsensus": {
       "kind": "function",
-      "source": "src/blocks/consensus-block/consensus-block.tsx",
+      "source": "src/patterns/consensus-block-view.tsx",
       "props": []
     },
     "countFlags": {
@@ -100843,7 +100843,7 @@
     },
     "symbolMarkLetters": {
       "kind": "function",
-      "source": "src/quotes/symbol-mark.tsx",
+      "source": "src/katana/symbol-mark-view.tsx",
       "props": []
     },
     "symbolMenu": {
