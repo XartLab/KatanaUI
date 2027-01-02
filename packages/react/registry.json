@@ -12087,6 +12087,30 @@
       ]
     },
     {
+      "name": "cn-grid-columns",
+      "type": "registry:component",
+      "title": "Cn Grid Columns",
+      "description": "首板 / 2板 / 「5天3板」，或晋级口径「一进二」；高度越高越醒目（只靠语义色调升四档，不传色值），涨色跟 data-updown。也是 DataGrid 的列类型 streak，可按板数排序。文字由 labels 给（默认简体中文，可整份换），取不到写「—」并可带原因（悬停）。",
+      "registryDependencies": [
+        "@katana/cn-auction-model",
+        "@katana/cn-auction-step",
+        "@katana/cn-badge-model",
+        "@katana/cn-board-mark",
+        "@katana/cn-labels",
+        "@katana/cn-limit-status",
+        "@katana/cn-streak-badge",
+        "@katana/cn-value",
+        "@katana/data-grid"
+      ],
+      "files": [
+        {
+          "path": "src/cn/grid-columns.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/cn/grid-columns.tsx"
+        }
+      ]
+    },
+    {
       "name": "cn-intraday-chart-model",
       "type": "registry:lib",
       "title": "Cn Intraday Chart Model",
@@ -12716,14 +12740,6 @@
         "@katana/checkbox",
         "@katana/chip-group",
         "@katana/cn",
-        "@katana/cn-auction-model",
-        "@katana/cn-auction-step",
-        "@katana/cn-badge-model",
-        "@katana/cn-board-mark",
-        "@katana/cn-format",
-        "@katana/cn-labels",
-        "@katana/cn-limit-status",
-        "@katana/cn-streak-badge",
         "@katana/context-menu",
         "@katana/data-link",
         "@katana/emphasis",

@@ -6,10 +6,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { useValueFlash } from '../../lib/live.ts'
-import { AuctionStepSpark } from '../../cn/auction-step.tsx'
-import { BoardMark } from '../../cn/board-mark.tsx'
-import { LimitStatus } from '../../cn/limit-status.tsx'
-import { StreakBadge } from '../../cn/streak-badge.tsx'
 import { CodeChip, CodeName, UnitValue } from '../../quotes/cell-type.tsx'
 import { RangeBar } from '../../quotes/range-bar.tsx'
 import { RatingText } from '../../quotes/rating-text.tsx'
@@ -106,7 +102,7 @@ function Value({ resolved, ellipsis }: { resolved: ResolvedCell; ellipsis?: bool
 }
 
 /**
- * 一格里的内容：品种拆成徽标、代码、名称；评级、迷你图、区间复用 RatingText、Sparkline、RangeBar；pill、streak、limitStatus、progress、bar 各有画法；
+ * 一格里的内容：品种拆成徽标、代码、名称；评级、迷你图、区间复用 RatingText、Sparkline、RangeBar；pill、progress、bar 各有画法；
  * 有方向的类型（盈亏、涨跌幅、买卖）用 ToneText 跟 data-updown；数字后的单位小一号。
  */
 export function CellBody({
@@ -122,20 +118,6 @@ export function CellBody({
   maxPills?: number
 }) {
   if (resolved.pills) return <PillCell pills={resolved.pills} max={maxPills} />
-  if (resolved.streak) {
-    const { value, form, labels } = resolved.streak
-    return <StreakBadge streak={value} form={form} labels={labels} />
-  }
-  if (resolved.limitStatus) {
-    return <LimitStatus status={resolved.limitStatus.value} labels={resolved.limitStatus.labels} />
-  }
-  if (resolved.board) {
-    const { kind, display, labels } = resolved.board
-    return <BoardMark kind={kind} display={display} labels={labels} />
-  }
-  if (resolved.auctionStep) {
-    return <AuctionStepSpark points={resolved.auctionStep.points} prevClose={resolved.auctionStep.prevClose} />
-  }
   if (resolved.progress) {
     const { done, total, ratio } = resolved.progress
     return (

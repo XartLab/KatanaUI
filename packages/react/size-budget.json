@@ -1,6 +1,6 @@
 {
-  "a2ui": 428288,
-  "blocks": 250880,
+  "a2ui": 427008,
+  "blocks": 247552,
   "cn": 92672,
   "dots": 13824,
   "dots-react": 14848,
@@ -10,7 +10,7 @@
   "quant": 174592,
   "quant-format": 2304,
   "quotes": 70144,
-  "root": 336384,
+  "root": 330496,
   "scenarios": 4864,
   "tokens.json": 256
 }

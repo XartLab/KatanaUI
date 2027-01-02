@@ -9,6 +9,9 @@ import {
   SentimentGauge,
   StreakBadge,
   ThemeCards,
+  boardColumn,
+  limitStatusColumn,
+  streakColumn,
   CN_SESSIONS,
   cnAxisPosition,
   cnLabelsZh,
@@ -155,8 +158,8 @@ const CN_ROWS: readonly CnGridRow[] = [
 ]
 const CN_COLUMNS: readonly GridColumn<CnGridRow>[] = [
   { id: 'name', type: 'text', value: (row) => row.name },
-  { id: 'streak', type: 'streak', value: (row) => row.streak },
-  { id: 'status', type: 'limitStatus', value: (row) => row.status },
+  streakColumn({ id: 'streak', value: (row) => row.streak }),
+  limitStatusColumn({ id: 'status', value: (row) => row.status }),
 ]
 const CN_LAYOUT: readonly GridColumnLayout[] = [
   { id: 'name', label: '名称', width: 110, visible: true },
@@ -288,13 +291,12 @@ const BOARD_ROWS: readonly BoardRow[] = [
 const BOARD_COLUMNS: readonly GridColumn<BoardRow>[] = [
   { id: 'name', type: 'text', value: (row) => row.name },
   { id: 'code', type: 'text', value: (row) => row.code },
-  { id: 'board', type: 'board', value: (row) => ({ code: row.code, name: row.name }) },
-  {
+  boardColumn({ id: 'board', value: (row) => ({ code: row.code, name: row.name }) }),
+  boardColumn({
     id: 'boardName',
-    type: 'board',
     value: (row) => ({ code: row.code, name: row.name }),
-    format: { boardDisplay: 'both' },
-  },
+    display: 'both',
+  }),
 ]
 const BOARD_LAYOUT: readonly GridColumnLayout[] = [
   { id: 'name', label: '名称', width: 100, visible: true },

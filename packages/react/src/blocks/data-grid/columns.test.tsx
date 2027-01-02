@@ -504,113 +504,8 @@ describe('heat：强度底色与名次小字', () => {
   })
 })
 
-// A 股件包（#110）：streak 与 limitStatus 两种列类型。
-describe('列类型 streak 与 limitStatus', () => {
-  it('streak：字、排序值（板数为主、天数为次）与取不到写 —', () => {
-    expect(cell(col('streak'), 1).text).toBe('首板')
-    expect(cell(col('streak'), { boards: 3, days: 5 }).text).toBe('5天3板')
-    expect(cell(col('streak', { streakForm: 'promotion' }), { boards: 2, promotedFrom: 1 }).text).toBe('一进二')
-    expect(cell(col('streak'), null).text).toBe('—')
-    expect(cell(col('streak'), null).sort).toBeUndefined()
-    expect(cell(col('streak'), 4).sort).toBeGreaterThan(Number(cell(col('streak'), 3).sort))
-    const compare = sortComparator('streak', undefined)
-    expect(compare(cell(col('streak'), 4).sort, cell(col('streak'), 2).sort)).toBeGreaterThan(0)
-  })
-
-  it('limitStatus：字带封单额，排序按状态次序', () => {
-    expect(cell(col('limitStatus'), 'broken').text).toBe('炸板')
-    expect(cell(col('limitStatus'), { status: 'sealed', sealAmount: 3.2e8 }).text).toBe('封板 3.20亿')
-    expect(cell(col('limitStatus'), null).text).toBe('—')
-    expect(Number(cell(col('limitStatus'), 'limitDown').sort)).toBeGreaterThan(
-      Number(cell(col('limitStatus'), 'sealed').sort),
-    )
-  })
-
-  it('DataGrid 把两种列画成 StreakBadge 与 LimitStatus', () => {
-    const rows = [{ id: 'a', v: { boards: 4 } }]
-    const html = renderToStaticMarkup(
-      <DataGrid
-        columns={[
-          { ...col('streak'), id: 's' },
-          { id: 'l', type: 'limitStatus', value: () => 'sealed' },
-        ]}
-        layout={[
-          { id: 's', label: 'S', width: 100, visible: true },
-          { id: 'l', label: 'L', width: 100, visible: true },
-        ]}
-        rows={rows}
-        rowId={(row) => row.id}
-        label="t"
-        sort={null}
-        onSortChange={() => {}}
-      />,
-    )
-    expect(html).toContain('data-slot="streak-badge"')
-    expect(html).toContain('data-slot="limit-status"')
-  })
-})
-
-// A 股件包（#110 第 2 批）：auctionStep 列类型。
-describe('列类型 auctionStep', () => {
-  const points = [
-    { time: '09:15', price: 10.0 },
-    { time: '09:20', price: 10.3 },
-    { time: '09:25', price: 10.5 },
-  ]
-  it('字是最新撮合价，排序按相对昨收的涨跌幅（没有昨收就按价）；没有点写 —', () => {
-    expect(cell(col('auctionStep'), points).text).toBe('10.50')
-    expect(cell(col('auctionStep'), { points, prevClose: 10 }).sort).toBeCloseTo(5)
-    expect(cell(col('auctionStep'), points).sort).toBe(10.5)
-    expect(cell(col('auctionStep'), []).text).toBe('—')
-    expect(cell(col('auctionStep'), null).sort).toBeUndefined()
-    const compare = sortComparator('auctionStep', undefined)
-    expect(
-      compare(
-        cell(col('auctionStep'), { points, prevClose: 10 }).sort,
-        cell(col('auctionStep'), { points, prevClose: 10.4 }).sort,
-      ),
-    ).toBeGreaterThan(0)
-  })
-
-  it('DataGrid 把这一列画成迷你台阶', () => {
-    const html = renderToStaticMarkup(
-      <DataGrid
-        columns={[{ id: 'a', type: 'auctionStep', value: () => ({ points, prevClose: 10 }) }]}
-        layout={[{ id: 'a', label: 'A', width: 100, visible: true }]}
-        rows={[{ id: 'r' }]}
-        rowId={(row) => row.id}
-        label="t"
-        sort={null}
-        onSortChange={() => {}}
-      />,
-    )
-    expect(html).toContain('data-slot="auction-spark"')
-    expect(html).toContain('data-tone="up"')
-  })
-})
-
-// A 股件包（KATANAview #2194，KatanaUI #148）：board 与 cnAmount 两种列类型。
-describe('列类型 board 与 cnAmount', () => {
-  it('board：板块名、六位代码或 { code, name } 都认，默认写 cm，主板空、取不到写 —', () => {
-    expect(cell(col('board'), 'gem').text).toBe('20cm')
-    expect(cell(col('board'), '688001').text).toBe('20cm')
-    expect(cell(col('board'), '830001').text).toBe('30cm')
-    expect(cell(col('board'), { code: '600001', name: '*ST 示例' }).text).toBe('ST')
-    expect(cell(col('board'), '600001').text).toBe('')
-    expect(cell(col('board', { boardDisplay: 'both' }), 'star').text).toBe('科创板 20cm')
-    expect(cell(col('board', { boardDisplay: 'name' }), 'main').text).toBe('主板')
-    expect(cell(col('board'), null).text).toBe('—')
-    expect(cell(col('board'), 'abc').text).toBe('—')
-    expect(cell(col('board'), null).sort).toBeUndefined()
-  })
-
-  it('board：按涨跌幅限制排序（ST 5 < 主板 10 < 20cm < 北交所 30）', () => {
-    const order = ['bj', 'gem', 'main', 'st'].map((kind) => cell(col('board'), kind).sort)
-    expect(order.every((key) => typeof key === 'number')).toBe(true)
-    const compare = sortComparator('board', undefined)
-    expect([...order].sort(compare)).toEqual([order[3], order[2], order[1], order[0]])
-  })
-
+// A 股金额列（#148，走 L0 formatCnAmount）：cnAmount。
+describe('列类型 cnAmount', () => {
   it('cnAmount：写万 / 亿，不出现 M / B，靠右、按数排序', () => {
     expect(cell(col('cnAmount'), 4.91e7).text).toBe('4,910万')
     expect(cell(col('cnAmount'), 1e11).text).toBe('1,000.00亿')
@@ -635,18 +530,12 @@ describe('列类型 board 与 cnAmount', () => {
     )
   })
 
-  it('DataGrid 把 board 画成 BoardMark，cnAmount 写万 / 亿', () => {
-    const rows = [{ id: 'a', code: '300001', amount: 4.91e7 }]
+  it('DataGrid 把 cnAmount 写万 / 亿', () => {
+    const rows = [{ id: 'a', amount: 4.91e7 }]
     const html = renderToStaticMarkup(
       <DataGrid
-        columns={[
-          { id: 'b', type: 'board', value: (row: (typeof rows)[number]) => row.code },
-          { id: 'm', type: 'cnAmount', value: (row: (typeof rows)[number]) => row.amount },
-        ]}
-        layout={[
-          { id: 'b', label: 'B', width: 100, visible: true },
-          { id: 'm', label: 'M', width: 100, visible: true },
-        ]}
+        columns={[{ id: 'm', type: 'cnAmount', value: (row: (typeof rows)[number]) => row.amount }]}
+        layout={[{ id: 'm', label: 'M', width: 100, visible: true }]}
         rows={rows}
         rowId={(row) => row.id}
         label="t"
@@ -654,8 +543,6 @@ describe('列类型 board 与 cnAmount', () => {
         onSortChange={() => {}}
       />,
     )
-    expect(html).toContain('data-slot="board-mark"')
-    expect(html).toContain('data-kind="gem"')
     expect(html).toContain('4,910万')
   })
 })

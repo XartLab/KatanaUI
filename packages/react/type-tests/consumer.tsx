@@ -16,7 +16,14 @@ import { formatPrice } from '@katana-ui/react/quant/format'
 import { Watchlist } from '@katana-ui/react/quotes'
 import { DataGrid, type GridColumn } from '@katana-ui/react/blocks'
 import { LimitLadder, type LimitLadderProps, type LimitLadderLabels } from '@katana-ui/react/quant'
-import { TurnoverForecast, type TurnoverForecastInput } from '@katana-ui/react/cn'
+import {
+  TurnoverForecast,
+  auctionStepColumn,
+  boardColumn,
+  limitStatusColumn,
+  streakColumn,
+  type TurnoverForecastInput,
+} from '@katana-ui/react/cn'
 
 const appearance: CodeVariant = 'plain'
 const identifier: CodeProps = { text: '8a171ab', variant: appearance }
@@ -52,6 +59,10 @@ formatPrice('97000', { tick: 0.01 })
 const columns: GridColumn<QuoteRow>[] = [
   { id: 'symbol', type: 'symbol', value: (r) => r.symbol },
   { id: 'last', type: 'price', value: (r) => r.last },
+  streakColumn({ id: 'streak', value: () => 2 }),
+  limitStatusColumn({ id: 'status', value: () => 'sealed' }),
+  boardColumn({ id: 'board', value: (r) => r.symbol }),
+  auctionStepColumn({ id: 'auction', value: () => [] }),
 ]
 // @ts-expect-error 没有 'money' 这种列类型
 const badColumn: GridColumn<QuoteRow> = { id: 'x', type: 'money' }

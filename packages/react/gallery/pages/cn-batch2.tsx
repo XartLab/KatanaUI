@@ -5,6 +5,7 @@ import { DataGrid, type GridColumn, type GridColumnLayout, type SortSpec } from 
 import {
   cnLabelsZh,
   AuctionStep,
+  auctionStepColumn,
   FlowRace,
   MiniKCardGrid,
   MiniKline,
@@ -147,7 +148,7 @@ const AUCTION_ROWS: readonly AuctionRow[] = [
 ]
 const AUCTION_COLUMNS: readonly GridColumn<AuctionRow>[] = [
   { id: 'name', type: 'text', value: (row) => row.name },
-  { id: 'auction', type: 'auctionStep', value: (row) => row.auction },
+  auctionStepColumn({ id: 'auction', value: (row) => row.auction }),
 ]
 const AUCTION_LAYOUT: readonly GridColumnLayout[] = [
   { id: 'name', label: '名称', width: 110, visible: true },

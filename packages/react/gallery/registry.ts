@@ -12964,9 +12964,14 @@ export const PAGES: readonly DocPage[] = [
     title: 'StreakBadge 连板徽标',
     summary:
       '首板 / 2板 / 「5天3板」，或晋级口径「一进二」；高度越高越醒目（只靠语义色调升四档，不传色值），涨色跟 data-updown。也是 DataGrid 的列类型 streak，可按板数排序。文字由 labels 给（默认简体中文，可整份换），取不到写「—」并可带原因（悬停）。',
-    exports: ['StreakBadge', 'normalizeStreak', 'streakLevel', 'streakSortKey', 'streakText'],
+    exports: ['StreakBadge', 'streakColumn', 'normalizeStreak', 'streakLevel', 'streakSortKey', 'streakText'],
     propParts: [
       { part: 'StreakBadge', note: '渲染一个 span，不透传别的属性。' },
+      {
+        part: 'streakColumn(options)',
+        symbol: 'streakColumn',
+        note: 'DataGrid 连板列定义：用 StreakBadge 渲染，复制、导出与按板数排序同源。',
+      },
       { part: 'StreakValue', note: '连板：{ boards, days?, promotedFrom?, reason? }；也可以直接传数字当板数。' },
       { part: 'streakText(streak, labels, form)', note: '屏幕上的字：首板、2板、5天3板、一进二；取不到「—」。' },
       { part: 'streakLevel(boards)', symbol: 'streakLevel', note: '醒目程度 0–4（0 取不到，4 是四板及以上）。' },
@@ -12998,9 +13003,21 @@ export const PAGES: readonly DocPage[] = [
     title: 'LimitStatus 涨跌停状态',
     summary:
       '封板、炸板、回封、一字、竞价涨停、跌停、翘板和止跌状态胶囊。连续跌停天数由调用方传。DataGrid 的 limitStatus 列按状态排序，复制时带上连跌天数。',
-    exports: ['LimitStatus', 'LIMIT_STATUS_ORDER', 'limitStatusText', 'limitStatusTone', 'normalizeLimitStatus'],
+    exports: [
+      'LimitStatus',
+      'limitStatusColumn',
+      'LIMIT_STATUS_ORDER',
+      'limitStatusText',
+      'limitStatusTone',
+      'normalizeLimitStatus',
+    ],
     propParts: [
       { part: 'LimitStatus', note: '渲染一个 span，不透传别的属性。' },
+      {
+        part: 'limitStatusColumn(options)',
+        symbol: 'limitStatusColumn',
+        note: 'DataGrid 涨跌停状态列定义：用 LimitStatus 渲染，按状态次序排序。',
+      },
       {
         part: 'LimitStatusValue',
         note: '状态名或 { status, days?, sealAmount?, reason? }。limitDown 的 days 大于 1 时用 labels.consecutiveDown 写连跌天数。priedOpen 为翘板，stopped 为止跌，null 表示取不到。',
@@ -13034,9 +13051,14 @@ export const PAGES: readonly DocPage[] = [
     title: 'BoardMark 板块标记',
     summary:
       '主板 / 创业板（20cm）/ 科创板（20cm）/ 北交所（30cm）/ ST。默认只标有特殊涨跌幅限制的写「20cm」「30cm」「ST」，主板不画；display 选写板块名或都写。boardKindOf 从代码（与名称）判断板块。取不到写「—」。也是 DataGrid 的列类型 board：值给板块名、六位代码或 { code, name }，format.boardDisplay 选写法，按涨跌幅限制排序。',
-    exports: ['BoardMark', 'BOARD_LIMIT_PERCENT', 'boardKindOf'],
+    exports: ['BoardMark', 'boardColumn', 'BOARD_LIMIT_PERCENT', 'boardKindOf'],
     propParts: [
       { part: 'BoardMark', note: '渲染一个 span，不透传别的属性。' },
+      {
+        part: 'boardColumn(options)',
+        symbol: 'boardColumn',
+        note: 'DataGrid 板块列定义：用 BoardMark 渲染，按涨跌幅限制排序。',
+      },
       {
         part: 'boardKindOf(code, name?)',
         symbol: 'boardKindOf',
@@ -13304,6 +13326,7 @@ export const PAGES: readonly DocPage[] = [
     exports: [
       'AuctionStep',
       'AuctionStepSpark',
+      'auctionStepColumn',
       'sampleSteps',
       'auctionSteps',
       'auctionSummary',
@@ -13320,6 +13343,11 @@ export const PAGES: readonly DocPage[] = [
       {
         part: 'AuctionStepSpark',
         note: '迷你台阶：一个 16px 高的 svg，只画线；画不出时写「—」。逐笔数据按像素采样（sampleSteps，#434）。',
+      },
+      {
+        part: 'auctionStepColumn(options)',
+        symbol: 'auctionStepColumn',
+        note: 'DataGrid 集合竞价台阶列定义：用 AuctionStepSpark 渲染，按相对昨收涨跌幅（无昨收按末价）排序。',
       },
       {
         part: 'sampleSteps(steps, columns)',
