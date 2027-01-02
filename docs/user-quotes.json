@@ -1,0 +1,66 @@
+{
+  "notes": "只收用户的原话（带日期与出处），没说过就留空，不替用户打分。",
+  "quotes": {
+    "Button": [
+      {
+        "date": "2027-01-01",
+        "source": "负责人偏好（design-pipeline #598）",
+        "text": "「不要胶囊」「不堆按钮也不藏菜单」"
+      }
+    ],
+    "ToggleGroup": [
+      {
+        "date": "2026-12-10",
+        "source": "gallery/foundations-more.tsx",
+        "text": "「弹簧滑移」"
+      }
+    ],
+    "Tabs": [
+      {
+        "date": "2026-12-10",
+        "source": "gallery/foundations-more.tsx",
+        "text": "「弹簧滑移」"
+      },
+      {
+        "date": "2027-01-02",
+        "source": "KatanaUI #617（2233admin）",
+        "text": "「Tabs 增加与下方内容连体的滑动选中层」"
+      }
+    ],
+    "Slider": [
+      {
+        "date": "2026-11-17",
+        "source": "AGENTS.md",
+        "text": "「为什么滑条还有这些的设计没写到我们设计需要里面」"
+      }
+    ],
+    "DropdownMenu": [
+      {
+        "date": "2026-12-06",
+        "source": "gallery/foundations-more.tsx",
+        "text": "「动效我们自己做」"
+      }
+    ],
+    "Popover": [
+      {
+        "date": "2026-12-06",
+        "source": "gallery/foundations-more.tsx",
+        "text": "「动效我们自己做」"
+      }
+    ],
+    "Tooltip": [
+      {
+        "date": "2026-12-06",
+        "source": "gallery/foundations-more.tsx",
+        "text": "「动效我们自己做」"
+      }
+    ],
+    "Dialog": [
+      {
+        "date": "2026-12-06",
+        "source": "gallery/foundations-more.tsx",
+        "text": "「动效我们自己做」"
+      }
+    ]
+  }
+}
