@@ -85,6 +85,7 @@
       "default": "./lib/a2ui/index.js"
     },
     "./a2ui.css": "./src/a2ui/a2ui.css",
+    "./whiteboard.css": "./src/theme/whiteboard.css",
     "./labs": {
       "types": "./lib/labs/index.d.ts",
       "source": "./src/labs/index.ts",

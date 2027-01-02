@@ -19,7 +19,7 @@ role=slider：名字取 label，aria-valuetext 是 format 的结果。受控 val
 | `min` | `number` | `0` | Lowest value, at the left end. |
 | `max` | `number` | `1` | Highest value, at the right end. |
 | `step` | `number` | `0.01` | Distance between two values; the value snaps to it. |
-| `ticks` | `number` | `9` | Number of tick dots between the ends; 0 hides them. |
+| `ticks` | `number \| ScrubberRuler` | `9` | Number of tick dots between the ends (0 hides them), or ruler config for the hairline ruler variant. |
 | `format` | `(value: number) => string` | `(v) => v.toFixed(2)` | Turns the value into the text on the right, for example a price or a date; two decimals when omitted. |
 | `className` | `string` | — | Extra class name on the root. |
 

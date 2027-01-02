@@ -137,3 +137,109 @@
   opacity: 1;
   transform: translate(-50%, -50%);
 }
+
+/* 细刻度尺变体：无底色无填充，一条细基线加刻度与指针游标，贴在画布或地图边缘不抢戏；双击复位。 */
+.k-scrubber[data-variant='ruler'] .k-scrubber-track {
+  height: 30px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: ew-resize;
+}
+.k-scrubber[data-variant='ruler'] .k-scrubber-track::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 1px;
+  background: var(--k-scrubber-rule, color-mix(in srgb, var(--k-content-secondary-foreground) 45%, transparent));
+  pointer-events: none;
+}
+.k-scrubber[data-variant='ruler'] .k-scrubber-ticks i {
+  top: 10px;
+  height: 4px;
+  background: var(--k-scrubber-rule, color-mix(in srgb, var(--k-content-secondary-foreground) 50%, transparent));
+  transform: translateX(-50%);
+}
+.k-scrubber[data-variant='ruler'] .k-scrubber-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.k-scrubber[data-variant='ruler'] .k-scrubber-mark {
+  position: absolute;
+  top: 18px;
+  transform: translateX(-50%);
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-micro-size) var(--font-sans-small);
+  line-height: 1;
+  white-space: nowrap;
+}
+.k-scrubber[data-variant='ruler'] .k-scrubber-mark[data-edge='start'] {
+  transform: translateX(0);
+}
+.k-scrubber[data-variant='ruler'] .k-scrubber-mark[data-edge='end'] {
+  transform: translateX(-100%);
+}
+.k-scrubber[data-variant='ruler'] .k-scrubber-mark::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  width: 1px;
+  height: 5px;
+  background: var(--k-scrubber-rule, var(--k-content-secondary-foreground));
+  transform: translateX(-50%);
+}
+.k-scrubber[data-variant='ruler'] .k-scrubber-mark[data-edge='start']::before {
+  left: 0;
+  transform: none;
+}
+.k-scrubber[data-variant='ruler'] .k-scrubber-mark[data-edge='end']::before {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.k-scrubber[data-variant='ruler'] .k-scrubber-mark[data-major]::before {
+  height: 7px;
+  background: var(--k-content-primary-foreground);
+}
+.k-scrubber[data-variant='ruler'] .k-scrubber-mark[data-emphasis] {
+  color: var(--k-content-primary-foreground);
+}
+.k-scrubber[data-variant='ruler'] .k-scrubber-mark[data-emphasis]::before {
+  top: -11px;
+  height: 10px;
+  background: var(--k-content-primary-foreground);
+}
+.k-scrubber[data-variant='ruler'] .k-scrubber-thumb {
+  top: 0;
+  width: 1px;
+  height: 16px;
+  border-radius: 0;
+  background: var(--k-scrubber-cursor, var(--accent));
+  opacity: 1;
+  transform: translateX(-50%);
+}
+.k-scrubber[data-variant='ruler'] .k-scrubber-thumb::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  border: 4.5px solid transparent;
+  border-top-color: var(--k-scrubber-cursor, var(--accent));
+}
+@media (hover: hover) and (pointer: fine) {
+  .k-scrubber[data-variant='ruler'] .k-scrubber-track:hover .k-scrubber-thumb {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}
+.k-scrubber[data-variant='ruler'] .k-scrubber-track:focus-visible .k-scrubber-thumb,
+.k-scrubber[data-variant='ruler'][data-dragging] .k-scrubber-thumb {
+  opacity: 1;
+  transform: translateX(-50%);
+}

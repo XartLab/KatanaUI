@@ -399,7 +399,14 @@ export { SymbolMark, symbolMarkLetters, type SymbolMarkProps } from './quotes/sy
 export { TickerTape, type TickerItem, type TickerTapeLabels, type TickerTapeProps } from './quotes/ticker-tape.tsx'
 export { BadgeGroup, type BadgeItem } from './katana/badge.tsx'
 export { RollingText, rollSlots, rollStrip } from './katana/rolling-text.tsx'
-export { Scrubber, scrubSnap, scrubValueAt, type ScrubberProps } from './katana/scrubber.tsx'
+export {
+  Scrubber,
+  scrubSnap,
+  scrubValueAt,
+  type ScrubberMark,
+  type ScrubberProps,
+  type ScrubberRuler,
+} from './katana/scrubber.tsx'
 export { NumberInput, type NumberInputProps } from './patterns/number-input.tsx'
 export { DateTimeInput, type DateTimeInputProps, type DateTimeLabels } from './patterns/date-time-input.tsx'
 export { Skeleton, type SkeletonShape } from './katana/skeleton.tsx'

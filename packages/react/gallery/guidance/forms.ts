@@ -524,7 +524,11 @@ const forms: GuidanceMap = {
   },
   scrubber: {
     aliases: ['Scrub bar', 'Timeline scrubber', 'Drag to adjust', 'Value scrubber'],
-    use: ['回测里擦洗回看的时间点。', '拖动调整下单数量、价格偏移这类一行里的单个量。'],
+    use: [
+      '回测里擦洗回看的时间点。',
+      '拖动调整下单数量、价格偏移这类一行里的单个量。',
+      '贴在地图或画布底边不占底色时用 ticks={{ variant: "ruler", marks, resetValue }}（双击复位）。',
+    ],
     avoid: [
       '表单里的单值与区间用 slider。',
       '要输入精确数字用 number-input。',
