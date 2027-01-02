@@ -7,16 +7,14 @@
 // 契约接入 1（#288）：三种状态（没有任何有数的组时给了 emptyText 才盖空态；盖在一块 160px 高的框上，框与有数据时的图同宽）。
 // 不接：图例（每条左侧直接写名字）、提示框模式（没有提示窗，读数行写整句）、变矮三档（图按宽度等比缩放，没有定高的外框）、
 // 缺数据画法（是分布不是时间序列：非有限数本来就不进核密度）、十字线联动（横轴是数值不是时刻）。
-import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { linearScale, niceTicks } from '../lib/chart/chart-scale.ts'
-import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
-import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
-import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
-import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
+import type { ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
+import type { ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
 import { DotFill, useDotId } from '../lib/chart/chart-kit/dot-fill.tsx'
 import { seqColor } from '../lib/chart/chart-kit/series-colors.ts'
 import { fontFor } from '../lib/text-measure.ts'
-import { useChartTarget } from './chart-target.ts'
+import { InteractiveSvgChart, SvgRovingGroup, useVerticalChartRoving } from './interactive-svg-chart.tsx'
 import { truncateMiddle } from './label-fit.ts'
 import { layerLevel } from './quantile-model.ts'
 import { gaussianKde, ridgelines, type RidgeGroup, type RidgeStats } from './ridgeline-model.ts'
@@ -78,147 +76,95 @@ export function Ridgeline({
   emptyDescription,
   error,
 }: RidgelineProps) {
-  const status = chartStatus(
-    { loading, loadingText, emptyText, emptyDescription, error },
-    groups.some((group) => group.values.some((value) => Number.isFinite(value))),
-  )
-  const [tableView, setTableView] = useState(false)
-  const [hover, setHover] = useChartTarget(groups)
-  const [focus, setFocus] = useChartTarget(groups)
-  const [tab, setTab] = useChartTarget(groups)
-  const refs = useRef<(SVGGElement | null)[]>([])
+  const roving = useVerticalChartRoving(groups)
   const fillBase = useDotId('ridge-fill')
   const { domain: range, ridges, peak } = ridgelines(groups, { domain, bandwidth })
   const x = linearScale(range, [LEFT, W - RIGHT])
   const head = overlap * rowHeight
   const height = head + Math.max(0, groups.length - 1) * rowHeight + AXIS
   const axisY = head + Math.max(0, groups.length - 1) * rowHeight
-  const stop = tab ?? 0
-  const active = hover ?? focus
-  const onKey = (event: KeyboardEvent) => {
-    const last = groups.length - 1
-    const next =
-      event.key === 'ArrowDown'
-        ? Math.min(last, stop + 1)
-        : event.key === 'ArrowUp'
-          ? Math.max(0, stop - 1)
-          : event.key === 'Home'
-            ? 0
-            : event.key === 'End'
-              ? last
-              : null
-    if (next === null) return
-    event.preventDefault()
-    setTab(next)
-    refs.current[next]?.focus()
-  }
-
-  if (!status.ready && status.covered)
-    return (
-      <figure
-        className={`k-ridge${className ? ` ${className}` : ''}`}
-        data-slot="ridgeline"
-        data-state={status.state ?? undefined}
-        aria-busy={loading || undefined}
-      >
-        <div className="k-chart-frame" aria-label={label} role="group">
-          <ChartState state={status.state} {...status.overlay} />
-        </div>
-      </figure>
-    )
 
   return (
-    <figure className={`k-ridge${className ? ` ${className}` : ''}`} data-slot="ridgeline">
-      <div className="k-dist-bar">
-        <ChartActions
-          labels={actionLabels}
-          tableView={tableView}
-          onTableView={setTableView}
-          onExport={onExport}
-          onFullscreen={onFullscreen}
-          onCopyImage={onCopyImage}
-        />
-      </div>
-      {tableView && (
-        <ChartTable
-          slot="ridgeline-table"
-          label={tableLabel}
-          head={tableHead}
-          rows={groups.map((group, i) => ({ key: group.id, cells: [group.label, describe(group, ridges[i]!.stats)] }))}
-        />
+    <InteractiveSvgChart
+      config={{
+        hasData: groups.some((group) => group.values.some((value) => Number.isFinite(value))),
+        figureClass: 'k-ridge',
+        className,
+        slot: 'ridgeline',
+        label,
+        tableSlot: 'ridgeline-table',
+        tableRows: groups.map((group, i) => ({
+          key: group.id,
+          cells: [group.label, describe(group, ridges[i]!.stats)],
+        })),
+        svgClass: 'k-ridge-svg',
+        viewBox: `0 0 ${W} ${height}`,
+        onKeyDown: roving.onKey,
+        onMouseLeave: () => roving.setHover(null),
+        readoutClass: 'k-ridge-readout',
+        readout: roving.active === null ? idle : describe(groups[roving.active]!, ridges[roving.active]!.stats),
+        actionLabels,
+        tableLabel,
+        tableHead,
+        onExport,
+        onFullscreen,
+        onCopyImage,
+        source,
+        loading,
+        loadingText,
+        emptyText,
+        emptyDescription,
+        error,
+      }}
+    >
+      {niceTicks(range[0], range[1], 6).map((tick) => (
+        <g key={tick} className="k-ridge-tick">
+          <line x1={x(tick)} x2={x(tick)} y1={0} y2={axisY} />
+          <text x={x(tick)} y={axisY + 16} textAnchor="middle">
+            {formatValue(tick)}
+          </text>
+        </g>
+      ))}
+      {baseline !== undefined && baseline >= range[0] && baseline <= range[1] && (
+        <line className="k-ridge-baseline" x1={x(baseline)} x2={x(baseline)} y1={0} y2={axisY} />
       )}
-      <svg
-        style={tableView ? { display: 'none' } : undefined}
-        className="k-ridge-svg"
-        viewBox={`0 0 ${W} ${height}`}
-        role="group"
-        aria-label={label}
-        onKeyDown={onKey}
-        onMouseLeave={() => setHover(null)}
-      >
-        {niceTicks(range[0], range[1], 6).map((tick) => (
-          <g key={tick} className="k-ridge-tick">
-            <line x1={x(tick)} x2={x(tick)} y1={0} y2={axisY} />
-            <text x={x(tick)} y={axisY + 16} textAnchor="middle">
-              {formatValue(tick)}
+      {ridges.map((ridge, index) => {
+        const group = groups[index]!
+        const base = head + index * rowHeight
+        const y = (density: number) => base - (peak > 0 ? density / peak : 0) * head
+        const top = ridge.xs.map((value, i) => `${x(value).toFixed(2)},${y(ridge.density[i]!).toFixed(2)}`).join(' L')
+        const color = seqColor(layerLevel(index, groups.length))
+        const fillId = `${fillBase}-${index}`
+        const median = ridge.stats.median
+        const medianTop = Number.isFinite(median) ? y(gaussianKde(group.values, [median], ridge.bandwidth)[0]!) : base
+        const text = describe(group, ridge.stats)
+        return (
+          <SvgRovingGroup
+            key={group.id}
+            roving={roving}
+            index={index}
+            id={group.id}
+            className="k-ridge-row"
+            label={text}
+          >
+            <defs>
+              <DotFill id={fillId} color={color} />
+            </defs>
+            <text className="k-ridge-name" x={LEFT - 8} y={base - 4} textAnchor="end">
+              {fitName(group.label, LEFT - 12)}
+              {fitName(group.label, LEFT - 12) !== group.label && <title>{group.label}</title>}
             </text>
-          </g>
-        ))}
-        {baseline !== undefined && baseline >= range[0] && baseline <= range[1] && (
-          <line className="k-ridge-baseline" x1={x(baseline)} x2={x(baseline)} y1={0} y2={axisY} />
-        )}
-        {ridges.map((ridge, index) => {
-          const group = groups[index]!
-          const base = head + index * rowHeight
-          const y = (density: number) => base - (peak > 0 ? density / peak : 0) * head
-          const top = ridge.xs.map((value, i) => `${x(value).toFixed(2)},${y(ridge.density[i]!).toFixed(2)}`).join(' L')
-          const color = seqColor(layerLevel(index, groups.length))
-          const fillId = `${fillBase}-${index}`
-          const median = ridge.stats.median
-          const medianTop = Number.isFinite(median) ? y(gaussianKde(group.values, [median], ridge.bandwidth)[0]!) : base
-          const text = describe(group, ridge.stats)
-          return (
-            <g
-              key={group.id}
-              ref={(node) => {
-                refs.current[index] = node
-              }}
-              className="k-ridge-row"
-              data-id={group.id}
-              data-dim={active !== null && active !== index ? 'true' : 'false'}
-              role="img"
-              aria-label={text}
-              tabIndex={index === stop ? 0 : -1}
-              onMouseEnter={() => setHover(index)}
-              onFocus={() => {
-                setFocus(index)
-                setTab(index)
-              }}
-              onBlur={() => setFocus(null)}
-            >
-              <defs>
-                <DotFill id={fillId} color={color} />
-              </defs>
-              <text className="k-ridge-name" x={LEFT - 8} y={base - 4} textAnchor="end">
-                {fitName(group.label, LEFT - 12)}
-                {fitName(group.label, LEFT - 12) !== group.label && <title>{group.label}</title>}
-              </text>
-              <line className="k-ridge-base" x1={LEFT} x2={W - RIGHT} y1={base} y2={base} />
-              <path
-                className="k-ridge-fill"
-                style={{ fill: `url(#${fillId})` }}
-                d={`M${x(ridge.xs[0]!).toFixed(2)},${base} L${top} L${x(ridge.xs.at(-1)!).toFixed(2)},${base} Z`}
-              />
-              <path className="k-ridge-line" d={`M${top}`} style={{ stroke: color }} />
-              <line className="k-ridge-median" x1={x(median)} x2={x(median)} y1={base} y2={medianTop} />
-            </g>
-          )
-        })}
-      </svg>
-      <output className="k-ridge-readout" hidden={tableView}>
-        {active === null ? idle : describe(groups[active]!, ridges[active]!.stats)}
-      </output>
-      {source === undefined ? null : <p className="k-dist-source">{source}</p>}
-    </figure>
+            <line className="k-ridge-base" x1={LEFT} x2={W - RIGHT} y1={base} y2={base} />
+            <path
+              className="k-ridge-fill"
+              style={{ fill: `url(#${fillId})` }}
+              d={`M${x(ridge.xs[0]!).toFixed(2)},${base} L${top} L${x(ridge.xs.at(-1)!).toFixed(2)},${base} Z`}
+            />
+            <path className="k-ridge-line" d={`M${top}`} style={{ stroke: color }} />
+            <line className="k-ridge-median" x1={x(median)} x2={x(median)} y1={base} y2={medianTop} />
+          </SvgRovingGroup>
+        )
+      })}
+    </InteractiveSvgChart>
   )
 }

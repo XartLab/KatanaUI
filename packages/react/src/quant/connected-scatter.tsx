@@ -7,30 +7,19 @@
 // 隐去的轨迹不画、不进键盘次序，轴按剩下的重算，颜色仍按完整列表分配；悬停或聚焦一个点出 LcdTooltip（轨迹名、两根轴的值）；
 // height='fill' 时外框定高，按 use-chart-tier 分三档（< 160 不画图例与右上角按钮，< 50 只画点与线），SVG 按像素画（chart-frame）。
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { cn } from '../lib/cn.ts'
-import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
-import { frameAxisTitles, frameTicks, tierFrame } from '../lib/chart/chart-kit/chart-frame.ts'
+import { frameTicks } from '../lib/chart/chart-kit/chart-frame.ts'
 import {
   ChartLegend,
   ChartLegendLayout,
   type ChartLegendLabels,
   type ChartLegendPosition,
 } from '../lib/chart/chart-kit/chart-legend.tsx'
-import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
 import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
-import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
-import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
+import type { ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
 import { assignSeries } from '../lib/chart/chart-kit/series-colors.ts'
-import { chartTierParts, useChartTier, useElementSize } from '../lib/chart/chart-kit/use-chart-tier.ts'
-import {
-  arrowHead,
-  moveScatter,
-  scatterLayout,
-  type ScatterFrame,
-  type ScatterSeries,
-} from '../lib/chart/scatter-model.ts'
+import { arrowHead, moveScatter, scatterLayout, type ScatterSeries } from '../lib/chart/scatter-model.ts'
+import { ScatterPlotShell, useScatterFrame } from './scatter-plot-shell.tsx'
 
-const FRAME: ScatterFrame = { width: 640, height: 360, left: 52, top: 14, right: 18, bottom: 40 }
 const colorOf = (color: string | undefined): CSSProperties => ({ '--k-scatter-color': color }) as CSSProperties
 
 export type ConnectedScatterProps = ChartViewProps &
@@ -93,11 +82,7 @@ export function ConnectedScatter({
   const root = useRef<HTMLElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
   const fill = height === 'fill'
-  const measuredTier = useChartTier(root)
-  const tier = fill ? measuredTier : 'full'
-  const parts = chartTierParts(tier)
-  const size = useElementSize(plotRef)
-  const frame = tierFrame(FRAME, fill && size.width > 0 ? size : null, tier)
+  const { tier, parts, frame } = useScatterFrame(root, plotRef, fill)
   const [tableView, setTableView] = useState(false)
   const [hidden, setHidden] = useState<readonly string[]>(defaultHidden)
   // 隐去的轨迹不画、不进键盘次序；颜色按完整列表分配，剩下的不换色。
@@ -127,7 +112,6 @@ export function ConnectedScatter({
     setTab(next)
     refs.current.get(`${next[0]}:${next[1]}`)?.focus()
   }
-  const bottom = frame.height - frame.bottom
   const activeItem = active === null ? null : drawn[active[0]]!
   const activePoint = active === null ? null : activeItem!.points[active[1]]!
   const activeAt = active === null ? null : layout.series[active[0]]!.points[active[1]]!
@@ -145,59 +129,43 @@ export function ConnectedScatter({
       />
     ) : null
 
-  const plot = (
-    <div
-      ref={plotRef}
-      className="k-scatter-plot"
-      data-slot="scatter-plot"
-      style={tableView ? { display: 'none' } : undefined}
-    >
-      <svg
-        className="k-scatter-svg"
-        viewBox={`0 0 ${frame.width} ${frame.height}`}
-        role="group"
-        aria-label={label}
-        onKeyDown={onKey}
-        onMouseLeave={() => setHover(null)}
-      >
-        {parts.axes &&
-          layout.yTicks.map((tick) => (
-            <g key={`y${tick.value}`} className="k-scatter-tick" data-axis="y">
-              <line x1={frame.left} x2={frame.width - frame.right} y1={tick.at} y2={tick.at} />
-              {ready && (
-                <text x={frame.left - 8} y={tick.at} dy="0.35em" textAnchor="end">
-                  {formatY(tick.value)}
-                </text>
-              )}
-            </g>
-          ))}
-        {parts.axes &&
-          layout.xTicks.map((tick) => (
-            <g key={`x${tick.value}`} className="k-scatter-tick" data-axis="x">
-              <line x1={tick.at} x2={tick.at} y1={frame.top} y2={bottom} />
-              {ready && (
-                <text x={tick.at} y={bottom + 16} textAnchor="middle">
-                  {formatX(tick.value)}
-                </text>
-              )}
-            </g>
-          ))}
-        {frameAxisTitles(tier) && (
-          <>
-            <text
-              className="k-scatter-axis"
-              x={(frame.left + frame.width - frame.right) / 2}
-              y={frame.height - 4}
-              textAnchor="middle"
-            >
-              {axes.x}
-            </text>
-            <text className="k-scatter-axis" x={frame.left} y={frame.top - 2} textAnchor="start">
-              {axes.y}
-            </text>
-          </>
-        )}
-        {drawn.map((item, s) => {
+  return (
+    <ScatterPlotShell
+      config={{
+        rootRef: root,
+        plotRef,
+        tier,
+        parts,
+        frame,
+        fill,
+        ready,
+        state,
+        tableView,
+        onTableView: setTableView,
+        figureClass: 'k-scatter',
+        className,
+        figureSlot: 'connected-scatter',
+        tableSlot: 'scatter-table',
+        tableNumeric: [2, 3],
+        tableRows: series.flatMap((item) =>
+          item.points.map((point, i) => ({
+            key: `${item.id}:${i}`,
+            cells: [item.label, point.label, formatX(point.x), formatY(point.y)],
+          })),
+        ),
+        plotClass: 'k-scatter-plot',
+        plotSlot: 'scatter-plot',
+        svgClass: 'k-scatter-svg',
+        label,
+        axes,
+        xTicks: layout.xTicks,
+        yTicks: layout.yTicks,
+        formatX,
+        formatY,
+        onKeyDown: onKey,
+        onSvgLeave: () => setHover(null),
+        leaveEvent: 'mouse',
+        marks: drawn.map((item, s) => {
           const mapped = layout.series[s]!
           const n = item.points.length
           return (
@@ -258,91 +226,57 @@ export function ConnectedScatter({
               ))}
             </g>
           )
-        })}
-      </svg>
-      {activeItem && activePoint && activeAt && (
-        <LcdTooltip
-          style={{
-            left: `${(activeAt.x / frame.width) * 100}%`,
-            top: `${(activeAt.y / frame.height) * 100}%`,
-          }}
-          side={activeAt.x > frame.width / 2 ? 'left' : 'right'}
-          title={activeItem.label}
-          rows={[
-            { key: 'x', label: axes.x, value: formatX(activePoint.x) },
-            { key: 'y', label: axes.y, value: formatY(activePoint.y) },
-          ]}
-        />
-      )}
-      <ChartState
-        tier={tier}
-        {...{
-          state,
-          ...chartStatus({ loading, error, loadingText, emptyText, emptyDescription }, false).overlay,
-        }}
-      />
-    </div>
-  )
-
-  return (
-    <figure
-      ref={root}
-      className={cn('k-scatter', className)}
-      data-slot="connected-scatter"
-      data-tier={tier}
-      data-fill={fill ? '' : undefined}
-      aria-busy={loading || undefined}
-    >
-      {parts.actions && (
-        <div className="k-dist-bar">
-          <ChartActions
-            labels={actionLabels}
-            tableView={tableView}
-            onTableView={setTableView}
-            onExport={onExport}
-            onFullscreen={onFullscreen}
-            onCopyImage={onCopyImage}
-          />
-        </div>
-      )}
-      {tableView && (
-        <ChartTable
-          slot="scatter-table"
-          numeric={[2, 3]}
-          label={tableLabel}
-          head={tableHead}
-          rows={series.flatMap((item) =>
-            item.points.map((point, i) => ({
-              key: `${item.id}:${i}`,
-              cells: [item.label, point.label, formatX(point.x), formatY(point.y)],
-            })),
-          )}
-        />
-      )}
-      {legendLabels ? (
-        <ChartLegendLayout position={legendPosition} legend={tableView ? null : legend} fill={fill}>
-          {plot}
-        </ChartLegendLayout>
-      ) : (
-        <>
-          {plot}
-          {parts.legend && ready && (
-            <ul className="k-scatter-legend">
-              {series.map((item) => (
-                <li key={item.id} style={colorOf(colors[item.id])}>
-                  {item.label}
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
-      )}
-      {tier !== 'minimal' && ready && (
-        <output className="k-scatter-readout" hidden={tableView}>
-          {active === null ? idle : activePoint?.label}
-        </output>
-      )}
-      {source === undefined || tier === 'minimal' ? null : <p className="k-dist-source">{source}</p>}
-    </figure>
+        }),
+        tooltip:
+          activeItem && activePoint && activeAt
+            ? {
+                x: activeAt.x,
+                y: activeAt.y,
+                title: activeItem.label,
+                rows: [
+                  { key: 'x', label: axes.x, value: formatX(activePoint.x) },
+                  { key: 'y', label: axes.y, value: formatY(activePoint.y) },
+                ],
+              }
+            : null,
+        wrapPlot: legendLabels
+          ? (plot) => (
+              <ChartLegendLayout position={legendPosition} legend={tableView ? null : legend} fill={fill}>
+                {plot}
+              </ChartLegendLayout>
+            )
+          : undefined,
+        afterPlot: (
+          <>
+            {!legendLabels && parts.legend && ready && (
+              <ul className="k-scatter-legend">
+                {series.map((item) => (
+                  <li key={item.id} style={colorOf(colors[item.id])}>
+                    {item.label}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {tier !== 'minimal' && ready && (
+              <output className="k-scatter-readout" hidden={tableView}>
+                {active === null ? idle : activePoint?.label}
+              </output>
+            )}
+          </>
+        ),
+        actionLabels,
+        tableLabel,
+        tableHead,
+        onExport,
+        onFullscreen,
+        onCopyImage,
+        source,
+        loading,
+        loadingText,
+        emptyText,
+        emptyDescription,
+        error,
+      }}
+    />
   )
 }

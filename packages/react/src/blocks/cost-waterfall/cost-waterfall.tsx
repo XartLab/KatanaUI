@@ -12,21 +12,13 @@
  * 横轴是累计量不是时刻，不接十字线联动与标注轨道；种类色每行写了种类字，不另画图例；行是步骤不是序列，不设提示框模式（详情区是逐行读数）；
  * 表随行数长高（maxHeight 封顶滚动），不设 fill，变矮三档不适用；没有缺值。
  */
-import { ChevronRightIcon } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { cn } from '../../lib/cn.ts'
-import { ChartState } from '../../lib/chart/chart-kit/chart-state.tsx'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { chartStatus, type ChartStatusProps } from '../../lib/chart/chart-kit/chart-status.ts'
 import { assignSeries } from '../../lib/chart/chart-kit/series-colors.ts'
-import {
-  AxisThresholdLabels,
-  AxisThresholdLines,
-  axisThresholds,
-  type AxisThreshold,
-} from '../trace-waterfall/axis-threshold.tsx'
 import { Button } from '../../primitives/button.tsx'
 import { ToggleGroup, ToggleGroupItem } from '../../primitives/toggle-group.tsx'
-import { moveSpan } from '../trace-waterfall/trace-model.ts'
+import { axisThresholds, type AxisThreshold } from '../trace-waterfall/axis-threshold.tsx'
+import { WaterfallFrame, WaterfallTreeRow, useWaterfallTree } from '../trace-waterfall/waterfall-tree.tsx'
 import {
   costAxis,
   costRows,
@@ -153,23 +145,38 @@ export function CostWaterfall({
   const chart = chartStatus({ loading, loadingText, emptyText, emptyDescription, error }, steps.length > 0)
   const ready = chart.ready || chart.bare
   const [innerMode, setInnerMode] = useState<CostMode>(defaultMode)
-  const [innerCollapsed, setInnerCollapsed] = useState<readonly string[]>(defaultCollapsed)
-  const [innerOpen, setInnerOpen] = useState<string | null>(defaultOpenId)
-  const [focusId, setFocusId] = useState<string | null>(null)
-  const items = useRef(new Map<string, HTMLElement>())
   const focusNext = useRef<string | null>(null)
-  const detailsId = useId()
   const mode = modeProp ?? innerMode
-  const collapsed = collapsedProp ?? innerCollapsed
-  const openId = openProp !== undefined ? openProp : innerOpen
-  const rows = costRows(steps, new Set(collapsed), mode)
+
+  const [innerCollapsed, setInnerCollapsed] = useState<readonly string[]>(defaultCollapsed)
+  const collapsedNow = collapsedProp ?? innerCollapsed
+  const rows = costRows(steps, new Set(collapsedNow), mode)
+  const tree = useWaterfallTree({
+    rows: rows.map((row) => ({
+      id: row.step.id,
+      depth: row.depth,
+      hasChildren: row.hasChildren,
+      expanded: row.expanded,
+      parentId: row.parentId,
+    })),
+    collapsedProp: collapsedNow,
+    defaultCollapsed,
+    onCollapsedChange: (next) => {
+      if (collapsedProp === undefined) setInnerCollapsed(next)
+      onCollapsedChange?.(next)
+    },
+    openProp,
+    defaultOpenId,
+    onOpenChange,
+    initialFocusId: null,
+  })
+
   const { lo, hi, ticks } = costAxis(rows)
   const totals = runTotals(steps)
   const state = runState(steps, status)
   const priciest = priciestStep(steps, mode)
   const tint = assignSeries(KIND_ORDER)
-  const current = focusId !== null && rows.some((row) => row.step.id === focusId) ? focusId : rows[0]?.step.id
-  const open = rows.find((row) => row.step.id === openId) ?? null
+  const open = rows.find((row) => row.step.id === tree.openId) ?? null
   const format = (value: number) => (mode === 'cost' ? formatCost(value) : formatTokens(value))
   const at = (value: number) => `${(((value - lo) / (hi - lo)) * 100).toFixed(3)}%`
   const marks =
@@ -183,53 +190,16 @@ export function CostWaterfall({
 
   useEffect(() => {
     if (focusNext.current === null) return
-    items.current.get(focusNext.current)?.focus()
+    tree.items.current.get(focusNext.current)?.focus()
     focusNext.current = null
   })
 
-  const setCollapsed = (next: readonly string[]) => {
-    if (collapsedProp === undefined) setInnerCollapsed(next)
-    onCollapsedChange?.(next)
-  }
-  const toggle = (id: string) =>
-    setCollapsed(collapsed.includes(id) ? collapsed.filter((item) => item !== id) : [...collapsed, id])
-  const setOpen = (next: string | null) => {
-    if (openProp === undefined) setInnerOpen(next)
-    onOpenChange?.(next)
-  }
-  const focus = (id: string) => {
-    setFocusId(id)
-    items.current.get(id)?.focus()
-  }
   const jump = () => {
     if (priciest === null) return
-    setCollapsed(collapsed.filter((id) => !priciest.ancestors.includes(id)))
-    setOpen(priciest.id)
-    setFocusId(priciest.id)
+    tree.setCollapsed(collapsedNow.filter((id) => !priciest.ancestors.includes(id)))
+    tree.setOpen(priciest.id)
+    tree.setFocusId(priciest.id)
     focusNext.current = priciest.id
-  }
-  const onKeyDown = (event: KeyboardEvent<HTMLElement>, id: string) => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      setOpen(openId === id ? null : id)
-      return
-    }
-    if (event.key === 'Escape') {
-      if (openId === null) return
-      event.preventDefault()
-      setOpen(null)
-      return
-    }
-    const move = moveSpan(
-      rows.map(({ step, ...rest }) => ({ span: step, ...rest })),
-      id,
-      event.key,
-    )
-    if (move === undefined) return
-    event.preventDefault()
-    if ('toggle' in move) toggle(move.toggle)
-    else focus(move.focus)
   }
   const setMode = (next: CostMode) => {
     if (modeProp === undefined) setInnerMode(next)
@@ -237,183 +207,82 @@ export function CostWaterfall({
   }
 
   return (
-    <section
-      className={cn('k-cw', className)}
-      data-slot="cost-waterfall"
-      data-status={state}
-      data-state={chart.covered ? (chart.state ?? undefined) : undefined}
-      aria-busy={loading || undefined}
-    >
-      <header className="k-cw-head">
-        <h4 className="k-cw-title">{title}</h4>
-        {task !== undefined && <span className="k-cw-task">{task}</span>}
-        {ready && (
-          <span className="k-cw-run" data-slot="cost-run" data-status={state} aria-live="polite">
-            {labels.run[state]} · {formatCost(totals.cost)} · {formatTokens(totals.tokensIn + totals.tokensOut)} ·{' '}
-            {formatDuration(totals.duration)}
-          </span>
-        )}
-      </header>
-      <div className="k-cw-bar">
-        <ToggleGroup
-          size="sm"
-          aria-label={labels.mode}
-          value={mode}
-          onValueChange={(next) => setMode(next as CostMode)}
-        >
-          <ToggleGroupItem value="cost">{labels.cost}</ToggleGroupItem>
-          <ToggleGroupItem value="tokens">{labels.tokens}</ToggleGroupItem>
-        </ToggleGroup>
-        {ready && priciest !== null && (
-          <Button size="sm" variant="ghost" onClick={jump} data-slot="cost-priciest">
-            {labels.priciest}
-          </Button>
-        )}
-      </div>
-      <div className="k-cw-grid">
-        <div className="k-cw-cols" aria-hidden="true">
-          <span>{labels.name}</span>
-          <span className="k-cw-axis">
-            {(ready ? ticks : []).map((tick, index) => (
-              <i
-                key={tick}
-                style={{ left: at(tick) }}
-                data-align={index === 0 ? 'start' : index === ticks.length - 1 ? 'end' : 'mid'}
-              >
-                {format(tick)}
-              </i>
-            ))}
-          </span>
-          <span>{mode === 'cost' ? labels.cost : labels.tokens}</span>
-          <span>{labels.time}</span>
-          <span data-wide="">{labels.tokensIn}</span>
-          <span data-wide="">{labels.tokensOut}</span>
-        </div>
-        {marks.some((item) => item.label !== undefined) && (
-          <div className="k-cw-cols k-cw-throw" aria-hidden="true" data-slot="cost-thresholds">
-            <span />
-            <span className="k-th-vrail">
-              <AxisThresholdLabels items={marks} />
-            </span>
+    <WaterfallFrame
+      config={{
+        prefix: 'k-cw',
+        className,
+        slot: 'cost-waterfall',
+        dataStatus: state,
+        dataState: chart.covered ? (chart.state ?? undefined) : undefined,
+        loading,
+        title,
+        headerExtra: (
+          <>
+            {task !== undefined && <span className="k-cw-task">{task}</span>}
+            {ready && (
+              <span className="k-cw-run" data-slot="cost-run" data-status={state} aria-live="polite">
+                {labels.run[state]} · {formatCost(totals.cost)} · {formatTokens(totals.tokensIn + totals.tokensOut)} ·{' '}
+                {formatDuration(totals.duration)}
+              </span>
+            )}
+          </>
+        ),
+        toolbar: (
+          <div className="k-cw-bar">
+            <ToggleGroup
+              size="sm"
+              aria-label={labels.mode}
+              value={mode}
+              onValueChange={(next) => setMode(next as CostMode)}
+            >
+              <ToggleGroupItem value="cost">{labels.cost}</ToggleGroupItem>
+              <ToggleGroupItem value="tokens">{labels.tokens}</ToggleGroupItem>
+            </ToggleGroup>
+            {ready && priciest !== null && (
+              <Button size="sm" variant="ghost" onClick={jump} data-slot="cost-priciest">
+                {labels.priciest}
+              </Button>
+            )}
+          </div>
+        ),
+        ready,
+        ticks,
+        positionOf: at,
+        formatTick: format,
+        nameHead: labels.name,
+        trailingHeads: (
+          <>
+            <span>{mode === 'cost' ? labels.cost : labels.tokens}</span>
+            <span>{labels.time}</span>
+            <span data-wide="">{labels.tokensIn}</span>
+            <span data-wide="">{labels.tokensOut}</span>
+          </>
+        ),
+        trailingThresholdPlaceholders: (
+          <>
             <span />
             <span />
             <span data-wide="" />
             <span data-wide="" />
-          </div>
-        )}
-        {!ready && (
-          <div className="k-cw-frame" data-slot="cost-frame">
-            <ChartState state={chart.state} tier="full" {...chart.overlay} />
-          </div>
-        )}
-        <ul
-          className="k-cw-tree"
-          role="tree"
-          aria-label={label}
-          hidden={!ready}
-          style={maxHeight === undefined ? undefined : { maxHeight, overflowY: 'auto' }}
-        >
-          {(ready ? rows : []).map((row) => {
-            const step = row.step
-            const stepStatus = step.status ?? 'done'
-            const value = measure(row.totals, mode)
-            const srExtra = [
-              labels.status[stepStatus],
-              formatCost(row.totals.cost),
-              formatTokens(row.totals.tokensIn + row.totals.tokensOut),
-              step.id === priciest?.id ? labels.priciest : null,
-            ]
-              .filter(Boolean)
-              .join('，')
-            return (
-              <li
-                key={step.id}
-                ref={(node) => {
-                  if (node) items.current.set(step.id, node)
-                  else items.current.delete(step.id)
-                }}
-                role="treeitem"
-                aria-level={row.depth + 1}
-                aria-expanded={row.hasChildren ? row.expanded : undefined}
-                aria-selected={openId === step.id}
-                aria-controls={detailsId}
-                tabIndex={step.id === current ? 0 : -1}
-                className="k-cw-row"
-                data-slot="cost-step"
-                data-id={step.id}
-                data-kind={step.kind}
-                data-status={stepStatus}
-                data-priciest={step.id === priciest?.id ? '' : undefined}
-                style={{ '--k-cw-depth': row.depth } as CSSProperties}
-                onFocus={() => setFocusId(step.id)}
-                onClick={() => {
-                  focus(step.id)
-                  setOpen(openId === step.id ? null : step.id)
-                }}
-                onKeyDown={(event) => onKeyDown(event, step.id)}
-              >
-                <span className="k-cw-label">
-                  {row.hasChildren ? (
-                    <ChevronRightIcon
-                      className="k-cw-fold"
-                      data-open={row.expanded ? '' : undefined}
-                      aria-hidden="true"
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        toggle(step.id)
-                      }}
-                    />
-                  ) : (
-                    <i className="k-cw-fold-gap" aria-hidden="true" />
-                  )}
-                  <small className="k-cw-kind">{labels.kind[step.kind]}</small>
-                  <span className="k-cw-name">{step.name}</span>
-                  {step.model !== undefined && <span className="k-cw-model">{step.model}</span>}
-                  {srExtra ? <span className="sr-only">，{srExtra}</span> : null}
-                </span>
-                <span className="k-cw-track" aria-hidden="true">
-                  {ticks.map((tick) => (
-                    <b key={tick} className="k-cw-gridline" style={{ left: at(tick) }} />
-                  ))}
-                  <AxisThresholdLines items={marks} />
-                  <i
-                    className="k-cw-fill"
-                    data-slot="cost-bar"
-                    data-credit={row.to < row.from ? '' : undefined}
-                    style={{
-                      left: at(Math.min(row.from, row.to)),
-                      width: `max(2px, calc(${at(Math.max(row.from, row.to))} - ${at(Math.min(row.from, row.to))}))`,
-                      backgroundColor: stepStatus === 'failed' ? undefined : tint[step.kind],
-                    }}
-                  />
-                </span>
-                <span className="k-cw-num">{format(value)}</span>
-                <span className="k-cw-num">{formatDuration(row.totals.duration)}</span>
-                <span className="k-cw-num" data-wide="">
-                  {formatTokens(row.totals.tokensIn)}
-                </span>
-                <span className="k-cw-num" data-wide="">
-                  {formatTokens(row.totals.tokensOut)}
-                </span>
-              </li>
-            )
-          })}
-        </ul>
-      </div>
-      <div
-        id={detailsId}
-        className="k-cw-details"
-        role="region"
-        aria-label={labels.details}
-        data-slot="cost-details"
-        onKeyDown={(event) => {
+          </>
+        ),
+        marks,
+        thresholdsSlot: 'cost-thresholds',
+        frameSlot: 'cost-frame',
+        chartState: chart.state,
+        chartOverlay: chart.overlay,
+        label,
+        maxHeight,
+        detailsId: tree.detailsId,
+        detailsLabel: labels.details,
+        detailsSlot: 'cost-details',
+        onDetailsKeyDown: (event) => {
           if (event.key !== 'Escape' || open === null) return
           event.preventDefault()
-          setOpen(null)
-          focus(open.step.id)
-        }}
-      >
-        {open !== null && (
+          tree.setOpen(null)
+          tree.focus(open.step.id)
+        },
+        details: open !== null && (
           <>
             <p className="k-cw-details-head">
               {open.step.name} · {labels.kind[open.step.kind]} · {labels.status[open.step.status ?? 'done']} ·{' '}
@@ -439,8 +308,70 @@ export function CostWaterfall({
               </div>
             )}
           </>
-        )}
-      </div>
-    </section>
+        ),
+      }}
+    >
+      {(ready ? rows : []).map((row) => {
+        const step = row.step
+        const stepStatus = step.status ?? 'done'
+        const value = measure(row.totals, mode)
+        const srExtra = [
+          labels.status[stepStatus],
+          formatCost(row.totals.cost),
+          formatTokens(row.totals.tokensIn + row.totals.tokensOut),
+          step.id === priciest?.id ? labels.priciest : null,
+        ]
+          .filter(Boolean)
+          .join('，')
+        return (
+          <WaterfallTreeRow
+            key={step.id}
+            config={{
+              prefix: 'k-cw',
+              tree,
+              id: step.id,
+              depth: row.depth,
+              hasChildren: row.hasChildren,
+              expanded: row.expanded,
+              slot: 'cost-step',
+              kind: step.kind,
+              status: stepStatus,
+              priciest: step.id === priciest?.id,
+              ticks,
+              positionOf: at,
+              marks,
+              barClassName: 'k-cw-fill',
+              barSlot: 'cost-bar',
+              barCredit: row.to < row.from,
+              barStyle: {
+                left: at(Math.min(row.from, row.to)),
+                width: `max(2px, calc(${at(Math.max(row.from, row.to))} - ${at(Math.min(row.from, row.to))}))`,
+                backgroundColor: stepStatus === 'failed' ? undefined : tint[step.kind],
+              },
+              labelContent: (
+                <>
+                  <small className="k-cw-kind">{labels.kind[step.kind]}</small>
+                  <span className="k-cw-name">{step.name}</span>
+                  {step.model !== undefined && <span className="k-cw-model">{step.model}</span>}
+                  {srExtra ? <span className="sr-only">，{srExtra}</span> : null}
+                </>
+              ),
+              trailingCells: (
+                <>
+                  <span className="k-cw-num">{format(value)}</span>
+                  <span className="k-cw-num">{formatDuration(row.totals.duration)}</span>
+                  <span className="k-cw-num" data-wide="">
+                    {formatTokens(row.totals.tokensIn)}
+                  </span>
+                  <span className="k-cw-num" data-wide="">
+                    {formatTokens(row.totals.tokensOut)}
+                  </span>
+                </>
+              ),
+            }}
+          />
+        )
+      })}
+    </WaterfallFrame>
   )
 }

@@ -10,18 +10,18 @@
 // 做法参照 Blender 的编辑器头（每个区域的头随编辑器类型换）与 VS Code 编辑器组标题栏上随编辑器换的动作；实现原创。
 // 放不下的页签收进「…」下拉，当前页签始终可见（规则与 WorkspaceTabs 同一个纯函数）。键盘照 WAI-ARIA APG 的 Tabs（手动激活）：
 // ← → Home End 移焦点，Enter / 空格切换，Delete 移除，Alt+← / → 挪位置。
-import { Ellipsis, Plus, X } from 'lucide-react'
-import { useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { X } from 'lucide-react'
+import { useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
-import { useClockFrame } from '../../lib/use-clock-frame.ts'
 import { focusRingInset } from '../../lib/focus.ts'
 import { fontFor, measureText } from '../../lib/text-measure.ts'
+import { useClockFrame } from '../../lib/use-clock-frame.ts'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '../../primitives/dropdown-menu.tsx'
+  TabAddButton,
+  TabOverflowMenu,
+  handleTabStripKey,
+  useTabStripFit,
+} from '../workspace-tabs/tab-strip-controls.tsx'
 import { visibleTabs } from '../workspace-tabs/workspace-tabs-model.ts'
 
 /** The drag payload type set on dataTransfer, so a host drop zone can tell a panel tab from other drags. */
@@ -150,23 +150,7 @@ export function PanelTabs({
     ).map((index) => tabs[index]!.id)
     setShownIds((prev) => (prev && prev.join('|') === next.join('|') ? prev : next))
   }
-  const latestFit = useRef(fit)
-  useLayoutEffect(() => {
-    latestFit.current = fit
-    fit()
-  })
-  useLayoutEffect(() => {
-    const box = root.current
-    if (!box) return
-    const run = () => latestFit.current()
-    const observer = new ResizeObserver(run)
-    observer.observe(box)
-    document.fonts?.addEventListener?.('loadingdone', run)
-    return () => {
-      observer.disconnect()
-      document.fonts?.removeEventListener?.('loadingdone', run)
-    }
-  }, [])
+  useTabStripFit(root, fit)
 
   const shown = shownIds === null ? tabs : tabs.filter((tab) => shownIds.includes(tab.id))
   const folded = tabs.filter((tab) => !shown.includes(tab))
@@ -187,33 +171,15 @@ export function PanelTabs({
       if (neighbour) focusTab(neighbour.id)
       return
     }
-    if (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight') && onReorder) {
-      const target = shown[index + (event.key === 'ArrowLeft' ? -1 : 1)]
-      if (!target) return
-      event.preventDefault()
-      onReorder(tab.id, target.id)
-      focusTab(tab.id)
-      return
-    }
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      onSelect(tab.id)
-      return
-    }
-    const last = shown.length - 1
-    const to =
-      event.key === 'ArrowRight'
-        ? Math.min(index + 1, last)
-        : event.key === 'ArrowLeft'
-          ? Math.max(index - 1, 0)
-          : event.key === 'Home'
-            ? 0
-            : event.key === 'End'
-              ? last
-              : null
-    if (to === null) return
-    event.preventDefault()
-    nodes()[to]?.focus()
+    handleTabStripKey(event, {
+      index,
+      id: tab.id,
+      shown,
+      onSelect,
+      onReorder,
+      focusTab,
+      focusIndex: (to) => nodes()[to]?.focus(),
+    })
   }
   const drop = (event: DragEvent, target: string) => {
     const from = dragged.current
@@ -334,30 +300,21 @@ export function PanelTabs({
             )
           })}
         </div>
-        {folded.length > 0 ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger className={iconButton} aria-label={labels?.more} data-slot="panel-tabs-more">
-              <Ellipsis aria-hidden="true" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              {folded.map((tab) => (
-                <DropdownMenuItem key={tab.id} onSelect={() => onSelect(tab.id)}>
-                  {tab.name}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ) : null}
+        <TabOverflowMenu
+          folded={folded}
+          onSelect={onSelect}
+          triggerClassName={iconButton}
+          ariaLabel={labels?.more}
+          dataSlot="panel-tabs-more"
+          align="start"
+        />
         {onAdd ? (
-          <button
-            type="button"
-            className={cn('k-press-flat', iconButton)}
-            aria-label={labels?.add}
-            data-slot="panel-tabs-add"
+          <TabAddButton
+            className={iconButton}
+            ariaLabel={labels?.add}
+            dataSlot="panel-tabs-add"
             onClick={() => onAdd(activeTab?.kind)}
-          >
-            <Plus aria-hidden="true" />
-          </button>
+          />
         ) : null}
         {tools && !stacked ? toolsNode : null}
         <div ref={aside} className="ml-auto flex shrink-0 items-center gap-0.5 pl-2">

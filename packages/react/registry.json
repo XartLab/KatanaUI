@@ -4210,6 +4210,28 @@
       ]
     },
     {
+      "name": "dial-ruler",
+      "type": "registry:component",
+      "title": "Dial Ruler",
+      "description": "刻度尺拨盘共用的交互与渲染内核（供 ExposureSlider 与 RulerSlider 复用）。",
+      "dependencies": [
+        "motion@15.0.4"
+      ],
+      "registryDependencies": [
+        "@katana/aria-number",
+        "@katana/cn",
+        "@katana/focus",
+        "@katana/motion"
+      ],
+      "files": [
+        {
+          "path": "src/katana/dial-ruler.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/dial-ruler.tsx"
+        }
+      ]
+    },
+    {
       "name": "dimension",
       "type": "registry:component",
       "title": "Dimension",
@@ -4337,14 +4359,8 @@
       "type": "registry:component",
       "title": "Exposure Slider",
       "description": "刻度尺式的双向调节：中间一根定位线，左右拖动刻度尺，对准的刻度亮起，上方的环形读数左半圆表示负、右半圆表示正。拿来调净敞口、仓位偏移、杠杆这类中点是 0 的量；松手吸附到刻度。tone=pnl 时正负按涨跌色着色。",
-      "dependencies": [
-        "motion@15.0.4"
-      ],
       "registryDependencies": [
-        "@katana/aria-number",
-        "@katana/cn",
-        "@katana/focus",
-        "@katana/motion"
+        "@katana/dial-ruler"
       ],
       "files": [
         {
@@ -4956,14 +4972,8 @@
       "type": "registry:component",
       "title": "Ruler Slider",
       "description": "只有一侧的量用的刻度尺：中间一根定位线，左右拖动刻度尺，从 min 到当前值的刻度都亮，上方的环从 12 点顺时针画到当前值占全程的比例。拿来调仓位比例、杠杆、数量占可用的百分比；手感照 ExposureSlider，点一下刻度就滑到那一格（交互照 TradingView 下单面板的数量滑块）。",
-      "dependencies": [
-        "motion@15.0.4"
-      ],
       "registryDependencies": [
-        "@katana/aria-number",
-        "@katana/cn",
-        "@katana/focus",
-        "@katana/motion"
+        "@katana/dial-ruler"
       ],
       "files": [
         {
@@ -10447,8 +10457,8 @@
       "description": "每个点是一个时刻的 (x, y)，按时间顺序连成轨迹，看一个对象在两个量之间怎么走（如策略的波动 vs 收益按月的路径、风格漂移）。时间方向不单靠颜色：起点空心圈、终点强调色实心圈加箭头、中间的点按时间取 seq 色阶（越晚越亮）。多条轨迹各取 series 色板的一个色。功能参照 Arc Connected scatter，实现原创。",
       "registryDependencies": [
         "@katana/chart-kit",
-        "@katana/cn",
-        "@katana/scatter-model"
+        "@katana/scatter-model",
+        "@katana/scatter-plot-shell"
       ],
       "files": [
         {
@@ -10872,6 +10882,23 @@
       ]
     },
     {
+      "name": "interactive-svg-chart",
+      "type": "registry:component",
+      "title": "Interactive Svg Chart",
+      "description": "Ridgeline 与 SlopeChart 共用的 SVG 图框外壳与纵向键盘漫游钩子。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/chart-target"
+      ],
+      "files": [
+        {
+          "path": "src/quant/interactive-svg-chart.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/interactive-svg-chart.tsx"
+        }
+      ]
+    },
+    {
       "name": "kpi-chart-model",
       "type": "registry:component",
       "title": "Kpi Chart Model",
@@ -11276,9 +11303,8 @@
       "description": "参数扫描的结果图：两个参数为横纵轴，一个点是一组参数，颜色是目标值（夏普、净利润……），点选看这组参数的读数，最优点加琥珀环并有「跳到最优」。颜色：目标值跨过 0 用涨跌发散阶（中灰为中点，负跌色、正涨色），否则用暗灰到亮灰的单色阶，都不用橙与蓝。没有结果的点（如约束不成立）画空心灰点。TradingView 没有这张图，照通用的参数扫描做法；数据是固定种子合成的演示数据。",
       "registryDependencies": [
         "@katana/chart-kit",
-        "@katana/cn",
         "@katana/param-scatter-model",
-        "@katana/scatter-model"
+        "@katana/scatter-plot-shell"
       ],
       "files": [
         {
@@ -11493,7 +11519,7 @@
       "registryDependencies": [
         "@katana/chart-kit",
         "@katana/chart-scale",
-        "@katana/chart-target",
+        "@katana/interactive-svg-chart",
         "@katana/label-fit",
         "@katana/quantile-model",
         "@katana/ridgeline-model",
@@ -11538,6 +11564,25 @@
           "path": "src/quant/robustness-gate.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/quant/robustness-gate.tsx"
+        }
+      ]
+    },
+    {
+      "name": "scatter-plot-shell",
+      "type": "registry:component",
+      "title": "Scatter Plot Shell",
+      "description": "ConnectedScatter 与 ParamScatter 共用的二维散点图框与坐标轴外壳。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/cn",
+        "@katana/interactive-svg-chart",
+        "@katana/scatter-model"
+      ],
+      "files": [
+        {
+          "path": "src/quant/scatter-plot-shell.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/scatter-plot-shell.tsx"
         }
       ]
     },
@@ -11587,7 +11632,7 @@
       "description": "每项一条线连「前」「后」两列，看再平衡前后的权重、因子排名的变化。线与点是中性墨色，涨跌色只上变化后的那个数字（跟 data-updown 走），悬停与聚焦的线用强调色，两侧写名字与数，标签互相不重叠；rank 模式纵轴是名次，涨跌看名次升降。悬停或聚焦一条，其余变暗。功能参照 Arc Slope chart，实现原创。",
       "registryDependencies": [
         "@katana/chart-kit",
-        "@katana/chart-target",
+        "@katana/interactive-svg-chart",
         "@katana/label-fit",
         "@katana/slope-model",
         "@katana/text-measure"
@@ -13240,6 +13285,11 @@
       ],
       "files": [
         {
+          "path": "src/blocks/workspace-tabs/tab-strip-controls.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/workspace-tabs/tab-strip-controls.tsx"
+        },
+        {
           "path": "src/blocks/workspace-tabs/workspace-tabs-model.ts",
           "type": "registry:component",
           "target": "~/src/katana/ui/blocks/workspace-tabs/workspace-tabs-model.ts"
@@ -13689,7 +13739,6 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/dropdown-menu",
         "@katana/focus",
         "@katana/text-measure",
         "@katana/use-clock-frame",
@@ -14451,6 +14500,11 @@
           "path": "src/blocks/trace-waterfall/trace-waterfall.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/blocks/trace-waterfall/trace-waterfall.tsx"
+        },
+        {
+          "path": "src/blocks/trace-waterfall/waterfall-tree.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/trace-waterfall/waterfall-tree.tsx"
         }
       ]
     },
@@ -14558,13 +14612,9 @@
       "type": "registry:component",
       "title": "Cost Waterfall",
       "description": "一次 Agent 会话的钱和 token 花在哪：每一步（模型调用、工具调用、子 Agent）按调用次序一行，条从前面各步的累计处起、长度是这一步的花费或 token，最后一行的条尾就是合计；负的花费是抵扣，条往回走。子 Agent 可折叠，它的数是自己的加子步的（不用预先加）。头一行写会话状态与合计；花费 / token 切换；「最贵一步」一键跳过去（展开上级、打开详情、聚焦）。每行写名字、种类、模型、量、时长、输入输出 token；Enter 打开详情（提示与回答，或工具的输入与输出，错误）。不复用 AttributionBars：它按大小排序、折「其他」、零轴对称（组件卡明写不用瀑布），这里要守调用次序与累计基线；复用的是 TraceWaterfall 的树键盘 moveSpan、series 色与 niceTicks。功能参照 affectUI 的 Cost Waterfall（affectui.com/components/cost-waterfall，2026-11-23 读；Pro 件，页上没写许可证：只读说明、实现原创，不装它的 registry）。演示数据是示例。",
-      "dependencies": [
-        "lucide-react@1.97.0"
-      ],
       "registryDependencies": [
         "@katana/button",
         "@katana/chart-kit",
-        "@katana/cn",
         "@katana/series-geometry",
         "@katana/toggle-group",
         "@katana/trace-waterfall"
