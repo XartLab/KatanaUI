@@ -164,3 +164,75 @@ describe('发版前打包冒烟清单校验（#528 / #589 A5）', () => {
     expect(collectConsumerDeps([pkg])).toEqual(['radix-ui', 'react'])
   })
 })
+
+describe('optional peerDependencies barrel isolation', () => {
+  it('核心入口（. / ./blocks / ./quant / ./quotes / ./cn / ./motion / ./ui.css）不静态引入 optional peerDependencies', async () => {
+    const { existsSync, readFileSync } = await import('node:fs')
+    const { dirname, resolve } = await import('node:path')
+    const pkgDir = resolve(import.meta.dirname, '..')
+    const manifest = JSON.parse(readFileSync(resolve(pkgDir, 'package.json'), 'utf8')) as {
+      peerDependenciesMeta?: Record<string, { optional?: boolean }>
+    }
+    const optionalPeers = Object.entries(manifest.peerDependenciesMeta ?? {})
+      .filter(([, meta]) => meta.optional)
+      .map(([name]) => name)
+
+    const resolveRel = (from: string, spec: string): string | null => {
+      const base = resolve(dirname(from), spec)
+      for (const cand of [
+        base,
+        `${base}.ts`,
+        `${base}.tsx`,
+        `${base}.css`,
+        resolve(base, 'index.ts'),
+        resolve(base, 'index.tsx'),
+      ]) {
+        if (existsSync(cand)) return cand
+      }
+      return null
+    }
+
+    const leaks: string[] = []
+    const visited = new Set<string>()
+    const walk = (filePath: string) => {
+      if (visited.has(filePath)) return
+      visited.add(filePath)
+      const content = readFileSync(filePath, 'utf8')
+      const specs: string[] = []
+      if (filePath.endsWith('.css')) {
+        for (const m of content.matchAll(/@import\s+['"]([^'"]+)['"]/g)) specs.push(m[1])
+      } else {
+        // Ignore type-only imports; static value imports/re-exports break Rolldown when optional peer is absent
+        for (const m of content.matchAll(
+          /(?:^|\n)\s*(?:import|export)\s+(?!type\s)[\s\S]*?\bfrom\s+['"]([^'"]+)['"]/g,
+        )) {
+          specs.push(m[1])
+        }
+        for (const m of content.matchAll(/(?:^|\n)\s*import\s+['"]([^'"]+)['"]/g)) {
+          specs.push(m[1])
+        }
+      }
+      for (const spec of specs) {
+        if (spec.startsWith('.')) {
+          const next = resolveRel(filePath, spec)
+          if (next) walk(next)
+        } else if (optionalPeers.some((dep) => spec === dep || spec.startsWith(`${dep}/`))) {
+          leaks.push(`${filePath.slice(pkgDir.length + 1)} -> ${spec}`)
+        }
+      }
+    }
+
+    for (const entry of [
+      'src/index.ts',
+      'src/blocks/index.ts',
+      'src/quant/index.ts',
+      'src/quotes/index.ts',
+      'src/cn/index.ts',
+      'src/lib/motion.ts',
+      'src/ui.css',
+    ]) {
+      walk(resolve(pkgDir, entry))
+    }
+    expect(leaks).toEqual([])
+  })
+})

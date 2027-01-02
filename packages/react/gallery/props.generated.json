@@ -84925,6 +84925,13 @@
           "type": "InputSize | 'default'",
           "required": false,
           "description": "Font size: sm uses the data type size, md (default) the body size; `'default'` is the deprecated name of md."
+        },
+        {
+          "name": "variant",
+          "type": "'default' | 'bare'",
+          "required": false,
+          "default": "'default'",
+          "description": "Skin: default uses the boxed input surface; bare omits the box skin and default rows for inline canvas/cell editors."
         }
       ]
     },

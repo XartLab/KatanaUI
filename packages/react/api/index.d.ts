@@ -4772,10 +4772,12 @@ export declare function createSeededRandom(seed: number): () => number;
 export declare function ransomScraps(text: string, seed: number, intensity: number, rotation: number, fonts: readonly string[], palette: readonly string[]): Scrap[];
 /** Text cut into mismatched paper scraps that fly in or wobble: decoration for empty states and brand pages, not for data. */
 export declare function RansomNote({ animate, className, fonts, intensity, palette, rotation, seed, stagger, text }: RansomNoteProps): import("react").JSX.Element;
-/** 多行文本框：与 Input 同一套皮肤，竖向可拖；rows 决定初始高度，下单备注、策略说明这类几行的文字用它。 */
-declare function Textarea({ className, size: sizeProp, rows, ...props }: Omit<ComponentProps<'textarea'>, 'size'> & {
+/** 多行文本框：与 Input 同一套皮肤，竖向可拖；rows 决定初始高度，下单备注、策略说明这类几行的文字用它。variant="bare" 去掉外框皮肤与默认行数，给画布/表格行内编辑用。 */
+declare function Textarea({ className, size: sizeProp, variant, rows, ...props }: Omit<ComponentProps<'textarea'>, 'size'> & {
   /** Font size: sm uses the data type size, md (default) the body size; `'default'` is the deprecated name of md. */
   size?: InputSize | 'default';
+  /** Skin: default uses the boxed input surface; bare omits the box skin and default rows for inline canvas/cell editors. */
+  variant?: 'default' | 'bare';
 }): import("react").JSX.Element;
 /** 单选组：竖排（默认）或横排；方向键在选项间移动并选中（UI SDK 的 roving focus）。 */
 declare function RadioGroup({ className, orientation, onValueChange, ...props }: Omit<ComponentProps<typeof RadioGroup$1>, 'onValueChange' | 'value' | 'defaultValue'> & {
