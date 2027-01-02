@@ -896,12 +896,18 @@ export {
 export {
   Markdown,
   docHeadings,
+  markdownMarks,
   markdownSlot,
   renderDoc,
   renderMarkdown,
+  splitByMarks,
+  type MarkdownAnnotations,
   type MarkdownHeading,
   type MarkdownLabels,
+  type MarkdownMark,
+  type MarkdownMarkPiece,
   type MarkdownProps,
+  type MarkdownSplitPiece,
 } from './ai/markdown.tsx'
 export { AiConversation, type AiConversationProps } from './ai/ai-conversation.tsx'
 export {
