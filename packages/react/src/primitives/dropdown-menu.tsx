@@ -6,7 +6,7 @@ import { useContext, type ComponentProps } from 'react'
 import { MenuKindContext } from './menu-kind.ts'
 import { cn } from '../lib/cn.ts'
 import { useOverlayRoom } from '../lib/overlay-room.ts'
-import { OverlayPortal } from '../lib/overlay.tsx'
+import { OverlayPortal, useOverlayHost } from '../lib/overlay.tsx'
 import { AnchorContext, useAnchorRef, useDismissableOpen } from '../lib/scroll-dismiss.ts'
 import { useTriggerMorph } from '../lib/trigger-morph.ts'
 import {
@@ -73,6 +73,7 @@ function DropdownMenuContent({
   /** Grow the menu out of its trigger button (covering it) and shrink it back on close, instead of popping up beside it. */
   morph?: boolean
 }) {
+  const overlay = useOverlayHost()
   const shape = useTriggerMorph(morph)
   const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>(undefined, shape.ref)
   const cascade = useCascade(props, roomRef)
@@ -81,13 +82,13 @@ function DropdownMenuContent({
     // 子元素要是上下文 Provider 就挂不上 ref，Presence 量不到动画、收起时当场卸载，退场动画从来没播过（连续性审查 2026-12-06 实测）。
     <MenuKindContext value="dropdown">
       <CascadeContext value={cascade.controller}>
-        <OverlayPortal portal={DropdownMenuPrimitive.Portal}>
+        <OverlayPortal portal={DropdownMenuPrimitive.Portal} host={overlay}>
           <DropdownMenuPrimitive.Content
             data-slot="dropdown-menu-content"
             data-morph={morph ? '' : undefined}
             sideOffset={shape.sideOffset ?? sideOffset}
             collisionPadding={roomPadding}
-            hideWhenDetached
+            hideWhenDetached={!overlay.inTopLayer}
             className={cn(menuContainerClass, className)}
             {...(props['aria-label'] ? { 'aria-labelledby': undefined } : {})}
             // role="presentation" 的容器（里面另有 role=menu 的列表，面板目录）不能带 aria-orientation（axe aria-allowed-attr）。
