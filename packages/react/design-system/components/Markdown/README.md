@@ -14,6 +14,7 @@ slots 按序号对应 markdownSlot(n)；超出的占位符当没有。resolveLin
 | --- | --- | --- | --- |
 | `text` * | `string` | — | The Markdown source. |
 | `slots` | `readonly ReactNode[]` | — | Nodes drawn where the text has `markdownSlot(i)` placeholders (by index), such as citation marks. |
+| `annotations` | `MarkdownAnnotations` | — | Inline plain-text annotations for non-document Markdown: `find` locates spans in each block's plain text and `render` draws each marked slice into a portal slot. |
 | `resolveLink` | `(href: string) => string \| null` | — | Turns on document mode: headings get anchors and relative links go through this (see `renderDoc`). |
 | `onOpenLink` | `(target: string) => void` | — | Called with the target `resolveLink` returned when the reader clicks such a link (the page does not navigate). |
 | `labels` | `MarkdownLabels` | — | Text for the image placeholder; defaults to Chinese. |

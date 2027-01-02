@@ -1,7 +1,16 @@
 // SPDX-License-Identifier: MIT
-// 安全的 Markdown（#132）：用例搬自 KATANAview src/ui/Markdown.test.tsx，语言包那条改成 labels；另补文档模式。
+// 安全的 Markdown（#132）：用例搬自 KATANAview src/ui/Markdown.test.tsx，语言包那条改成 labels；另补文档模式与行内标注。
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vite-plus/test'
-import { docHeadings, markdownSlot, renderDoc, renderMarkdown } from './markdown.tsx'
+import {
+  docHeadings,
+  Markdown,
+  markdownMarks,
+  markdownSlot,
+  renderDoc,
+  renderMarkdown,
+  splitByMarks,
+} from './markdown.tsx'
 
 describe('Markdown：模型写的话', () => {
   it('常用的写法照常画：粗体、列表、表格、代码', () => {
@@ -82,5 +91,64 @@ describe('Markdown：帮助文档', () => {
     expect(html).not.toContain('<b>')
     expect(html).not.toContain('<img')
     expect(html).toContain('[图片：图]')
+  })
+})
+
+describe('Markdown：行内标注（splitByMarks / markdownMarks / annotations）', () => {
+  const findPhrase = (plain: string) => {
+    const out: { start: number; end: number; label: string }[] = []
+    for (const match of plain.matchAll(/建议买入|满仓跟进/g))
+      out.push({ start: match.index!, end: match.index! + match[0].length, label: `触发:${match[0]}` })
+    return out
+  }
+
+  it('splitByMarks 按 offset 切片，跨段标注只有第一截 head 为 true', () => {
+    const marks = [{ start: 2, end: 6, label: 'x' }]
+    expect(splitByMarks('建议买入', marks, 0)).toEqual([
+      { text: '建议' },
+      { text: '买入', mark: { index: 0, label: 'x', head: true } },
+    ])
+    expect(splitByMarks('前面', marks, 4)).toEqual([{ text: '前面', mark: { index: 0, label: 'x', head: false } }])
+  })
+
+  it('markdownMarks 扫正文、标题、列表、表格单元格，跳过代码块与行内代码，不跨行内代码连词', () => {
+    const source = [
+      '# 建议买入窗口',
+      '',
+      '正文里**建议**买入，而 `建议买入` 不算。',
+      '',
+      '```',
+      '建议买入',
+      '```',
+      '',
+      `代码隔开：建议\`x\`买入不算；角标不阻断：满仓${markdownSlot(0)}跟进会命中。`,
+      '',
+      '| 列 | 值 |',
+      '|---|---|',
+      '| 动作 | 满仓跟进 |',
+    ].join('\n')
+    expect(markdownMarks(source, findPhrase).map((m) => m.label)).toEqual([
+      '触发:建议买入',
+      '触发:建议买入',
+      '触发:满仓跟进',
+      '触发:满仓跟进',
+    ])
+  })
+
+  it('Markdown 开启 annotations 时在对应文本位置保留 data-piece 槽位，且不丢弃粗体与角标槽', () => {
+    const html = renderToStaticMarkup(
+      <Markdown
+        text={`请**建议**买入${markdownSlot(0)}，然后满仓跟进。`}
+        slots={[<sup key="c">1</sup>]}
+        annotations={{
+          find: findPhrase,
+          render: (piece) => <mark>{piece.text}</mark>,
+        }}
+      />,
+    )
+    expect(html).toContain('<strong><span class="k-md-slot" data-piece="0"></span></strong>')
+    expect(html).toContain('<span class="k-md-slot" data-piece="1"></span>')
+    expect(html).toContain('<span class="k-md-slot" data-slot="0"></span>')
+    expect(html).toContain('<span class="k-md-slot" data-piece="2"></span>')
   })
 })

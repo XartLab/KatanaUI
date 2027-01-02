@@ -10395,7 +10395,15 @@ export const PAGES: readonly DocPage[] = [
     title: 'Markdown 安全正文',
     summary:
       '模型写的话与帮助文档的正文：不渲染 HTML、不画图片（只写「[图片：说明]」）、外链只认 http(s) 并在新标签页打开，挡掉把数据带出去的路。占位符 markdownSlot(n) 的位置画调用方给的节点（引用小标）。传 resolveLink 进文档模式：标题带锚点，相对链接交给调用方。从 KATANAview 搬来。',
-    exports: ['Markdown', 'renderMarkdown', 'renderDoc', 'docHeadings', 'markdownSlot'],
+    exports: [
+      'Markdown',
+      'renderMarkdown',
+      'renderDoc',
+      'docHeadings',
+      'markdownSlot',
+      'markdownMarks',
+      'splitByMarks',
+    ],
     propParts: [
       {
         part: 'Markdown',

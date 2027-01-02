@@ -45148,6 +45148,12 @@
           "description": "Nodes drawn where the text has `markdownSlot(i)` placeholders (by index), such as citation marks."
         },
         {
+          "name": "annotations",
+          "type": "MarkdownAnnotations",
+          "required": false,
+          "description": "Inline plain-text annotations for non-document Markdown: `find` locates spans in each block's plain text and `render` draws each marked slice into a portal slot."
+        },
+        {
           "name": "resolveLink",
           "type": "(href: string) => string | null",
           "required": false,
@@ -45170,6 +45176,24 @@
           "type": "string",
           "required": false,
           "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "MarkdownAnnotations": {
+      "kind": "type",
+      "source": "src/ai/markdown.tsx",
+      "props": [
+        {
+          "name": "find",
+          "type": "(plain: string) => readonly MarkdownMark[]",
+          "required": true,
+          "description": "Finds non-overlapping, start-sorted annotation spans within each block's plain text."
+        },
+        {
+          "name": "render",
+          "type": "(piece: MarkdownMarkPiece) => ReactNode",
+          "required": true,
+          "description": "Renders each marked text slice into its portal slot."
         }
       ]
     },
@@ -45209,6 +45233,54 @@
         }
       ]
     },
+    "MarkdownMark": {
+      "kind": "type",
+      "source": "src/ai/markdown.tsx",
+      "props": [
+        {
+          "name": "start",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "end",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "MarkdownMarkPiece": {
+      "kind": "type",
+      "source": "src/ai/markdown.tsx",
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "head",
+          "type": "boolean",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
     "MarkdownProps": {
       "kind": "type",
       "source": "src/ai/markdown.tsx",
@@ -45224,6 +45296,12 @@
           "type": "readonly ReactNode[]",
           "required": false,
           "description": "Nodes drawn where the text has `markdownSlot(i)` placeholders (by index), such as citation marks."
+        },
+        {
+          "name": "annotations",
+          "type": "MarkdownAnnotations",
+          "required": false,
+          "description": "Inline plain-text annotations for non-document Markdown: `find` locates spans in each block's plain text and `render` draws each marked slice into a portal slot."
         },
         {
           "name": "resolveLink",
@@ -45248,6 +45326,24 @@
           "type": "string",
           "required": false,
           "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "MarkdownSplitPiece": {
+      "kind": "type",
+      "source": "src/ai/markdown.tsx",
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "mark",
+          "type": "{ index: number; label: string; head: boolean }",
+          "required": false,
+          "description": ""
         }
       ]
     },
@@ -98475,6 +98571,11 @@
       "source": "src/blocks/account-equity/account-equity-model.ts",
       "props": []
     },
+    "markdownMarks": {
+      "kind": "function",
+      "source": "src/ai/markdown.tsx",
+      "props": []
+    },
     "markdownSlot": {
       "kind": "function",
       "source": "src/ai/markdown.tsx",
@@ -100409,6 +100510,11 @@
     "sparkTone": {
       "kind": "function",
       "source": "src/quotes/sparkline.tsx",
+      "props": []
+    },
+    "splitByMarks": {
+      "kind": "function",
+      "source": "src/ai/markdown.tsx",
       "props": []
     },
     "splitDepthSegments": {
