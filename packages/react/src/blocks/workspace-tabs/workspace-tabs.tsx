@@ -1,15 +1,9 @@
 // SPDX-License-Identifier: MIT
-import { Ellipsis, Plus } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
 import { cn } from '../../lib/cn.ts'
-import { useClockFrame } from '../../lib/use-clock-frame.ts'
 import { fontFor, measureText } from '../../lib/text-measure.ts'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '../../primitives/dropdown-menu.tsx'
+import { useClockFrame } from '../../lib/use-clock-frame.ts'
+import { TabAddButton, TabOverflowMenu, handleTabStripKey, useTabStripFit } from './tab-strip-controls.tsx'
 import { visibleTabs } from './workspace-tabs-model.ts'
 
 // 工作区标签条（#1901）：顶层的工作区切换，一个标签一个工作区。组件卡 WorkspaceTabs：当前标签凹陷、底部 2px 橙线用 snappy 弹簧从旧标签滑到新标签，
@@ -109,27 +103,9 @@ export function WorkspaceTabs({
     ).map((index) => workspaces[index]!.id)
     setShownIds((prev) => (prev && prev.join('|') === next.join('|') ? prev : next))
   }
-  const latestFit = useRef(fit)
   const scheduleFrame = useClockFrame()
-  // 渲染后再换成最新的 fit：观察者回调里拿到的是最新数据，又不在渲染中写 ref
-  useLayoutEffect(() => {
-    latestFit.current = fit
-    fit()
-  })
-  useLayoutEffect(() => {
-    const box = root.current
-    if (!box) return
-    const run = () => latestFit.current()
-    const observer = new ResizeObserver(run)
-    observer.observe(box)
-    // Web 字体加载完字宽会变，预算宽度要跟着重算（text-measure 已先清缓存）
-    document.fonts?.addEventListener?.('loadingdone', run)
-    return () => {
-      observer.disconnect()
-      document.fonts?.removeEventListener?.('loadingdone', run)
-    }
-    // fit 只读 ref 与当前数据，每次渲染后的量由上面的 useLayoutEffect 管
-  }, [])
+  useTabStripFit(root, fit)
+
   const shown =
     shownIds === null ? workspaces : shownIds.map((id) => workspaces.find((item) => item.id === id)!).filter(Boolean)
   const folded = workspaces.filter((item) => !shown.includes(item))
@@ -163,38 +139,20 @@ export function WorkspaceTabs({
       onRename(id)
       return
     }
-    if (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight') && onReorder) {
-      const target = shown[index + (event.key === 'ArrowLeft' ? -1 : 1)]
-      if (!target) return
-      event.preventDefault()
-      onReorder(id, target.id)
-      // 标签重排后焦点留在同一个标签上（它换了位置，节点可能重建）
-      scheduleFrame(() =>
-        tabs()
-          .find((tab) => tab.dataset.id === id)
-          ?.focus(),
-      )
-      return
-    }
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      onSelect(id)
-      return
-    }
-    const last = shown.length - 1
-    const to =
-      event.key === 'ArrowRight'
-        ? Math.min(index + 1, last)
-        : event.key === 'ArrowLeft'
-          ? Math.max(index - 1, 0)
-          : event.key === 'Home'
-            ? 0
-            : event.key === 'End'
-              ? last
-              : null
-    if (to === null) return
-    event.preventDefault()
-    tabs()[to]?.focus()
+    handleTabStripKey(event, {
+      index,
+      id,
+      shown,
+      onSelect,
+      onReorder,
+      focusTab: (targetId) =>
+        scheduleFrame(() =>
+          tabs()
+            .find((tab) => tab.dataset.id === targetId)
+            ?.focus(),
+        ),
+      focusIndex: (to) => tabs()[to]?.focus(),
+    })
   }
   const drop = (event: DragEvent, target: string) => {
     event.preventDefault()
@@ -248,30 +206,15 @@ export function WorkspaceTabs({
         })}
         {mark && <span className="k-wtabs-mark" aria-hidden="true" style={{ left: mark.left, width: mark.width }} />}
       </div>
-      {folded.length > 0 && (
-        <DropdownMenu>
-          <DropdownMenuTrigger className="k-wtabs-more" aria-label={moreLabel}>
-            <Ellipsis aria-hidden="true" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {folded.map((item) => (
-              <DropdownMenuItem key={item.id} onSelect={() => onSelect(item.id)}>
-                {item.name}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )}
+      <TabOverflowMenu
+        folded={folded}
+        onSelect={onSelect}
+        triggerClassName="k-wtabs-more"
+        ariaLabel={moreLabel}
+        align="end"
+      />
       {onCreate && (
-        <button
-          type="button"
-          className="k-wtabs-create k-press-flat"
-          aria-label={createLabel}
-          title={createLabel}
-          onClick={onCreate}
-        >
-          <Plus aria-hidden="true" />
-        </button>
+        <TabAddButton className="k-wtabs-create" ariaLabel={createLabel} title={createLabel} onClick={onCreate} />
       )}
     </div>
   )

@@ -11,15 +11,11 @@
  * 横轴是请求开始后的毫秒数，不是时刻，不接十字线联动与标注轨道；行是 span 不是序列，不设图例与提示框模式（详情区就是逐行的读数）；
  * 是一张随行数长高的表，不设 fill，变矮三档不适用；没有缺值（span 没结束是 running，画斜纹）。
  */
-import { ChevronRightIcon } from 'lucide-react'
-import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { cn } from '../../lib/cn.ts'
-import { ChartState } from '../../lib/chart/chart-kit/chart-state.tsx'
+import { useState, type ReactNode } from 'react'
 import { chartStatus, type ChartStatusProps } from '../../lib/chart/chart-kit/chart-status.ts'
 import { assignSeries } from '../../lib/chart/chart-kit/series-colors.ts'
-import { AxisThresholdLabels, AxisThresholdLines, axisThresholds, type AxisThreshold } from './axis-threshold.tsx'
+import { axisThresholds, type AxisThreshold } from './axis-threshold.tsx'
 import {
-  moveSpan,
   slowestSpan,
   spanEnd,
   traceAxis,
@@ -29,6 +25,7 @@ import {
   type SpanStatus,
   type TraceSpan,
 } from './trace-model.ts'
+import { WaterfallFrame, WaterfallTreeRow, useWaterfallTree } from './waterfall-tree.tsx'
 
 /** Texts of TraceWaterfall (the package ships no text). */
 export type TraceWaterfallLabels = {
@@ -119,14 +116,27 @@ export function TraceWaterfall({
   const root = rootProp ?? NO_ROOT
   const status = chartStatus({ loading, loadingText, emptyText, emptyDescription, error }, rootProp !== null)
   const [innerCollapsed, setInnerCollapsed] = useState<readonly string[]>(defaultCollapsed)
-  const [innerOpen, setInnerOpen] = useState<string | null>(defaultOpenId)
-  const [focusId, setFocusId] = useState(root.id)
-  const items = useRef(new Map<string, HTMLElement>())
-  const detailsId = useId()
-  const collapsed = collapsedProp ?? innerCollapsed
-  const openId = openProp !== undefined ? openProp : innerOpen
-  const rows = visibleSpans(root, new Set(collapsed))
-  const current = rows.some((row) => row.span.id === focusId) ? focusId : root.id
+  const collapsedNow = collapsedProp ?? innerCollapsed
+  const rows = visibleSpans(root, new Set(collapsedNow))
+  const tree = useWaterfallTree({
+    rows: rows.map((row) => ({
+      id: row.span.id,
+      depth: row.depth,
+      hasChildren: row.hasChildren,
+      expanded: row.expanded,
+      parentId: row.parentId,
+    })),
+    collapsedProp: collapsedNow,
+    defaultCollapsed,
+    onCollapsedChange: (next) => {
+      if (collapsedProp === undefined) setInnerCollapsed(next)
+      onCollapsedChange?.(next)
+    },
+    openProp,
+    defaultOpenId,
+    onOpenChange,
+    initialFocusId: root.id,
+  })
   const { range, ticks } = traceAxis(traceExtent(root, now), minRange)
   const slowest = markSlowest ? slowestSpan(root) : null
   const runStatus = traceStatus(root)
@@ -144,174 +154,54 @@ export function TraceWaterfall({
       : span.id === id
         ? span
         : (span.children ?? []).reduce<TraceSpan | null>((hit, c) => hit ?? find(c, id), null)
-  const open = find(root, openId)
+  const open = find(root, tree.openId)
   const marks = thresholds && status.ready ? axisThresholds(thresholds, 0, range) : []
 
-  const toggle = (id: string) => {
-    const next = collapsed.includes(id) ? collapsed.filter((item) => item !== id) : [...collapsed, id]
-    if (collapsedProp === undefined) setInnerCollapsed(next)
-    onCollapsedChange?.(next)
-  }
-  const setOpen = (next: string | null) => {
-    if (openProp === undefined) setInnerOpen(next)
-    onOpenChange?.(next)
-  }
-  const focus = (id: string) => {
-    setFocusId(id)
-    items.current.get(id)?.focus()
-  }
-  const onKeyDown = (event: KeyboardEvent<HTMLElement>, id: string) => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      setOpen(openId === id ? null : id)
-      return
-    }
-    if (event.key === 'Escape') {
-      if (openId === null) return
-      event.preventDefault()
-      setOpen(null)
-      return
-    }
-    const move = moveSpan(rows, id, event.key)
-    if (move === undefined) return
-    event.preventDefault()
-    if ('toggle' in move) toggle(move.toggle)
-    else focus(move.focus)
-  }
-
   return (
-    <section
-      className={cn('k-tw', className)}
-      data-slot="trace-waterfall"
-      data-status={status.ready ? runStatus : undefined}
-      data-state={status.state ?? undefined}
-      aria-busy={loading || undefined}
-    >
-      <header className="k-tw-head">
-        <h4 className="k-tw-title">{title}</h4>
-        {status.ready && (
+    <WaterfallFrame
+      config={{
+        prefix: 'k-tw',
+        className,
+        slot: 'trace-waterfall',
+        dataStatus: status.ready ? runStatus : undefined,
+        dataState: status.state ?? undefined,
+        loading,
+        title,
+        headerExtra: status.ready && (
           <>
             <span className="k-tw-name">{root.name}</span>
             <span className="k-tw-run" data-slot="trace-status" data-status={runStatus} aria-live="polite">
               {labels.status[runStatus]} · {formatMs(spanEnd(root, now) - root.start)}
             </span>
           </>
-        )}
-      </header>
-      <div className="k-tw-grid">
-        <div className="k-tw-cols" aria-hidden="true">
-          <span>{labels.name}</span>
-          <span className="k-tw-axis">
-            {(status.ready ? ticks : []).map((tick, index) => (
-              <i
-                key={tick}
-                style={{ left: percent(tick, range) }}
-                data-align={index === 0 ? 'start' : index === ticks.length - 1 ? 'end' : 'mid'}
-              >
-                {formatMs(tick)}
-              </i>
-            ))}
-          </span>
-          <span>{labels.duration}</span>
-          <span>{labels.metric}</span>
-        </div>
-        {marks.some((item) => item.label !== undefined) && (
-          <div className="k-tw-cols k-tw-throw" aria-hidden="true" data-slot="trace-thresholds">
-            <span />
-            <span className="k-th-vrail">
-              <AxisThresholdLabels items={marks} />
-            </span>
+        ),
+        ready: status.ready,
+        ticks,
+        positionOf: (tick) => percent(tick, range),
+        formatTick: formatMs,
+        nameHead: labels.name,
+        trailingHeads: (
+          <>
+            <span>{labels.duration}</span>
+            <span>{labels.metric}</span>
+          </>
+        ),
+        trailingThresholdPlaceholders: (
+          <>
             <span />
             <span />
-          </div>
-        )}
-        {!status.ready && (
-          <div className="k-tw-frame" data-slot="trace-frame">
-            <ChartState state={status.covered ? status.state : null} tier="full" {...status.overlay} />
-          </div>
-        )}
-        <ul className="k-tw-tree" role="tree" aria-label={label} hidden={!status.ready}>
-          {(status.ready ? rows : []).map((row) => {
-            const span = row.span
-            const status = span.status ?? 'done'
-            const end = spanEnd(span, now)
-            const took = end - span.start
-            const srExtra = [kindName(span.kind), labels.status[status]].filter(Boolean).join('，')
-            return (
-              <li
-                key={span.id}
-                ref={(node) => {
-                  if (node) items.current.set(span.id, node)
-                  else items.current.delete(span.id)
-                }}
-                role="treeitem"
-                aria-level={row.depth + 1}
-                aria-expanded={row.hasChildren ? row.expanded : undefined}
-                aria-selected={openId === span.id}
-                aria-controls={detailsId}
-                tabIndex={span.id === current ? 0 : -1}
-                className="k-tw-row"
-                data-slot="trace-span"
-                data-id={span.id}
-                data-status={status}
-                data-slowest={span.id === slowest ? '' : undefined}
-                style={{ '--k-tw-depth': row.depth } as CSSProperties}
-                onFocus={() => setFocusId(span.id)}
-                onClick={() => {
-                  focus(span.id)
-                  setOpen(openId === span.id ? null : span.id)
-                }}
-                onKeyDown={(event) => onKeyDown(event, span.id)}
-              >
-                <span className="k-tw-label">
-                  {row.hasChildren ? (
-                    <ChevronRightIcon
-                      className="k-tw-fold"
-                      data-open={row.expanded ? '' : undefined}
-                      aria-hidden="true"
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        toggle(span.id)
-                      }}
-                    />
-                  ) : (
-                    <i className="k-tw-fold-gap" aria-hidden="true" />
-                  )}
-                  <span className="k-tw-span-name" title={span.name}>
-                    {span.name}
-                  </span>
-                  {span.detail !== undefined && <span className="k-tw-detail">{span.detail}</span>}
-                  {span.id === slowest && <small className="k-tw-slow">{labels.slowest}</small>}
-                  {srExtra ? <span className="sr-only">，{srExtra}</span> : null}
-                </span>
-                <span className="k-tw-track" aria-hidden="true">
-                  {ticks.map((tick) => (
-                    <b key={tick} className="k-tw-gridline" style={{ left: percent(tick, range) }} />
-                  ))}
-                  <AxisThresholdLines items={marks} />
-                  {now !== undefined && runStatus === 'running' && (
-                    <b className="k-tw-nowline" style={{ left: percent(now, range) }} />
-                  )}
-                  <i
-                    className="k-tw-bar"
-                    data-slot="trace-bar"
-                    style={{
-                      left: percent(span.start, range),
-                      width: `max(2px, ${percent(took, range)})`,
-                      backgroundColor: status === 'failed' ? undefined : tint[span.kind],
-                    }}
-                  />
-                </span>
-                <span className="k-tw-took">{formatMs(took)}</span>
-                <span className="k-tw-metric">{span.metric ?? ''}</span>
-              </li>
-            )
-          })}
-        </ul>
-      </div>
-      <div id={detailsId} className="k-tw-details" role="region" aria-label={labels.details} data-slot="trace-details">
-        {open !== null && (
+          </>
+        ),
+        marks,
+        thresholdsSlot: 'trace-thresholds',
+        frameSlot: 'trace-frame',
+        chartState: status.covered ? status.state : null,
+        chartOverlay: status.overlay,
+        label,
+        detailsId: tree.detailsId,
+        detailsLabel: labels.details,
+        detailsSlot: 'trace-details',
+        details: open !== null && (
           <dl>
             <div>
               <dt>{labels.name}</dt>
@@ -348,8 +238,59 @@ export function TraceWaterfall({
               </div>
             )}
           </dl>
-        )}
-      </div>
-    </section>
+        ),
+      }}
+    >
+      {(status.ready ? rows : []).map((row) => {
+        const span = row.span
+        const spanStatus = span.status ?? 'done'
+        const end = spanEnd(span, now)
+        const took = end - span.start
+        const srExtra = [kindName(span.kind), labels.status[spanStatus]].filter(Boolean).join('，')
+        return (
+          <WaterfallTreeRow
+            key={span.id}
+            config={{
+              prefix: 'k-tw',
+              tree,
+              id: span.id,
+              depth: row.depth,
+              hasChildren: row.hasChildren,
+              expanded: row.expanded,
+              slot: 'trace-span',
+              status: spanStatus,
+              slowest: span.id === slowest,
+              ticks,
+              positionOf: (tick) => percent(tick, range),
+              marks,
+              nowLeft: now !== undefined && runStatus === 'running' ? percent(now, range) : undefined,
+              barClassName: 'k-tw-bar',
+              barSlot: 'trace-bar',
+              barStyle: {
+                left: percent(span.start, range),
+                width: `max(2px, ${percent(took, range)})`,
+                backgroundColor: spanStatus === 'failed' ? undefined : tint[span.kind],
+              },
+              labelContent: (
+                <>
+                  <span className="k-tw-span-name" title={span.name}>
+                    {span.name}
+                  </span>
+                  {span.detail !== undefined && <span className="k-tw-detail">{span.detail}</span>}
+                  {span.id === slowest && <small className="k-tw-slow">{labels.slowest}</small>}
+                  {srExtra ? <span className="sr-only">，{srExtra}</span> : null}
+                </>
+              ),
+              trailingCells: (
+                <>
+                  <span className="k-tw-took">{formatMs(took)}</span>
+                  <span className="k-tw-metric">{span.metric ?? ''}</span>
+                </>
+              ),
+            }}
+          />
+        )
+      })}
+    </WaterfallFrame>
   )
 }

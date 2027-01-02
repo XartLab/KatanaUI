@@ -20,6 +20,9 @@ const TARGET_ROOT = '~/src/katana/ui'
  * 有页的件，说明读页数据（gallery/registry.ts 的 PAGES.summary），这里不写第二份。
  */
 const INTERNAL = {
+  'dial-ruler': '刻度尺拨盘共用的交互与渲染内核（供 ExposureSlider 与 RulerSlider 复用）。',
+  'interactive-svg-chart': 'Ridgeline 与 SlopeChart 共用的 SVG 图框外壳与纵向键盘漫游钩子。',
+  'scatter-plot-shell': 'ConnectedScatter 与 ParamScatter 共用的二维散点图框与坐标轴外壳。',
   'no-signal': '等不到数据时的像素牌「无信号」。',
   'insight-plot': '指标洞察的双序列走势、焦点读数与编号标注。',
   'agent-handoffs-field': '按时间轨道绘制前向和返回路径，遵守减少动态效果设置。',
