@@ -243,7 +243,7 @@ export function parseTests(text) {
   const entries = []
   let unparsed = false
   // 表：`const items… = {` 到第一行顶格的 `}`；键在两格缩进。
-  const open = lines.findIndex((l) => /^const items\b.*=\s*\{\s*$/.test(l))
+  const open = lines.findIndex((l) => /^(?:export\s+)?const items\b.*=\s*\{\s*$/.test(l))
   const close = open < 0 ? -1 : lines.findIndex((l, i) => i > open && l.startsWith('}'))
   const hasLoop = open >= 0 && close > open
   lines.forEach((line, i) => {
@@ -260,7 +260,13 @@ export function parseTests(text) {
         text.slice(end + 1, text.indexOf('\n', end) < 0 ? undefined : text.indexOf('\n', end)).trim() !== ''
       )
         return void (unparsed = true)
-      entries.push({ line: i + 1, end: lineOf(end), name: m[3], skip: mod === 'skip' || mod === 'todo', call: true })
+      entries.push({
+        line: i + 1,
+        end: lineOf(end),
+        name: m[3],
+        skip: mod === 'skip' || mod === 'todo',
+        call: true,
+      })
     } else if (TEST_LIKE.test(line)) {
       // 表之后的 for 循环里的 test(name, …) 是已知写法（名字是表里的键）。
       if (!(hasLoop && /^\s*test\(\s*name\s*,/.test(line))) unparsed = true
@@ -287,6 +293,33 @@ export function parseTests(text) {
 
 /** 向后兼容：只要条目。 */
 export const testsOf = (text) => parseTests(text).entries
+
+/** 正则字面量转义，避免测试名里的 `+`、`*`、`(`、`)`、`\` 在 `-t` 里被当成元字符。 */
+export const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * 浏览器测试文件里声明的所有非跳过测试名（#450）：直接复用 parseTests 的结果，
+ * 既认得 test('名') / it('名')，也认得按表生成测试的 `const items = { '名': <…> | 变量名 }`。
+ * 解析不确定（unparsed）时回退到字面量正则，避免漏跑。
+ */
+export function declaredTestNames(text) {
+  const { entries, unparsed } = parseTests(text)
+  const names = new Set(entries.filter((e) => !e.skip).map((e) => e.name))
+  return {
+    names,
+    has(name) {
+      if (names.has(name)) return true
+      if (!unparsed) return false
+      const esc = escapeRegex(name)
+      return new RegExp(`\\b(?:test|it)(?:\\.\\w+)?\\(\\s*['"\`]${esc}['"\`]|^\\s*['"]?${esc}['"]?\\s*:`, 'm').test(
+        text,
+      )
+    },
+  }
+}
+
+/** 拼出 Vitest `-t` 模式，安全转义测试名里的正则元字符。 */
+export const shotNamePattern = (themes, names) => `(${themes}) > (${names.map(escapeRegex).join('|')})$`
 
 /**
  * `git diff -U0` 的输出 → 新文件里改动涉及的行号。纯删除 `@@ -a,n +b,0 @@` 删在第 b 与 b+1 行之间，两行都记。
@@ -371,7 +404,15 @@ export function browserTestPlan(pkgDir, changed, diffOf = () => '', extraShared 
       if (!live.length) skippedOnly.add(file)
     }
   }
-  return { shared, names, precise, fileWide, whole, skippedOnly, files: files.filter(isBrowserTestFile) }
+  return {
+    shared,
+    names,
+    precise,
+    fileWide,
+    whole,
+    skippedOnly,
+    files: files.filter(isBrowserTestFile),
+  }
 }
 
 /**

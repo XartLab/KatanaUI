@@ -232,7 +232,10 @@ describe('5：认不出名字的文件整个跑', () => {
 })
 
 const runGit = (cwd: string, ...args: string[]) =>
-  spawnSync('git', ['-c', 'commit.gpgsign=false', '-c', 'core.fsync=none', ...args], { cwd, encoding: 'utf8' })
+  spawnSync('git', ['-c', 'commit.gpgsign=false', '-c', 'core.fsync=none', ...args], {
+    cwd,
+    encoding: 'utf8',
+  })
 
 describe('2：gitDiffOf 不受用户的 git 配置影响', () => {
   let sharedRepo = ''
@@ -335,7 +338,11 @@ describe('fast 在两个平台上都要真查（#345）', () => {
     expect(cov.prefixProblem({ ...win, prefix: 'packages/tokens/' })).toMatch(/不等于包目录/)
     // 在仓库根上跑（prefix 为空）：本包的改动一个也认不出。
     expect(cov.prefixProblem({ ...win, prefix: '' })).not.toBeNull()
-    const linux = { root: '/home/ci/repo', pkgDir: '/home/ci/repo/packages/react', platform: 'linux' }
+    const linux = {
+      root: '/home/ci/repo',
+      pkgDir: '/home/ci/repo/packages/react',
+      platform: 'linux',
+    }
     expect(cov.prefixProblem({ ...linux, prefix: 'packages/react/' })).toBeNull()
     // Linux 大小写敏感。
     expect(cov.prefixProblem({ ...linux, prefix: 'packages/React/' })).not.toBeNull()
@@ -390,5 +397,69 @@ describe('coveredBehaviorTests：改了浮层避让的源，只波及它的几�
 
   it('不相干的文件：什么也不波及', () => {
     expect(coveredBehaviorTests(['src/primitives/button.tsx', 'src/lib/cn.ts', 'gallery/decisions.tsx'])).toEqual([])
+  })
+})
+
+describe('declaredTestNames 与 shotNamePattern（#450：按表生成与特殊字符测试名）', () => {
+  it('按表生成的 items（无论值是 JSX 还是变量引用）都能被 declaredTestNames 认出，非测试声明的同名字符串不算', () => {
+    const text = [
+      'const items: Record<string, React.ReactNode> = {',
+      "  'grid-loader': <GridLoaderUsage />,",
+      "  'agent-run-detail': agentRunDetailStates,",
+      "  'chart-table': chartTable,",
+      '  lcd: <LcdUsage />,',
+      '}',
+      "for (const theme of ['graphite', 'console'] as const) {",
+      '  describe(theme, () => {',
+      '    for (const [name, node] of Object.entries(items)) {',
+      '      test(name, async () => {',
+      "        const role = 'button'",
+      '      })',
+      '    }',
+      '  })',
+      '}',
+    ].join('\n')
+    const idx = cov.declaredTestNames(text)
+    expect(idx.has('grid-loader')).toBe(true)
+    expect(idx.has('agent-run-detail')).toBe(true)
+    expect(idx.has('chart-table')).toBe(true)
+    expect(idx.has('lcd')).toBe(true)
+    expect(idx.has('button')).toBe(false)
+  })
+
+  it('测试名包含正则元字符（+、*、括号、反斜杠）时，shotNamePattern 仍能精确匹配', () => {
+    const names = [
+      'agent-run-detail',
+      '存色：存到最前、Alt + → 挪、Delete 删且焦点留在存色里',
+      '嵌套：内层圆角 = max(0, R − p)',
+      'B06 打开和批选保留各自标记，不遮挡 *ST 或改尺寸',
+    ]
+    const re = new RegExp(cov.shotNamePattern('graphite', names))
+    for (const name of names) {
+      expect(re.test(`graphite > ${name}`), name).toBe(true)
+    }
+    expect(re.test('console > agent-run-detail')).toBe(false)
+  })
+
+  it('仓库里每个真实 browser/*.browser.test.tsx 的非跳过条目都能被 declaredTestNames 与 shotNamePattern 认出', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs')
+    const dir = join(pkgDir, 'browser')
+    const files = readdirSync(dir).filter((f) => f.endsWith('.browser.test.tsx'))
+    expect(files.length).toBeGreaterThan(10)
+    for (const f of files) {
+      const text = readFileSync(join(dir, f), 'utf8')
+      const { entries } = parseTests(text)
+      const idx = cov.declaredTestNames(text)
+      const live = entries.filter((e: { skip: boolean }) => !e.skip).map((e: { name: string }) => e.name)
+      for (const name of live) {
+        expect(idx.has(name), `${f}: ${name}`).toBe(true)
+      }
+      if (live.length > 0) {
+        const re = new RegExp(cov.shotNamePattern('graphite', live))
+        for (const name of live) {
+          expect(re.test(`graphite > ${name}`), `pattern ${f}: ${name}`).toBe(true)
+        }
+      }
+    }
   })
 })

@@ -11,6 +11,7 @@ import {
   GRAPHITE_ALL,
   browserTestPlan,
   coveredBehaviorTests,
+  declaredTestNames,
   gitDiffOf,
   packageChanges,
   pnpmCommand,
@@ -18,6 +19,7 @@ import {
   ranAnyShot,
   repoChanges,
   shotExternalChanged,
+  shotNamePattern,
   shotPlan,
 } from './shot-coverage.mjs'
 import { archRatchetNeeded } from './arch-ratchet.mjs'
@@ -74,7 +76,10 @@ const runGroup = async (steps) => {
         new Promise((done) => {
           const t0 = Date.now()
           const [cmd, ...pre] = rawCmd === 'pnpm' ? pnpmSelf : [rawCmd]
-          const child = spawn(cmd, [...pre, ...rawArgs], { cwd: pkgDir, env: { ...process.env, FORCE_COLOR: '0' } })
+          const child = spawn(cmd, [...pre, ...rawArgs], {
+            cwd: pkgDir,
+            env: { ...process.env, FORCE_COLOR: '0' },
+          })
           let out = ''
           child.stdout.on('data', (d) => (out += d))
           child.stderr.on('data', (d) => (out += d))
@@ -154,7 +159,11 @@ const packageGates = changed.some((f) =>
   ),
 )
 const checkSteps = [
-  { label: '类型检查（Vite+ 任务缓存，没改就秒过）', cmd: 'pnpm', args: ['exec', 'vp', 'run', 'tsc'] },
+  {
+    label: '类型检查（Vite+ 任务缓存，没改就秒过）',
+    cmd: 'pnpm',
+    args: ['exec', 'vp', 'run', 'tsc'],
+  },
   ...(packageGates
     ? [
         {
@@ -171,7 +180,11 @@ const checkSteps = [
     args: [join(root, 'scripts/contrast.mjs')],
     hint: '跑 node scripts/contrast.mjs --fix 自动改；规则见该脚本文件头。',
   },
-  { label: '受影响的单测', cmd: 'pnpm', args: ['exec', 'vp', 'test', 'run', '--changed', base, '--passWithNoTests'] },
+  {
+    label: '受影响的单测',
+    cmd: 'pnpm',
+    args: ['exec', 'vp', 'test', 'run', '--changed', base, '--passWithNoTests'],
+  },
   // 架构棘轮读源码文本与属性表、不经 import 图，vitest --changed 挑不到它；改了源码或属性表就单跑（#461、#466）。
   // props / bool 用现算的属性表（--fresh-props，约 6 秒，与类型检查并行），不读可能没重新生成的 props.generated.json。
   ...(archRatchetNeeded(changed)
@@ -237,28 +250,22 @@ const REPRESENTATIVE = [
   'equity-curve',
   'market-heatmap',
 ]
-// 只认测试的声明：test('名字' / it('名字'，或件表里的一行 '名字': <…>。别处出现的同名字符串（role 'button'）不算，不然会多开不相干的文件（#401）。
-const hasTest = (text, n) =>
-  new RegExp(
-    `\\b(?:test|it)(?:\\.\\w+)?\\(\\s*['"\`]${n}['"\`]|^\\s*['"]?${n}['"]?\\s*:\\s*(?:<|\\(|async\\b|\\{)`,
-    'm',
-  ).test(text)
+// 复用 shot-coverage.mjs 的 parseTests 认出全部测试声明（含按表生成 `const items = { ... }` 的变量引用项，#450），
+// 别处出现的同名字符串（role 'button'）不算，不然会多开不相干的文件（#401）。
 const testTexts = new Map(browserTests.map((f) => [f, readFileSync(join(pkgDir, 'browser', f), 'utf8')]))
+const testIndex = new Map(browserTests.map((f) => [f, declaredTestNames(testTexts.get(f))]))
+const hasTest = (file, n) => testIndex.get(file.replace(/^browser\//, ''))?.has(n) ?? false
 // 只查行为、没有截图的浏览器测试文件（ui-sdk-primitives、continuity）：改到它们时不当截图挑名字，整个文件当行为测试跑。
 const hasShots = (f) => /graphite/.test(testTexts.get(f.replace(/^browser\//, '')) ?? '')
 // 删掉或改名掉的测试文件（旧名）不跑：文件不在了，交给 vitest 只会报找不到测试。
 const behaviorFiles = [...new Set([...bt.files, ...bt.whole, ...coveredBehaviorTests(changed)])].filter(
   (f) => !hasShots(f) && existsSync(join(pkgDir, f)),
 )
-const shotNames = new Set(
-  [...bt.names].filter((n) =>
-    bt.files.some((f) => hasShots(f) && hasTest(testTexts.get(f.replace(/^browser\//, '')), n)),
-  ),
-)
+const shotNames = new Set([...bt.names].filter((n) => bt.files.some((f) => hasShots(f) && hasTest(f, n))))
 for (const n of bt.names) if (!shotNames.has(n)) bt.names.delete(n)
 for (const n of bt.precise) if (!shotNames.has(n)) bt.precise.delete(n)
 const wanted = new Set([...plan.names, ...bt.names])
-if (bt.shared) for (const n of REPRESENTATIVE) if ([...testTexts.values()].some((t) => hasTest(t, n))) wanted.add(n)
+if (bt.shared) for (const n of REPRESENTATIVE) if (browserTests.some((f) => hasTest(f, n))) wanted.add(n)
 // 组件截图一步：写一份 JSON 报告，一张都没跑到算失败（非 0 退出并点名），免得名字对不上时假通过。
 const shotReport = join(pkgDir, 'node_modules', '.cache', 'fast-shots.json')
 // 截图本地也不写基线（#345）：本平台没有基线时这一步会整批红，先说清楚是缺基线，不是件坏了。
@@ -331,8 +338,7 @@ if (wanted.size) {
   const files = browserTests.filter((f) =>
     names.some(
       (n) =>
-        (bt.files.includes(`browser/${f}`) && bt.names.has(n)) ||
-        ((plan.names.has(n) || bt.shared) && hasTest(testTexts.get(f), n)),
+        (bt.files.includes(`browser/${f}`) && bt.names.has(n)) || ((plan.names.has(n) || bt.shared) && hasTest(f, n)),
     ),
   )
   // 快速模式只截 Graphite；改了主题或令牌才两个主题都截（Console 留给合并前的整套）。
@@ -340,7 +346,7 @@ if (wanted.size) {
   runShots(
     `组件截图（${names.length} 个件 · ${themes.replace('|', ' + ')}）`,
     files.map((f) => `browser/${f}`),
-    `(${themes}) > (${names.join('|')})$`,
+    shotNamePattern(themes, names),
     `测试名对不上：${names.join(', ')}`,
     true,
   )
