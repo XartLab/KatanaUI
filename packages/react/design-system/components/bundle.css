@@ -1291,6 +1291,10 @@
   right: 16px;
 }
 
+.right-6 {
+  right: 24px;
+}
+
 .right-14 {
   right: 56px;
 }
@@ -33206,6 +33210,11 @@ button.k-book-row:hover {
   background: var(--k-selectable-background-hover);
 }
 
+.k-book-row[data-linked-hover="true"] {
+  background: var(--k-selectable-background-selected);
+  box-shadow: inset 2px 0 0 var(--k-bar-tone), inset 0 0 0 1px var(--k-separable-bold-borderColor);
+}
+
 button.k-book-row:focus-visible {
   outline: 1px solid var(--k-separable-bold-borderColor);
   outline-offset: -1px;
@@ -33509,6 +33518,28 @@ button.k-book-row:focus-visible {
 
 .k-depth-xtick:last-child {
   transform: translateX(-100%);
+}
+
+.k-depth-hover-edge {
+  top: var(--space-1);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--k-separable-bold-borderColor);
+  border-radius: var(--radius-sm);
+  background: var(--k-surface-base-background);
+  color: var(--k-content-primary-foreground);
+  font: var(--text-caption) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  position: absolute;
+}
+
+.k-depth-hover-edge[data-edge="before"] {
+  left: 0;
+}
+
+.k-depth-hover-edge[data-edge="after"] {
+  right: 0;
 }
 
 .k-depth-status {

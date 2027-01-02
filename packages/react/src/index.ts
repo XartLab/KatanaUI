@@ -656,6 +656,7 @@ export {
   LINK_FIELDS,
   LinkGroupProvider,
   createLinkHub,
+  useHoverPriceLink,
   useLinkGroup,
   useLinkHub,
   type LinkField,

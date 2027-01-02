@@ -15,6 +15,8 @@ export type LinkGroupState = {
   interval?: string;
   /** 十字线所在的时刻（毫秒）；null 是指针不在任何一张图上。 */
   crosshairTime?: number | null;
+  /** 指针悬停所在价位；null 表示指针已离开。同一联动组里的深度图、订单簿、下单面板共用。 */
+  hoverPrice?: number | null;
   /** 可见的时间区间（毫秒）。 */
   range?: {
     from: number;
@@ -27,7 +29,7 @@ export type LinkGroupState = {
     to: number;
   } | null;
 };
-export type DataPoint = Omit<LinkGroupState, 'interval' | 'crosshairTime' | 'range' | 'brush'> & {
+export type DataPoint = Omit<LinkGroupState, 'interval' | 'crosshairTime' | 'hoverPrice' | 'range' | 'brush'> & {
   time?: number | null;
 };
 /** 声明一次数据列与语义字段的对应关系，可随数据集以 JSON 传递。 */
@@ -69,6 +71,17 @@ export declare function useLinkGroup(group: string | null, { fields, initial }?:
   fields?: readonly LinkField[];
   initial?: LinkGroupState;
 }): [LinkGroupState, (patch: Partial<LinkGroupState> | ((current: LinkGroupState) => Partial<LinkGroupState>)) => void];
+/**
+ * 读写同一联动组的悬停价（hoverPrice）：
+ * - 未传 group 时读外层 LinkGroupProvider 的 dataLink.group；不在联动组时完全独立（不读写默认联动表）。
+ * - linkedPrice 只在组里当前悬停价不是本件自己写入时非空，避免同组回写或把自身悬停当成外部联动。
+ * - 指针离开或组件卸载时，只收回自己写入的那条价位，不误清别的件刚接手的价位。
+ */
+export declare function useHoverPriceLink(group?: string | null): {
+  hoveredPrice: number | null;
+  linkedPrice: number | null;
+  setHoverPrice: (price: number | null) => void;
+};
 export type ChartValueText = string | {
   value: string;
   unit: string;

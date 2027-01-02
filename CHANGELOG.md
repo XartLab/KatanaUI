@@ -9,6 +9,8 @@
 
 ### Added
 
+- 联动组状态 `LinkGroupState` 新增 `hoverPrice` 与 `useHoverPriceLink` 钩子：`OrderBook`、`DepthChart`、`OrderTicket` 放进同一 `LinkGroupProvider`（指定 `dataLink` 组名）后，悬停盘口档位、深度曲线或下单价位框会自动同步当前所在价（盘口高亮对应合并档位、深度图画出十字线或范围外边缘提示、下单面板在价格标签行只读显示悬停价），未进联动组时保持独立、原有调用无需改动。
+
 - `SearchField` 补齐列表首行样式（`variant="ghost"`，默认 `outline`）、大号高度（`size="lg"`，36px；原有 `sm` 26px、`md` 30px 不变）、回车提交（`onSubmit`）与 ↑ / ↓ 进入下方列表（优先按 `aria-controls`，`ghost` 紧邻列表时自动定位）；禁用时整框统一衰减，空白 `labels.clear` 不画清除钮。原有调用无需改动。
 
 - 新增 TwoWayRank 两边对着排的名次表：左右各一份（流出对流入、跌幅对涨幅），两边共用一个刻度，可点选一行。

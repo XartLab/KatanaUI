@@ -130,3 +130,35 @@ export function buildOrderBook(
 /** 深度条宽度：这一行累计量占显示行里最大累计量的比例（0 到 1）。 */
 export const depthRatio = (total: number, maxTotal: number): number =>
   maxTotal > 0 ? Math.min(1, Math.max(0, total / maxTotal)) : 0
+
+/**
+ * 找出与悬停价对应的那一档（按当前合并档位 tick 的整数桶规则，与 mergeLevels 一致）：
+ * 价格落在卖盘区域（≥ 最优卖价）按向上取整匹配卖盘档位，落在买盘区域（≤ 最优买价）按向下取整匹配买盘档位；
+ * 严格落在买卖价差之间或超出当前显示档位时返回 null。最多命中一行。
+ */
+export function hoveredBookRow(
+  model: Pick<OrderBookModel, 'asks' | 'bids' | 'bestAsk' | 'bestBid'>,
+  hoveredPrice: number | null | undefined,
+  tick: number,
+  priceDecimals: number,
+): { side: BookSide; price: number } | null {
+  if (hoveredPrice == null || !Number.isFinite(hoveredPrice)) return null
+  const valid = Number.isFinite(tick) && tick > 0
+  const scale = bookScale(valid ? tick : 0, priceDecimals)
+  const tickUnits = valid ? Math.max(1, toUnits(tick, scale)) : 1
+  const hUnits = toUnits(hoveredPrice, scale)
+  const askFloor = model.bestAsk ?? model.asks[0]?.price ?? null
+  const bidCeil = model.bestBid ?? model.bids[0]?.price ?? null
+
+  if (model.asks.length > 0 && askFloor !== null && hUnits >= toUnits(askFloor, scale)) {
+    const bucket = Math.ceil(hUnits / tickUnits) * tickUnits
+    const hit = model.asks.find((row) => toUnits(row.price, scale) === bucket)
+    if (hit) return { side: 'ask', price: hit.price }
+  }
+  if (model.bids.length > 0 && bidCeil !== null && hUnits <= toUnits(bidCeil, scale)) {
+    const bucket = Math.floor(hUnits / tickUnits) * tickUnits
+    const hit = model.bids.find((row) => toUnits(row.price, scale) === bucket)
+    if (hit) return { side: 'bid', price: hit.price }
+  }
+  return null
+}

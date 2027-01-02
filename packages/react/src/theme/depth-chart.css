@@ -114,6 +114,26 @@
 .k-depth-xtick:last-child {
   transform: translateX(-100%);
 }
+/* 联动悬停价落在当前深度横轴范围之外时，在对应边缘提示价位与方向。 */
+.k-depth-hover-edge {
+  position: absolute;
+  top: var(--space-1);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--k-separable-bold-borderColor);
+  border-radius: var(--radius-sm);
+  background: var(--k-surface-base-background);
+  color: var(--k-content-primary-foreground);
+  font: var(--text-caption) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.k-depth-hover-edge[data-edge='before'] {
+  left: 0;
+}
+.k-depth-hover-edge[data-edge='after'] {
+  right: 0;
+}
 /* 读屏用的读数：视觉上藏起来（视觉读数是悬停框），文字留在 DOM 里给读屏与测试。 */
 .k-depth-status {
   position: absolute;

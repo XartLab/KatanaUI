@@ -6,7 +6,16 @@
  * 组 id 一般是 Led 的 LinkGroup（面板头上的色点 A–D）；null 是不联动，件自己记自己的。
  * 各件只订阅要的字段：十字线随指针一直在变，只订阅品种的件不跟着重画。纯 context，不带宿主、不存盘；没有 LinkGroupProvider 时用模块里的默认联动表。
  */
-import { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react'
 
 /** 一组共用的状态；没设过的字段是 undefined。 */
 export type LinkGroupState = {
@@ -23,13 +32,15 @@ export type LinkGroupState = {
   interval?: string
   /** 十字线所在的时刻（毫秒）；null 是指针不在任何一张图上。 */
   crosshairTime?: number | null
+  /** 指针悬停所在价位；null 表示指针已离开。同一联动组里的深度图、订单簿、下单面板共用。 */
+  hoverPrice?: number | null
   /** 可见的时间区间（毫秒）。 */
   range?: { from: number; to: number } | null
   /** 数值框选含两端；同一组一次只选一个指标。 */
   brush?: { field: string; from: number; to: number } | null
 }
 
-export type DataPoint = Omit<LinkGroupState, 'interval' | 'crosshairTime' | 'range' | 'brush'> & {
+export type DataPoint = Omit<LinkGroupState, 'interval' | 'crosshairTime' | 'hoverPrice' | 'range' | 'brush'> & {
   time?: number | null
 }
 /** 声明一次数据列与语义字段的对应关系，可随数据集以 JSON 传递。 */
@@ -44,6 +55,7 @@ export const LINK_FIELDS: readonly LinkField[] = [
   'symbol',
   'interval',
   'crosshairTime',
+  'hoverPrice',
   'range',
   'brush',
   'account',
@@ -80,9 +92,12 @@ export function createLinkHub(initial: Readonly<Record<string, LinkGroupState>> 
   const listeners = new Map<string, Set<(changed: readonly LinkField[]) => void>>()
   const picks = new Map<string, LinkGroupState>()
   const EMPTY: LinkGroupState = {}
-  return {
+  const hubRef: LinkHub = {
     get: (group) => states.get(group) ?? EMPTY,
     set: (group, patch) => {
+      if ('hoverPrice' in patch) {
+        setHoverOwner(hubRef, group, activeHoverWriter)
+      }
       const current = states.get(group) ?? EMPTY
       const changed = (Object.keys(patch) as LinkField[]).filter(
         (field) => LINK_FIELDS.includes(field) && !sameValue(field, current[field], patch[field]),
@@ -117,6 +132,7 @@ export function createLinkHub(initial: Readonly<Record<string, LinkGroupState>> 
       }
     },
   }
+  return hubRef
 }
 
 let fallback: LinkHub | null = null
@@ -181,4 +197,86 @@ export function useLinkGroup(
     (patch) =>
       hub.set(group, typeof patch === 'function' ? patch({ ...initial, ...hub.select(group, fields) }) : patch),
   ]
+}
+
+const HOVER_PRICE_FIELDS: readonly LinkField[] = ['hoverPrice']
+const hoverOwners = new WeakMap<LinkHub, Map<string, symbol | null>>()
+let activeHoverWriter: symbol | null = null
+
+function getHoverOwner(hub: LinkHub, group: string): symbol | null {
+  return hoverOwners.get(hub)?.get(group) ?? null
+}
+
+function setHoverOwner(hub: LinkHub, group: string, owner: symbol | null) {
+  let map = hoverOwners.get(hub)
+  if (!map) {
+    map = new Map()
+    hoverOwners.set(hub, map)
+  }
+  if (owner === null) map.delete(group)
+  else map.set(group, owner)
+}
+
+function writeHoverPrice(hub: LinkHub, group: string, value: number | null, owner: symbol | null) {
+  const prev = activeHoverWriter
+  activeHoverWriter = owner
+  try {
+    hub.set(group, { hoverPrice: value })
+  } finally {
+    activeHoverWriter = prev
+  }
+}
+
+/**
+ * 读写同一联动组的悬停价（hoverPrice）：
+ * - 未传 group 时读外层 LinkGroupProvider 的 dataLink.group；不在联动组时完全独立（不读写默认联动表）。
+ * - linkedPrice 只在组里当前悬停价不是本件自己写入时非空，避免同组回写或把自身悬停当成外部联动。
+ * - 指针离开或组件卸载时，只收回自己写入的那条价位，不误清别的件刚接手的价位。
+ */
+export function useHoverPriceLink(group?: string | null): {
+  hoveredPrice: number | null
+  linkedPrice: number | null
+  setHoverPrice: (price: number | null) => void
+} {
+  const config = useDataLinkConfig()
+  const effectiveGroup = group === undefined ? config?.group || null : group
+  const [shared] = useLinkGroup(effectiveGroup, { fields: HOVER_PRICE_FIELDS })
+  const hub = useLinkHub()
+  const [writerToken] = useState(() => Symbol('hover-price-writer'))
+
+  const setHoverPrice = useCallback(
+    (next: number | null) => {
+      if (effectiveGroup === null) return
+      const value = next !== null && Number.isFinite(next) ? next : null
+      if (value === null) {
+        if (getHoverOwner(hub, effectiveGroup) === writerToken) {
+          writeHoverPrice(hub, effectiveGroup, null, null)
+        }
+        return
+      }
+      if (
+        getHoverOwner(hub, effectiveGroup) === writerToken &&
+        Object.is(hub.get(effectiveGroup).hoverPrice ?? null, value)
+      ) {
+        return
+      }
+      writeHoverPrice(hub, effectiveGroup, value, writerToken)
+    },
+    [hub, effectiveGroup, writerToken],
+  )
+
+  useEffect(
+    () => () => {
+      if (effectiveGroup !== null && getHoverOwner(hub, effectiveGroup) === writerToken) {
+        writeHoverPrice(hub, effectiveGroup, null, null)
+      }
+    },
+    [hub, effectiveGroup, writerToken],
+  )
+
+  const hoveredPrice = effectiveGroup === null ? null : (shared.hoverPrice ?? null)
+  const isOwnWrite = effectiveGroup !== null && getHoverOwner(hub, effectiveGroup) === writerToken
+  const linkedPrice = hoveredPrice !== null && Number.isFinite(hoveredPrice) && !isOwnWrite ? hoveredPrice : null
+
+  return { hoveredPrice, linkedPrice, setHoverPrice }
 }

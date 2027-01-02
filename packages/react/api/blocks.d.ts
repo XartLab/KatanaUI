@@ -3004,6 +3004,8 @@ type OrderTicketLabels = {
   marketPrice: string;
   /** The button that fills the best bid / ask. */
   best: string;
+  /** Optional prefix before the linked hover price shown next to the price label. */
+  hoveredPrice?: string;
   sizingMode: string;
   sizingModes: Record<SizingMode, string>;
   /** Accessible name of the percent slider. */

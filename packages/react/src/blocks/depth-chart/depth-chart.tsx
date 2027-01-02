@@ -13,6 +13,7 @@
  */
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { useHoverPriceLink } from '../../lib/link-group.tsx'
 import { ChartState } from '../../lib/chart/chart-kit/chart-state.tsx'
 import { chartStatus, type ChartStatusProps } from '../../lib/chart/chart-kit/chart-status.ts'
 import { LcdTooltip } from '../../lib/chart/chart-kit/lcd-tooltip.tsx'
@@ -134,6 +135,11 @@ export function DepthChart({
   const plotWidth = useElementWidth(plotRef)
   const height = fill ? (measured > 0 ? measured : DEFAULT_HEIGHT) : heightProp
   const [hover, setHover] = useState<number | null>(null)
+  const { linkedPrice, setHoverPrice } = useHoverPriceLink()
+  const updateHover = (next: number | null) => {
+    setHover(next)
+    setHoverPrice(next)
+  }
   const fmtPrice = formatPrice ?? ((price: number) => formatDecimal(price, priceDecimals))
   const fmtSize = formatSize ?? ((size: number) => formatDecimal(size, sizeDecimals))
   const model = buildDepth(bids, asks, { rangePct, priceDecimals, sizeDecimals })
@@ -208,7 +214,14 @@ export function DepthChart({
   const xLabelW = Math.max(measureText(fmtPrice(lo), tickFont), measureText(fmtPrice(hi), tickFont)) + 16
   const xTicks = plotWidth > 0 ? Math.max(2, Math.min(X_TICKS, Math.floor(plotWidth / xLabelW))) : X_TICKS
 
-  const reading = hover === null ? null : depthAt(model, hover)
+  const eps = 10 ** -priceDecimals / 2
+  const externalInDomain = linkedPrice !== null && linkedPrice >= lo - eps && linkedPrice <= hi + eps
+  const externalEdge: 'before' | 'after' | null =
+    hover === null && linkedPrice !== null && !externalInDomain ? (linkedPrice < lo ? 'before' : 'after') : null
+  const activePrice = hover ?? (externalInDomain ? linkedPrice : null)
+  const activeLinked = hover === null && activePrice !== null
+  const reading = activePrice === null ? null : depthAt(model, activePrice)
+  const readingPct = reading ? `${(Math.min(1, Math.max(0, (reading.price - lo) / span)) * 100).toFixed(4)}%` : ''
   const offsetText = reading ? formatDepthOffset(reading.offsetPct) : ''
   const readingText = reading
     ? `${reading.side === 'bid' ? labels.bid : labels.ask} ${fmtPrice(reading.price)} · ${labels.total} ${fmtSize(reading.total)} · ${labels.offset} ${offsetText}`
@@ -219,19 +232,19 @@ export function DepthChart({
     const box = event.currentTarget.getBoundingClientRect()
     if (!(box.width > 0)) return
     const ratio = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width))
-    setHover(snap(lo + ratio * span))
+    updateHover(snap(lo + ratio * span))
   }
   // 键盘：左右方向键在档位价上一档一档走（没选中时从中间价起），Esc 清掉。
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') {
-      if (hover !== null) setHover(null)
+      if (hover !== null) updateHover(null)
       return
     }
     const prices = depthPrices(model)
     if ((event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') || prices.length === 0) return
     event.preventDefault()
     const at = hover === null ? mid : hover
-    setHover(
+    updateHover(
       event.key === 'ArrowRight'
         ? (prices.find((p) => p > at) ?? prices[prices.length - 1]!)
         : (prices.findLast((p) => p < at) ?? prices[0]!),
@@ -281,9 +294,9 @@ export function DepthChart({
         aria-describedby={statusId}
         tabIndex={0}
         onPointerMove={onPointerMove}
-        onPointerLeave={() => setHover(null)}
+        onPointerLeave={() => updateHover(null)}
         onKeyDown={onKeyDown}
-        onBlur={() => setHover(null)}
+        onBlur={() => updateHover(null)}
       >
         <svg className="k-depth-svg" viewBox={`0 0 ${PLOT_W} ${height}`} preserveAspectRatio="none" aria-hidden="true">
           {parts.axes &&
@@ -337,15 +350,16 @@ export function DepthChart({
         )}
         {reading ? (
           <>
-            <i className="k-depth-cross" style={{ left: pct(reading.price) }} />
             <i
-              className="k-depth-dot"
-              data-side={reading.side}
-              style={{ left: pct(reading.price), top: y(reading.total) }}
+              className="k-depth-cross"
+              data-slot="depth-cross"
+              data-linked={activeLinked ? 'true' : undefined}
+              style={{ left: readingPct }}
             />
+            <i className="k-depth-dot" data-side={reading.side} style={{ left: readingPct, top: y(reading.total) }} />
             <LcdTooltip
               side={flip ? 'left' : 'right'}
-              style={{ left: pct(reading.price), top: tier === 'minimal' ? 0 : 8 }}
+              style={{ left: readingPct, top: tier === 'minimal' ? 0 : 8 }}
               title={fmtPrice(reading.price)}
               rows={[
                 { key: 'total', label: labels.total, value: fmtSize(reading.total) },
@@ -353,6 +367,10 @@ export function DepthChart({
               ]}
             />
           </>
+        ) : externalEdge !== null && linkedPrice !== null ? (
+          <span className="k-depth-hover-edge" data-slot="depth-hover-edge" data-edge={externalEdge} aria-hidden="true">
+            {externalEdge === 'before' ? `← ${fmtPrice(linkedPrice)}` : `${fmtPrice(linkedPrice)} →`}
+          </span>
         ) : null}
       </div>
       {parts.axes && (

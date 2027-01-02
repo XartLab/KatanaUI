@@ -21,6 +21,7 @@ import { Calculator, ChevronDown, CircleHelp, CirclePlus, Layers, Lock } from 'l
 import { Fragment, useId, useState } from 'react'
 import { cn } from '../lib/cn.ts'
 import { keyboardInstant } from '../lib/continuity.ts'
+import { useHoverPriceLink } from '../lib/link-group.tsx'
 import { useDelayedFlag } from '../lib/delayed-flag.ts'
 import { focusRing } from '../lib/focus.ts'
 import { Button } from '../primitives/button.tsx'
@@ -120,6 +121,8 @@ export type OrderTicketLabels = {
   marketPrice: string
   /** The button that fills the best bid / ask. */
   best: string
+  /** Optional prefix before the linked hover price shown next to the price label. */
+  hoveredPrice?: string
   sizingMode: string
   sizingModes: Record<SizingMode, string>
   /** Accessible name of the percent slider. */
@@ -390,6 +393,7 @@ export function OrderTicket({
   /** Extra class name on the panel. */
   className?: string
 }) {
+  const { linkedPrice, setHoverPrice } = useHoverPriceLink()
   const [action, setAction] = useState<OrderAction>('open')
   const [type, setType] = useState<OrderType>('limit')
   const [leverage, setLeverage] = useState(maxLeverage ? defaultLeverage : 1)
@@ -542,6 +546,13 @@ export function OrderTicket({
   const filled = sides.some((side) => figures[side].sizing.contracts > 0)
   const dash = '--'
   const fieldLabelNode = (text: string) => <span>{text}</span>
+  const hoverPriceBadge =
+    linkedPrice !== null ? (
+      <span data-slot="ticket-hover-price" className="k-text-caption shrink-0 tabular-nums text-ink-2">
+        {labels.hoveredPrice ? `${labels.hoveredPrice} ` : ''}
+        {format.price(linkedPrice)}
+      </span>
+    ) : null
   const priceId = `${ids}-price`
   const amountId = `${ids}-amount`
   const takeProfitId = `${ids}-tp`
@@ -670,6 +681,16 @@ export function OrderTicket({
               </TabsTrigger>
             ))}
           </TabsList>
+          {hoverPriceBadge ? (
+            <span
+              className={cn(
+                'pointer-events-none absolute inset-y-0 my-auto flex items-center',
+                onOpenHelp && labels.help ? 'right-6' : 'right-0',
+              )}
+            >
+              {hoverPriceBadge}
+            </span>
+          ) : null}
           {onOpenHelp && labels.help ? (
             <button
               type="button"
@@ -694,13 +715,25 @@ export function OrderTicket({
                 slot="ticket-price"
                 value={priceText}
                 onValueChange={setPriceText}
+                onPointerEnter={() => {
+                  const p = parseAmount(priceText)
+                  if (Number.isFinite(p) && p > 0) setHoverPrice(p)
+                }}
+                onPointerLeave={() => setHoverPrice(null)}
                 stepper={
                   labels.stepUp && labels.stepDown
                     ? { up: labels.stepUp, down: labels.stepDown, onStep: stepPrice }
                     : undefined
                 }
                 trailing={
-                  <BoxButton onClick={() => setPriceText(toTick(figures.buy.marketPrice, instrument.tickSize))}>
+                  <BoxButton
+                    onClick={() => setPriceText(toTick(figures.buy.marketPrice, instrument.tickSize))}
+                    onPointerEnter={() => {
+                      const p = figures.buy.marketPrice
+                      if (Number.isFinite(p) && p > 0) setHoverPrice(p)
+                    }}
+                    onPointerLeave={() => setHoverPrice(null)}
+                  >
                     {labels.best}
                   </BoxButton>
                 }
@@ -910,6 +943,11 @@ export function OrderTicket({
                     describedBy={error ? id + '-error' : undefined}
                     value={text}
                     onValueChange={(next) => setExits((current) => ({ ...current, [kind]: { unit, text: next } }))}
+                    onPointerEnter={() => {
+                      const resolved = exitPriceOf(kind, defaultSide)
+                      if (resolved !== undefined && Number.isFinite(resolved) && resolved > 0) setHoverPrice(resolved)
+                    }}
+                    onPointerLeave={() => setHoverPrice(null)}
                   />
                   {error && (
                     <span
