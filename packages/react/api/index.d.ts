@@ -799,7 +799,7 @@ declare function Tabs({ className, bare, activationMode, onValueChange, onKeyDow
   activationMode?: 'automatic' | 'manual';
 } & SlotOverride): import("react").JSX.Element;
 declare const tabsListVariants: (props?: ({
-  variant?: "bare" | "default" | "line" | null | undefined;
+  variant?: "bare" | "default" | "joined" | "line" | null | undefined;
 } & import("class-variance-authority/types").ClassProp) | undefined) => string;
 declare function TabsList({ className, variant, children, 'data-slot': slot, onKeyDown, ...props }: Omit<ComponentProps<typeof TabsList$1>, 'children'> & VariantProps<typeof tabsListVariants> & SlotOverride & {
   /** The tab triggers. */
