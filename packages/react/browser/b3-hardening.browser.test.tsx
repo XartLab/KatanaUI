@@ -14,6 +14,7 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from '../src/primitives/context-menu.tsx'
+import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle } from '../src/primitives/dialog.tsx'
 import { Popover, PopoverContent, PopoverTrigger } from '../src/primitives/popover.tsx'
 import { RollingText } from '../src/katana/rolling-text.tsx'
 import {
@@ -424,5 +425,168 @@ describe('RC-9 Sparkline 极值标签与末值标签不重叠', () => {
         expect(ox > 1 && oy > 1).toBe(false)
       }
     }
+  })
+})
+
+describe('#627 KatanaUI Dialog 与 Popover 顶层内的 Select 与 DropdownMenu', () => {
+  test('KatanaUI <Dialog>（overflow-hidden + translate）内的 Select 不被裁切偏移、升入顶层且不误关 Dialog', async () => {
+    function KatanaDialogSelectHarness() {
+      const [open, setOpen] = useState(true)
+      const [value, setValue] = useState('a')
+      return (
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContent style={{ width: 280, height: 130 }}>
+            <DialogHeader>
+              <DialogTitle>顶层设置</DialogTitle>
+            </DialogHeader>
+            <DialogBody>
+              <Select value={value} onValueChange={setValue}>
+                <SelectTrigger aria-label="周期">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="a">1 分钟</SelectItem>
+                  <SelectItem value="b">5 分钟</SelectItem>
+                  <SelectItem value="c">15 分钟</SelectItem>
+                  <SelectItem value="d">1 小时</SelectItem>
+                  <SelectItem value="e">日线</SelectItem>
+                </SelectContent>
+              </Select>
+              <output data-testid="kd-selected">{value}</output>
+              <output data-testid="kd-open">{String(open)}</output>
+            </DialogBody>
+          </DialogContent>
+        </Dialog>
+      )
+    }
+
+    await mount(<KatanaDialogSelectHarness />)
+    await settle()
+    const dialogEl = document.querySelector<HTMLElement>('[data-slot="dialog-content"]')!
+    expect(dialogEl).not.toBeNull()
+    const trigger = page.getByRole('combobox', { name: '周期' })
+    const triggerEl = document.querySelector<HTMLElement>('[data-slot="select-trigger"]')!
+    const triggerRect = triggerEl.getBoundingClientRect()
+
+    await userEvent.click(trigger)
+    await settle()
+
+    const content = document.querySelector<HTMLElement>('[data-slot="select-content"]')
+    expect(content).not.toBeNull()
+    expect(dialogEl.contains(content)).toBe(true)
+    const wrapper = content!.closest<HTMLElement>('[data-radix-popper-content-wrapper]')
+    expect(wrapper?.matches(':popover-open')).toBe(true)
+
+    const contentRect = content!.getBoundingClientRect()
+    expect(Math.abs(contentRect.left - triggerRect.left)).toBeLessThan(24)
+
+    await userEvent.click(page.getByRole('option', { name: '日线' }))
+    await settle()
+    expect(document.querySelector('[data-testid="kd-selected"]')?.textContent).toBe('e')
+    expect(document.querySelector('[data-testid="kd-open"]')?.textContent).toBe('true')
+  })
+
+  test('KatanaUI <Dialog> 内的 DropdownMenu 升入顶层可点击且不误关 Dialog', async () => {
+    function KatanaDialogMenuHarness() {
+      const [open, setOpen] = useState(true)
+      const [picked, setPicked] = useState('none')
+      return (
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContent style={{ width: 280, height: 130 }}>
+            <DialogHeader>
+              <DialogTitle>模板</DialogTitle>
+            </DialogHeader>
+            <DialogBody>
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger asChild>
+                  <button type="button">从模板新建</button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                  <DropdownMenuItem onSelect={() => setPicked('grid')}>多图网格</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setPicked('dom')}>盘口终端</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <output data-testid="kdm-picked">{picked}</output>
+              <output data-testid="kdm-open">{String(open)}</output>
+            </DialogBody>
+          </DialogContent>
+        </Dialog>
+      )
+    }
+
+    await mount(<KatanaDialogMenuHarness />)
+    await settle()
+    const dialogEl = document.querySelector<HTMLElement>('[data-slot="dialog-content"]')!
+    const triggerEl = document.querySelector<HTMLElement>('[data-slot="dropdown-menu-trigger"]')!
+    const triggerRect = triggerEl.getBoundingClientRect()
+
+    await userEvent.click(page.getByRole('button', { name: '从模板新建' }))
+    await settle()
+
+    const menu = document.querySelector<HTMLElement>('[data-slot="dropdown-menu-content"]')
+    expect(menu).not.toBeNull()
+    expect(dialogEl.contains(menu)).toBe(true)
+    const wrapper = menu!.closest<HTMLElement>('[data-radix-popper-content-wrapper]')
+    expect(wrapper?.matches(':popover-open')).toBe(true)
+    expect(Math.abs(menu!.getBoundingClientRect().left - triggerRect.left)).toBeLessThan(24)
+
+    await userEvent.click(page.getByRole('menuitem', { name: '盘口终端' }))
+    await settle()
+    expect(document.querySelector('[data-testid="kdm-picked"]')?.textContent).toBe('dom')
+    expect(document.querySelector('[data-testid="kdm-open"]')?.textContent).toBe('true')
+  })
+
+  test('KatanaUI <Popover>（[popover] 顶层）内的 DropdownMenu 挂入 popover 并升入顶层，点击不误关外层 Popover', async () => {
+    function PopoverMenuHarness() {
+      const [popOpen, setPopOpen] = useState(false)
+      const [picked, setPicked] = useState('none')
+      return (
+        <div>
+          <Popover open={popOpen} onOpenChange={setPopOpen}>
+            <PopoverTrigger asChild>
+              <button type="button">打开面板设置</button>
+            </PopoverTrigger>
+            <PopoverContent style={{ width: 220, overflow: 'hidden' }}>
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger asChild>
+                  <button type="button">设置对象</button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                  <DropdownMenuItem onSelect={() => setPicked('main')}>主图</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setPicked('ema')}>EMA 均线</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <output data-testid="pm-picked">{picked}</output>
+            </PopoverContent>
+          </Popover>
+          <output data-testid="pm-open">{String(popOpen)}</output>
+        </div>
+      )
+    }
+
+    await mount(<PopoverMenuHarness />)
+    await settle()
+    await userEvent.click(page.getByRole('button', { name: '打开面板设置' }))
+    await settle()
+
+    const popoverEl = document.querySelector<HTMLElement>('[data-slot="popover-content"]')!
+    expect(popoverEl).not.toBeNull()
+    const triggerEl = document.querySelector<HTMLElement>('[data-slot="dropdown-menu-trigger"]')!
+    const triggerRect = triggerEl.getBoundingClientRect()
+
+    await userEvent.click(page.getByRole('button', { name: '设置对象' }))
+    await settle()
+
+    const menu = document.querySelector<HTMLElement>('[data-slot="dropdown-menu-content"]')
+    expect(menu).not.toBeNull()
+    expect(popoverEl.contains(menu)).toBe(true)
+    const wrapper = menu!.closest<HTMLElement>('[data-radix-popper-content-wrapper]')
+    expect(wrapper?.matches(':popover-open')).toBe(true)
+    expect(Math.abs(menu!.getBoundingClientRect().left - triggerRect.left)).toBeLessThan(24)
+
+    await userEvent.click(page.getByRole('menuitem', { name: 'EMA 均线' }))
+    await settle()
+    expect(document.querySelector('[data-testid="pm-picked"]')?.textContent).toBe('ema')
+    expect(document.querySelector('[data-testid="pm-open"]')?.textContent).toBe('true')
   })
 })

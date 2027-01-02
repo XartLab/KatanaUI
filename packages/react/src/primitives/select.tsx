@@ -7,7 +7,7 @@ import { Select as SelectPrimitive } from 'radix-ui'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { OVERLAY_OFFSET, useOverflowFade, useOverlayRoom } from '../lib/overlay-room.ts'
-import { OverlayPortal } from '../lib/overlay.tsx'
+import { OverlayPortal, useOverlayHost } from '../lib/overlay.tsx'
 import { focusRing } from '../lib/focus.ts'
 
 // 下拉：照 OpenMarket combo-box（2026-10-05 实测）。
@@ -65,17 +65,18 @@ function SelectContent({
   /** Optional portal container; defaults to nearest ancestor `<dialog>` when inside one, otherwise `document.body`. */
   container?: ComponentProps<typeof SelectPrimitive.Portal>['container']
 }) {
+  const overlay = useOverlayHost(container)
   const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>(ref)
   const fade = useOverflowFade<HTMLDivElement>()
   return (
-    <OverlayPortal portal={SelectPrimitive.Portal} container={container}>
+    <OverlayPortal portal={SelectPrimitive.Portal} host={overlay}>
       <SelectPrimitive.Content
         data-slot="select-content"
         position="popper"
         align="start"
         sideOffset={OVERLAY_OFFSET}
         collisionPadding={roomPadding}
-        hideWhenDetached
+        hideWhenDetached={!overlay.inTopLayer}
         className={cn(
           'k-text-body z-50 box-border max-h-(--radix-select-content-available-height) min-w-[var(--radix-select-trigger-width)] overflow-y-auto rounded-[var(--radius-overlay)] border border-(color:--k-overlay-compact-borderColor) bg-(--k-surface-overlay-background) p-1 text-(color:--k-content-body-foreground) shadow-(--k-overlay-compact-shadow) outline-0',
           className,

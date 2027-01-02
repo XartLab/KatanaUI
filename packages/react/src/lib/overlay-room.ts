@@ -24,6 +24,7 @@ import {
   type RefCallback,
 } from 'react'
 import { flushSync } from 'react-dom'
+import { promoteTopLayer, useInlineOverlays } from './overlay.tsx'
 
 /** 浮层离视窗四边的最小距离（px）。 */
 export const OVERLAY_EDGE = 16
@@ -513,6 +514,7 @@ export function useOverlayRoom<T extends HTMLElement>(
   options: { detach?: boolean; anchor?: Element | null } = {},
 ) {
   const { detach = false, anchor = null } = options
+  const inline = useInlineOverlays()
   const [trigger, setTrigger] = useState<Element | null>(null)
   const [placement, setPlacement] = useState<Placement | null>(null)
   const fade = useOverflowFade<T>()
@@ -526,6 +528,7 @@ export function useOverlayRoom<T extends HTMLElement>(
   })
   const ref = useCallback(
     (el: T | null) => {
+      if (el && inline === false) promoteTopLayer(el)
       const found = el ? (anchorRef.current ?? findOverlayTrigger(el)) : null
       setTrigger(found)
       const cleanups: unknown[] = [assign(forwardRef.current, el), assign(extraRef.current, el), fade(el)]
@@ -541,7 +544,7 @@ export function useOverlayRoom<T extends HTMLElement>(
         assign(extraRef.current, null)
       }
     },
-    [fade, pick, detach],
+    [fade, inline, pick, detach],
   )
   const insets = useOverlayInsets(anchor ?? trigger)
   const collisionPadding = useMemo(() => collisionPaddingOf(insets), [insets])

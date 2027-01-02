@@ -1852,6 +1852,9 @@
       "type": "registry:lib",
       "title": "Overlay Room",
       "description": "浮层避让共用的数与钩子：离视窗四边 16px、扣吸顶 / 吸底固定栏、离触发器 8px、限高与渐隐、跟随光标气泡换边的 24px 回差。",
+      "registryDependencies": [
+        "@katana/overlay"
+      ],
       "files": [
         {
           "path": "src/lib/overlay-room.ts",
