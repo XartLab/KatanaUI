@@ -56,9 +56,10 @@ button.k-book-row:hover {
   background: var(--k-selectable-background-hover);
 }
 .k-book-row[data-linked-hover='true'] {
-  background: var(--k-selectable-background-hover);
-  outline: 1px solid var(--k-separable-bold-borderColor);
-  outline-offset: -1px;
+  background: var(--k-selectable-background-selected);
+  box-shadow:
+    inset 2px 0 0 var(--k-bar-tone),
+    inset 0 0 0 1px var(--k-separable-bold-borderColor);
 }
 button.k-book-row:focus-visible {
   outline: 1px solid var(--k-separable-bold-borderColor);

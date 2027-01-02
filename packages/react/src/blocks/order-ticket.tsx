@@ -548,10 +548,7 @@ export function OrderTicket({
   const fieldLabelNode = (text: string) => <span>{text}</span>
   const hoverPriceBadge =
     linkedPrice !== null ? (
-      <span
-        data-slot="ticket-hover-price"
-        className="k-text-caption ml-auto shrink-0 tabular-nums text-(color:--k-content-secondary-foreground)"
-      >
+      <span data-slot="ticket-hover-price" className="k-text-caption shrink-0 tabular-nums text-ink-2">
         {labels.hoveredPrice ? `${labels.hoveredPrice} ` : ''}
         {format.price(linkedPrice)}
       </span>
@@ -684,6 +681,16 @@ export function OrderTicket({
               </TabsTrigger>
             ))}
           </TabsList>
+          {hoverPriceBadge ? (
+            <span
+              className={cn(
+                'pointer-events-none absolute inset-y-0 my-auto flex items-center',
+                onOpenHelp && labels.help ? 'right-6' : 'right-0',
+              )}
+            >
+              {hoverPriceBadge}
+            </span>
+          ) : null}
           {onOpenHelp && labels.help ? (
             <button
               type="button"
@@ -702,10 +709,7 @@ export function OrderTicket({
         <TabsContent value={type} forceMount className="mt-[10px] flex flex-col">
           {type === 'limit' ? (
             <div className="flex flex-col gap-[6px]">
-              <BoxLabel htmlFor={priceId} className="justify-between">
-                {fieldLabelNode(`${labels.price} (${quote})`)}
-                {hoverPriceBadge}
-              </BoxLabel>
+              <BoxLabel htmlFor={priceId}>{fieldLabelNode(`${labels.price} (${quote})`)}</BoxLabel>
               <BoxInput
                 id={priceId}
                 slot="ticket-price"
@@ -738,7 +742,7 @@ export function OrderTicket({
           ) : null}
 
           <div className={cn('flex flex-col gap-[6px]', type === 'limit' && 'mt-[6px]')}>
-            <BoxLabel htmlFor={amountId} className={type === 'market' ? 'justify-between' : undefined}>
+            <BoxLabel htmlFor={amountId}>
               {closing ? (
                 `${labels.sizingModes.quantity} (${instrument.sizeUnit})`
               ) : (
@@ -765,7 +769,6 @@ export function OrderTicket({
                   </SelectContent>
                 </Select>
               )}
-              {type === 'market' ? hoverPriceBadge : null}
             </BoxLabel>
             <BoxInput
               id={amountId}
