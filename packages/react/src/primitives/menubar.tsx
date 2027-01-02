@@ -5,7 +5,7 @@ import { useState, type ComponentProps } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRingInset } from '../lib/focus.ts'
 import { useOverlayRoom } from '../lib/overlay-room.ts'
-import { OverlayPortal } from '../lib/overlay.tsx'
+import { OverlayPortal, useOverlayHost } from '../lib/overlay.tsx'
 import { assignRef, useScrollDismiss } from '../lib/scroll-dismiss.ts'
 import { MENU_SIDE_OFFSET, menuContainerClass, menuRowClass, menuSeparatorClass } from './menu-parts.tsx'
 
@@ -71,15 +71,16 @@ function MenubarContent({
   ref,
   ...props
 }: ComponentProps<typeof MenubarPrimitive.Content>) {
+  const overlay = useOverlayHost()
   const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>(ref)
   return (
-    <OverlayPortal portal={MenubarPrimitive.Portal}>
+    <OverlayPortal portal={MenubarPrimitive.Portal} host={overlay}>
       <MenubarPrimitive.Content
         data-slot="menubar-content"
         align={align}
         sideOffset={sideOffset}
         collisionPadding={roomPadding}
-        hideWhenDetached
+        hideWhenDetached={!overlay.inTopLayer}
         className={cn(menuContainerClass, className)}
         {...props}
         ref={roomRef}
