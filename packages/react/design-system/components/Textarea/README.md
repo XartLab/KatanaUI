@@ -13,6 +13,7 @@
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | `size` | `InputSize \| 'default'` | — | Font size: sm uses the data type size, md (default) the body size; `'default'` is the deprecated name of md. |
+| `variant` | `'default' \| 'bare'` | `'default'` | Skin: default uses the boxed input surface; bare omits the box skin and default rows for inline canvas/cell editors. |
 
 ## Usage
 
