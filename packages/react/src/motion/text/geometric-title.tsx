@@ -2,7 +2,7 @@
 // 几何工业字标题：字形由 lib/lettering-engine.ts（移植自 XartLab/design-pipeline 的 lettering.cjs，MIT，NOTICE 第 18 条）按笔画骨架算出，
 // 按笔画或逐字硬切进场，节奏是 --stagger：写成动效描述（GEOMETRIC_TITLE_MOTION）经驱动层（anime）解释执行；减少动态效果时整串一帧出现。画不出的字符整串交给 Lettering 回退成文字。
 import { useLayoutEffect, useRef } from 'react'
-import { Lettering } from '../../katana/lettering.tsx'
+import { Lettering } from '../../primitives/lettering-svg.tsx'
 import { cn } from '../../lib/cn.ts'
 import {
   KERN,

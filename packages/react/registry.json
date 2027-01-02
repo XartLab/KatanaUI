@@ -1566,6 +1566,19 @@
       ]
     },
     {
+      "name": "flow-gauges-model",
+      "type": "registry:lib",
+      "title": "Flow Gauges Model",
+      "description": "FlowGauges 资金流仪表盘纯几何与跨度模型，供 patterns/flow-gauges-view 与 blocks/flow-gauges 复用。",
+      "files": [
+        {
+          "path": "src/lib/flow-gauges-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/flow-gauges-model.ts"
+        }
+      ]
+    },
+    {
       "name": "fluid-field",
       "type": "registry:lib",
       "title": "Fluid Field",
@@ -3213,6 +3226,22 @@
       ]
     },
     {
+      "name": "lettering-svg",
+      "type": "registry:ui",
+      "title": "Lettering Svg",
+      "description": "Lettering 几何工业字 SVG 实现（L1），供 katana/lettering 与 motion/geometric-title 复用。",
+      "registryDependencies": [
+        "@katana/lettering-engine"
+      ],
+      "files": [
+        {
+          "path": "src/primitives/lettering-svg.tsx",
+          "type": "registry:ui",
+          "target": "~/src/katana/ui/primitives/lettering-svg.tsx"
+        }
+      ]
+    },
+    {
       "name": "menu-any",
       "type": "registry:ui",
       "title": "Menu Any",
@@ -3930,7 +3959,7 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/motion",
-        "@katana/symbol-mark"
+        "@katana/symbol-mark-view"
       ],
       "files": [
         {
@@ -4558,7 +4587,7 @@
       "title": "Lettering",
       "description": "几何工业字的 SVG 件（画不出的字符回退成文字），GeometricTitle 用来回退；它的文档页随 HUD 一组（#376）合并。",
       "registryDependencies": [
-        "@katana/lettering-engine"
+        "@katana/lettering-svg"
       ],
       "files": [
         {
@@ -5179,6 +5208,25 @@
       ]
     },
     {
+      "name": "symbol-mark-view",
+      "type": "registry:component",
+      "title": "Symbol Mark View",
+      "description": "SymbolMark 底层实现（L2），供 katana/animated-avatar-group 与 quotes/symbol-mark 复用。",
+      "dependencies": [
+        "@katana-ui/logos@0.9.0"
+      ],
+      "registryDependencies": [
+        "@katana/cn"
+      ],
+      "files": [
+        {
+          "path": "src/katana/symbol-mark-view.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/symbol-mark-view.tsx"
+        }
+      ]
+    },
+    {
       "name": "system-status",
       "type": "registry:component",
       "title": "System Status",
@@ -5558,6 +5606,19 @@
       ]
     },
     {
+      "name": "consensus-block-view",
+      "type": "registry:component",
+      "title": "Consensus Block View",
+      "description": "ConsensusBlock 共识阻断块底层实现（L2），供 blocks/consensus-block 与 quant 复用。",
+      "files": [
+        {
+          "path": "src/patterns/consensus-block-view.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/patterns/consensus-block-view.tsx"
+        }
+      ]
+    },
+    {
       "name": "date-parts",
       "type": "registry:component",
       "title": "Date Parts",
@@ -5890,6 +5951,25 @@
       ]
     },
     {
+      "name": "flow-gauges-view",
+      "type": "registry:component",
+      "title": "Flow Gauges View",
+      "description": "FlowGauges 资金流仪表盘底层实现（L2），供 blocks/flow-gauges 与 quant 复用。",
+      "registryDependencies": [
+        "@katana/aria-number",
+        "@katana/chart-kit",
+        "@katana/fill",
+        "@katana/flow-gauges-model"
+      ],
+      "files": [
+        {
+          "path": "src/patterns/flow-gauges-view.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/patterns/flow-gauges-view.tsx"
+        }
+      ]
+    },
+    {
       "name": "font-catalog",
       "type": "registry:lib",
       "title": "Font Catalog",
@@ -6125,6 +6205,24 @@
       ]
     },
     {
+      "name": "meter-view",
+      "type": "registry:component",
+      "title": "Meter View",
+      "description": "Meter 刻度计量条底层实现（L2），供 blocks/meter 与 quant 复用。",
+      "registryDependencies": [
+        "@katana/aria-number",
+        "@katana/fill",
+        "@katana/severity"
+      ],
+      "files": [
+        {
+          "path": "src/patterns/meter-view.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/patterns/meter-view.tsx"
+        }
+      ]
+    },
+    {
       "name": "multi-select",
       "type": "registry:component",
       "title": "Multi Select",
@@ -6320,6 +6418,25 @@
           "path": "src/patterns/refresh-control.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/patterns/refresh-control.tsx"
+        }
+      ]
+    },
+    {
+      "name": "regime-strip-view",
+      "type": "registry:component",
+      "title": "Regime Strip View",
+      "description": "RegimeStrip 市场状态条底层实现（L2），供 blocks/regime-strip 与 quant 复用。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/link-group",
+        "@katana/regime-strip-model",
+        "@katana/severity"
+      ],
+      "files": [
+        {
+          "path": "src/patterns/regime-strip-view.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/patterns/regime-strip-view.tsx"
         }
       ]
     },
@@ -7591,11 +7708,8 @@
       "type": "registry:component",
       "title": "Symbol Mark",
       "description": "品种名前的小圆标（学 TradingView 列表里企业 / 币种标志）：有图显示圆形裁切的图片，加载失败退回字母；没有图就是字母圆标，底 bg-400、字 ink-200，不按代码随机上色。尺寸两档：sm 18（行高 28 的一行，默认）、md 28（卡片）；热力图格子这类要别的直径的仍可传数。字号跟直径走（28 以上 16，其余 12），在 css 里按 data-size 取字号 token，不内联。",
-      "dependencies": [
-        "@katana-ui/logos@0.9.0"
-      ],
       "registryDependencies": [
-        "@katana/cn"
+        "@katana/symbol-mark-view"
       ],
       "files": [
         {
@@ -8503,8 +8617,8 @@
       "description": "几何工业字标题：字形由笔画骨架加粗、斜接、切角算出（Lettering 引擎），不用字体文件；按笔画（stroke）或逐字（char）硬切进场，第 i 个单位晚 i × --stagger（30ms）出现。默认笔画 0.2 字高、字距 0、对角切角 0.1。适用封面、章节页的短标题，一到三个词。",
       "registryDependencies": [
         "@katana/cn",
-        "@katana/lettering",
         "@katana/lettering-engine",
+        "@katana/lettering-svg",
         "@katana/motion-driver",
         "@katana/motion-preference"
       ],
@@ -12603,7 +12717,7 @@
         "@katana/cn",
         "@katana/cn-labels",
         "@katana/cn-threshold-gap-model",
-        "@katana/meter",
+        "@katana/meter-view",
         "@katana/severity",
         "@katana/tag"
       ],
@@ -13440,9 +13554,7 @@
       "title": "Meter",
       "description": "横向仪表，三种形态：条（进度、负载、敞口）、刻度（0 到 100 的读数带指针）、同步率条（带齿分段加琥珀评估刻度与右侧大百分比）；限额板传预警线与硬限，越线自己换色；颜色只传 tone。",
       "registryDependencies": [
-        "@katana/aria-number",
-        "@katana/fill",
-        "@katana/severity"
+        "@katana/meter-view"
       ],
       "files": [
         {
@@ -13457,6 +13569,9 @@
       "type": "registry:component",
       "title": "Consensus Block",
       "description": "写命令提交前的必要条件块：当前意图、各必要条件的满足或阻止、结论与参数 hash；不是投票，任一方未过、未返回、超时、失效都不可提交，裁决永远在执行网关与账户服务。",
+      "registryDependencies": [
+        "@katana/consensus-block-view"
+      ],
       "files": [
         {
           "path": "src/blocks/consensus-block/consensus-block.tsx",
@@ -13471,10 +13586,8 @@
       "title": "Regime Strip",
       "description": "市场状态带：状态模型把历史分成几种状态，画成无缝色带叠在任何时间轴下，配图例；颜色是类别（series-1…7）不是好坏；RegimeBand 只画带。",
       "registryDependencies": [
-        "@katana/chart-kit",
-        "@katana/link-group",
         "@katana/regime-strip-model",
-        "@katana/severity"
+        "@katana/regime-strip-view"
       ],
       "files": [
         {
@@ -13495,9 +13608,8 @@
       "title": "Flow Gauges",
       "description": "订单流四个仪表一行：Market Pressure、Price Change（零轴居中，−100…+100）、DOM Pressure（前 N 档买卖挂单柱）、Delta Divergence（多周期 LED 矩阵）；只收算好的数，窗口不足写 N/A。",
       "registryDependencies": [
-        "@katana/aria-number",
-        "@katana/chart-kit",
-        "@katana/fill"
+        "@katana/flow-gauges-model",
+        "@katana/flow-gauges-view"
       ],
       "files": [
         {

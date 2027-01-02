@@ -251,21 +251,9 @@ importers:
 
   packages/react:
     dependencies:
-      '@chenglou/pretext':
-        specifier: 1.0.0
-        version: 1.0.0
-      '@dagrejs/dagre':
-        specifier: 3.1.5
-        version: 3.1.5
-      '@gsap/react':
-        specifier: 2.1.2
-        version: 2.1.2(gsap@3.15.1)(react@19.3.1)
       '@internationalized/date':
         specifier: 3.12.4
         version: 3.12.4
-      '@lottiefiles/dotlottie-web':
-        specifier: 0.83.2
-        version: 0.83.2
       '@tanstack/react-table':
         specifier: 9.3.8
         version: 9.3.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -278,12 +266,6 @@ importers:
       '@ui-sdk/react':
         specifier: 0.1.0-beta.26
         version: 0.1.0-beta.26(@types/react@19.3.4)(@ui-sdk/core@0.1.0-beta.26)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@xyflow/react':
-        specifier: 13.1.0
-        version: 13.1.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
-      animejs:
-        specifier: 5.1.0
-        version: 5.1.0
       bignumber.js:
         specifier: 11.2.0
         version: 11.2.0
@@ -296,33 +278,15 @@ importers:
       cn:
         specifier: 0.5.2
         version: 0.5.2
-      d3-hierarchy:
-        specifier: 3.1.3
-        version: 3.1.3
-      d3-sankey:
-        specifier: 0.12.3
-        version: 0.12.3
-      github-slugger:
-        specifier: 2.0.0
-        version: 2.0.0
-      gsap:
-        specifier: 3.15.1
-        version: 3.15.1
       lucide-react:
         specifier: 1.97.0
         version: 1.97.0(@types/react@19.3.4)(react@19.3.1)
-      markdown-it:
-        specifier: 15.3.0
-        version: 15.3.0
       motion:
         specifier: 15.0.4
         version: 15.0.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       radix-ui:
         specifier: 1.10.1
         version: 1.10.1(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      skullet:
-        specifier: 0.0.3
-        version: 0.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tailwindcss:
         specifier: 4.3.5
         version: 4.3.5
@@ -339,12 +303,18 @@ importers:
       '@axe-core/playwright':
         specifier: 4.14.1
         version: 4.14.1(playwright-core@1.56.1)
+      '@chenglou/pretext':
+        specifier: 1.0.0
+        version: 1.0.0
       '@chinese-fonts/dyh':
         specifier: 3.0.0
         version: 3.0.0
       '@chinese-fonts/maple-mono-cn':
         specifier: 2.0.0
         version: 2.0.0
+      '@dagrejs/dagre':
+        specifier: 3.1.5
+        version: 3.1.5
       '@fontsource-variable/fira-code':
         specifier: 5.3.1
         version: 5.3.1
@@ -393,6 +363,9 @@ importers:
       '@fontsource/iosevka':
         specifier: 5.3.1
         version: 5.3.1
+      '@gsap/react':
+        specifier: 2.1.2
+        version: 2.1.2(gsap@3.15.1)(react@19.3.1)
       '@katana-ui/dots':
         specifier: 0.9.0
         version: link:../dots
@@ -402,6 +375,9 @@ importers:
       '@katana-ui/tokens':
         specifier: 0.9.0
         version: link:../tokens
+      '@lottiefiles/dotlottie-web':
+        specifier: 0.83.2
+        version: 0.83.2
       '@playwright/test':
         specifier: 1.56.1
         version: 1.56.1
@@ -426,21 +402,42 @@ importers:
       '@vitest/browser-playwright':
         specifier: 5.1.2
         version: 5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2))(playwright@1.56.1)(vitest@5.1.2)
+      '@xyflow/react':
+        specifier: 13.1.0
+        version: 13.1.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
       ajv:
         specifier: 8.21.0
         version: 8.21.0
+      animejs:
+        specifier: 5.1.0
+        version: 5.1.0
       axe-core:
         specifier: 4.14.1
         version: 4.14.1
       budoux:
         specifier: 0.10.5
         version: 0.10.5
+      d3-hierarchy:
+        specifier: 3.1.3
+        version: 3.1.3
+      d3-sankey:
+        specifier: 0.12.3
+        version: 0.12.3
       fast-check:
         specifier: 4.11.1
         version: 4.11.1
+      github-slugger:
+        specifier: 2.0.0
+        version: 2.0.0
+      gsap:
+        specifier: 3.15.1
+        version: 3.15.1
       happo:
         specifier: 7.13.0
         version: 7.13.0(typescript@7.1.2)
+      markdown-it:
+        specifier: 15.3.0
+        version: 15.3.0
       pixelgate-cli:
         specifier: 0.2.0
         version: 0.2.0(patch_hash=713cdbf2bab36a08d6206c20673ccd1f676e6b522898a8da4582d366721f9acd)(@playwright/test@1.56.1)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2))(playwright-core@1.56.1)(playwright@1.56.1)(vitest@5.1.2)
@@ -456,6 +453,9 @@ importers:
       shadcn:
         specifier: 4.24.1
         version: 4.24.1
+      skullet:
+        specifier: 0.0.3
+        version: 0.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       typescript:
         specifier: 7.1.2
         version: 7.1.2

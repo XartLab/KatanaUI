@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import type { ReactNode } from 'react'
-import { Meter } from '../blocks/meter/meter.tsx'
+import { Meter } from '../patterns/meter-view.tsx'
 import { Tag } from '../katana/tag.tsx'
 import { cn } from '../lib/cn.ts'
 import type { Severity } from '../lib/severity.ts'

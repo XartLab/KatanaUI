@@ -33,6 +33,14 @@ const INTERNAL = {
   'heat-terrain-model': 'HeatTerrain 的几何：镜头、装框、遮挡次序与命中，纯函数。',
   'canvas-runtime':
     'Canvas 画布的 DPR 缩放、reduced-motion 读取与主题色板解析共用工具，供 motion 与 quant 画布组件复用。',
+  'symbol-mark-view': 'SymbolMark 底层实现（L2），供 katana/animated-avatar-group 与 quotes/symbol-mark 复用。',
+  'lettering-svg': 'Lettering 几何工业字 SVG 实现（L1），供 katana/lettering 与 motion/geometric-title 复用。',
+  'meter-view': 'Meter 刻度计量条底层实现（L2），供 blocks/meter 与 quant 复用。',
+  'flow-gauges-model':
+    'FlowGauges 资金流仪表盘纯几何与跨度模型，供 patterns/flow-gauges-view 与 blocks/flow-gauges 复用。',
+  'flow-gauges-view': 'FlowGauges 资金流仪表盘底层实现（L2），供 blocks/flow-gauges 与 quant 复用。',
+  'regime-strip-view': 'RegimeStrip 市场状态条底层实现（L2），供 blocks/regime-strip 与 quant 复用。',
+  'consensus-block-view': 'ConsensusBlock 共识阻断块底层实现（L2），供 blocks/consensus-block 与 quant 复用。',
   'regime-strip-model':
     'RegimeStrip 市场状态条的纯数据模型与分段比例计算，供 blocks/regime-strip 与 quant/limit-ladder 复用。',
   'cn-sentiment-levels': '情绪温度区间与语义分级（从 lib/sentiment-levels 透传，供 cn 出口与 A 股情绪组件使用）。',
@@ -598,12 +606,21 @@ export async function buildRegistry() {
   if (dup.length) throw new Error(`registry：item 名重复 ${dup.join('、')}（每层文件名要唯一）`)
 
   // 每页归到声明它第一个出口的那个 item；每页都要有归属，页上写的出口都要找得到。
+  const SUNK_VIEWS = new Set([
+    'symbol-mark-view',
+    'lettering-svg',
+    'meter-view',
+    'flow-gauges-model',
+    'flow-gauges-view',
+    'regime-strip-view',
+    'consensus-block-view',
+  ])
   const pageOf = new Map() // item 名 → 页
   for (const page of pages) {
     for (const name of page.exports) {
-      const hit = items.find((item) =>
-        item.files.some((f) => /\.tsx?$/.test(f) && !f.endsWith('/index.ts') && declaredNames(f).has(name)),
-      )
+      const matchesExport = (item) =>
+        item.files.some((f) => /\.tsx?$/.test(f) && !f.endsWith('/index.ts') && declaredNames(f).has(name))
+      const hit = items.find((item) => !SUNK_VIEWS.has(item.name) && matchesExport(item)) ?? items.find(matchesExport)
       if (!hit) throw new Error(`registry：文档页 ${page.id} 的出口 ${name} 在源码里找不到声明`)
       if (!pageOf.has(hit.name)) pageOf.set(hit.name, page)
     }
@@ -626,8 +643,7 @@ export async function buildRegistry() {
         } else if (!spec.startsWith('node:')) {
           const bare = spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0]
           if (bare === 'react' || bare === 'react-dom') continue
-          const version =
-            pkg.dependencies[bare] ?? (bare.startsWith('@katana-ui/') ? pkg.peerDependencies[bare] : undefined)
+          const version = pkg.dependencies[bare] ?? pkg.peerDependencies?.[bare]
           if (!version) throw new Error(`registry：${file} 引入 ${bare}，但 package.json 的 dependencies 里没有`)
           npm.add(`${bare}@${version}`)
           // @ui-sdk/react 把 @ui-sdk/core 当 peer 依赖：别的项目装件时两个要一起装（它的安装说明也这么写）。

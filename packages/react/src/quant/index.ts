@@ -171,7 +171,7 @@ export { isMonotonic, lastFinite, layerLevel, quantileRange, sortLayers, type Qu
 export { SparkTile, type SparkTileProps, type SparkTileState } from '../quotes/spark-tile.tsx'
 // Meter、FlowGauges、RegimeStrip、ConsensusBlock 不是量化专有，G6 挪到 blocks（体检 §2）；这里转出留一个版本，新代码从 blocks 引。
 /** @deprecated Moved to `@katana-ui/react/blocks`; kept here for one version. */
-export { Meter, type MeterDisplay, type MeterProps, type MeterTone } from '../blocks/meter/meter.tsx'
+export { Meter, type MeterDisplay, type MeterProps, type MeterTone } from '../patterns/meter-view.tsx'
 /** @deprecated Moved to `@katana-ui/react/blocks`; kept here for one version. */
 export {
   FlowGauges,
@@ -181,7 +181,7 @@ export {
   type FlowGaugeData,
   type FlowGaugesProps,
   type FlowSignedGauge,
-} from '../blocks/flow-gauges/flow-gauges.tsx'
+} from '../patterns/flow-gauges-view.tsx'
 /** @deprecated Moved to `@katana-ui/react/blocks`; kept here for one version. */
 export {
   RegimeBand,
@@ -191,7 +191,7 @@ export {
   type RegimeSegment,
   type RegimeState,
   type RegimeStripProps,
-} from '../blocks/regime-strip/regime-strip.tsx'
+} from '../patterns/regime-strip-view.tsx'
 /** @deprecated Moved to `@katana-ui/react/blocks`; kept here for one version. */
 export {
   ConsensusBlock,
@@ -200,7 +200,7 @@ export {
   type ConsensusParty,
   type ConsensusState,
   type ConsensusVerdict,
-} from '../blocks/consensus-block/consensus-block.tsx'
+} from '../patterns/consensus-block-view.tsx'
 export {
   MetricCard,
   MetricCardGrid,
