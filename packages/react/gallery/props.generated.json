@@ -70791,10 +70791,10 @@
         },
         {
           "name": "ticks",
-          "type": "number",
+          "type": "number | ScrubberRuler",
           "required": false,
           "default": "9",
-          "description": "Number of tick dots between the ends; 0 hides them."
+          "description": "Number of tick dots between the ends (0 hides them), or ruler config for the hairline ruler variant."
         },
         {
           "name": "format",
@@ -70808,6 +70808,36 @@
           "type": "string",
           "required": false,
           "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "ScrubberMark": {
+      "kind": "type",
+      "source": "src/katana/scrubber.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "required": true,
+          "description": "Position along [min, max]."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Optional short label shown under the tick."
+        },
+        {
+          "name": "major",
+          "type": "boolean",
+          "required": false,
+          "description": "Taller tick mark."
+        },
+        {
+          "name": "emphasis",
+          "type": "boolean",
+          "required": false,
+          "description": "Highlighted anchor mark (e.g."
         }
       ]
     },
@@ -70859,9 +70889,9 @@
         },
         {
           "name": "ticks",
-          "type": "number",
+          "type": "number | ScrubberRuler",
           "required": false,
-          "description": "Number of tick dots between the ends; 0 hides them."
+          "description": "Number of tick dots between the ends (0 hides them), or ruler config for the hairline ruler variant."
         },
         {
           "name": "format",
@@ -70874,6 +70904,42 @@
           "type": "string",
           "required": false,
           "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "ScrubberRuler": {
+      "kind": "type",
+      "source": "src/katana/scrubber.tsx",
+      "props": [
+        {
+          "name": "variant",
+          "type": "'ruler'",
+          "required": true,
+          "description": "Hairline instrument ruler without box fill."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "required": false,
+          "description": "Number of fine ticks between the ends; 0 hides them."
+        },
+        {
+          "name": "marks",
+          "type": "readonly ScrubberMark[]",
+          "required": false,
+          "description": "Named ticks rendered along the ruler axis."
+        },
+        {
+          "name": "resetValue",
+          "type": "number",
+          "required": false,
+          "description": "Double-clicking the track snaps back to this value when set."
+        },
+        {
+          "name": "onDragChange",
+          "type": "(dragging: boolean) => void",
+          "required": false,
+          "description": "Called when pointer dragging starts or ends."
         }
       ]
     },

@@ -14422,6 +14422,144 @@ button.k-sysmon-link-body:focus-visible {
   transform: translate(-50%, -50%);
 }
 
+.k-scrubber[data-variant="ruler"] .k-scrubber-track {
+  cursor: ew-resize;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  height: 30px;
+  overflow: visible;
+}
+
+.k-scrubber[data-variant="ruler"] .k-scrubber-track:before {
+  content: "";
+  background: var(--k-scrubber-rule, var(--k-content-secondary-foreground));
+  height: 1px;
+  position: absolute;
+  top: 10px;
+  left: 0;
+  right: 0;
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .k-scrubber[data-variant="ruler"] .k-scrubber-track:before {
+    background: var(--k-scrubber-rule, var(--ds-c-1kv6nrl));
+  }
+}
+
+.k-scrubber[data-variant="ruler"] .k-scrubber-track:before {
+  pointer-events: none;
+}
+
+.k-scrubber[data-variant="ruler"] .k-scrubber-ticks i {
+  background: var(--k-scrubber-rule, var(--k-content-secondary-foreground));
+  height: 4px;
+  top: 10px;
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .k-scrubber[data-variant="ruler"] .k-scrubber-ticks i {
+    background: var(--k-scrubber-rule, var(--ds-c-9n8god));
+  }
+}
+
+.k-scrubber[data-variant="ruler"] .k-scrubber-ticks i {
+  transform: translateX(-50%);
+}
+
+.k-scrubber[data-variant="ruler"] .k-scrubber-marks {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+
+.k-scrubber[data-variant="ruler"] .k-scrubber-mark {
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-micro-size) var(--font-sans-small);
+  white-space: nowrap;
+  line-height: 1;
+  position: absolute;
+  top: 18px;
+  transform: translateX(-50%);
+}
+
+.k-scrubber[data-variant="ruler"] .k-scrubber-mark[data-edge="start"] {
+  transform: translateX(0);
+}
+
+.k-scrubber[data-variant="ruler"] .k-scrubber-mark[data-edge="end"] {
+  transform: translateX(-100%);
+}
+
+.k-scrubber[data-variant="ruler"] .k-scrubber-mark:before {
+  content: "";
+  background: var(--k-scrubber-rule, var(--k-content-secondary-foreground));
+  width: 1px;
+  height: 5px;
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.k-scrubber[data-variant="ruler"] .k-scrubber-mark[data-edge="start"]:before {
+  left: 0;
+  transform: none;
+}
+
+.k-scrubber[data-variant="ruler"] .k-scrubber-mark[data-edge="end"]:before {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.k-scrubber[data-variant="ruler"] .k-scrubber-mark[data-major]:before {
+  background: var(--k-content-primary-foreground);
+  height: 7px;
+}
+
+.k-scrubber[data-variant="ruler"] .k-scrubber-mark[data-emphasis] {
+  color: var(--k-content-primary-foreground);
+}
+
+.k-scrubber[data-variant="ruler"] .k-scrubber-mark[data-emphasis]:before {
+  background: var(--k-content-primary-foreground);
+  height: 10px;
+  top: -11px;
+}
+
+.k-scrubber[data-variant="ruler"] .k-scrubber-thumb {
+  background: var(--k-scrubber-cursor, var(--accent));
+  opacity: 1;
+  border-radius: 0;
+  width: 1px;
+  height: 16px;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.k-scrubber[data-variant="ruler"] .k-scrubber-thumb:after {
+  content: "";
+  border: 4.5px solid var(--ds-c-2xn4aw);
+  border-top-color: var(--k-scrubber-cursor, var(--accent));
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .k-scrubber[data-variant="ruler"] .k-scrubber-track:hover .k-scrubber-thumb {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}
+
+.k-scrubber[data-variant="ruler"] .k-scrubber-track:focus-visible .k-scrubber-thumb, .k-scrubber[data-variant="ruler"][data-dragging] .k-scrubber-thumb {
+  opacity: 1;
+  transform: translateX(-50%);
+}
+
 .k-num {
   background: var(--k-editable-bold-background);
   border: 1px solid var(--k-editable-bold-borderColor);
@@ -49458,6 +49596,8 @@ button.k-rb-status:focus-visible {
   --ds-c-yj0hg8: #000;
   --ds-c-114mkx1: color-mix(in oklab, var(--k-content-primary-foreground) 15%, transparent);
   --ds-c-1nlfkqy: color-mix(in srgb, var(--accent) 22%, transparent);
+  --ds-c-1kv6nrl: color-mix(in srgb, var(--k-content-secondary-foreground) 45%, transparent);
+  --ds-c-9n8god: color-mix(in srgb, var(--k-content-secondary-foreground) 50%, transparent);
   --ds-c-1kditco: color-mix(in srgb, var(--pnl-up) 22%, transparent);
   --ds-c-1onh62z: color-mix(in srgb, var(--pnl-down) 22%, transparent);
   --ds-c-t6f6aj: color-mix(in srgb, var(--pnl-up) 16%, transparent);
@@ -49672,6 +49812,8 @@ button.k-rb-status:focus-visible {
   --k-scatter-color: initial;
   --k-sched-days: initial;
   --k-sched-sessions: initial;
+  --k-scrubber-cursor: initial;
+  --k-scrubber-rule: initial;
   --k-seg-ghost: initial;
   --k-seg-step: initial;
   --k-selectable-border: initial;

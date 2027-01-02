@@ -17,6 +17,7 @@ const money = (v: number) => v.toLocaleString('en-US', { minimumFractionDigits: 
 export function ScrubberDemo() {
   const [bar, setBar] = useState(BARS - 1)
   const [qty, setQty] = useState(200)
+  const [split, setSplit] = useState(0)
   const equity = equityAt(bar)
   const notional = qty * 187.42
   return (
@@ -70,6 +71,27 @@ export function ScrubberDemo() {
             />
           </EmphasisProvider>
         </div>
+      </Row>
+      <Row name="细刻度尺（ticks.variant=ruler，双击回整段）">
+        <Scrubber
+          label="时段"
+          min={-100}
+          max={100}
+          step={1}
+          value={split}
+          onValueChange={setSplit}
+          ticks={{
+            variant: 'ruler',
+            count: 19,
+            resetValue: 0,
+            marks: [
+              { value: -100, label: '前半段', major: true },
+              { value: 0, label: '整段', emphasis: true },
+              { value: 100, label: '后半段', major: true },
+            ],
+          }}
+          format={(v) => (v === 0 ? '整段' : v <= -100 ? '前半段' : v >= 100 ? '后半段' : `${v > 0 ? '+' : ''}${v}%`)}
+        />
       </Row>
       <p className="gal-note">
         在条上按下并左右拖动，或聚焦后按 ← → 走一步、Shift 或 PageUp / PageDown 走十步、Home / End 到两端。
