@@ -5,7 +5,7 @@ import { createComponentImplementation } from '@a2ui/react'
 import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { z } from 'zod'
-import { QuoteCard } from '../../index.ts'
+import { QuoteCard } from '../../quotes/quote-card.tsx'
 import { Cell, actionSchema, numberList, numberListSchema, weightSchema } from '../support.tsx'
 
 export const KatanaQuoteCardApi = {

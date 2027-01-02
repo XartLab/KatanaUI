@@ -3,6 +3,7 @@
 import { motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { useId, useState, type ReactNode, type RefObject } from 'react'
 import { cn } from '../lib/cn.ts'
+import { safeHref } from '../lib/safe-href.ts'
 import { focusRing } from '../lib/focus.ts'
 import { exit, snappy } from '../lib/motion.ts'
 
@@ -112,15 +113,11 @@ export function FloatingNavbar({
               {item.label}
             </>
           )
+          const href = safeHref(item.href)
           return (
             <li key={item.id} className="relative">
-              {item.href ? (
-                <a
-                  href={item.href}
-                  aria-current={active ? 'page' : undefined}
-                  className={cls}
-                  onClick={() => select(item)}
-                >
+              {href ? (
+                <a href={href} aria-current={active ? 'page' : undefined} className={cls} onClick={() => select(item)}>
                   {content}
                 </a>
               ) : (

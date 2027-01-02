@@ -44,6 +44,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { useClockFrame } from '../../lib/use-clock-frame.ts'
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '../../primitives/context-menu.tsx'
 import { RowActionMenuItems, type RowAction } from '../../quotes/row-actions.tsx'
 import { Toolbar, ToolbarGroup, ToolButton, ToolSlot } from '../toolbar/toolbar.tsx'
@@ -387,10 +388,11 @@ function Board({
     })
     select([id])
   }
+  const scheduleFrame = useClockFrame()
   const fit = () => void flow.fitView({ padding: FIT_PADDING, duration: 0 })
   const relayout = (dir: WhiteboardDirection) => {
     commit(layoutWhiteboard(latest.current, dir, sizeOf))
-    requestAnimationFrame(() => fit())
+    scheduleFrame(() => fit())
   }
   const selectDownstream = (id: string) => {
     const down = getDownstream(latest.current.edges, id)

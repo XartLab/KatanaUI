@@ -17,6 +17,31 @@
 | `labels` | `StreakLabels` | `cnLabelsZh.streak` | Text pack; the Simplified Chinese default is used when omitted. |
 | `className` | `string` | — | Extra class names. |
 
+### streakColumn(options)
+
+DataGrid 连板列定义：用 StreakBadge 渲染，复制、导出与按板数排序同源。
+
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `compact` | `boolean` | — | Keeps this column visible under compact emphasis. |
+| `sort` | `(row: Row) => string \| number \| undefined` | — | Sort key (number, decimal string, or timestamp ms); undefined sorts last. |
+| `fill` | `(row: Row) => 'up' \| 'down' \| undefined` | — | Full-cell background fill ('up' or 'down'). |
+| `text` | `(row: Row) => string` | — | Display text override used for rendering, copy, and export. |
+| `id` * | `string` | — | Unique column identifier matching the layout entry. |
+| `title` | `(row: Row) => string \| undefined` | — | Native tooltip title attribute for the cell. |
+| `render` | `(row: Row) => ReactNode` | — | Visual replacement for cell text while preserving text for copy and export. |
+| `tone` | `(row: Row) => GridTone \| undefined` | — | Text tone override ('up', 'down', or 'muted'). |
+| `heat` | `GridHeat<Row>` | — | Numeric heat-map background intensity configuration. |
+| `csv` | `(row: Row) => string` | — | Raw CSV cell value override for export. |
+| `csvHeader` | `() => string` | — | Raw CSV column header override for export. |
+| `priority` | `number` | — | Responsive visibility priority (1 is highest; higher numbers collapse first). |
+| `keepVisible` | `boolean` | — | Keep this visible column when space runs out, without pinning it to the left. |
+| `stickyEnd` | `boolean` | — | Keep the last visible column at the right edge when scrolling. |
+| `rowHeader` | `boolean` | — | Marks cells in this column with role="rowheader" for assistive technologies. |
+| `value` * | `(row: Row) => number \| StreakValue \| null \| undefined` | — | Reads the board count or streak details for a row. |
+| `form` | `'boards' \| 'promotion'` | — | Display form: board count or promotion notation. |
+| `labels` | `StreakLabels` | `cnLabelsZh.streak` | Text pack; defaults to Simplified Chinese. |
+
 ### StreakValue
 
 连板：{ boards, days?, promotedFrom?, reason? }；也可以直接传数字当板数。

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /* 生成文件（pnpm --filter @katana-ui/react ds:build）：@katana-ui/tokens 的 tokens.css、Tailwind 编出的 src/ui.css、预览的版面类（gallery/preview.css），以及两段补充（见各段的注释）。预览与产品共用这一份。 */
+/* SPDX-License-Identifier: MIT */
 /* Generated from src/tokens.json + src/motion.tokens.json by scripts/sync-tokens.mjs. Do not edit. */
 :root {
   --bg-000: #222222;
@@ -90,7 +91,8 @@
   --chart-bench: var(--ink-300);
   --lcd-bg: var(--bg-000);
   --lcd-fg: var(--ink-100);
-  --glass-bg: rgba(19,19,19,0.96);
+  --glass-bg: rgba(19,19,19,0.75);
+  --glass-window-bg: rgba(19,19,19,0.85);
   --glass-edge: rgba(255,255,255,0.10);
   --glass-highlight: rgba(255,255,255,0.16);
   --group-bg: rgba(255,255,255,0.05);
@@ -137,10 +139,11 @@
   --radius-md: 4px;
   --radius-pill: 9999px;
   --radius-panel: 0px;
-  --radius-overlay: 8px;
+  --radius-overlay: 10px;
   --radius-control: 6px;
   --radius-inner: 4px;
-  --radius-dialog: 14px;
+  --radius-dialog: 12px;
+  --radius-window: 20px;
   --plate: inset 0 1px 0 rgba(255,255,255,0.07), 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.28);
   --recess: inset 0 1px 3px rgba(0,0,0,0.7);
   --glow-orange: 0 0 6px #d97757, inset 0 0 2px rgba(255,255,255,0.4);
@@ -148,7 +151,8 @@
   --hatch: repeating-linear-gradient(45deg, var(--line-100) 0 1px, transparent 1px 6px);
   --hazard: repeating-linear-gradient(45deg, #ffc23d 0 6px, #000000 6px 12px);
   --scanline: repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 3px);
-  --glass-blur: blur(24px) saturate(1.7);
+  --glass-blur: blur(11px) saturate(0.25);
+  --glass-window-blur: blur(15px) saturate(0.75);
   --glass-shadow: 0 18px 48px rgba(0,0,0,0.5), 0 2px 10px rgba(0,0,0,0.35);
   --shadow-overlay: 0 16px 48px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.3);
   --shadow-overlay-sm: 0 8px 24px rgba(0,0,0,0.4);
@@ -374,9 +378,11 @@
 }
 :root:not([data-theme='console']):not([data-theme='paper']):not([data-theme='midnight']):not([data-theme='dim']):not([data-theme='contrast']):not([data-theme='crimson'])[data-transparency='reduced'] {
   --glass-bg: var(--bg-400);
+  --glass-window-bg: var(--bg-400);
   --glass-edge: var(--line-100);
   --glass-highlight: rgba(255,255,255,0.06);
   --glass-blur: none;
+  --glass-window-blur: none;
 }
 :root[data-theme='console'] {
   --bg-000: #0b0b0b;
@@ -415,11 +421,11 @@
   --ask: #e85a12;
   --chart-grid: #1f1f1f;
   --glass-bg: var(--bg-400);
+  --glass-window-bg: var(--bg-400);
   --glass-edge: var(--line-100);
   --glass-highlight: rgba(255,255,255,0);
   --group-bg: rgba(255,255,255,0);
   --inset-x: 8px;
-  --radius-overlay: 10px;
   --radius-control: 7px;
   --radius-inner: 5px;
   --plate: inset 0 1px 0 rgba(255,255,255,0.05), inset 0 -1px 0 rgba(0,0,0,0.5);
@@ -428,6 +434,7 @@
   --lift: 0 8px 24px rgba(0,0,0,0.6), 0 2px 0 var(--bg-000);
   --hazard: repeating-linear-gradient(45deg, #ffc03a 0 6px, var(--bg-000) 6px 12px);
   --glass-blur: none;
+  --glass-window-blur: none;
   --glass-shadow: 0 16px 48px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.3);
   --accent-edge: 1px solid #5c2e12;
   --warn-edge: 1px solid #5c2e12;
@@ -484,6 +491,7 @@
   --lcd-bg: #1e1d19;
   --lcd-fg: #ede6d6;
   --glass-bg: rgba(255,255,255,0.96);
+  --glass-window-bg: rgba(255,255,255,0.96);
   --glass-edge: rgba(0,0,0,0.08);
   --glass-highlight: rgba(255,255,255,0.9);
   --group-bg: rgba(0,0,0,0.05);
@@ -504,7 +512,6 @@
   --alpha-white-13: rgba(0, 0, 0, 0.25);
   --alpha-white-14: rgba(0, 0, 0, 0.3);
   --inset-x: 8px;
-  --radius-overlay: 10px;
   --radius-control: 7px;
   --radius-inner: 5px;
   --plate: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.08);
@@ -514,6 +521,7 @@
   --hazard: repeating-linear-gradient(45deg, #9a6e00 0 6px, #17160f 6px 12px);
   --scanline: none;
   --glass-blur: blur(24px) saturate(1.5);
+  --glass-window-blur: blur(24px) saturate(1.5);
   --glass-shadow: 0 16px 48px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.1);
   --shadow-overlay: 0 16px 48px rgba(0,0,0,0.16), 0 2px 8px rgba(0,0,0,0.08);
   --shadow-overlay-sm: 0 8px 24px rgba(0,0,0,0.12);
@@ -553,12 +561,15 @@
   --ask: #e85a12;
   --chart-grid: #131a26;
   --glass-bg: rgba(32,32,32,0.72);
+  --glass-window-bg: rgba(32,32,32,0.85);
 }
 :root[data-theme='midnight'][data-transparency='reduced'] {
   --glass-bg: var(--bg-400);
+  --glass-window-bg: var(--bg-400);
   --glass-edge: var(--line-100);
   --glass-highlight: rgba(255,255,255,0.06);
   --glass-blur: none;
+  --glass-window-blur: none;
 }
 :root[data-theme='dim'] {
   --bg-000: #1a1e24;
@@ -592,12 +603,15 @@
   --ask: #e85a12;
   --chart-grid: #2c323b;
   --glass-bg: rgba(32,32,32,0.72);
+  --glass-window-bg: rgba(32,32,32,0.85);
 }
 :root[data-theme='dim'][data-transparency='reduced'] {
   --glass-bg: var(--bg-400);
+  --glass-window-bg: var(--bg-400);
   --glass-edge: var(--line-100);
   --glass-highlight: rgba(255,255,255,0.06);
   --glass-blur: none;
+  --glass-window-blur: none;
 }
 :root[data-theme='contrast'] {
   --bg-000: #000000;
@@ -628,12 +642,15 @@
   --ask: #e85a12;
   --chart-grid: #2a2a2a;
   --glass-bg: rgba(32,32,32,0.72);
+  --glass-window-bg: rgba(32,32,32,0.85);
 }
 :root[data-theme='contrast'][data-transparency='reduced'] {
   --glass-bg: var(--bg-400);
+  --glass-window-bg: var(--bg-400);
   --glass-edge: var(--line-100);
   --glass-highlight: rgba(255,255,255,0.06);
   --glass-blur: none;
+  --glass-window-blur: none;
 }
 :root[data-theme='crimson'] {
   --bg-000: #000000;
@@ -665,14 +682,17 @@
   --ask: #e85a12;
   --chart-grid: #1f1f1f;
   --glass-bg: rgba(32,32,32,0.72);
+  --glass-window-bg: rgba(32,32,32,0.85);
   --plate: none;
   --lift: none;
 }
 :root[data-theme='crimson'][data-transparency='reduced'] {
   --glass-bg: var(--bg-400);
+  --glass-window-bg: var(--bg-400);
   --glass-edge: var(--line-100);
   --glass-highlight: rgba(255,255,255,0.06);
   --glass-blur: none;
+  --glass-window-blur: none;
 }
 [data-motion='full'] {
   --ease-snappy: linear(0, 0.054, 0.18, 0.311, 0.438, 0.567, 0.663, 0.742, 0.813, 0.861, 0.898, 0.929, 0.949, 0.964, 0.976, 0.983, 0.989, 0.993, 0.995, 0.997, 0.998, 0.999, 0.999, 1, 1);
@@ -6176,6 +6196,11 @@
   --glass-blur: none;
 }
 
+:where([data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="popover-content"][data-material="window"]) {
+  --glass-bg: var(--glass-window-bg);
+  --glass-blur: var(--glass-window-blur);
+}
+
 @supports (corner-shape: superellipse(1.25)) {
   :where(.k-mat-overlay, .k-mat-block, .k-pop, .k-glass, .k-dlg, [data-slot="popover-content"], [data-slot="hover-card-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"], [data-slot="menubar-content"], [data-slot="select-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-slot="symbol-search-dialog"]) {
     corner-shape: superellipse(1.25);
@@ -6285,6 +6310,14 @@
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+}
+
+:root:is(:not([data-theme]), [data-theme="graphite"]) :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+  border-radius: var(--radius-dialog);
+}
+
+:root:is(:not([data-theme]), [data-theme="graphite"]) [data-slot="popover-content"][data-material="window"] {
+  border-radius: var(--radius-window);
 }
 
 :root:is(:not([data-theme]), [data-theme="graphite"]) [data-slot="tooltip-content"] {
@@ -6464,7 +6497,7 @@
   --k-pop-y: 0px;
 }
 
-[data-slot="dropdown-menu-content"][data-state="open"], [data-slot="dropdown-menu-sub-content"][data-state="open"], [data-slot="context-menu-content"][data-state="open"], [data-slot="context-menu-sub-content"][data-state="open"], [data-slot="popover-content"][data-open], [data-slot="tooltip-content"][data-open], [data-slot="tooltip-content"][data-open] {
+[data-slot="dropdown-menu-content"][data-state="open"], [data-slot="dropdown-menu-sub-content"][data-state="open"], [data-slot="context-menu-content"][data-state="open"], [data-slot="context-menu-sub-content"][data-state="open"], [data-slot="popover-content"][data-open], [data-slot="tooltip-content"][data-open] {
   animation: kc-pop-in var(--dur-snappy) var(--ease-snappy) both;
 }
 
@@ -6972,6 +7005,30 @@
 .k-lcd.inline .v {
   font-size: var(--text-data-size);
   line-height: 16px;
+}
+
+.k-inline-code {
+  box-sizing: border-box;
+  text-overflow: ellipsis;
+  white-space: pre;
+  max-block-size: 1lh;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  font-family: var(--font-mono);
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--k-content-primary-foreground);
+  -webkit-user-select: all;
+  user-select: all;
+  flex-shrink: 1;
+  display: inline-block;
+  overflow: clip;
+}
+
+.k-inline-code[data-variant="muted"]:not(:empty) {
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--k-container-subtle-background);
 }
 
 .k-keys {
@@ -16134,7 +16191,9 @@ button.k-sysmon-link-body:focus-visible {
 :where(.k-splitter):before {
   content: "";
   background: var(--line-100);
+  transform-origin: center;
   width: 1px;
+  transition: transform calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover), opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
   position: absolute;
   top: 0;
   bottom: 0;
@@ -16176,15 +16235,11 @@ button.k-sysmon-link-body:focus-visible {
 :where(.k-splitter[data-dragging]):before {
   background: var(--ink-200);
   box-shadow: 0 0 6px var(--ink-200);
-  width: 2px;
-  left: calc(50% - 1px);
+  transform: scaleX(2);
 }
 
 :where(.k-splitter[data-dragging][data-axis="column"]):before {
-  width: auto;
-  height: 2px;
-  top: calc(50% - 1px);
-  left: 0;
+  transform: scaleY(2);
 }
 
 :where(.k-splitter[data-dragging] .k-splitter-grip) {
@@ -16291,11 +16346,18 @@ button.k-sysmon-link-body:focus-visible {
 :where(.k-panel-collapse svg) {
   width: 14px;
   height: 14px;
-  transition: transform var(--dur-snappy, .333s) var(--ease-snappy);
+  transition: transform calc(var(--dur-snappy, .333s) * var(--k-motion)) var(--ease-snappy);
 }
 
 :where(.k-panel[data-collapsed] .k-panel-collapse svg) {
   transform: rotate(-90deg);
+}
+
+@keyframes k-panel-body-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(-4px * var(--k-motion, 1));
+  }
 }
 
 :where(.k-panel-body) {
@@ -16305,6 +16367,10 @@ button.k-sysmon-link-body:focus-visible {
   min-height: 0;
   display: flex;
   overflow: hidden;
+}
+
+:where(.k-panel:not([data-collapsed]) .k-panel-body) {
+  animation: k-panel-body-in calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
 }
 
 :where(.k-panel-body[hidden]) {
@@ -19231,11 +19297,11 @@ button.k-quote-card.is-link:focus-visible {
 }
 
 .k-plot-cross, :is(.k-ck-end, .k-symov-dot):has( ~ .k-plot-cross) {
-  transition: left var(--dur-reorder) var(--ease-snappy), top var(--dur-reorder) var(--ease-snappy);
+  transition: left calc(var(--dur-reorder) * var(--k-motion)) var(--ease-snappy), top calc(var(--dur-reorder) * var(--k-motion)) var(--ease-snappy), opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
 }
 
 .k-ck-tip {
-  transition: left var(--dur-reorder) var(--ease-snappy), top var(--dur-reorder) var(--ease-snappy), transform var(--dur-reorder) var(--ease-snappy);
+  transition: left calc(var(--dur-reorder) * var(--k-motion)) var(--ease-snappy), top calc(var(--dur-reorder) * var(--k-motion)) var(--ease-snappy), transform calc(var(--dur-reorder) * var(--k-motion)) var(--ease-snappy), opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
 }
 
 .k-plot-xaxis {
@@ -19380,6 +19446,7 @@ button.k-quote-card.is-link:focus-visible {
   stroke: var(--th-color);
   stroke-width: 1px;
   opacity: 0;
+  transition: opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
 }
 
 .k-th-hit {
@@ -19403,13 +19470,13 @@ button.k-quote-card.is-link:focus-visible {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .k-th-solid {
-    transition: opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
-  }
-
   .k-th:hover .k-th-solid {
     opacity: 1;
   }
+}
+
+.k-th:focus-visible .k-th-solid, .k-th[data-active] .k-th-solid {
+  opacity: 1;
 }
 
 .k-th-label {
@@ -19925,7 +19992,7 @@ button.k-ann-item:focus-visible {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
-  transition: background-color var(--dur-hover) var(--ease-hover), color var(--dur-hover) var(--ease-hover);
+  transition: background-color calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover), color calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover), opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
   background: none;
   border: 0;
   align-items: center;
@@ -19938,6 +20005,10 @@ button.k-ann-item:focus-visible {
     background: var(--k-selectable-background-hover);
     color: var(--k-content-primary-foreground);
   }
+}
+
+.k-clegend[data-hovering] > .k-clegend-item[data-kind="series"][data-state="on"]:not([data-hovered]) {
+  opacity: .45;
 }
 
 .k-clegend-item:focus-visible {
@@ -20372,10 +20443,21 @@ button.k-cscale-step[aria-pressed="true"] .k-cscale-steplabel {
   border-radius: var(--radius-sm);
   background: var(--k-content-body-foreground);
   width: 2px;
+  transition: transform calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
   position: absolute;
   top: 25%;
   bottom: 25%;
   left: 5px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .k-brush-handle:hover:after {
+    transform: scaleX(1.5);
+  }
+}
+
+.k-brush-handle:focus-visible:after, .k-brush-strip[data-dragging="start"] .k-brush-handle.is-start:after, .k-brush-strip[data-dragging="end"] .k-brush-handle.is-end:after {
+  transform: scaleX(1.5);
 }
 
 .k-brush[data-fill] {
@@ -42732,28 +42814,28 @@ button.k-consensus-hash:focus-visible {
 @keyframes kc-nav-in-end {
   from {
     opacity: 0;
-    translate: 40px;
+    translate: calc(40px * var(--k-motion, 1)) 0;
   }
 }
 
 @keyframes kc-nav-in-start {
   from {
     opacity: 0;
-    translate: -40px;
+    translate: calc(-40px * var(--k-motion, 1)) 0;
   }
 }
 
 @keyframes kc-nav-out-end {
   to {
     opacity: 0;
-    translate: 40px;
+    translate: calc(40px * var(--k-motion, 1)) 0;
   }
 }
 
 @keyframes kc-nav-out-start {
   to {
     opacity: 0;
-    translate: -40px;
+    translate: calc(-40px * var(--k-motion, 1)) 0;
   }
 }
 
@@ -42789,17 +42871,17 @@ button.k-consensus-hash:focus-visible {
 @keyframes kc-rich-in {
   from {
     opacity: 0;
-    filter: blur(8px);
-    translate: 0 5px;
-    scale: .95;
+    scale: calc(1 - .05 * var(--k-motion, 1));
+    translate: 0 calc(5px * var(--k-motion, 1));
+    filter: blur(calc(8px * var(--k-motion, 1)));
   }
 }
 
 @keyframes kc-rich-out {
   to {
     opacity: 0;
-    filter: blur(8px);
-    scale: .95;
+    scale: calc(1 - .05 * var(--k-motion, 1));
+    filter: blur(calc(8px * var(--k-motion, 1)));
   }
 }
 
@@ -42897,7 +42979,7 @@ button.k-consensus-hash:focus-visible {
 @keyframes kc-dialog-part-in {
   from {
     opacity: 0;
-    translate: 0 8px;
+    translate: 0 calc(8px * var(--k-motion, 1));
   }
 }
 

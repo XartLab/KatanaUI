@@ -52,13 +52,14 @@ const centre = (el: Element) => {
 }
 
 const style = (el: Element) => getComputedStyle(el)
-/** 在元素中心按住鼠标，等按压过渡走完后读样式，再松开。 */
-async function pressed<T>(el: HTMLElement, read: () => T): Promise<T> {
+/** 在元素中心按住鼠标，读按住时的样式，再松开。 */
+async function pressed<T>(el: HTMLElement, read: () => T | Promise<T>): Promise<T> {
   const [x, y] = centre(el)
   await mouse('mousePressed', x, y)
   try {
+    // 忙时按下到首帧有延迟。等过渡实际结束，Pill 和 SplitButton 的位移在父元素上。
     await settled()
-    return read()
+    return await read()
   } finally {
     await mouse('mouseReleased', x, y)
   }
@@ -386,13 +387,8 @@ describe('graphite', () => {
     )
     await settled()
     // 按住 Full 那颗截：下沉 2px、无高光；Reduce 与 Rest 是静止态（顶边高光在）。
-    const [x, y] = centre(q('[data-testid="shot-full"]'))
-    await mouse('mousePressed', x, y)
-    try {
-      await settled()
+    await pressed(q('[data-testid="shot-full"]'), async () => {
       await expect(page.getByTestId('frame')).toMatchScreenshot('graphite-motion-preference')
-    } finally {
-      await mouse('mouseReleased', x, y)
-    }
+    })
   })
 })

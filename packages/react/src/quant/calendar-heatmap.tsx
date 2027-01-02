@@ -23,7 +23,7 @@ import { calendarGrid, calendarKey, calendarTone, monthGrid, type CalendarTone }
 import { ChartActions, type ChartActionsLabels } from '../lib/chart/chart-kit/chart-actions.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { divHotThreshold } from '../lib/chart/chart-kit/series-colors.ts'
-import { sharesOfLevels } from '../cn/sentiment-levels.ts'
+import { sharesOfLevels } from '../lib/sentiment-levels.ts'
 
 export type CalendarEvent = {
   label: string

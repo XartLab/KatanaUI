@@ -31,6 +31,30 @@
 | `height` | `number` | `16` | Height in px; 16 by default. |
 | `className` | `string` | — | Extra class names. |
 
+### auctionStepColumn(options)
+
+DataGrid 集合竞价台阶列定义：用 AuctionStepSpark 渲染，按相对昨收涨跌幅（无昨收按末价）排序。
+
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `compact` | `boolean` | — | Keeps this column visible under compact emphasis. |
+| `sort` | `(row: Row) => string \| number \| undefined` | — | Sort key (number, decimal string, or timestamp ms); undefined sorts last. |
+| `fill` | `(row: Row) => 'up' \| 'down' \| undefined` | — | Full-cell background fill ('up' or 'down'). |
+| `text` | `(row: Row) => string` | — | Display text override used for rendering, copy, and export. |
+| `id` * | `string` | — | Unique column identifier matching the layout entry. |
+| `title` | `(row: Row) => string \| undefined` | — | Native tooltip title attribute for the cell. |
+| `render` | `(row: Row) => ReactNode` | — | Visual replacement for cell text while preserving text for copy and export. |
+| `tone` | `(row: Row) => GridTone \| undefined` | — | Text tone override ('up', 'down', or 'muted'). |
+| `heat` | `GridHeat<Row>` | — | Numeric heat-map background intensity configuration. |
+| `csv` | `(row: Row) => string` | — | Raw CSV cell value override for export. |
+| `csvHeader` | `() => string` | — | Raw CSV column header override for export. |
+| `priority` | `number` | — | Responsive visibility priority (1 is highest; higher numbers collapse first). |
+| `keepVisible` | `boolean` | — | Keep this visible column when space runs out, without pinning it to the left. |
+| `stickyEnd` | `boolean` | — | Keep the last visible column at the right edge when scrolling. |
+| `rowHeader` | `boolean` | — | Marks cells in this column with role="rowheader" for assistive technologies. |
+| `value` * | `(row: Row) => AuctionStepInput` | — | Reads the call-auction points or points with previous close for a row. |
+| `digits` | `number` | `2` | Decimal digits for the copied/exported latest price; defaults to 2. |
+
 ### sampleSteps(steps, columns)
 
 纯函数：每个横向像素留首、最低、最高、末四个点（按次序去重），首末点与全局极值都在；点数不多于 2 × 列数时原样返回。性质测试守着。

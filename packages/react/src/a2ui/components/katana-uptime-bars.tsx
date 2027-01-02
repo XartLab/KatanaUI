@@ -5,7 +5,7 @@ import { createComponentImplementation } from '@a2ui/react'
 import type { ComponentApi } from '@a2ui/web_core'
 import { useMemo } from 'react'
 import { z } from 'zod'
-import { UptimeBars } from '../../index.ts'
+import { UptimeBars } from '../../blocks/uptime-bars/uptime-bars.tsx'
 import { dispatch, listSchema, parseCapped, text, viewProps, viewShape } from '../chart-support.ts'
 import { Cell, actionSchema, weightSchema } from '../support.tsx'
 

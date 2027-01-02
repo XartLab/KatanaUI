@@ -17,6 +17,9 @@
 - LimitLadder、RangeScrubber、TurnoverForecast 认 `EmphasisProvider value="compact"`，在看板小格子里画紧凑版：连板天梯名称在前、行高 24px、不画上面的读数；区间时间轴不带框、跟读数排一行；预测成交铺满给的高度。不包就照旧。LimitLadder 的个股可带 note（「6 天 4 板」）。
 - Scrubber 也认 `EmphasisProvider value="compact"`：读数在左、一条细线、一个圆把手，只占一行。
 
+- `PopoverContent` 的 `material` 多一档 `window`：带左栏的大窗用，圆角 `--radius-window`（20px）、底比菜单实一点。
+- 浮层照 TradingView 现在的磨砂半透明：菜单底 75%、模糊 11px、圆角 10；对话框底 85%（`--glass-window-bg`）、模糊 15px、圆角 12。
+
 ### Fixed
 
 - 菜单、下拉、右键菜单不再在触发钮旁边留一个隐藏节点：之前它会让使用方的 `:last-child` 选错元素，窄屏上按钮会消失。
@@ -34,12 +37,24 @@
 - LimitLadder 的涨幅是 NaN（没给）时写「—」，不再写「NaN%」。
 - 随包字体补上希腊字母 μ（U+03BC）：读数与比例尺里的「μm」「μs」不再有一个字落到系统字体。
 
+- 紧凑旭日图首次显示完整分布，下钻和返回仍有过渡动画。关闭弧形标签时改用细环，给中心读数留出空间。
+- 窄表放宽后自动恢复优先级列。内容自适应高度且无滚动上限的表不再为竖向滚动条预留空位。
+- 市场热力图只在代码能放下时显示文字，新闻流在折行临界宽度不再多留一行。回报耗时与旭日图的读屏名称包含当前读数。Paper 主题的小字涨跌色沿用高对比状态色，红涨与绿涨仍可切换。
+- 事件时间轴的标记缩放遵循界面动效设置。窄屏的批量操作、分组表示例随容器收窄。
+
+### Added
+
+- 行情可用条 `UptimeBars` 可按每段观测时长显示和统计可用率，跳过未知时段，支持键盘选中中断时段。
+- 新增行内代码 `Code`，可选带底色或纯文本。窄栏截尾时仍能选中并复制完整命令。
+
 ## [0.9.0] - 2027-01-01
 
 ### Added
 
 - 新增 SignalMotion，提供 18 种单次播放的信号动效，切换 variant 或修改 React key 可重播。
 - 徽标包新增 `drawn({ draw })`：没有 logo 的股票当场画一枚，配合 `@xartlab/company-marks` 用，放在来源的最后。
+- A2UI 里的 `KatanaDataGrid` 和 React 的 `DataGrid` 都能与蜂群图、分支图、交接回放和洞察卡共享当前成交。点击行或按 Enter 会定位同组图表。在图上选择成交，表格滚到对应行，保留键盘焦点和批量勾选。数据支持 `@path` 更新，选择和框选事件可回传宿主。
+- 成交表、事件时间轴、分支图、蜂群图、交接回放和洞察卡在 `LinkGroupProvider` 上声明一次 `dataLink` 就能联动。选中一笔成交，同组组件跟随，时间相同的两笔仍可分别定位。自定义列名可用 `fields` 映射。原有调用不需要改动。
 - 题材卡的成员可带 mark，在名字前放公司 logo。
 - 执行分析可按 executionMethod 联动图表、台账与成交明细。切换策略时清除旧的执行方式。
 - useDataLink 在同组表格、图表和洞察卡之间共享选中项，自动识别账户、策略、品种和成交等常见列。可映射异名列、框选数值与时间，切换上级时清空原有下钻。
@@ -233,7 +248,7 @@
   - _（Breaking：@a2ui 0.17 带进来的、智能体看得到的变化。）_ 检查里的 `regex` 只收 A2UI 的可移植子集（不能用 lookbehind、反向引用、命名组、`\p{...}`，模式最长 256 个码点，嵌套或重叠的无界量词被拒，被检值超过 4096 个码点算不通过）；`length`、`numeric` 至少给一个上下限；函数调用多写未声明的参数被拒；`DynamicBoolean` 属性（如 `disabled`、勾选框与开关的 `value`）按规范转成布尔：只有 `true` 或字符串 `"true"`（不分大小写）、非零数才是真，`null`、缺值、别的字符串都是假；`agentOnly` 的函数不能绑进组件。
   - 目录 JSON 里每个组件不再带 `unevaluatedProperties: false`（上游 0.16 起照已发布的 v1.0 目录这样写），按目录 JSON Schema 校验的一方不会再因多余字段报错；组件自己的 zod schema 仍是严格的，多写字段在渲染时照旧被拒。
   - 宿主要留意：智能体在组件上写的 `@accessibility`，`live`、`hidden` 现在落在 `<a2ui-react-*>` 宿主元素上（`hidden` 同时设 `inert`），`label`、`description` 落在宿主的 `role="group"` 上（Katana 件暂时没有把它转给里面的输入框，输入框的名字仍取自件自己的 `label`）；基础目录并进来的 Row、Column、List、Card、Tabs、Divider、Text 不再把读屏名写在 `<a2ui-basic-*>` 宿主的 `aria-label` 上，改写到里面的语义元素（Row、Column 的宿主带 `role="group"`），按宿主 `aria-label` 取节点的测试要改成按角色与名字取；`MessageProcessor.dispose()` 现在会把所有 surface 一起销毁，要读 surface 的状态须在它之前读。
+
 ### Fixed
 
 - **Omnibox 关上后马上再打开，不再带着上次打的字与作用域标签。** 每次打开都是新的一轮。
-

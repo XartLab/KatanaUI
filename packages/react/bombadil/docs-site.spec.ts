@@ -1,19 +1,15 @@
 // SPDX-License-Identifier: MIT
 // 文档站的性质测试（Bombadil，antithesishq/bombadil，MIT）：不写剧本，让它在文档站里乱点、乱按键、乱拖，
 // 每一步都查下面这些性质。跟 e2e 互补：e2e 管「这几步的结果对不对」，这里管「随便怎么操作都不该出现的事」。
-// 用法见 bombadil/README.md；只在夜间或手动跑，不进每个 PR 的快检。
+// 用法见 bombadil/README.md；同仓 PR 和手动 CI 运行。
 
-import { always, next, now } from '@antithesishq/bombadil'
+import { always, eventually, next, now } from '@antithesishq/bombadil'
 import { actions, extract, weighted, type ActionTemplate } from '@antithesishq/bombadil/browser'
 import { isAction } from '@antithesishq/bombadil/actions'
-import {
-  clicks,
-  inputs,
-  lastAction,
-  navigation,
-  scroll,
-  waitOnce,
-} from '@antithesishq/bombadil/browser/defaults/actions'
+import { isOverlay } from './linked-state.ts'
+import { exampleClicks, exampleDrags, exampleScroll } from './linked-actions.ts'
+import { a2uiIssue, chartIssue, gridIssue, timelineIssue, tradeIssue } from './linked-views.ts'
+import { clicks, inputs, lastAction, navigation, scroll } from '@antithesishq/bombadil/browser/defaults/actions'
 
 // 默认性质：未捕获异常、未处理的 promise rejection、console.error、HTTP 4xx/5xx。
 export {
@@ -25,12 +21,37 @@ export {
 
 // —— 取状态 ——
 
-// 页头主题切换按下的那一项，与根节点 data-theme 是否一致。
-const theme = extract((state) => {
-  const pressed = state.document.querySelector('[aria-label="主题"] [data-state="on"]')
-  return {
-    root: state.document.documentElement.dataset.theme ?? '',
-    pressed: pressed?.textContent?.trim().toLowerCase() ?? null,
+// 站点主题现在用 Select。展示名可能翻译，按 shell 写出的主题 id 与根节点核对。
+const theme = extract(({ document: doc }) => ({
+  root: doc.documentElement.dataset.theme ?? '',
+  shell: doc.querySelector<HTMLElement>('.gal-shell')?.dataset.galleryTheme ?? null,
+}))
+const linked = extract(({ document: doc }) => ({
+  grid: gridIssue(doc),
+  charts: chartIssue(doc),
+  timeline: timelineIssue(doc),
+  trades: tradeIssue(doc),
+  a2ui: a2uiIssue(doc),
+}))
+// CI 每个入口都必须真正渲染相应示例，避免页面改名后其余性质全部空过。
+const entry = extract(({ document: doc, window }) => {
+  const name = new URL(window.location.href).searchParams.get('explore')
+  if (!name) return true
+  const root = doc.querySelector('[data-gallery="' + name + '"]')
+  if (!root) return false
+  switch (name) {
+    case 'a2ui-catalog':
+      return !!root.querySelector('[data-testid=a2ui-linked] [role=option]')
+    case 'data-link':
+      return !!root.querySelector('[data-slot=sortable-table] [data-row-control]')
+    case 'data-grid':
+      return !!root.querySelector('[data-testid=grid-selection] [data-row]')
+    case 'link-group':
+      return root.querySelectorAll('[data-link-chart]').length === 2
+    case 'event-timeline':
+      return !!root.querySelector('[data-slot=review-controls]')
+    default:
+      return true
   }
 })
 
@@ -44,7 +65,8 @@ const brokenText = extract((state) => {
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const text = node.textContent ?? ''
       if (!bad.test(text)) continue
-      if (node.parentElement?.closest('pre, code, kbd')) continue
+      // 文档的最坏输入标签会写 NaN、undefined；仍检查同一格里的实际组件输出。
+      if (node.parentElement?.closest('pre, code, kbd, .gal-note, .gal-cap')) continue
       return text.trim().slice(0, 120)
     }
   }
@@ -65,11 +87,15 @@ const overlays = extract((state) => {
   for (const element of state.document.querySelectorAll(OVERLAY)) {
     const rect = element.getBoundingClientRect()
     if (rect.width === 0 || rect.height === 0) continue
-    if (element.closest('.gal-nav')) continue
+    if (element.closest('.gal-side')) continue
     // 正在退场的（data-state="closed"）不算：无头 Chrome 里退场动画可能停住，Radix 就一直挂着它。
     if (element.closest('[data-state="closed"]')) continue
+    const role = element.getAttribute('role') ?? element.tagName.toLowerCase()
+    const style = state.window.getComputedStyle(element)
+    if (style.visibility !== 'visible') continue
+    if (!isOverlay(role, style.position, !!element.closest('[popover],[data-radix-popper-content-wrapper]'))) continue
     out.push({
-      role: element.getAttribute('role') ?? element.tagName.toLowerCase(),
+      role,
       left: rect.left,
       top: rect.top,
       right: rect.right,
@@ -94,6 +120,7 @@ const preview = extract((state) => {
 const focusOnControl = extract((state) => {
   const element = state.document.activeElement
   if (!element || element === state.document.body) return false
+  if (element.closest('a[href]') && !element.closest('a[href^="#"]')) return false
   if (element instanceof HTMLTextAreaElement) return false
   if (
     element instanceof HTMLInputElement &&
@@ -106,7 +133,7 @@ const focusOnControl = extract((state) => {
 })
 
 const inNav = extract((state) => {
-  const element = state.document.querySelector('.gal-nav')
+  const element = state.document.querySelector('.gal-side')
   if (!element) return null
   const rect = element.getBoundingClientRect()
   return { right: rect.right }
@@ -114,7 +141,14 @@ const inNav = extract((state) => {
 
 // —— 性质 ——
 
-export const themeInSync = always(() => theme.current.pressed === null || theme.current.pressed === theme.current.root)
+export const entryRendered = eventually(() => entry.current).within(10, 'seconds')
+export const themeInSync = always(() => theme.current.shell === null || theme.current.shell === theme.current.root)
+export const gridSelectionMatchesRows = always(() => linked.current.grid === null)
+export const timelineReviewMatchesRows = always(() => linked.current.timeline === null)
+export const chartsShareGroupState = always(() => linked.current.charts === null)
+export const tradeInsightMatchesRows = always(() => linked.current.trades === null)
+// A2UI 的宿主回执和四个 surface 分别提交，允许同次操作的短暂跨帧更新。
+export const a2uiFillInSync = always(() => eventually(() => linked.current.a2ui === null).within(500, 'milliseconds'))
 
 export const noBrokenText = always(() => brokenText.current === null)
 
@@ -154,11 +188,18 @@ function clickX(action: ActionTemplate): number | null {
   const x = action.Click.point.x
   return typeof x === 'number' ? x : null
 }
-const navClicks = clicks.filter((action) => {
+// 指定组件时不让“下一页”导航带走整段探索。无指定入口的全站探索照常跨页。
+const targeted = extract(({ window }) => new URL(window.location.href).searchParams.has('explore'))
+const localClicks = clicks.filter((action) => {
+  if (!isAction(action, 'Click')) return false
+  const href = action.Click.fingerprint.href
+  return !href || (!targeted.current && href.startsWith('#'))
+})
+const navClicks = localClicks.filter((action) => {
   const x = clickX(action)
   return x !== null && inNav.current !== null && x <= inNav.current.right
 })
-const componentClicks = clicks.filter((action) => {
+const componentClicks = localClicks.filter((action) => {
   const x = clickX(action)
   return x === null || inNav.current === null || x > inNav.current.right
 })
@@ -194,12 +235,15 @@ const drags = actions(() => {
 })
 
 export const docsSiteActions = weighted([
+  [180, exampleClicks],
+  [70, exampleDrags],
+  [45, exampleScroll],
   [100, componentClicks],
   [8, navClicks],
   [60, keyboard],
   [40, drags],
   [60, inputs],
   [30, scroll],
-  [5, navigation],
-  [1, waitOnce],
+  [5, navigation.filter(() => !targeted.current)],
+  [1, 'Wait'],
 ])

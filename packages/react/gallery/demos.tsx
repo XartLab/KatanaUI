@@ -83,6 +83,7 @@ import { RenderingSettingsDemo } from './rendering.tsx'
 import { GridSummaryRowDemo, RefreshControlDemo, TickerTapeDemo } from './pages/ticker-refresh.tsx'
 import { CopyToastDemo, UseUndoStackDemo } from './pages/undo-copy.tsx'
 import { LinkGroupDemo } from './pages/link-group.tsx'
+import { CodeUsage } from './usage/CodeUsage.tsx'
 import { SideNavUsage } from './usage/SideNavUsage.tsx'
 import { LiveUsage } from './usage/LiveUsage.tsx'
 import { TextMeasureUsage } from './usage/TextMeasureUsage.tsx'
@@ -498,6 +499,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'ransom-note': RansomNoteDemo,
   badge: BadgeDemo,
   tag: TagDemo,
+  code: CodeUsage,
   kbd: KbdDemo,
   'flag-mark': FlagMarkDemo,
   'shortcut-recorder': ShortcutRecorderDemo,

@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { DataGrid, type GridColumn, type GridColumnLayout } from '../../src/blocks/index.ts'
 import {
   AuctionStep,
+  auctionStepColumn,
   AuctionTierFilter,
   BreadthDial,
   LimitUpTimeline,
@@ -319,7 +320,7 @@ const SCAN_COLUMNS: readonly GridColumn<AuctionScanRow>[] = [
   { id: 'name', type: 'text', value: (row) => row.name },
   { id: 'tier', type: 'pill', value: (row) => TIERS.find((t) => t.key === tierOf(row))?.label ?? '未评分' },
   { id: 'score', type: 'number', value: (row) => row.score, format: { digits: 0 } },
-  { id: 'auction', type: 'auctionStep', value: (row) => ({ points: row.points, prevClose: row.prevClose }) },
+  auctionStepColumn({ id: 'auction', value: (row) => ({ points: row.points, prevClose: row.prevClose }) }),
 ]
 const SCAN_LAYOUT: readonly GridColumnLayout[] = [
   { id: 'name', label: '名称', width: 150, visible: true },

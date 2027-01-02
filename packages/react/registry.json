@@ -299,6 +299,11 @@
           "target": "~/src/katana/ui/theme/cn.css"
         },
         {
+          "path": "src/theme/code.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/code.css"
+        },
+        {
           "path": "src/theme/color-picker.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/color-picker.css"
@@ -1335,12 +1340,25 @@
       ]
     },
     {
+      "name": "canvas-runtime",
+      "type": "registry:lib",
+      "title": "Canvas Runtime",
+      "description": "Canvas 画布的 DPR 缩放、reduced-motion 读取与主题色板解析共用工具，供 motion 与 quant 画布组件复用。",
+      "files": [
+        {
+          "path": "src/lib/canvas-runtime.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/canvas-runtime.ts"
+        }
+      ]
+    },
+    {
       "name": "card-exit-model",
       "type": "registry:lib",
       "title": "Card Exit Model",
       "description": "卡片离场的四种方式与收高：离场后列表总高度守恒，CardExit 用。",
-      "registryDependencies": [
-        "@katana/dot-field-model"
+      "dependencies": [
+        "@katana-ui/dots@0.9.0"
       ],
       "files": [
         {
@@ -1438,7 +1456,7 @@
       "name": "data-link",
       "type": "registry:lib",
       "title": "Data Link",
-      "description": "把同一业务范围内的图和表放进同组。bind 自动辨认账户、策略、场所、品种、订单、成交、板块、交易日和时间。异名列只需在数据源声明一次。",
+      "description": "在 LinkGroupProvider 声明一次 dataLink，图表、时序、分支、回放和洞察自动联动。表格识别业务列，图上的点保留交易坐标。",
       "registryDependencies": [
         "@katana/link-group"
       ],
@@ -1889,6 +1907,22 @@
       ]
     },
     {
+      "name": "regime-strip-model",
+      "type": "registry:lib",
+      "title": "Regime Strip Model",
+      "description": "RegimeStrip 市场状态条的纯数据模型与分段比例计算，供 blocks/regime-strip 与 quant/limit-ladder 复用。",
+      "registryDependencies": [
+        "@katana/severity"
+      ],
+      "files": [
+        {
+          "path": "src/lib/regime-strip-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/regime-strip-model.ts"
+        }
+      ]
+    },
+    {
       "name": "room",
       "type": "registry:lib",
       "title": "Room",
@@ -1924,6 +1958,19 @@
           "path": "src/lib/roving-rows.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/roving-rows.ts"
+        }
+      ]
+    },
+    {
+      "name": "safe-href",
+      "type": "registry:lib",
+      "title": "Safe Href",
+      "description": "链接协议消毒（safeHref）：仅放行 http / https / mailto / tel 与相对路径，拦截 javascript:/data:/vbscript: 与控制字符混淆；全库运行期 <a> 共用，源码扫描测试守着不绕过。",
+      "files": [
+        {
+          "path": "src/lib/safe-href.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/safe-href.ts"
         }
       ]
     },
@@ -1979,6 +2026,22 @@
           "path": "src/lib/segment-glyphs.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/segment-glyphs.ts"
+        }
+      ]
+    },
+    {
+      "name": "sentiment-levels",
+      "type": "registry:lib",
+      "title": "Sentiment Levels",
+      "description": "0–100 的读数加五档色带（冰点 / 低迷 / 中性 / 升温 / 高潮，各占 20 分），读数落在哪一档那一档全亮；色带下面是调用方写的口径说明（如「规则评分 · 未历史校准」）；再下面是今昨对比两列（涨停、跌停、封率、开板）。评分怎么算、口径、历史校准都不在包里：分数与说明由调用方给。冰点取跌色、高潮取涨色（跟 data-updown）。",
+      "registryDependencies": [
+        "@katana/regime-strip-model"
+      ],
+      "files": [
+        {
+          "path": "src/lib/sentiment-levels.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/sentiment-levels.ts"
         }
       ]
     },
@@ -2170,6 +2233,22 @@
           "path": "src/lib/truncation-title.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/truncation-title.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-clock-frame",
+      "type": "registry:lib",
+      "title": "Use Clock Frame",
+      "description": "经统一时钟（motion-driver/timers.ts 的 clockFrame）调度一次性单帧回调并在组件卸载时自动取消未触发帧，避免卸载后 setState 或残留 DOM 操作。",
+      "registryDependencies": [
+        "@katana/motion-driver"
+      ],
+      "files": [
+        {
+          "path": "src/lib/use-clock-frame.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/use-clock-frame.ts"
         }
       ]
     },
@@ -2787,7 +2866,8 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/focus",
-        "@katana/motion"
+        "@katana/motion",
+        "@katana/safe-href"
       ],
       "files": [
         {
@@ -4021,6 +4101,22 @@
       ]
     },
     {
+      "name": "code",
+      "type": "registry:component",
+      "title": "Code",
+      "description": "在句子中标出一条命令，在列表中显示分支名或提交编号。宽度不足时单行省略，复制得到全文。",
+      "registryDependencies": [
+        "@katana/cn"
+      ],
+      "files": [
+        {
+          "path": "src/katana/code.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/code.tsx"
+        }
+      ]
+    },
+    {
       "name": "copy-button",
       "type": "registry:component",
       "title": "Copy Button",
@@ -4052,7 +4148,8 @@
       "registryDependencies": [
         "@katana/copy-image",
         "@katana/severity",
-        "@katana/toast"
+        "@katana/toast",
+        "@katana/use-clock-frame"
       ],
       "files": [
         {
@@ -4501,7 +4598,8 @@
         "radix-ui@1.10.1"
       ],
       "registryDependencies": [
-        "@katana/cn"
+        "@katana/cn",
+        "@katana/safe-href"
       ],
       "files": [
         {
@@ -5371,7 +5469,8 @@
         "@katana/cn",
         "@katana/color-picker-model",
         "@katana/motion",
-        "@katana/popover"
+        "@katana/popover",
+        "@katana/use-clock-frame"
       ],
       "files": [
         {
@@ -5470,7 +5569,8 @@
       ],
       "registryDependencies": [
         "@katana/calendar-events",
-        "@katana/cn"
+        "@katana/cn",
+        "@katana/use-clock-frame"
       ],
       "files": [
         {
@@ -5654,7 +5754,8 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/focus",
-        "@katana/motion"
+        "@katana/motion",
+        "@katana/use-clock-frame"
       ],
       "files": [
         {
@@ -5777,7 +5878,8 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/focus",
-        "@katana/motion"
+        "@katana/motion",
+        "@katana/safe-href"
       ],
       "files": [
         {
@@ -5874,7 +5976,8 @@
         "@katana/cn",
         "@katana/collapsible",
         "@katana/continuity",
-        "@katana/ime"
+        "@katana/ime",
+        "@katana/motion-driver"
       ],
       "files": [
         {
@@ -6256,7 +6359,8 @@
         "@katana/cn",
         "@katana/overlay",
         "@katana/overlay-room",
-        "@katana/radix-compat"
+        "@katana/radix-compat",
+        "@katana/safe-href"
       ],
       "files": [
         {
@@ -6349,7 +6453,8 @@
       "registryDependencies": [
         "@katana/hotkeys",
         "@katana/hotkeys-model",
-        "@katana/ime"
+        "@katana/ime",
+        "@katana/safe-href"
       ],
       "files": [
         {
@@ -7973,6 +8078,7 @@
       ],
       "registryDependencies": [
         "@katana/button",
+        "@katana/data-link",
         "@katana/insight-plot",
         "@katana/motion",
         "@katana/motion-preference"
@@ -8707,6 +8813,9 @@
       "type": "registry:lib",
       "title": "Motion Shared",
       "description": "过场、背景、特效、媒体共用的小工具：DPR 封顶、CSS 颜色解析成画布能用的数值、离屏与标签页隐藏时暂停的钩子。",
+      "registryDependencies": [
+        "@katana/canvas-runtime"
+      ],
       "files": [
         {
           "path": "src/motion/shared.ts",
@@ -8929,7 +9038,8 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/drag-ripple-model",
-        "@katana/live"
+        "@katana/live",
+        "@katana/use-clock-frame"
       ],
       "files": [
         {
@@ -9186,10 +9296,12 @@
       "type": "registry:component",
       "title": "Dot Reveal",
       "description": "AI 生图式的等待与出图：status 为 waiting 时，一片方点阵按从中心向外的余弦相位波明灭（每秒 0.8 圈、波长 9 格，不透明度 0.06–0.4）；变成 done 且图载好后，每格读出图的感知亮度（luma），阈值从 1.12 单调降到 −0.12，显影键越过阈值的点用图的颜色显影（软边 0.12）。默认 dark-first 从暗到亮（键 = 1 − 亮度，暗部先显、高光最后），bright-first 反过来；终点全部显影，再把原图 --dur-gentle 淡上来。显影时长 = --dur-enter × 1.5。格子用点阵场的 buildLattice。",
+      "dependencies": [
+        "@katana-ui/dots@0.9.0"
+      ],
       "registryDependencies": [
         "@katana/cn",
         "@katana/css-duration",
-        "@katana/dot-field-model",
         "@katana/dot-reveal-model",
         "@katana/motion-driver",
         "@katana/motion-preference",
@@ -9854,7 +9966,7 @@
       "description": "按时间轨道绘制前向和返回路径，遵守减少动态效果设置。",
       "registryDependencies": [
         "@katana/agent-handoffs-model",
-        "@katana/motion-shared"
+        "@katana/canvas-runtime"
       ],
       "files": [
         {
@@ -9893,8 +10005,9 @@
         "@katana/agent-handoffs-field",
         "@katana/agent-handoffs-model",
         "@katana/aria-number",
+        "@katana/canvas-runtime",
+        "@katana/data-link",
         "@katana/motion-preference",
-        "@katana/motion-shared",
         "@katana/use-motion-frames"
       ],
       "files": [
@@ -9947,6 +10060,7 @@
       "registryDependencies": [
         "@katana/chart-kit",
         "@katana/chart-scale",
+        "@katana/data-link",
         "@katana/num"
       ],
       "files": [
@@ -9986,6 +10100,7 @@
         "@katana/beeswarm-motion",
         "@katana/chart-kit",
         "@katana/cn",
+        "@katana/data-link",
         "@katana/num"
       ],
       "files": [
@@ -10003,6 +10118,7 @@
       "description": "解析父节点、分支轨道与连接曲线。",
       "registryDependencies": [
         "@katana/chart-kit",
+        "@katana/data-link",
         "@katana/motion-driver"
       ],
       "files": [
@@ -10043,6 +10159,7 @@
         "@katana/branch-graph-model",
         "@katana/branch-graph-motion",
         "@katana/cn",
+        "@katana/data-link",
         "@katana/overlay-room"
       ],
       "files": [
@@ -10117,8 +10234,8 @@
         "@katana/calendar-model",
         "@katana/chart-kit",
         "@katana/cn",
-        "@katana/cn-sentiment-levels",
-        "@katana/num"
+        "@katana/num",
+        "@katana/sentiment-levels"
       ],
       "files": [
         {
@@ -10483,6 +10600,7 @@
         "@katana/event-calendar-regions",
         "@katana/event-calendar-types",
         "@katana/row-actions",
+        "@katana/safe-href",
         "@katana/select"
       ],
       "files": [
@@ -10588,13 +10706,13 @@
         "motion@15.0.4"
       ],
       "registryDependencies": [
+        "@katana/canvas-runtime",
         "@katana/chart-kit",
         "@katana/cn",
         "@katana/heat-terrain-model",
         "@katana/matrix-heat-model",
         "@katana/motion",
         "@katana/motion-preference",
-        "@katana/motion-shared",
         "@katana/theme-restyle"
       ],
       "files": [
@@ -10719,12 +10837,12 @@
         "@katana/change-text",
         "@katana/chart-kit",
         "@katana/cn",
-        "@katana/cn-sentiment-levels",
         "@katana/emphasis",
         "@katana/limit-ladder-model",
         "@katana/live",
         "@katana/rolling-text",
         "@katana/row-actions",
+        "@katana/sentiment-levels",
         "@katana/symbol-mark"
       ],
       "files": [
@@ -11969,6 +12087,30 @@
       ]
     },
     {
+      "name": "cn-grid-columns",
+      "type": "registry:component",
+      "title": "Cn Grid Columns",
+      "description": "首板 / 2板 / 「5天3板」，或晋级口径「一进二」；高度越高越醒目（只靠语义色调升四档，不传色值），涨色跟 data-updown。也是 DataGrid 的列类型 streak，可按板数排序。文字由 labels 给（默认简体中文，可整份换），取不到写「—」并可带原因（悬停）。",
+      "registryDependencies": [
+        "@katana/cn-auction-model",
+        "@katana/cn-auction-step",
+        "@katana/cn-badge-model",
+        "@katana/cn-board-mark",
+        "@katana/cn-labels",
+        "@katana/cn-limit-status",
+        "@katana/cn-streak-badge",
+        "@katana/cn-value",
+        "@katana/data-grid"
+      ],
+      "files": [
+        {
+          "path": "src/cn/grid-columns.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/cn/grid-columns.tsx"
+        }
+      ]
+    },
+    {
       "name": "cn-intraday-chart-model",
       "type": "registry:lib",
       "title": "Cn Intraday Chart Model",
@@ -12370,9 +12512,9 @@
       "name": "cn-sentiment-levels",
       "type": "registry:lib",
       "title": "Cn Sentiment Levels",
-      "description": "0–100 的读数加五档色带（冰点 / 低迷 / 中性 / 升温 / 高潮，各占 20 分），读数落在哪一档那一档全亮；色带下面是调用方写的口径说明（如「规则评分 · 未历史校准」）；再下面是今昨对比两列（涨停、跌停、封率、开板）。评分怎么算、口径、历史校准都不在包里：分数与说明由调用方给。冰点取跌色、高潮取涨色（跟 data-updown）。",
+      "description": "情绪温度区间与语义分级（从 lib/sentiment-levels 透传，供 cn 出口与 A 股情绪组件使用）。",
       "registryDependencies": [
-        "@katana/regime-strip"
+        "@katana/sentiment-levels"
       ],
       "files": [
         {
@@ -12428,6 +12570,7 @@
         "@katana/cn-value",
         "@katana/hover-card",
         "@katana/roving-rows",
+        "@katana/safe-href",
         "@katana/sparkline"
       ],
       "files": [
@@ -12597,15 +12740,8 @@
         "@katana/checkbox",
         "@katana/chip-group",
         "@katana/cn",
-        "@katana/cn-auction-model",
-        "@katana/cn-auction-step",
-        "@katana/cn-badge-model",
-        "@katana/cn-board-mark",
-        "@katana/cn-format",
-        "@katana/cn-labels",
-        "@katana/cn-limit-status",
-        "@katana/cn-streak-badge",
         "@katana/context-menu",
+        "@katana/data-link",
         "@katana/emphasis",
         "@katana/grid-summary-row",
         "@katana/live",
@@ -12985,7 +13121,8 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/dropdown-menu",
-        "@katana/text-measure"
+        "@katana/text-measure",
+        "@katana/use-clock-frame"
       ],
       "files": [
         {
@@ -13021,6 +13158,7 @@
         "@katana/popover",
         "@katana/quant-format",
         "@katana/row-actions",
+        "@katana/safe-href",
         "@katana/skeleton",
         "@katana/symbol-mark",
         "@katana/text-measure",
@@ -13105,6 +13243,7 @@
         "@katana/hold-to-confirm",
         "@katana/led",
         "@katana/measured-skeleton",
+        "@katana/safe-href",
         "@katana/severity",
         "@katana/skeleton",
         "@katana/toggle-group"
@@ -13135,6 +13274,7 @@
         "@katana/cn",
         "@katana/led",
         "@katana/measured-skeleton",
+        "@katana/safe-href",
         "@katana/severity",
         "@katana/skeleton",
         "@katana/toggle-group"
@@ -13245,6 +13385,7 @@
         "@katana/cn",
         "@katana/hypothesis-ledger",
         "@katana/num",
+        "@katana/safe-href",
         "@katana/text-measure"
       ],
       "files": [
@@ -13272,8 +13413,12 @@
       "description": "发现区的统一事件流（公告、告警、成交、数据源事件）：按显示时区的自然日分组，新的在前，每条一个钟点、一个按类型上色的圆点、标题加来源标签与说明。对设计稿的 EventTimeline 卡。功能参照 Arc，实现原创。",
       "registryDependencies": [
         "@katana/cn",
+        "@katana/data-link",
         "@katana/date",
+        "@katana/dropdown-menu",
+        "@katana/link-group",
         "@katana/live",
+        "@katana/overlay-room",
         "@katana/text-measure"
       ],
       "files": [
@@ -13328,6 +13473,7 @@
       "registryDependencies": [
         "@katana/chart-kit",
         "@katana/link-group",
+        "@katana/regime-strip-model",
         "@katana/severity"
       ],
       "files": [
@@ -13402,6 +13548,7 @@
         "@katana/command",
         "@katana/dialog",
         "@katana/focus",
+        "@katana/motion-driver",
         "@katana/symbol-mark",
         "@katana/tag",
         "@katana/toggle-group",
@@ -13433,6 +13580,7 @@
         "@katana/dropdown-menu",
         "@katana/focus",
         "@katana/text-measure",
+        "@katana/use-clock-frame",
         "@katana/workspace-tabs"
       ],
       "files": [
@@ -13560,6 +13708,7 @@
         "@katana/checkbox",
         "@katana/cn",
         "@katana/data-grid",
+        "@katana/data-link",
         "@katana/live",
         "@katana/motion-preference",
         "@katana/rolling-text"
@@ -13637,9 +13786,10 @@
         "@katana/aria-number",
         "@katana/chart-kit",
         "@katana/cn",
-        "@katana/cn-sentiment-levels",
         "@katana/meter",
         "@katana/regime-strip",
+        "@katana/regime-strip-model",
+        "@katana/sentiment-levels",
         "@katana/series-geometry",
         "@katana/severity",
         "@katana/small-multiples"
@@ -14046,7 +14196,8 @@
         "@katana/row-actions",
         "@katana/sparkline",
         "@katana/toolbar",
-        "@katana/transmission-chain"
+        "@katana/transmission-chain",
+        "@katana/use-clock-frame"
       ],
       "files": [
         {

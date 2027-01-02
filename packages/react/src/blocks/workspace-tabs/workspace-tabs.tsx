@@ -2,6 +2,7 @@
 import { Ellipsis, Plus } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { useClockFrame } from '../../lib/use-clock-frame.ts'
 import { fontFor, measureText } from '../../lib/text-measure.ts'
 import {
   DropdownMenu,
@@ -109,6 +110,7 @@ export function WorkspaceTabs({
     setShownIds((prev) => (prev && prev.join('|') === next.join('|') ? prev : next))
   }
   const latestFit = useRef(fit)
+  const scheduleFrame = useClockFrame()
   // 渲染后再换成最新的 fit：观察者回调里拿到的是最新数据，又不在渲染中写 ref
   useLayoutEffect(() => {
     latestFit.current = fit
@@ -167,7 +169,7 @@ export function WorkspaceTabs({
       event.preventDefault()
       onReorder(id, target.id)
       // 标签重排后焦点留在同一个标签上（它换了位置，节点可能重建）
-      requestAnimationFrame(() =>
+      scheduleFrame(() =>
         tabs()
           .find((tab) => tab.dataset.id === id)
           ?.focus(),

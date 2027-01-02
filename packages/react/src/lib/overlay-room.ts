@@ -552,3 +552,13 @@ export function useOverlayRoom<T extends HTMLElement>(
     placement: placement ?? undefined,
   }
 }
+
+/** 在已扣除固定栏和内边距的区域里择边，超出边界时移回可用区域。 */
+export function placeInRoom(anchor: Box, size: { width: number; height: number }, room: Room, side: Side = 'bottom') {
+  const picked = pickPlacement({ trigger: anchor, size, room, side, offset: OVERLAY_OFFSET })
+  const box = placedBox(anchor, size, picked, OVERLAY_OFFSET)
+  // 平移回范围里；范围比卡还窄时贴左上（卡的头一行总看得见）。
+  const left = Math.max(room.left, Math.min(box.left, room.right - size.width))
+  const top = Math.max(room.top, Math.min(box.top, room.bottom - size.height))
+  return { left: Math.round(left), top: Math.round(top), side: picked.side }
+}

@@ -4,7 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
 import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { z } from 'zod'
-import { ChipGroup } from '../../index.ts'
+import { ChipGroup } from '../../patterns/chip-group.tsx'
 import { Cell, weightSchema } from '../support.tsx'
 
 export const KatanaChipGroupApi = {

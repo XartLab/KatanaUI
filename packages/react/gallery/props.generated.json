@@ -7727,6 +7727,119 @@
         }
       ]
     },
+    "AuctionStepColumnOptions": {
+      "kind": "type",
+      "source": "src/cn/grid-columns.tsx",
+      "props": [
+        {
+          "name": "compact",
+          "type": "boolean",
+          "required": false,
+          "description": "Keeps this column visible under compact emphasis."
+        },
+        {
+          "name": "sort",
+          "type": "(row: Row) => string | number | undefined",
+          "required": false,
+          "description": "Sort key (number, decimal string, or timestamp ms); undefined sorts last."
+        },
+        {
+          "name": "fill",
+          "type": "(row: Row) => 'up' | 'down' | undefined",
+          "required": false,
+          "description": "Full-cell background fill ('up' or 'down')."
+        },
+        {
+          "name": "text",
+          "type": "(row: Row) => string",
+          "required": false,
+          "description": "Display text override used for rendering, copy, and export."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Unique column identifier matching the layout entry."
+        },
+        {
+          "name": "title",
+          "type": "(row: Row) => string | undefined",
+          "required": false,
+          "description": "Native tooltip title attribute for the cell."
+        },
+        {
+          "name": "render",
+          "type": "(row: Row) => ReactNode",
+          "required": false,
+          "description": "Visual replacement for cell text while preserving text for copy and export."
+        },
+        {
+          "name": "tone",
+          "type": "(row: Row) => GridTone | undefined",
+          "required": false,
+          "description": "Text tone override ('up', 'down', or 'muted')."
+        },
+        {
+          "name": "heat",
+          "type": "GridHeat<Row>",
+          "required": false,
+          "description": "Numeric heat-map background intensity configuration."
+        },
+        {
+          "name": "csv",
+          "type": "(row: Row) => string",
+          "required": false,
+          "description": "Raw CSV cell value override for export."
+        },
+        {
+          "name": "csvHeader",
+          "type": "() => string",
+          "required": false,
+          "description": "Raw CSV column header override for export."
+        },
+        {
+          "name": "priority",
+          "type": "number",
+          "required": false,
+          "description": "Responsive visibility priority (1 is highest; higher numbers collapse first)."
+        },
+        {
+          "name": "keepVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Keep this visible column when space runs out, without pinning it to the left."
+        },
+        {
+          "name": "stickyEnd",
+          "type": "boolean",
+          "required": false,
+          "description": "Keep the last visible column at the right edge when scrolling."
+        },
+        {
+          "name": "rowHeader",
+          "type": "boolean",
+          "required": false,
+          "description": "Marks cells in this column with role=\"rowheader\" for assistive technologies."
+        },
+        {
+          "name": "value",
+          "type": "(row: Row) => AuctionStepInput",
+          "required": true,
+          "description": "Reads the call-auction points or points with previous close for a row."
+        },
+        {
+          "name": "digits",
+          "type": "number",
+          "required": false,
+          "description": "Decimal digits for the copied/exported latest price; defaults to 2."
+        }
+      ]
+    },
+    "AuctionStepInput": {
+      "kind": "type",
+      "source": "src/cn/grid-columns.tsx",
+      "props": []
+    },
     "AuctionStepLabels": {
       "kind": "type",
       "source": "src/cn/labels.ts",
@@ -9083,6 +9196,12 @@
       "source": "src/quant/beeswarm-model.ts",
       "props": [
         {
+          "name": "link",
+          "type": "DataPoint",
+          "required": false,
+          "description": "Shared identifiers for the observation."
+        },
+        {
           "name": "id",
           "type": "string",
           "required": true,
@@ -9203,6 +9322,125 @@
           "description": "Pass brush: null to clear a controlled selection."
         }
       ]
+    },
+    "BoardColumnOptions": {
+      "kind": "type",
+      "source": "src/cn/grid-columns.tsx",
+      "props": [
+        {
+          "name": "compact",
+          "type": "boolean",
+          "required": false,
+          "description": "Keeps this column visible under compact emphasis."
+        },
+        {
+          "name": "sort",
+          "type": "(row: Row) => string | number | undefined",
+          "required": false,
+          "description": "Sort key (number, decimal string, or timestamp ms); undefined sorts last."
+        },
+        {
+          "name": "fill",
+          "type": "(row: Row) => 'up' | 'down' | undefined",
+          "required": false,
+          "description": "Full-cell background fill ('up' or 'down')."
+        },
+        {
+          "name": "text",
+          "type": "(row: Row) => string",
+          "required": false,
+          "description": "Display text override used for rendering, copy, and export."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Unique column identifier matching the layout entry."
+        },
+        {
+          "name": "title",
+          "type": "(row: Row) => string | undefined",
+          "required": false,
+          "description": "Native tooltip title attribute for the cell."
+        },
+        {
+          "name": "render",
+          "type": "(row: Row) => ReactNode",
+          "required": false,
+          "description": "Visual replacement for cell text while preserving text for copy and export."
+        },
+        {
+          "name": "tone",
+          "type": "(row: Row) => GridTone | undefined",
+          "required": false,
+          "description": "Text tone override ('up', 'down', or 'muted')."
+        },
+        {
+          "name": "heat",
+          "type": "GridHeat<Row>",
+          "required": false,
+          "description": "Numeric heat-map background intensity configuration."
+        },
+        {
+          "name": "csv",
+          "type": "(row: Row) => string",
+          "required": false,
+          "description": "Raw CSV cell value override for export."
+        },
+        {
+          "name": "csvHeader",
+          "type": "() => string",
+          "required": false,
+          "description": "Raw CSV column header override for export."
+        },
+        {
+          "name": "priority",
+          "type": "number",
+          "required": false,
+          "description": "Responsive visibility priority (1 is highest; higher numbers collapse first)."
+        },
+        {
+          "name": "keepVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Keep this visible column when space runs out, without pinning it to the left."
+        },
+        {
+          "name": "stickyEnd",
+          "type": "boolean",
+          "required": false,
+          "description": "Keep the last visible column at the right edge when scrolling."
+        },
+        {
+          "name": "rowHeader",
+          "type": "boolean",
+          "required": false,
+          "description": "Marks cells in this column with role=\"rowheader\" for assistive technologies."
+        },
+        {
+          "name": "value",
+          "type": "(row: Row) => BoardInput",
+          "required": true,
+          "description": "Reads the board kind, 6-digit stock code, or code/name pair for a row."
+        },
+        {
+          "name": "display",
+          "type": "'cm' | 'name' | 'both'",
+          "required": false,
+          "description": "Writes the price-limit width, board name, or both."
+        },
+        {
+          "name": "labels",
+          "type": "BoardMarkLabels",
+          "required": false,
+          "description": "Text pack; defaults to Simplified Chinese."
+        }
+      ]
+    },
+    "BoardInput": {
+      "kind": "type",
+      "source": "src/cn/badge-model.ts",
+      "props": []
     },
     "BoardKind": {
       "kind": "type",
@@ -9962,7 +10200,7 @@
           "name": "selectedId",
           "type": "string | null",
           "required": false,
-          "description": "Omit for local selection."
+          "description": "Overrides linked and local selection."
         },
         {
           "name": "onSelect",
@@ -10006,6 +10244,12 @@
           "type": "string",
           "required": true,
           "description": "Stable across inserts, merges and moves."
+        },
+        {
+          "name": "link",
+          "type": "DataPoint",
+          "required": false,
+          "description": "Coordinates shared with linked views."
         },
         {
           "name": "parentIds",
@@ -10083,7 +10327,7 @@
           "name": "selectedId",
           "type": "string | null",
           "required": false,
-          "description": "Omit for local selection."
+          "description": "Overrides linked and local selection."
         },
         {
           "name": "onSelect",
@@ -13670,6 +13914,31 @@
       "source": "src/cn/value.ts",
       "props": []
     },
+    "Code": {
+      "kind": "component",
+      "source": "src/katana/code.tsx",
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "Literal inline code, including repeated spaces."
+        },
+        {
+          "name": "variant",
+          "type": "CodeVariant",
+          "required": false,
+          "default": "'muted'",
+          "description": "A subtle surface for commands, or unpadded text for identifiers."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes on the native code element."
+        }
+      ]
+    },
     "CodeBlock": {
       "kind": "component",
       "source": "src/katana/code-block.tsx",
@@ -13884,6 +14153,35 @@
           "description": ""
         }
       ]
+    },
+    "CodeProps": {
+      "kind": "type",
+      "source": "src/katana/code.tsx",
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "Literal inline code, including repeated spaces."
+        },
+        {
+          "name": "variant",
+          "type": "CodeVariant",
+          "required": false,
+          "description": "A subtle surface for commands, or unpadded text for identifiers."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes on the native code element."
+        }
+      ]
+    },
+    "CodeVariant": {
+      "kind": "type",
+      "source": "src/katana/code.tsx",
+      "props": []
     },
     "Collapsible": {
       "kind": "component",
@@ -14226,36 +14524,6 @@
           "type": "'datetime' | 'time' | 'date'",
           "required": false,
           "description": "time：写到哪一级。默认 datetime（YYYY-MM-DD HH:MM:SS）。"
-        },
-        {
-          "name": "streakForm",
-          "type": "'boards' | 'promotion'",
-          "required": false,
-          "description": "streak：写法（首板 / 2板 / 5天3板，或晋级口径「一进二」）与文案（默认简体中文，可整份换，#110）。"
-        },
-        {
-          "name": "streakLabels",
-          "type": "StreakLabels",
-          "required": false,
-          "description": ""
-        },
-        {
-          "name": "limitStatusLabels",
-          "type": "LimitStatusLabels",
-          "required": false,
-          "description": "limitStatus：文案（默认简体中文，可整份换，#110）。"
-        },
-        {
-          "name": "boardDisplay",
-          "type": "'cm' | 'name' | 'both'",
-          "required": false,
-          "description": "board：BoardMark 的写法（cm 写 20cm / 30cm、主板空，name 写板块名，both 都写；默认 cm）与文案（默认简体中文，#148）。"
-        },
-        {
-          "name": "boardLabels",
-          "type": "BoardMarkLabels",
-          "required": false,
-          "description": ""
         },
         {
           "name": "cnAmount",
@@ -14609,7 +14877,7 @@
           "name": "appearance",
           "type": "{ variant?: keyof typeof skin; material?: OverlayMaterial }",
           "required": false,
-          "description": "How the popup looks: `variant` is its skin (`panel` default, `menu`, `bare`); `material` is its surface — `glass` follows the theme, `solid` always draws the opaque overlay fill with no blur (data cards over tables)."
+          "description": "How the popup looks: `variant` is its skin (`panel` default, `menu`, `bare`); `material` is its surface — `glass` follows the theme, `solid` always draws the opaque overlay fill with no blur (data cards over tables); `window` is the denser glass of dialogs, for large settings windows."
         },
         {
           "name": "children",
@@ -18594,7 +18862,7 @@
     },
     "DataFields": {
       "kind": "type",
-      "source": "src/lib/data-link.ts",
+      "source": "src/lib/link-group.tsx",
       "props": []
     },
     "DataGrid": {
@@ -19699,9 +19967,14 @@
         }
       ]
     },
+    "DataLinkConfig": {
+      "kind": "type",
+      "source": "src/lib/link-group.tsx",
+      "props": []
+    },
     "DataPoint": {
       "kind": "type",
-      "source": "src/lib/data-link.ts",
+      "source": "src/lib/link-group.tsx",
       "props": [
         {
           "name": "symbol",
@@ -26657,7 +26930,7 @@
           "name": "onSelect",
           "type": "(event: TimelineEvent) => void",
           "required": false,
-          "description": "选中一个事件（点击；聚合标记给其中最早的一条）：调用方去定位回放与高亮对应面板。"
+          "description": "选中一个事件。独立模式点击聚合标记轮换，联动模式可从聚合标记中直接选一笔。"
         },
         {
           "name": "onPick",
@@ -26669,7 +26942,7 @@
           "name": "onBrush",
           "type": "| ((range: ReviewRange) => void) | { scopeKey: string /** 外部成交表与时间轴共用的定位。省略时保留上一次选择。 */ selectedId?: string | null reset: string previous: string next: string onRangeChange?: (range: ReviewRange | null) => void }",
           "required": false,
-          "description": "拖选一段轴松手后给出起止时刻。"
+          "description": "拖选一段轴松手后给出起止毫秒，包含终点。"
         },
         {
           "name": "className",
@@ -26819,7 +27092,7 @@
           "name": "onSelect",
           "type": "(event: TimelineEvent) => void",
           "required": false,
-          "description": "选中一个事件（点击；聚合标记给其中最早的一条）：调用方去定位回放与高亮对应面板。"
+          "description": "选中一个事件。独立模式点击聚合标记轮换，联动模式可从聚合标记中直接选一笔。"
         },
         {
           "name": "onPick",
@@ -26831,7 +27104,7 @@
           "name": "onBrush",
           "type": "| ((range: ReviewRange) => void) | { scopeKey: string /** 外部成交表与时间轴共用的定位。省略时保留上一次选择。 */ selectedId?: string | null reset: string previous: string next: string onRangeChange?: (range: ReviewRange | null) => void }",
           "required": false,
-          "description": "拖选一段轴松手后给出起止时刻。"
+          "description": "拖选一段轴松手后给出起止毫秒，包含终点。"
         },
         {
           "name": "className",
@@ -34155,97 +34428,97 @@
           "name": "id",
           "type": "string",
           "required": true,
-          "description": ""
+          "description": "Unique column identifier matching the layout entry."
         },
         {
           "name": "type",
           "type": "ColumnType",
           "required": false,
-          "description": "列类型；省略是 text。"
+          "description": "Column type; defaults to 'text'."
         },
         {
           "name": "value",
           "type": "(row: Row) => unknown",
           "required": false,
-          "description": "原始值，由类型决定怎么读：price / quantity / pnl / change / number / bar 是数字或十进制字符串（空、不是数写 —）； pill 是 PillValue 或 PillValue[]；progress 是 ProgressValue；streak 是板数或 StreakValue（A 股连板，#110）；auctionStep 是竞价点数组或 { points, prevClose }（A 股集合竞价台阶，#110）；limitStatus 是状态名或 { status, sealAmount, reason }； board 是板块名、六位代码或 { code, name }（由代码判断板块，名称带 ST 的算 ST）；cnAmount 是元（数或十进制字符串，写成万 / 亿）； time 是毫秒时间戳；side 是 'buy' | 'sell'；symbol 是 SymbolValue；text 是字符串；custom 不读（内容全由 `cell` 画，要排序、复制就给 `text` 与 `sort`）。"
+          "description": "Raw row value interpreted by the column type."
         },
         {
           "name": "format",
           "type": "ColumnFormat | ((row: Row) => ColumnFormat)",
           "required": false,
-          "description": "格式选项，可以随行变（价格精度是品种的）。"
+          "description": "Formatting options, static or derived per row."
         },
         {
           "name": "text",
           "type": "(row: Row) => string",
           "required": false,
-          "description": "屏幕上的字；给了它就盖掉类型的写法（复制与导出的也是它）。"
+          "description": "Display text override used for rendering, copy, and export."
         },
         {
           "name": "sort",
           "type": "(row: Row) => string | number | undefined",
           "required": false,
-          "description": "排序用的值：数字、十进制字符串或毫秒数；没有值给 undefined，排在最后。省略时用类型的原始值，再没有就用屏幕上的字。"
+          "description": "Sort key (number, decimal string, or timestamp ms); undefined sorts last."
         },
         {
           "name": "tone",
           "type": "(row: Row) => GridTone | undefined",
           "required": false,
-          "description": "字的颜色，盖掉类型的（pnl / change / side 默认按方向着色）。"
+          "description": "Text tone override ('up', 'down', or 'muted')."
         },
         {
           "name": "fill",
           "type": "(row: Row) => 'up' | 'down' | undefined",
           "required": false,
-          "description": "整格的底色（ATAS 的盈亏是整格绿底 / 红底）。"
+          "description": "Full-cell background fill ('up' or 'down')."
         },
         {
           "name": "heat",
           "type": "GridHeat<Row>",
           "required": false,
-          "description": "强度底色：格子底色按这一格的数深浅（读 `value`）。domain 是 [最小, 最大]：跨 0 时正数用涨色、负数用跌色，各自以 0 到端点的距离定深浅； 不跨 0 时全按涨色、从最小到最大。rank 给了就在格子右上角写一个名次小字（不占行高行宽）。颜色只由 token 给，调用方不传色值。"
+          "description": "Numeric heat-map background intensity configuration."
         },
         {
           "name": "title",
           "type": "(row: Row) => string | undefined",
           "required": false,
-          "description": ""
+          "description": "Native tooltip title attribute for the cell."
         },
         {
           "name": "cell",
           "type": "(row: Row) => ReactNode",
           "required": false,
-          "description": "custom 列的内容：这一格画什么都行（多行的字、使用度条、按钮）。按钮之类要点的东西放在里面，表不把它当整行的点击。"
+          "description": "Custom cell renderer; supply text and sort for copy, export, and sorting."
         },
         {
           "name": "render",
           "type": "(row: Row) => ReactNode",
           "required": false,
-          "description": "代替文字的内容（状态灯、置灰的入口）；复制与导出仍用屏幕上的字。"
+          "description": "Visual replacement for cell text while preserving text for copy and export."
         },
         {
           "name": "csv",
           "type": "(row: Row) => string",
           "required": false,
-          "description": "导出 CSV 用的格与表头（原始数值、带单位的表头）；省略时导出屏幕上的字与列名。复制仍是屏幕上的字。"
+          "description": "Raw CSV cell value override for export."
         },
         {
           "name": "csvHeader",
           "type": "() => string",
           "required": false,
-          "description": ""
+          "description": "Raw CSV column header override for export."
         },
         {
           "name": "compact",
           "type": "boolean",
           "required": false,
-          "description": "compact 分量（#117）下留这一列：compact 一行只剩名字和一个主数。整张表里有任何一列标了就只画标了的那几列； 一列都没标就留前两个可见列。别的分量不看它。"
+          "description": "Keeps this column visible under compact emphasis."
         },
         {
           "name": "priority",
           "type": "number",
           "required": false,
-          "description": "列优先级（#122）：standard 与 hero 分量下容器放不下全部可见列时，数大的先收起，表头右端出「+N 列」胶囊，点了切成横向滚动、显示全部。"
+          "description": "Responsive visibility priority (1 is highest; higher numbers collapse first)."
         },
         {
           "name": "keepVisible",
@@ -34263,7 +34536,7 @@
           "name": "rowHeader",
           "type": "boolean",
           "required": false,
-          "description": "这一列是行的标题（指标表的第一列）：这一格读作 rowheader，屏幕阅读器念「指标名：值」。"
+          "description": "Marks cells in this column with role=\"rowheader\" for assistive technologies."
         }
       ]
     },
@@ -35652,6 +35925,12 @@
           "type": "string",
           "required": false,
           "description": "Stable identity for retaining the step across updates to a live trace."
+        },
+        {
+          "name": "link",
+          "type": "DataPoint",
+          "required": false,
+          "description": "Coordinates shared with linked views."
         },
         {
           "name": "from",
@@ -37229,7 +37508,7 @@
       "props": [
         {
           "name": "material",
-          "type": "OverlayMaterial",
+          "type": "Exclude<OverlayMaterial, 'window'>",
           "required": false,
           "default": "'glass'",
           "description": "Surface: `glass` follows the theme; `solid` is opaque with no blur (data cards over tables)."
@@ -38610,6 +38889,12 @@
       "source": "src/ai/ai-insight-card.tsx",
       "props": [
         {
+          "name": "link",
+          "type": "DataPoint",
+          "required": false,
+          "description": ""
+        },
+        {
           "name": "id",
           "type": "string",
           "required": true,
@@ -38689,7 +38974,7 @@
         },
         {
           "name": "points",
-          "type": "readonly { label: string; value: number | null; reference?: number | null }[]",
+          "type": "readonly { link?: DataPoint; label: string; value: number | null; reference?: number | null }[]",
           "required": true,
           "description": ""
         },
@@ -41386,7 +41671,7 @@
     },
     "LevelShares": {
       "kind": "type",
-      "source": "src/cn/sentiment-levels.ts",
+      "source": "src/lib/sentiment-levels.ts",
       "props": [
         {
           "name": "counts",
@@ -41598,6 +41883,114 @@
           "type": "string",
           "required": false,
           "description": "Extra class names."
+        }
+      ]
+    },
+    "LimitStatusColumnOptions": {
+      "kind": "type",
+      "source": "src/cn/grid-columns.tsx",
+      "props": [
+        {
+          "name": "compact",
+          "type": "boolean",
+          "required": false,
+          "description": "Keeps this column visible under compact emphasis."
+        },
+        {
+          "name": "sort",
+          "type": "(row: Row) => string | number | undefined",
+          "required": false,
+          "description": "Sort key (number, decimal string, or timestamp ms); undefined sorts last."
+        },
+        {
+          "name": "fill",
+          "type": "(row: Row) => 'up' | 'down' | undefined",
+          "required": false,
+          "description": "Full-cell background fill ('up' or 'down')."
+        },
+        {
+          "name": "text",
+          "type": "(row: Row) => string",
+          "required": false,
+          "description": "Display text override used for rendering, copy, and export."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Unique column identifier matching the layout entry."
+        },
+        {
+          "name": "title",
+          "type": "(row: Row) => string | undefined",
+          "required": false,
+          "description": "Native tooltip title attribute for the cell."
+        },
+        {
+          "name": "render",
+          "type": "(row: Row) => ReactNode",
+          "required": false,
+          "description": "Visual replacement for cell text while preserving text for copy and export."
+        },
+        {
+          "name": "tone",
+          "type": "(row: Row) => GridTone | undefined",
+          "required": false,
+          "description": "Text tone override ('up', 'down', or 'muted')."
+        },
+        {
+          "name": "heat",
+          "type": "GridHeat<Row>",
+          "required": false,
+          "description": "Numeric heat-map background intensity configuration."
+        },
+        {
+          "name": "csv",
+          "type": "(row: Row) => string",
+          "required": false,
+          "description": "Raw CSV cell value override for export."
+        },
+        {
+          "name": "csvHeader",
+          "type": "() => string",
+          "required": false,
+          "description": "Raw CSV column header override for export."
+        },
+        {
+          "name": "priority",
+          "type": "number",
+          "required": false,
+          "description": "Responsive visibility priority (1 is highest; higher numbers collapse first)."
+        },
+        {
+          "name": "keepVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Keep this visible column when space runs out, without pinning it to the left."
+        },
+        {
+          "name": "stickyEnd",
+          "type": "boolean",
+          "required": false,
+          "description": "Keep the last visible column at the right edge when scrolling."
+        },
+        {
+          "name": "rowHeader",
+          "type": "boolean",
+          "required": false,
+          "description": "Marks cells in this column with role=\"rowheader\" for assistive technologies."
+        },
+        {
+          "name": "value",
+          "type": "(row: Row) => LimitStatusValue | null | undefined",
+          "required": true,
+          "description": "Reads the limit-up or limit-down status for a row."
+        },
+        {
+          "name": "labels",
+          "type": "LimitStatusLabels",
+          "required": false,
+          "description": "Text pack; defaults to Simplified Chinese."
         }
       ]
     },
@@ -42641,6 +43034,12 @@
           "type": "LinkHub",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "dataLink",
+          "type": "DataLinkConfig",
+          "required": false,
+          "description": "给子树中的成交通用视图声明同一组名和字段映射。未指定时组件仍各自独立。"
         },
         {
           "name": "children",
@@ -54223,7 +54622,7 @@
     },
     "PERCENTILE_MIN_SAMPLES": {
       "kind": "value",
-      "source": "src/cn/sentiment-levels.ts",
+      "source": "src/lib/sentiment-levels.ts",
       "props": []
     },
     "PagePreloader": {
@@ -59256,7 +59655,7 @@
           "name": "appearance",
           "type": "{ variant?: keyof typeof skin; material?: OverlayMaterial }",
           "required": false,
-          "description": "How the popup looks: `variant` is its skin (`panel` default, `menu`, `bare`); `material` is its surface — `glass` follows the theme, `solid` always draws the opaque overlay fill with no blur (data cards over tables)."
+          "description": "How the popup looks: `variant` is its skin (`panel` default, `menu`, `bare`); `material` is its surface — `glass` follows the theme, `solid` always draws the opaque overlay fill with no blur (data cards over tables); `window` is the denser glass of dialogs, for large settings windows."
         },
         {
           "name": "children",
@@ -64640,12 +65039,12 @@
     },
     "RegimeColor": {
       "kind": "type",
-      "source": "src/blocks/regime-strip/regime-strip-model.ts",
+      "source": "src/lib/regime-strip-model.ts",
       "props": []
     },
     "RegimeSegment": {
       "kind": "type",
-      "source": "src/blocks/regime-strip/regime-strip-model.ts",
+      "source": "src/lib/regime-strip-model.ts",
       "props": [
         {
           "name": "from",
@@ -64675,7 +65074,7 @@
     },
     "RegimeState": {
       "kind": "type",
-      "source": "src/blocks/regime-strip/regime-strip-model.ts",
+      "source": "src/lib/regime-strip-model.ts",
       "props": [
         {
           "name": "id",
@@ -69066,12 +69465,12 @@
     },
     "SENTIMENT_EDGES": {
       "kind": "value",
-      "source": "src/cn/sentiment-levels.ts",
+      "source": "src/lib/sentiment-levels.ts",
       "props": []
     },
     "SENTIMENT_RINGS": {
       "kind": "value",
-      "source": "src/cn/sentiment-levels.ts",
+      "source": "src/lib/sentiment-levels.ts",
       "props": []
     },
     "STATUS_DOT_MARKS": {
@@ -72035,7 +72434,7 @@
     },
     "SentimentLevel": {
       "kind": "type",
-      "source": "src/cn/sentiment-levels.ts",
+      "source": "src/lib/sentiment-levels.ts",
       "props": []
     },
     "SentimentMetric": {
@@ -78815,6 +79214,120 @@
           "type": "string",
           "required": false,
           "description": "Extra class names."
+        }
+      ]
+    },
+    "StreakColumnOptions": {
+      "kind": "type",
+      "source": "src/cn/grid-columns.tsx",
+      "props": [
+        {
+          "name": "compact",
+          "type": "boolean",
+          "required": false,
+          "description": "Keeps this column visible under compact emphasis."
+        },
+        {
+          "name": "sort",
+          "type": "(row: Row) => string | number | undefined",
+          "required": false,
+          "description": "Sort key (number, decimal string, or timestamp ms); undefined sorts last."
+        },
+        {
+          "name": "fill",
+          "type": "(row: Row) => 'up' | 'down' | undefined",
+          "required": false,
+          "description": "Full-cell background fill ('up' or 'down')."
+        },
+        {
+          "name": "text",
+          "type": "(row: Row) => string",
+          "required": false,
+          "description": "Display text override used for rendering, copy, and export."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Unique column identifier matching the layout entry."
+        },
+        {
+          "name": "title",
+          "type": "(row: Row) => string | undefined",
+          "required": false,
+          "description": "Native tooltip title attribute for the cell."
+        },
+        {
+          "name": "render",
+          "type": "(row: Row) => ReactNode",
+          "required": false,
+          "description": "Visual replacement for cell text while preserving text for copy and export."
+        },
+        {
+          "name": "tone",
+          "type": "(row: Row) => GridTone | undefined",
+          "required": false,
+          "description": "Text tone override ('up', 'down', or 'muted')."
+        },
+        {
+          "name": "heat",
+          "type": "GridHeat<Row>",
+          "required": false,
+          "description": "Numeric heat-map background intensity configuration."
+        },
+        {
+          "name": "csv",
+          "type": "(row: Row) => string",
+          "required": false,
+          "description": "Raw CSV cell value override for export."
+        },
+        {
+          "name": "csvHeader",
+          "type": "() => string",
+          "required": false,
+          "description": "Raw CSV column header override for export."
+        },
+        {
+          "name": "priority",
+          "type": "number",
+          "required": false,
+          "description": "Responsive visibility priority (1 is highest; higher numbers collapse first)."
+        },
+        {
+          "name": "keepVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Keep this visible column when space runs out, without pinning it to the left."
+        },
+        {
+          "name": "stickyEnd",
+          "type": "boolean",
+          "required": false,
+          "description": "Keep the last visible column at the right edge when scrolling."
+        },
+        {
+          "name": "rowHeader",
+          "type": "boolean",
+          "required": false,
+          "description": "Marks cells in this column with role=\"rowheader\" for assistive technologies."
+        },
+        {
+          "name": "value",
+          "type": "(row: Row) => number | StreakValue | null | undefined",
+          "required": true,
+          "description": "Reads the board count or streak details for a row."
+        },
+        {
+          "name": "form",
+          "type": "'boards' | 'promotion'",
+          "required": false,
+          "description": "Display form: board count or promotion notation."
+        },
+        {
+          "name": "labels",
+          "type": "StreakLabels",
+          "required": false,
+          "description": "Text pack; defaults to Simplified Chinese."
         }
       ]
     },
@@ -86232,6 +86745,12 @@
           "description": "稳定的 id（React key 与选中回调用）。"
         },
         {
+          "name": "link",
+          "type": "DataPoint",
+          "required": false,
+          "description": "与订单、成交等视图共享的坐标。未给 time 时使用 at。"
+        },
+        {
           "name": "at",
           "type": "number",
           "required": true,
@@ -90530,6 +91049,18 @@
           "type": "string",
           "required": true,
           "description": "整句，读屏与悬停读数都用它（日期 / 小时、状态、断流次数由调用方按界面语言写）。"
+        },
+        {
+          "name": "durationMs",
+          "type": "number",
+          "required": false,
+          "description": "时长（毫秒）。同一条中只要有格子提供时长，可用率和宽度就按时长计算。缺失、非正数或非有限时长不计。"
+        },
+        {
+          "name": "selected",
+          "type": "boolean",
+          "required": false,
+          "description": "可选择的时间段是否已选中。"
         }
       ]
     },
@@ -94656,6 +95187,115 @@
       "source": "src/cn/auction-bar-model.ts",
       "props": []
     },
+    "auctionStepColumn": {
+      "kind": "function",
+      "source": "src/cn/grid-columns.tsx",
+      "props": [
+        {
+          "name": "compact",
+          "type": "boolean",
+          "required": false,
+          "description": "Keeps this column visible under compact emphasis."
+        },
+        {
+          "name": "sort",
+          "type": "(row: Row) => string | number | undefined",
+          "required": false,
+          "description": "Sort key (number, decimal string, or timestamp ms); undefined sorts last."
+        },
+        {
+          "name": "fill",
+          "type": "(row: Row) => 'up' | 'down' | undefined",
+          "required": false,
+          "description": "Full-cell background fill ('up' or 'down')."
+        },
+        {
+          "name": "text",
+          "type": "(row: Row) => string",
+          "required": false,
+          "description": "Display text override used for rendering, copy, and export."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Unique column identifier matching the layout entry."
+        },
+        {
+          "name": "title",
+          "type": "(row: Row) => string | undefined",
+          "required": false,
+          "description": "Native tooltip title attribute for the cell."
+        },
+        {
+          "name": "render",
+          "type": "(row: Row) => ReactNode",
+          "required": false,
+          "description": "Visual replacement for cell text while preserving text for copy and export."
+        },
+        {
+          "name": "tone",
+          "type": "(row: Row) => GridTone | undefined",
+          "required": false,
+          "description": "Text tone override ('up', 'down', or 'muted')."
+        },
+        {
+          "name": "heat",
+          "type": "GridHeat<Row>",
+          "required": false,
+          "description": "Numeric heat-map background intensity configuration."
+        },
+        {
+          "name": "csv",
+          "type": "(row: Row) => string",
+          "required": false,
+          "description": "Raw CSV cell value override for export."
+        },
+        {
+          "name": "csvHeader",
+          "type": "() => string",
+          "required": false,
+          "description": "Raw CSV column header override for export."
+        },
+        {
+          "name": "priority",
+          "type": "number",
+          "required": false,
+          "description": "Responsive visibility priority (1 is highest; higher numbers collapse first)."
+        },
+        {
+          "name": "keepVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Keep this visible column when space runs out, without pinning it to the left."
+        },
+        {
+          "name": "stickyEnd",
+          "type": "boolean",
+          "required": false,
+          "description": "Keep the last visible column at the right edge when scrolling."
+        },
+        {
+          "name": "rowHeader",
+          "type": "boolean",
+          "required": false,
+          "description": "Marks cells in this column with role=\"rowheader\" for assistive technologies."
+        },
+        {
+          "name": "value",
+          "type": "(row: Row) => AuctionStepInput",
+          "required": true,
+          "description": "Reads the call-auction points or points with previous close for a row."
+        },
+        {
+          "name": "digits",
+          "type": "number",
+          "required": false,
+          "default": "2",
+          "description": "Decimal digits for the copied/exported latest price; defaults to 2."
+        }
+      ]
+    },
     "auctionSteps": {
       "kind": "function",
       "source": "src/cn/auction-model.ts",
@@ -94816,6 +95456,122 @@
           "type": "readonly string[]",
           "required": false,
           "description": "Tools it used."
+        }
+      ]
+    },
+    "boardColumn": {
+      "kind": "function",
+      "source": "src/cn/grid-columns.tsx",
+      "props": [
+        {
+          "name": "compact",
+          "type": "boolean",
+          "required": false,
+          "description": "Keeps this column visible under compact emphasis."
+        },
+        {
+          "name": "sort",
+          "type": "(row: Row) => string | number | undefined",
+          "required": false,
+          "description": "Sort key (number, decimal string, or timestamp ms); undefined sorts last."
+        },
+        {
+          "name": "fill",
+          "type": "(row: Row) => 'up' | 'down' | undefined",
+          "required": false,
+          "description": "Full-cell background fill ('up' or 'down')."
+        },
+        {
+          "name": "text",
+          "type": "(row: Row) => string",
+          "required": false,
+          "description": "Display text override used for rendering, copy, and export."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Unique column identifier matching the layout entry."
+        },
+        {
+          "name": "title",
+          "type": "(row: Row) => string | undefined",
+          "required": false,
+          "description": "Native tooltip title attribute for the cell."
+        },
+        {
+          "name": "render",
+          "type": "(row: Row) => ReactNode",
+          "required": false,
+          "description": "Visual replacement for cell text while preserving text for copy and export."
+        },
+        {
+          "name": "tone",
+          "type": "(row: Row) => GridTone | undefined",
+          "required": false,
+          "description": "Text tone override ('up', 'down', or 'muted')."
+        },
+        {
+          "name": "heat",
+          "type": "GridHeat<Row>",
+          "required": false,
+          "description": "Numeric heat-map background intensity configuration."
+        },
+        {
+          "name": "csv",
+          "type": "(row: Row) => string",
+          "required": false,
+          "description": "Raw CSV cell value override for export."
+        },
+        {
+          "name": "csvHeader",
+          "type": "() => string",
+          "required": false,
+          "description": "Raw CSV column header override for export."
+        },
+        {
+          "name": "priority",
+          "type": "number",
+          "required": false,
+          "description": "Responsive visibility priority (1 is highest; higher numbers collapse first)."
+        },
+        {
+          "name": "keepVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Keep this visible column when space runs out, without pinning it to the left."
+        },
+        {
+          "name": "stickyEnd",
+          "type": "boolean",
+          "required": false,
+          "description": "Keep the last visible column at the right edge when scrolling."
+        },
+        {
+          "name": "rowHeader",
+          "type": "boolean",
+          "required": false,
+          "description": "Marks cells in this column with role=\"rowheader\" for assistive technologies."
+        },
+        {
+          "name": "value",
+          "type": "(row: Row) => BoardInput",
+          "required": true,
+          "description": "Reads the board kind, 6-digit stock code, or code/name pair for a row."
+        },
+        {
+          "name": "display",
+          "type": "'cm' | 'name' | 'both'",
+          "required": false,
+          "default": "'cm'",
+          "description": "Writes the price-limit width, board name, or both."
+        },
+        {
+          "name": "labels",
+          "type": "BoardMarkLabels",
+          "required": false,
+          "default": "cnLabelsZh.board",
+          "description": "Text pack; defaults to Simplified Chinese."
         }
       ]
     },
@@ -95209,7 +95965,7 @@
     },
     "changeStats": {
       "kind": "function",
-      "source": "src/cn/sentiment-levels.ts",
+      "source": "src/lib/sentiment-levels.ts",
       "props": []
     },
     "changeText": {
@@ -95805,12 +96561,12 @@
     },
     "deltaText": {
       "kind": "function",
-      "source": "src/cn/sentiment-levels.ts",
+      "source": "src/lib/sentiment-levels.ts",
       "props": []
     },
     "deltaTone": {
       "kind": "function",
-      "source": "src/cn/sentiment-levels.ts",
+      "source": "src/lib/sentiment-levels.ts",
       "props": []
     },
     "depthSummary": {
@@ -96648,7 +97404,7 @@
     },
     "historyPercentile": {
       "kind": "function",
-      "source": "src/cn/sentiment-levels.ts",
+      "source": "src/lib/sentiment-levels.ts",
       "props": []
     },
     "hitNode": {
@@ -97335,13 +98091,122 @@
     },
     "levelSegments": {
       "kind": "function",
-      "source": "src/cn/sentiment-levels.ts",
+      "source": "src/lib/sentiment-levels.ts",
       "props": []
     },
     "levelShares": {
       "kind": "function",
-      "source": "src/cn/sentiment-levels.ts",
+      "source": "src/lib/sentiment-levels.ts",
       "props": []
+    },
+    "limitStatusColumn": {
+      "kind": "function",
+      "source": "src/cn/grid-columns.tsx",
+      "props": [
+        {
+          "name": "compact",
+          "type": "boolean",
+          "required": false,
+          "description": "Keeps this column visible under compact emphasis."
+        },
+        {
+          "name": "sort",
+          "type": "(row: Row) => string | number | undefined",
+          "required": false,
+          "description": "Sort key (number, decimal string, or timestamp ms); undefined sorts last."
+        },
+        {
+          "name": "fill",
+          "type": "(row: Row) => 'up' | 'down' | undefined",
+          "required": false,
+          "description": "Full-cell background fill ('up' or 'down')."
+        },
+        {
+          "name": "text",
+          "type": "(row: Row) => string",
+          "required": false,
+          "description": "Display text override used for rendering, copy, and export."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Unique column identifier matching the layout entry."
+        },
+        {
+          "name": "title",
+          "type": "(row: Row) => string | undefined",
+          "required": false,
+          "description": "Native tooltip title attribute for the cell."
+        },
+        {
+          "name": "render",
+          "type": "(row: Row) => ReactNode",
+          "required": false,
+          "description": "Visual replacement for cell text while preserving text for copy and export."
+        },
+        {
+          "name": "tone",
+          "type": "(row: Row) => GridTone | undefined",
+          "required": false,
+          "description": "Text tone override ('up', 'down', or 'muted')."
+        },
+        {
+          "name": "heat",
+          "type": "GridHeat<Row>",
+          "required": false,
+          "description": "Numeric heat-map background intensity configuration."
+        },
+        {
+          "name": "csv",
+          "type": "(row: Row) => string",
+          "required": false,
+          "description": "Raw CSV cell value override for export."
+        },
+        {
+          "name": "csvHeader",
+          "type": "() => string",
+          "required": false,
+          "description": "Raw CSV column header override for export."
+        },
+        {
+          "name": "priority",
+          "type": "number",
+          "required": false,
+          "description": "Responsive visibility priority (1 is highest; higher numbers collapse first)."
+        },
+        {
+          "name": "keepVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Keep this visible column when space runs out, without pinning it to the left."
+        },
+        {
+          "name": "stickyEnd",
+          "type": "boolean",
+          "required": false,
+          "description": "Keep the last visible column at the right edge when scrolling."
+        },
+        {
+          "name": "rowHeader",
+          "type": "boolean",
+          "required": false,
+          "description": "Marks cells in this column with role=\"rowheader\" for assistive technologies."
+        },
+        {
+          "name": "value",
+          "type": "(row: Row) => LimitStatusValue | null | undefined",
+          "required": true,
+          "description": "Reads the limit-up or limit-down status for a row."
+        },
+        {
+          "name": "labels",
+          "type": "LimitStatusLabels",
+          "required": false,
+          "default": "cnLabelsZh.limitStatus",
+          "description": "Text pack; defaults to Simplified Chinese."
+        }
+      ]
     },
     "limitStatusText": {
       "kind": "function",
@@ -99093,17 +99958,17 @@
     },
     "sentimentLevel": {
       "kind": "function",
-      "source": "src/cn/sentiment-levels.ts",
+      "source": "src/lib/sentiment-levels.ts",
       "props": []
     },
     "sentimentLevelRange": {
       "kind": "function",
-      "source": "src/cn/sentiment-levels.ts",
+      "source": "src/lib/sentiment-levels.ts",
       "props": []
     },
     "sentimentLevelStates": {
       "kind": "function",
-      "source": "src/cn/sentiment-levels.ts",
+      "source": "src/lib/sentiment-levels.ts",
       "props": []
     },
     "sequenceAt": {
@@ -99133,7 +99998,7 @@
     },
     "sharesOfLevels": {
       "kind": "function",
-      "source": "src/cn/sentiment-levels.ts",
+      "source": "src/lib/sentiment-levels.ts",
       "props": []
     },
     "sheetNumber": {
@@ -99176,7 +100041,7 @@
     },
     "signedChange": {
       "kind": "function",
-      "source": "src/cn/sentiment-levels.ts",
+      "source": "src/lib/sentiment-levels.ts",
       "props": []
     },
     "silvermanBandwidth": {
@@ -99725,6 +100590,121 @@
           "type": "readonly CostStep[]",
           "required": false,
           "description": "Steps of a sub-agent."
+        }
+      ]
+    },
+    "streakColumn": {
+      "kind": "function",
+      "source": "src/cn/grid-columns.tsx",
+      "props": [
+        {
+          "name": "compact",
+          "type": "boolean",
+          "required": false,
+          "description": "Keeps this column visible under compact emphasis."
+        },
+        {
+          "name": "sort",
+          "type": "(row: Row) => string | number | undefined",
+          "required": false,
+          "description": "Sort key (number, decimal string, or timestamp ms); undefined sorts last."
+        },
+        {
+          "name": "fill",
+          "type": "(row: Row) => 'up' | 'down' | undefined",
+          "required": false,
+          "description": "Full-cell background fill ('up' or 'down')."
+        },
+        {
+          "name": "text",
+          "type": "(row: Row) => string",
+          "required": false,
+          "description": "Display text override used for rendering, copy, and export."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Unique column identifier matching the layout entry."
+        },
+        {
+          "name": "title",
+          "type": "(row: Row) => string | undefined",
+          "required": false,
+          "description": "Native tooltip title attribute for the cell."
+        },
+        {
+          "name": "render",
+          "type": "(row: Row) => ReactNode",
+          "required": false,
+          "description": "Visual replacement for cell text while preserving text for copy and export."
+        },
+        {
+          "name": "tone",
+          "type": "(row: Row) => GridTone | undefined",
+          "required": false,
+          "description": "Text tone override ('up', 'down', or 'muted')."
+        },
+        {
+          "name": "heat",
+          "type": "GridHeat<Row>",
+          "required": false,
+          "description": "Numeric heat-map background intensity configuration."
+        },
+        {
+          "name": "csv",
+          "type": "(row: Row) => string",
+          "required": false,
+          "description": "Raw CSV cell value override for export."
+        },
+        {
+          "name": "csvHeader",
+          "type": "() => string",
+          "required": false,
+          "description": "Raw CSV column header override for export."
+        },
+        {
+          "name": "priority",
+          "type": "number",
+          "required": false,
+          "description": "Responsive visibility priority (1 is highest; higher numbers collapse first)."
+        },
+        {
+          "name": "keepVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Keep this visible column when space runs out, without pinning it to the left."
+        },
+        {
+          "name": "stickyEnd",
+          "type": "boolean",
+          "required": false,
+          "description": "Keep the last visible column at the right edge when scrolling."
+        },
+        {
+          "name": "rowHeader",
+          "type": "boolean",
+          "required": false,
+          "description": "Marks cells in this column with role=\"rowheader\" for assistive technologies."
+        },
+        {
+          "name": "value",
+          "type": "(row: Row) => number | StreakValue | null | undefined",
+          "required": true,
+          "description": "Reads the board count or streak details for a row."
+        },
+        {
+          "name": "form",
+          "type": "'boards' | 'promotion'",
+          "required": false,
+          "description": "Display form: board count or promotion notation."
+        },
+        {
+          "name": "labels",
+          "type": "StreakLabels",
+          "required": false,
+          "default": "cnLabelsZh.streak",
+          "description": "Text pack; defaults to Simplified Chinese."
         }
       ]
     },
@@ -101116,7 +102096,7 @@
     },
     "wholePercents": {
       "kind": "function",
-      "source": "src/cn/sentiment-levels.ts",
+      "source": "src/lib/sentiment-levels.ts",
       "props": []
     },
     "wingFields": {

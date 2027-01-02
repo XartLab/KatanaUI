@@ -5,7 +5,7 @@
   "title": "KatanaUI A2UI catalog",
   "description": "KatanaUI components for trading and quant workbenches, plus the layout components of the basic catalog.",
   "catalogId": "https://xartlab.github.io/KatanaUI/a2ui/katana/v1.json",
-  "instructions": "KatanaUI catalog for trading and quant workbenches. Lay out with Row, Column, List, Card and Tabs; show data with the Katana components.\n\n1. Every visible text is yours to write, in the language of the user. Components carry no wording of their own: every label, state word and screen-reader name is a required property.\n2. Components that show numbers (KatanaPnlText, KatanaChangeText, KatanaMetricCard) never calculate or format: send the final text and the raw number.\n3. Bind values that change to the data model with {\"@path\": \"/x\"}; form components write the user input back to the same path.\n4. Buttons and decision cards only dispatch Actions. Never encode an order, a transfer or any trade as anything but an Action: the host receives it and asks the user to confirm.\n5. Links are never opened by a component. Source links are https only and are handed to the host through `onOpenSource`.\n6. A component that has `weight` may only set it when it is a direct child of a Row or Column.\n7. Validation rules go in `@checks` (an array of {condition, message}) on the form components that have it. Keys that start with `@` are protocol fields; the old name `checks` is deprecated.",
+  "instructions": "KatanaUI catalog for trading and quant workbenches. Lay out with Row, Column, List, Card and Tabs; show data with the Katana components.\n\n1. Every visible text is yours to write, in the language of the user. Components carry no wording of their own: every label, state word and screen-reader name is a required property.\n2. Components that show numbers (KatanaPnlText, KatanaChangeText, KatanaMetricCard) never calculate or format: send the final text and the raw number.\n3. Bind values that change to the data model with {\"@path\": \"/x\"}; form components write the user input back to the same path.\n4. Buttons and decision cards only dispatch Actions. Never encode an order, a transfer or any trade as anything but an Action: the host receives it and asks the user to confirm.\n5. Links are never opened by a component. Source links are https only and are handed to the host through `onOpenSource`.\n6. A component that has `weight` may only set it when it is a direct child of a Row or Column.\n7. Validation rules go in `@checks` (an array of {condition, message}) on the form components that have it. Keys that start with `@` are protocol fields; the old name `checks` is deprecated.\n8. For linked charts, put the same account, strategy, venue, symbol, order and fill identifiers in link on each observation. Never use row position as a cross-chart identifier.",
   "components": {
     "Row": {
       "type": "object",
@@ -2863,7 +2863,7 @@
               "description": "Executes a renderer or agent-side function."
             }
           ],
-          "description": "Dispatched when the user clicks a row of a selectable table. metadata.extensions.katanaRow carries {rowId}. The host receives the action and decides what to do; the component itself does nothing else."
+          "description": "Click or Enter on a selectable row returns metadata.extensions.katanaRow with {rowId}. A valid explicit row.link also returns katanaItem with {id, link}. The host receives the action and decides what to do; the component itself does nothing else."
         },
         "weight": {
           "type": "number",
@@ -3938,6 +3938,1042 @@
         "timeZone",
         "session",
         "label",
+        "labels"
+      ]
+    },
+    "KatanaBeeswarm": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "KatanaBeeswarm"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Accessible chart name."
+        },
+        "onSelect": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "event": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "The name of the action to be dispatched to the agent."
+                    },
+                    "userMessage": {
+                      "$ref": "common_types.json#/$defs/DynamicString",
+                      "description": "Represents a string"
+                    },
+                    "context": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "$ref": "common_types.json#/$defs/DynamicValue",
+                        "description": "A value that can be a literal, a path, or a function call returning any type."
+                      },
+                      "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The event to dispatch to the agent."
+                }
+              },
+              "required": [
+                "event"
+              ],
+              "additionalProperties": false,
+              "description": "Triggers an agent-side event."
+            },
+            {
+              "type": "object",
+              "properties": {
+                "functionCall": {
+                  "$ref": "common_types.json#/$defs/FunctionCall",
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
+                }
+              },
+              "required": [
+                "functionCall"
+              ],
+              "additionalProperties": false,
+              "description": "Executes a renderer or agent-side function."
+            }
+          ],
+          "description": "Committed selection. metadata.extensions.katanaItem carries the stable id and any supplied link. The host receives the action and decides what to do; the component itself does nothing else."
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0.000001,
+          "description": "Relative share of the free space inside a Row or Column, like CSS flex-grow. Only valid for a direct child of a Row or Column."
+        },
+        "data": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "link": {
+                    "type": "object",
+                    "properties": {
+                      "account": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "strategy": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "venue": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "order": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "fill": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "executionMethod": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sector": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "tradeDate": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "time": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Stable shared coordinates, including account, order and fill. Time is epoch milliseconds."
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "category": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "values": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "number"
+                    },
+                    "propertyNames": {
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "label",
+                  "category",
+                  "values"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 1000
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            }
+          ],
+          "description": "One point per observation with values keyed by metric. Either a literal array (at most 1000) or {\"@path\": \"/some/array\"} bound to the data model; bound items beyond 1000 and malformed items are dropped."
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "key",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 64,
+          "description": "Legend keys and names."
+        },
+        "metric": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Active key in values."
+        },
+        "metricLabel": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Axis title, including the unit."
+        },
+        "empty": {
+          "type": "string",
+          "minLength": 1,
+          "description": "No valid observations."
+        },
+        "onBrush": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "event": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "The name of the action to be dispatched to the agent."
+                    },
+                    "userMessage": {
+                      "$ref": "common_types.json#/$defs/DynamicString",
+                      "description": "Represents a string"
+                    },
+                    "context": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "$ref": "common_types.json#/$defs/DynamicValue",
+                        "description": "A value that can be a literal, a path, or a function call returning any type."
+                      },
+                      "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The event to dispatch to the agent."
+                }
+              },
+              "required": [
+                "event"
+              ],
+              "additionalProperties": false,
+              "description": "Triggers an agent-side event."
+            },
+            {
+              "type": "object",
+              "properties": {
+                "functionCall": {
+                  "$ref": "common_types.json#/$defs/FunctionCall",
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
+                }
+              },
+              "required": [
+                "functionCall"
+              ],
+              "additionalProperties": false,
+              "description": "Executes a renderer or agent-side function."
+            }
+          ],
+          "description": "Committed interval. metadata.extensions.katanaBrush carries the field, range (null to clear) and selected ids. The host receives the action and decides what to do; the component itself does nothing else."
+        }
+      },
+      "required": [
+        "component",
+        "label",
+        "data",
+        "categories",
+        "metric",
+        "metricLabel",
+        "empty"
+      ]
+    },
+    "KatanaBranchGraph": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "KatanaBranchGraph"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Accessible chart name."
+        },
+        "onSelect": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "event": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "The name of the action to be dispatched to the agent."
+                    },
+                    "userMessage": {
+                      "$ref": "common_types.json#/$defs/DynamicString",
+                      "description": "Represents a string"
+                    },
+                    "context": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "$ref": "common_types.json#/$defs/DynamicValue",
+                        "description": "A value that can be a literal, a path, or a function call returning any type."
+                      },
+                      "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The event to dispatch to the agent."
+                }
+              },
+              "required": [
+                "event"
+              ],
+              "additionalProperties": false,
+              "description": "Triggers an agent-side event."
+            },
+            {
+              "type": "object",
+              "properties": {
+                "functionCall": {
+                  "$ref": "common_types.json#/$defs/FunctionCall",
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
+                }
+              },
+              "required": [
+                "functionCall"
+              ],
+              "additionalProperties": false,
+              "description": "Executes a renderer or agent-side function."
+            }
+          ],
+          "description": "Committed selection. metadata.extensions.katanaItem carries the stable id and any supplied link. The host receives the action and decides what to do; the component itself does nothing else."
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0.000001,
+          "description": "Relative share of the free space inside a Row or Column, like CSS flex-grow. Only valid for a direct child of a Row or Column."
+        },
+        "nodes": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "link": {
+                    "type": "object",
+                    "properties": {
+                      "account": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "strategy": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "venue": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "order": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "fill": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "executionMethod": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sector": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "tradeDate": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "time": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Stable shared coordinates, including account, order and fill. Time is epoch milliseconds."
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "parentIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "maxItems": 32
+                  },
+                  "lane": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 63
+                  },
+                  "tag": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "detail": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "time": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "id",
+                  "label",
+                  "parentIds",
+                  "lane"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 1000
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            }
+          ],
+          "description": "Rows in reading order, with explicit parentIds and zero-based lanes. Either a literal array (at most 1000) or {\"@path\": \"/some/array\"} bound to the data model; bound items beyond 1000 and malformed items are dropped."
+        },
+        "empty": {
+          "type": "string",
+          "minLength": 1,
+          "description": "No graph data."
+        }
+      },
+      "required": [
+        "component",
+        "label",
+        "nodes",
+        "empty"
+      ]
+    },
+    "KatanaAgentHandoffs": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "KatanaAgentHandoffs"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Accessible chart name."
+        },
+        "onSelect": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "event": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "The name of the action to be dispatched to the agent."
+                    },
+                    "userMessage": {
+                      "$ref": "common_types.json#/$defs/DynamicString",
+                      "description": "Represents a string"
+                    },
+                    "context": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "$ref": "common_types.json#/$defs/DynamicValue",
+                        "description": "A value that can be a literal, a path, or a function call returning any type."
+                      },
+                      "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The event to dispatch to the agent."
+                }
+              },
+              "required": [
+                "event"
+              ],
+              "additionalProperties": false,
+              "description": "Triggers an agent-side event."
+            },
+            {
+              "type": "object",
+              "properties": {
+                "functionCall": {
+                  "$ref": "common_types.json#/$defs/FunctionCall",
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
+                }
+              },
+              "required": [
+                "functionCall"
+              ],
+              "additionalProperties": false,
+              "description": "Executes a renderer or agent-side function."
+            }
+          ],
+          "description": "Committed selection. metadata.extensions.katanaItem carries the stable id and any supplied link. The host receives the action and decides what to do; the component itself does nothing else."
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0.000001,
+          "description": "Relative share of the free space inside a Row or Column, like CSS flex-grow. Only valid for a direct child of a Row or Column."
+        },
+        "agents": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "glyph": {
+                    "type": "string",
+                    "enum": [
+                      "merge",
+                      "orbit",
+                      "grid",
+                      "pulse"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 64
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            }
+          ],
+          "description": "Participants in reading order. Either a literal array (at most 64) or {\"@path\": \"/some/array\"} bound to the data model; bound items beyond 64 and malformed items are dropped."
+        },
+        "handoffs": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "link": {
+                    "type": "object",
+                    "properties": {
+                      "account": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "strategy": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "venue": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "order": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "fill": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "executionMethod": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sector": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "tradeDate": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "time": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Stable shared coordinates, including account, order and fill. Time is epoch milliseconds."
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "to": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "seconds": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "id",
+                  "from",
+                  "to",
+                  "note",
+                  "seconds",
+                  "value"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 1000
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            }
+          ],
+          "description": "Ordered transfers between participant ids, timed in seconds. Either a literal array (at most 1000) or {\"@path\": \"/some/array\"} bound to the data model; bound items beyond 1000 and malformed items are dropped."
+        },
+        "labels": {
+          "type": "object",
+          "properties": {
+            "play": {
+              "type": "string",
+              "minLength": 1
+            },
+            "pause": {
+              "type": "string",
+              "minLength": 1
+            },
+            "replay": {
+              "type": "string",
+              "minLength": 1
+            },
+            "seek": {
+              "type": "string",
+              "minLength": 1
+            },
+            "empty": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "play",
+            "pause",
+            "replay",
+            "seek",
+            "empty"
+          ],
+          "additionalProperties": false,
+          "description": "Playback controls and empty message."
+        }
+      },
+      "required": [
+        "component",
+        "label",
+        "agents",
+        "handoffs",
+        "labels"
+      ]
+    },
+    "KatanaAiInsightCard": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "KatanaAiInsightCard"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Accessible chart name."
+        },
+        "onSelect": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "event": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "The name of the action to be dispatched to the agent."
+                    },
+                    "userMessage": {
+                      "$ref": "common_types.json#/$defs/DynamicString",
+                      "description": "Represents a string"
+                    },
+                    "context": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "$ref": "common_types.json#/$defs/DynamicValue",
+                        "description": "A value that can be a literal, a path, or a function call returning any type."
+                      },
+                      "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The event to dispatch to the agent."
+                }
+              },
+              "required": [
+                "event"
+              ],
+              "additionalProperties": false,
+              "description": "Triggers an agent-side event."
+            },
+            {
+              "type": "object",
+              "properties": {
+                "functionCall": {
+                  "$ref": "common_types.json#/$defs/FunctionCall",
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
+                }
+              },
+              "required": [
+                "functionCall"
+              ],
+              "additionalProperties": false,
+              "description": "Executes a renderer or agent-side function."
+            }
+          ],
+          "description": "Committed selection. metadata.extensions.katanaItem carries the stable id and any supplied link. The host receives the action and decides what to do; the component itself does nothing else."
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0.000001,
+          "description": "Relative share of the free space inside a Row or Column, like CSS flex-grow. Only valid for a direct child of a Row or Column."
+        },
+        "series": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Series label and unit. Header shows the last observation."
+        },
+        "points": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "link": {
+                    "type": "object",
+                    "properties": {
+                      "account": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "strategy": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "venue": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "order": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "fill": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "executionMethod": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sector": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "tradeDate": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "time": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Stable shared coordinates, including account, order and fill. Time is epoch milliseconds."
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reference": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "label",
+                  "value"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 1000
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            }
+          ],
+          "description": "Observations in time order. A missing value must be null. Either a literal array (at most 1000) or {\"@path\": \"/some/array\"} bound to the data model; bound items beyond 1000 and malformed items are dropped."
+        },
+        "drivers": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "link": {
+                    "type": "object",
+                    "properties": {
+                      "account": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "strategy": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "venue": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "order": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "fill": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "executionMethod": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sector": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "tradeDate": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "time": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Stable shared coordinates, including account, order and fill. Time is epoch milliseconds."
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "amount": {
+                    "type": "number"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "point": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "id",
+                  "label",
+                  "amount",
+                  "value"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 1000
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            }
+          ],
+          "description": "Contributions with signed amount, formatted value and optional zero-based point index. Either a literal array (at most 1000) or {\"@path\": \"/some/array\"} bound to the data model; bound items beyond 1000 and malformed items are dropped."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Summary supplied by the host, not generated by this component."
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Attribution or record source."
+        },
+        "labels": {
+          "type": "object",
+          "properties": {
+            "explain": {
+              "type": "string",
+              "minLength": 1
+            },
+            "stop": {
+              "type": "string",
+              "minLength": 1
+            },
+            "retry": {
+              "type": "string",
+              "minLength": 1
+            },
+            "error": {
+              "type": "string",
+              "minLength": 1
+            },
+            "loading": {
+              "type": "string",
+              "minLength": 1
+            },
+            "empty": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "explain",
+            "stop",
+            "retry",
+            "error",
+            "loading",
+            "empty"
+          ],
+          "additionalProperties": false,
+          "description": "Action and state labels."
+        }
+      },
+      "required": [
+        "component",
+        "label",
+        "series",
+        "points",
+        "drivers",
+        "summary",
+        "source",
         "labels"
       ]
     },
@@ -21327,6 +22363,18 @@
         },
         {
           "$ref": "#/components/KatanaEventTimeline"
+        },
+        {
+          "$ref": "#/components/KatanaBeeswarm"
+        },
+        {
+          "$ref": "#/components/KatanaBranchGraph"
+        },
+        {
+          "$ref": "#/components/KatanaAgentHandoffs"
+        },
+        {
+          "$ref": "#/components/KatanaAiInsightCard"
         },
         {
           "$ref": "#/components/KatanaStatusBar"

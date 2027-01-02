@@ -4,7 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
 import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { z } from 'zod'
-import { Lcd } from '../../index.ts'
+import { Lcd } from '../../katana/lcd.tsx'
 import { Cell, weightSchema } from '../support.tsx'
 
 const TONES = ['neutral', 'ok', 'warn', 'danger', 'up', 'down', 'flat', 'accent'] as const

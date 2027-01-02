@@ -211,15 +211,17 @@
 .k-plot-cross,
 :is(.k-ck-end, .k-symov-dot):has(~ .k-plot-cross) {
   transition:
-    left var(--dur-reorder) var(--ease-snappy),
-    top var(--dur-reorder) var(--ease-snappy);
+    left calc(var(--dur-reorder) * var(--k-motion)) var(--ease-snappy),
+    top calc(var(--dur-reorder) * var(--k-motion)) var(--ease-snappy),
+    opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
 }
 .k-ck-tip {
-  /* 换边（光标左 / 右）也滑过去，不跳。 */
+  /* 换边（光标左 / 右）也滑过去，不跳；减少动态效果时时长乘 --k-motion 归零，直接落位。 */
   transition:
-    left var(--dur-reorder) var(--ease-snappy),
-    top var(--dur-reorder) var(--ease-snappy),
-    transform var(--dur-reorder) var(--ease-snappy);
+    left calc(var(--dur-reorder) * var(--k-motion)) var(--ease-snappy),
+    top calc(var(--dur-reorder) * var(--k-motion)) var(--ease-snappy),
+    transform calc(var(--dur-reorder) * var(--k-motion)) var(--ease-snappy),
+    opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
 }
 .k-plot-xaxis {
   position: relative;

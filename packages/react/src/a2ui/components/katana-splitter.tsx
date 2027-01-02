@@ -5,7 +5,7 @@ import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { useState } from 'react'
 import { z } from 'zod'
-import { Splitter } from '../../index.ts'
+import { Splitter } from '../../primitives/splitter.tsx'
 import { text } from '../blocks-support.ts'
 import { Cell, fill, weightSchema } from '../support.tsx'
 

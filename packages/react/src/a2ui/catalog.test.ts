@@ -141,6 +141,39 @@ const EXAMPLES: Record<string, Record<string, unknown>> = {
     labels: wordsOf('KatanaNewsReader'),
     onClose: { event: { name: 'reader.close' } },
   },
+  KatanaBeeswarm: {
+    label: 'Reports',
+    data: [
+      { id: 'f1', label: 'Fill', category: 'venue', values: { ms: 31 }, link: { account: 'a', order: 'o', fill: 'f' } },
+    ],
+    categories: [{ key: 'venue', label: 'Venue' }],
+    metric: 'ms',
+    metricLabel: 'Latency (ms)',
+    empty: 'No observations',
+  },
+  KatanaBranchGraph: {
+    label: 'Trace',
+    nodes: [{ id: 'o', parentIds: [], lane: 0, label: 'Root' }],
+    empty: 'No orders',
+  },
+  KatanaAgentHandoffs: {
+    label: 'Route',
+    agents: [
+      { id: 'a', name: 'Strategy' },
+      { id: 'b', name: 'Book' },
+    ],
+    handoffs: [{ id: 'e1', from: 'a', to: 'b', note: 'Accepted', seconds: 1, value: 1 }],
+    labels: wordsOf('KatanaAgentHandoffs'),
+  },
+  KatanaAiInsightCard: {
+    label: 'Cost',
+    series: 'Cost (bp)',
+    points: [{ id: 'p1', label: 'Today', value: 1 }],
+    drivers: [{ id: 'o', label: 'Fee', amount: 1, value: '1 bp', point: 0 }],
+    summary: 'Fee',
+    source: 'Ledger',
+    labels: wordsOf('KatanaAiInsightCard'),
+  },
   KatanaEventTimeline: {
     events: [{ id: 'e1', at: '2026-11-17T01:35:00Z', kind: 'fill', label: 'Filled', side: 'buy' }],
     timeZone: 'Asia/Shanghai',

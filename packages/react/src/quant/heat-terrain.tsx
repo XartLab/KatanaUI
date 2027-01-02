@@ -24,7 +24,7 @@ import { cn } from '../lib/cn.ts'
 import { hover as hoverMotion, settle } from '../lib/motion.ts'
 import { useMotionReduced } from '../lib/motion-preference.tsx'
 import { RESTYLE_ATTRIBUTES } from '../lib/theme-restyle.ts'
-import { MAX_DPR, resolveCssColors, type Rgb } from '../motion/shared.ts'
+import { MAX_DPR, resolveCssColors, type Rgb } from '../lib/canvas-runtime.ts'
 import {
   aimAt,
   cellAspect,

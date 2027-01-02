@@ -5,6 +5,7 @@ import { BLOCKS_MESSAGES, CHART_MESSAGES, MESSAGES, MORE_MESSAGES, READOUT_MESSA
 import type { Received } from '../a2ui-host'
 
 // 渲染器与 Lit 都在懒加载的块里：文档站首屏不背它，Node 里的单测也不会载入它。
+const LinkedA2ui = lazy(() => import('../a2ui-linked'))
 const HostSurface = lazy(() => import('../a2ui-host'))
 
 /** 左边是智能体发的消息（只读），右边是 KatanaUI 渲染出来的 surface；下面是宿主收到的 Action。 */
@@ -44,6 +45,15 @@ export function A2uiCatalogUsage() {
           </pre>
         </div>
       </div>
+      <details>
+        <summary>成交联动 · 蜂群图、分支图、交接回放、洞察卡和成交表</summary>
+        <Suspense fallback={null}>
+          <LinkedA2ui onAction={setReceived} />
+        </Suspense>
+        <output data-testid="a2ui-selection">
+          {received?.name === 'selectFill' ? JSON.stringify(received.metadata) : '选择成交查看关联记录'}
+        </output>
+      </details>
       <details>
         <summary>More components: a second surface with a form, status, sources, suggestions and hypotheses</summary>
         <div

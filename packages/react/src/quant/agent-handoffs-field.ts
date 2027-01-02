@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { useLayoutEffect, useRef, type RefObject } from 'react'
-import { MAX_DPR } from '../motion/shared.ts'
+import { MAX_DPR } from '../lib/canvas-runtime.ts'
 import type { HandoffCursor, HandoffTimeline } from './agent-handoffs-model.ts'
 
 type Dot = { x: number; y: number; ratio: number; distance: number }

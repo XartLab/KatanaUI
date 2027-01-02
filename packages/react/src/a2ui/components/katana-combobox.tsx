@@ -13,11 +13,8 @@ import {
   ComboboxItem,
   ComboboxList,
   ComboboxTrigger,
-  Field,
-  FieldError,
-  FieldLabel,
-  useFieldControl,
-} from '../../index.ts'
+} from '../../patterns/combobox.tsx'
+import { Field, FieldError, FieldLabel, useFieldControl } from '../../primitives/field.tsx'
 import { Cell, weightSchema } from '../support.tsx'
 
 export const KatanaComboboxApi = {

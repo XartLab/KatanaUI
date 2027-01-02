@@ -1015,6 +1015,19 @@ export const PAGES: readonly DocPage[] = [
     keys: [],
   },
   {
+    id: 'code',
+    group: 'readouts',
+    cardHeight: 128,
+    title: 'Code 行内代码',
+    summary: '在句子中标出一条命令，在列表中显示分支名或提交编号。宽度不足时单行省略，复制得到全文。',
+    exports: ['Code'],
+    propParts: [{ part: 'Code' }],
+    states: ['默认 muted 使用浅底和左右间距，plain 只留等宽文字。', '保留连续空格，长标识符截尾后仍可选取全文。'],
+    donts: ['多行脚本用 CodeBlock。', '股票代码用 CodeChip，按键组合用 Kbd。'],
+    composition: 'Code\n  code',
+    keys: [],
+  },
+  {
     id: 'kbd',
     group: 'readouts',
     cardHeight: 88,
@@ -12951,9 +12964,14 @@ export const PAGES: readonly DocPage[] = [
     title: 'StreakBadge 连板徽标',
     summary:
       '首板 / 2板 / 「5天3板」，或晋级口径「一进二」；高度越高越醒目（只靠语义色调升四档，不传色值），涨色跟 data-updown。也是 DataGrid 的列类型 streak，可按板数排序。文字由 labels 给（默认简体中文，可整份换），取不到写「—」并可带原因（悬停）。',
-    exports: ['StreakBadge', 'normalizeStreak', 'streakLevel', 'streakSortKey', 'streakText'],
+    exports: ['StreakBadge', 'streakColumn', 'normalizeStreak', 'streakLevel', 'streakSortKey', 'streakText'],
     propParts: [
       { part: 'StreakBadge', note: '渲染一个 span，不透传别的属性。' },
+      {
+        part: 'streakColumn(options)',
+        symbol: 'streakColumn',
+        note: 'DataGrid 连板列定义：用 StreakBadge 渲染，复制、导出与按板数排序同源。',
+      },
       { part: 'StreakValue', note: '连板：{ boards, days?, promotedFrom?, reason? }；也可以直接传数字当板数。' },
       { part: 'streakText(streak, labels, form)', note: '屏幕上的字：首板、2板、5天3板、一进二；取不到「—」。' },
       { part: 'streakLevel(boards)', symbol: 'streakLevel', note: '醒目程度 0–4（0 取不到，4 是四板及以上）。' },
@@ -12985,9 +13003,21 @@ export const PAGES: readonly DocPage[] = [
     title: 'LimitStatus 涨跌停状态',
     summary:
       '封板、炸板、回封、一字、竞价涨停、跌停、翘板和止跌状态胶囊。连续跌停天数由调用方传。DataGrid 的 limitStatus 列按状态排序，复制时带上连跌天数。',
-    exports: ['LimitStatus', 'LIMIT_STATUS_ORDER', 'limitStatusText', 'limitStatusTone', 'normalizeLimitStatus'],
+    exports: [
+      'LimitStatus',
+      'limitStatusColumn',
+      'LIMIT_STATUS_ORDER',
+      'limitStatusText',
+      'limitStatusTone',
+      'normalizeLimitStatus',
+    ],
     propParts: [
       { part: 'LimitStatus', note: '渲染一个 span，不透传别的属性。' },
+      {
+        part: 'limitStatusColumn(options)',
+        symbol: 'limitStatusColumn',
+        note: 'DataGrid 涨跌停状态列定义：用 LimitStatus 渲染，按状态次序排序。',
+      },
       {
         part: 'LimitStatusValue',
         note: '状态名或 { status, days?, sealAmount?, reason? }。limitDown 的 days 大于 1 时用 labels.consecutiveDown 写连跌天数。priedOpen 为翘板，stopped 为止跌，null 表示取不到。',
@@ -13021,9 +13051,14 @@ export const PAGES: readonly DocPage[] = [
     title: 'BoardMark 板块标记',
     summary:
       '主板 / 创业板（20cm）/ 科创板（20cm）/ 北交所（30cm）/ ST。默认只标有特殊涨跌幅限制的写「20cm」「30cm」「ST」，主板不画；display 选写板块名或都写。boardKindOf 从代码（与名称）判断板块。取不到写「—」。也是 DataGrid 的列类型 board：值给板块名、六位代码或 { code, name }，format.boardDisplay 选写法，按涨跌幅限制排序。',
-    exports: ['BoardMark', 'BOARD_LIMIT_PERCENT', 'boardKindOf'],
+    exports: ['BoardMark', 'boardColumn', 'BOARD_LIMIT_PERCENT', 'boardKindOf'],
     propParts: [
       { part: 'BoardMark', note: '渲染一个 span，不透传别的属性。' },
+      {
+        part: 'boardColumn(options)',
+        symbol: 'boardColumn',
+        note: 'DataGrid 板块列定义：用 BoardMark 渲染，按涨跌幅限制排序。',
+      },
       {
         part: 'boardKindOf(code, name?)',
         symbol: 'boardKindOf',
@@ -13291,6 +13326,7 @@ export const PAGES: readonly DocPage[] = [
     exports: [
       'AuctionStep',
       'AuctionStepSpark',
+      'auctionStepColumn',
       'sampleSteps',
       'auctionSteps',
       'auctionSummary',
@@ -13307,6 +13343,11 @@ export const PAGES: readonly DocPage[] = [
       {
         part: 'AuctionStepSpark',
         note: '迷你台阶：一个 16px 高的 svg，只画线；画不出时写「—」。逐笔数据按像素采样（sampleSteps，#434）。',
+      },
+      {
+        part: 'auctionStepColumn(options)',
+        symbol: 'auctionStepColumn',
+        note: 'DataGrid 集合竞价台阶列定义：用 AuctionStepSpark 渲染，按相对昨收涨跌幅（无昨收按末价）排序。',
       },
       {
         part: 'sampleSteps(steps, columns)',
@@ -14685,9 +14726,13 @@ export const PAGES: readonly DocPage[] = [
     cardHeight: 768,
     title: 'useDataLink 数据联动',
     summary:
-      '把同一业务范围内的图和表放进同组。bind 自动辨认账户、策略、场所、品种、订单、成交、板块、交易日和时间。异名列只需在数据源声明一次。',
+      '在 LinkGroupProvider 声明一次 dataLink，图表、时序、分支、回放和洞察自动联动。表格识别业务列，图上的点保留交易坐标。',
     exports: ['useDataLink', 'bindData', 'dataField', 'dataPoint', 'linkedRows', 'nextDataSelection'],
     propParts: [
+      {
+        part: 'dataLink',
+        note: 'SortableTable、AiInsightCard、Beeswarm、EventTimeline、BranchGraph 和 AgentHandoffs 共用。传组名，或传 { group, fields } 指定异名列。派生节点可用 link: dataset.point(row)。',
+      },
       {
         part: 'useDataLink(group)',
         note: '同组共享选择，传 null 则只在本件生效。返回的 bind(rows, fields?) 提供 onSelect(row) 和 visible(except?)，clear() 清除全部选择。',

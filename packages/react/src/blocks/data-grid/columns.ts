@@ -14,29 +14,7 @@ import { pad, signed as signedText } from '../../lib/num.ts'
 import type { Tone } from '../../lib/tone.ts'
 import { ratingZone } from '../../quotes/rating-gauge-model.ts'
 import type { RatingLevel } from '../../quotes/rating-text.tsx'
-import {
-  LIMIT_STATUS_ORDER,
-  boardSortKey,
-  boardText,
-  limitStatusText,
-  normalizeLimitStatus,
-  normalizeStreak,
-  streakSortKey,
-  streakText,
-  toBoardKind,
-  type BoardInput,
-  type LimitStatusValue,
-  type StreakValue,
-} from '../../cn/badge-model.ts'
-import { auctionSteps, auctionSummary, type AuctionPoint } from '../../cn/auction-model.ts'
-import { formatCnAmount, type CnAmountSize, type CnAmountUnits } from '../../cn/format.ts'
-import {
-  cnLabelsZh,
-  type BoardKind,
-  type BoardMarkLabels,
-  type LimitStatusLabels,
-  type StreakLabels,
-} from '../../cn/labels.ts'
+import { formatCnAmount, type CnAmountSize, type CnAmountUnits } from '../../lib/chart/format/cn-amount.ts'
 import { compareDecimal } from './model.ts'
 
 // 列类型（#1869）：列声明一个类型，格式化、对齐、着色、排序由类型给，不每列手写。
@@ -56,17 +34,13 @@ export type ColumnType =
   | 'bar'
   | 'pill'
   | 'progress'
-  | 'streak'
-  | 'limitStatus'
   | 'percent'
   | 'compact'
   | 'rating'
   | 'spark'
   | 'range'
   | 'date'
-  | 'board'
   | 'cnAmount'
-  | 'auctionStep'
   | 'custom'
 
 /** 字的颜色：涨 / 跌（跟 data-updown，红涨绿跌时互换）、次要灰。 */
@@ -131,14 +105,6 @@ export type ColumnFormat = {
   labels?: { buy: string; sell: string }
   /** time：写到哪一级。默认 datetime（YYYY-MM-DD HH:MM:SS）。 */
   timeStyle?: 'datetime' | 'time' | 'date'
-  /** streak：写法（首板 / 2板 / 5天3板，或晋级口径「一进二」）与文案（默认简体中文，可整份换，#110）。 */
-  streakForm?: 'boards' | 'promotion'
-  streakLabels?: StreakLabels
-  /** limitStatus：文案（默认简体中文，可整份换，#110）。 */
-  limitStatusLabels?: LimitStatusLabels
-  /** board：BoardMark 的写法（cm 写 20cm / 30cm、主板空，name 写板块名，both 都写；默认 cm）与文案（默认简体中文，#148）。 */
-  boardDisplay?: 'cm' | 'name' | 'both'
-  boardLabels?: BoardMarkLabels
   /** cnAmount：同 `formatCnAmount` 的缩写、小数位与正数带 +（signed 为真时按正负着涨跌色），万、亿两个字可换（#148）。 */
   cnAmount?: CnAmountSize
   cnUnits?: CnAmountUnits
@@ -147,48 +113,56 @@ export type ColumnFormat = {
 }
 
 export type GridColumn<Row> = {
+  /** Unique column identifier matching the layout entry. */
   id: string
-  /** 列类型；省略是 text。 */
+  /** Column type; defaults to 'text'. 列类型；省略是 text。 */
   type?: ColumnType
   /**
+   * Raw row value interpreted by the column type.
    * 原始值，由类型决定怎么读：price / quantity / pnl / change / number / bar 是数字或十进制字符串（空、不是数写 —）；
-   * pill 是 PillValue 或 PillValue[]；progress 是 ProgressValue；streak 是板数或 StreakValue（A 股连板，#110）；auctionStep 是竞价点数组或 { points, prevClose }（A 股集合竞价台阶，#110）；limitStatus 是状态名或 { status, sealAmount, reason }；
-   * board 是板块名、六位代码或 { code, name }（由代码判断板块，名称带 ST 的算 ST）；cnAmount 是元（数或十进制字符串，写成万 / 亿）；
+   * pill 是 PillValue 或 PillValue[]；progress 是 ProgressValue；cnAmount 是元（数或十进制字符串，写成万 / 亿）；
+   * A 股连板 / 涨停状态 / 板块 / 集合竞价台阶列见 `@katana-ui/react/cn` 的 streakColumn / limitStatusColumn / boardColumn / auctionStepColumn；
    * time 是毫秒时间戳；side 是 'buy' | 'sell'；symbol 是 SymbolValue；text 是字符串；custom 不读（内容全由 `cell` 画，要排序、复制就给 `text` 与 `sort`）。
    */
   value?: (row: Row) => unknown
-  /** 格式选项，可以随行变（价格精度是品种的）。 */
+  /** Formatting options, static or derived per row. 格式选项，可以随行变（价格精度是品种的）。 */
   format?: ColumnFormat | ((row: Row) => ColumnFormat)
-  /** 屏幕上的字；给了它就盖掉类型的写法（复制与导出的也是它）。 */
+  /** Display text override used for rendering, copy, and export. 屏幕上的字；给了它就盖掉类型的写法（复制与导出的也是它）。 */
   text?: (row: Row) => string
-  /** 排序用的值：数字、十进制字符串或毫秒数；没有值给 undefined，排在最后。省略时用类型的原始值，再没有就用屏幕上的字。 */
+  /** Sort key (number, decimal string, or timestamp ms); undefined sorts last. 排序用的值：数字、十进制字符串或毫秒数；没有值给 undefined，排在最后。省略时用类型的原始值，再没有就用屏幕上的字。 */
   sort?: (row: Row) => string | number | undefined
-  /** 字的颜色，盖掉类型的（pnl / change / side 默认按方向着色）。 */
+  /** Text tone override ('up', 'down', or 'muted'). 字的颜色，盖掉类型的（pnl / change / side 默认按方向着色）。 */
   tone?: (row: Row) => GridTone | undefined
-  /** 整格的底色（ATAS 的盈亏是整格绿底 / 红底）。 */
+  /** Full-cell background fill ('up' or 'down'). 整格的底色（ATAS 的盈亏是整格绿底 / 红底）。 */
   fill?: (row: Row) => 'up' | 'down' | undefined
   /**
+   * Numeric heat-map background intensity configuration.
    * 强度底色：格子底色按这一格的数深浅（读 `value`）。domain 是 [最小, 最大]：跨 0 时正数用涨色、负数用跌色，各自以 0 到端点的距离定深浅；
    * 不跨 0 时全按涨色、从最小到最大。rank 给了就在格子右上角写一个名次小字（不占行高行宽）。颜色只由 token 给，调用方不传色值。
    */
   heat?: GridHeat<Row>
+  /** Native tooltip title attribute for the cell. */
   title?: (row: Row) => string | undefined
   /**
+   * Custom cell renderer; supply text and sort for copy, export, and sorting.
    * custom 列的内容：这一格画什么都行（多行的字、使用度条、按钮）。按钮之类要点的东西放在里面，表不把它当整行的点击。
    * 复制、导出与排序用 `text` 与 `sort`，没给就是空字。
    */
   cell?: (row: Row) => ReactNode
-  /** 代替文字的内容（状态灯、置灰的入口）；复制与导出仍用屏幕上的字。 */
+  /** Visual replacement for cell text while preserving text for copy and export. 代替文字的内容（状态灯、置灰的入口）；复制与导出仍用屏幕上的字。 */
   render?: (row: Row) => ReactNode
-  /** 导出 CSV 用的格与表头（原始数值、带单位的表头）；省略时导出屏幕上的字与列名。复制仍是屏幕上的字。 */
+  /** Raw CSV cell value override for export. 导出 CSV 用的格与表头（原始数值、带单位的表头）；省略时导出屏幕上的字与列名。复制仍是屏幕上的字。 */
   csv?: (row: Row) => string
+  /** Raw CSV column header override for export. */
   csvHeader?: () => string
   /**
+   * Keeps this column visible under compact emphasis.
    * compact 分量（#117）下留这一列：compact 一行只剩名字和一个主数。整张表里有任何一列标了就只画标了的那几列；
    * 一列都没标就留前两个可见列。别的分量不看它。
    */
   compact?: boolean
   /**
+   * Responsive visibility priority (1 is highest; higher numbers collapse first).
    * 列优先级（#122）：standard 与 hero 分量下容器放不下全部可见列时，数大的先收起，表头右端出「+N 列」胶囊，点了切成横向滚动、显示全部。
    * 1 最高；没写的按声明顺序递增（第一列 1、第二列 2……），所以名称与主数默认最先保留。收起只影响显示：复制与导出仍是全部可见列。
    */
@@ -197,7 +171,7 @@ export type GridColumn<Row> = {
   keepVisible?: boolean
   /** Keep the last visible column at the right edge when scrolling. Combine with keepVisible for row actions. */
   stickyEnd?: boolean
-  /** 这一列是行的标题（指标表的第一列）：这一格读作 rowheader，屏幕阅读器念「指标名：值」。 */
+  /** Marks cells in this column with role="rowheader" for assistive technologies. 这一列是行的标题（指标表的第一列）：这一格读作 rowheader，屏幕阅读器念「指标名：值」。 */
   rowHeader?: boolean
 }
 
@@ -235,14 +209,6 @@ export type ResolvedCell = {
   pills: { label: string; tone: GridPillTone }[] | undefined
   /** progress 列的分子、分母与比例（分母不是正数时比例是 undefined）。 */
   progress: { done: number; total: number; ratio: number | undefined } | undefined
-  /** streak 列：拆好的连板（取不到是 boards 为 null）、写法与文案，DataGrid 用 StreakBadge 画；别的类型是 undefined。 */
-  streak: { value: StreakValue; form: 'boards' | 'promotion' | undefined; labels: StreakLabels } | undefined
-  /** limitStatus 列：原样的值与文案，DataGrid 用 LimitStatus 画；别的类型是 undefined。 */
-  limitStatus: { value: LimitStatusValue | undefined; labels: LimitStatusLabels } | undefined
-  /** board 列：判断好的板块（取不到是 null）、写法与文案，DataGrid 用 BoardMark 画；别的类型是 undefined。 */
-  board: { kind: BoardKind | null; display: 'cm' | 'name' | 'both'; labels: BoardMarkLabels } | undefined
-  /** auctionStep 列：整理过的竞价点与昨收，DataGrid 用 AuctionStepSpark 画迷你台阶；别的类型是 undefined。 */
-  auctionStep: { points: readonly AuctionPoint[]; prevClose: number | null } | undefined
   /** symbol 列拆好的几段，parts 是要画哪几段。 */
   symbol:
     | {
@@ -274,21 +240,9 @@ const NUMERIC: ReadonlySet<ColumnType> = new Set([
   'cnAmount',
 ])
 /**
- * 按数排序的类型：数字类，加上排序值是数的 time、date、streak、limitStatus、rating（档位）、spark（头尾涨跌）、range（区间里的位置）、
- * auctionStep（涨跌幅或末价）、board（板块序）。
+ * 按数排序的类型：数字类，加上排序值是数的 time、date、rating（档位）、spark（头尾涨跌）、range（区间里的位置）。
  */
-const SORT_NUMERIC: ReadonlySet<ColumnType> = new Set([
-  ...NUMERIC,
-  'time',
-  'date',
-  'streak',
-  'limitStatus',
-  'rating',
-  'spark',
-  'range',
-  'auctionStep',
-  'board',
-])
+const SORT_NUMERIC: ReadonlySet<ColumnType> = new Set([...NUMERIC, 'time', 'date', 'rating', 'spark', 'range'])
 
 /** 数字类的列默认靠右（等宽数字对得齐小数点）。列布局里写了 align 就听它的。 */
 export const defaultAlign = (type: ColumnType | undefined): 'start' | 'end' =>
@@ -379,10 +333,6 @@ export function resolveCell<Row>(column: GridColumn<Row>, row: Row, env: CellEnv
   let barShare: ResolvedCell['barShare']
   let pills: ResolvedCell['pills']
   let progress: ResolvedCell['progress']
-  let streak: ResolvedCell['streak']
-  let limitStatus: ResolvedCell['limitStatus']
-  let board: ResolvedCell['board']
-  let auctionStep: ResolvedCell['auctionStep']
   let visual: CellVisual | undefined
   // 数字后的单位：unit 优先，pnl 与 bar 的旧名 suffix 也认。
   let unit: string | undefined = format.unit ?? (type === 'pnl' || type === 'bar' ? format.suffix : undefined)
@@ -473,23 +423,6 @@ export function resolveCell<Row>(column: GridColumn<Row>, row: Row, env: CellEnv
       sort = progress?.ratio
       break
     }
-    case 'streak': {
-      const value = normalizeStreak(raw as number | StreakValue | null | undefined)
-      const labels = format.streakLabels ?? cnLabelsZh.streak
-      streak = { value, form: format.streakForm, labels }
-      text = streakText(value, labels, format.streakForm)
-      sort = streakSortKey(value)
-      break
-    }
-    case 'limitStatus': {
-      const value = raw as LimitStatusValue | undefined
-      const labels = format.limitStatusLabels ?? cnLabelsZh.limitStatus
-      limitStatus = { value, labels }
-      const { status } = normalizeLimitStatus(value)
-      text = limitStatusText(value, labels)
-      sort = status === null ? undefined : LIMIT_STATUS_ORDER.indexOf(status)
-      break
-    }
     case 'percent': {
       const number = toNumber(raw)
       text = number === null ? DASH : `${fixed(number, format.digits ?? 2)}%`
@@ -540,15 +473,6 @@ export function resolveCell<Row>(column: GridColumn<Row>, row: Row, env: CellEnv
       sort = time ?? undefined
       break
     }
-    case 'board': {
-      const kind = toBoardKind(raw as BoardInput)
-      const labels = format.boardLabels ?? cnLabelsZh.board
-      const display = format.boardDisplay ?? 'cm'
-      board = { kind, display, labels }
-      text = boardText(kind, labels, display)
-      sort = boardSortKey(kind)
-      break
-    }
     case 'cnAmount': {
       const number = toNumber(raw)
       const size = format.cnAmount ?? {}
@@ -556,25 +480,6 @@ export function resolveCell<Row>(column: GridColumn<Row>, row: Row, env: CellEnv
       // 只有 signed（净流入这类有方向的金额）才着涨跌色；成交额、市值不着色。
       direction = number === null || !size.signed ? undefined : number > 0 ? 'up' : number < 0 ? 'down' : 'flat'
       sort = number ?? undefined
-      break
-    }
-    case 'auctionStep': {
-      // 值是竞价点数组，或 { points, prevClose }（有昨收才着涨跌色、才按涨跌幅排）。
-      const input = raw as
-        | readonly AuctionPoint[]
-        | { points: readonly AuctionPoint[]; prevClose?: number | null }
-        | null
-        | undefined
-      const points =
-        (Array.isArray(input) ? input : (input as { points?: readonly AuctionPoint[] } | null | undefined)?.points) ??
-        []
-      const prevClose = Array.isArray(input)
-        ? null
-        : ((input as { prevClose?: number | null } | null | undefined)?.prevClose ?? null)
-      const summary = auctionSummary(auctionSteps(points), prevClose)
-      auctionStep = { points, prevClose }
-      text = summary.last === null ? DASH : summary.last.toFixed(format.digits ?? 2)
-      sort = summary.change ?? summary.last ?? undefined
       break
     }
     case 'symbol': {
@@ -613,10 +518,6 @@ export function resolveCell<Row>(column: GridColumn<Row>, row: Row, env: CellEnv
     barShare,
     pills,
     progress,
-    streak,
-    limitStatus,
-    board,
-    auctionStep,
     symbol,
     main,
     unit,

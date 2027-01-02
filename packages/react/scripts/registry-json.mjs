@@ -31,6 +31,16 @@ const INTERNAL = {
   'branch-graph-motion': '按节点编号连接前后两帧的分支与轨道。',
 
   'heat-terrain-model': 'HeatTerrain 的几何：镜头、装框、遮挡次序与命中，纯函数。',
+  'canvas-runtime':
+    'Canvas 画布的 DPR 缩放、reduced-motion 读取与主题色板解析共用工具，供 motion 与 quant 画布组件复用。',
+  'regime-strip-model':
+    'RegimeStrip 市场状态条的纯数据模型与分段比例计算，供 blocks/regime-strip 与 quant/limit-ladder 复用。',
+  'cn-sentiment-levels': '情绪温度区间与语义分级（从 lib/sentiment-levels 透传，供 cn 出口与 A 股情绪组件使用）。',
+  'sentiment-levels': '情绪温度区间与语义分级纯函数，供 cn/sentiment-levels 与 blocks/sentiment-cycle 复用。',
+  'safe-href':
+    '链接协议消毒（safeHref）：仅放行 http / https / mailto / tel 与相对路径，拦截 javascript:/data:/vbscript: 与控制字符混淆；全库运行期 <a> 共用，源码扫描测试守着不绕过。',
+  'use-clock-frame':
+    '经统一时钟（motion-driver/timers.ts 的 clockFrame）调度一次性单帧回调并在组件卸载时自动取消未触发帧，避免卸载后 setState 或残留 DOM 操作。',
   'aria-number':
     'aria-valuenow / min / max 写十进制（#506）：浮点残差写 0、大数展开、最多 10 位小数与 15 位有效数字，NaN 与 ±Infinity 不写属性；滑条、数字框、刷选条、量表等件共用，源码扫描测试守着只经它输出。',
   room: '占位模型（kubai 028，#319）：一个位置要放得下它会切到的每种状态，宽高取各状态的最大值（reserve）；页签选中加粗不变宽、滚动区留滚动条位置都按它算，配 fast-check 性质测试。',
@@ -174,7 +184,9 @@ const INTERNAL = {
   'cn-labels': 'A 股件包的文案结构与随包的简体中文默认（cnLabelsZh），可整份换。',
   'cn-value': 'A 股件包的「取不到写 —」读数写法：数或 { value, reason }。',
   'cn-badge-model':
-    'StreakBadge、LimitStatus、BoardMark 与 DataGrid 的 streak / limitStatus 列共用的纯函数：连板写法与排序、涨停状态、板块判断。',
+    'StreakBadge、LimitStatus、BoardMark 与 cn 列定义共用的纯函数：连板写法与排序、涨停状态、板块判断。',
+  'cn-grid-columns':
+    'A 股 DataGrid 列定义（streakColumn / limitStatusColumn / boardColumn / auctionStepColumn）：由 cn 侧组装纯 custom 列，保持 blocks 市场中立。',
   style: '设计 token（Console 与 Graphite 两个主题、红涨绿跌切换）、Tailwind v4 主题与动效 CSS。ui.css 最后引。',
   cn: 'shadcn-ui/cn 引擎（替 clsx 加 tailwind-merge），认得 k-text-* 字号档。',
   focus: '各控件共用的焦点环类名。',

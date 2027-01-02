@@ -96,7 +96,7 @@ const [layout, setLayout] = useState([
 <DataGrid columns={columns} layout={layout} onLayoutChange={setLayout} rows={rows} rowId={(r) => r.id} label={t('watchlist')} />
 ```
 
-Column `type` decides alignment, sorting and formatting (`price`, `quantity`, `pnl`, `change`, `percent`, `time`, `side`, `spark`, `board`, `cnAmount`, …; see `ColumnType` in `blocks.d.ts`). Use `custom` with `cell` only when no type fits, and then also give `text` and `sort`.
+Column `type` decides alignment, sorting and formatting (`price`, `quantity`, `pnl`, `change`, `percent`, `time`, `side`, `spark`, `rating`, `cnAmount`, …; see `ColumnType` in `blocks.d.ts`). For A-share visual columns, use `streakColumn`, `limitStatusColumn`, `boardColumn`, or `auctionStepColumn` from `@katana-ui/react/cn`. Use `custom` with `cell` only when no type or helper fits, and then also give `text` and `sort`.
 
 ## Linked widgets
 

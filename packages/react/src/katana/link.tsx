@@ -12,6 +12,7 @@ import { ExternalLink } from 'lucide-react'
 import { Slot } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../lib/cn.ts'
+import { safeHref } from '../lib/safe-href.ts'
 
 export type LinkProps = ComponentProps<'a'> & {
   /** primary (default): the primary text color; secondary: the secondary text color (footnotes, captions). */
@@ -37,9 +38,10 @@ export function Link({
   ...props
 }: LinkProps) {
   const skin = cn('k-link', className)
+  const safeProps = 'href' in props ? { ...props, href: safeHref(props.href) } : props
   if (asChild) {
     return (
-      <Slot.Root data-slot="link" data-tone={tone} className={skin} {...props}>
+      <Slot.Root data-slot="link" data-tone={tone} className={skin} {...safeProps}>
         {children}
       </Slot.Root>
     )
@@ -52,7 +54,7 @@ export function Link({
       className={skin}
       target={external ? (target ?? '_blank') : target}
       rel={external ? (rel ?? 'noopener noreferrer') : rel}
-      {...props}
+      {...safeProps}
     >
       {children}
       {external ? (

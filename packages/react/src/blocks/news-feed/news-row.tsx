@@ -3,6 +3,7 @@
  * One NewsFeed entry: meta line, title, summary, quick actions and related symbols.
  * NewsFeed 的一条（体检 §7 从 news-feed.tsx 拆出）：虚拟化与否共用；虚拟化时多带 aria-setsize / aria-posinset 与绝对定位的 top、height。
  */
+import { safeHref } from '../../lib/safe-href.ts'
 import type { CSSProperties } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { SymbolMark } from '../../quotes/symbol-mark.tsx'
@@ -142,7 +143,7 @@ function NewsTitle({ item, onSelect }: { item: NewsItem; onSelect?: (item: NewsI
     )
   if (item.href)
     return (
-      <a className="k-news-title" href={item.href} target="_blank" rel="noreferrer">
+      <a className="k-news-title" href={safeHref(item.href)} target="_blank" rel="noreferrer">
         {item.title}
       </a>
     )
